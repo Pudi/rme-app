@@ -1,4 +1,16 @@
 node_modules/
-rme.db*
+.next/
+out/
+.vercel/
+
+# konfigurasi & kredensial lokal (jangan di-commit)
 .env
+.env*.local
+
+# hasil generate scripts/copy-models.mjs
+public/vendor/
+public/models/
+
 *.log
+*.tsbuildinfo
+next-env.d.ts

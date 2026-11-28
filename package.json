@@ -1,18 +1,26 @@
 {
   "name": "rme-app",
-  "version": "0.1.0",
-  "description": "RME - Rekam Medis Elektronik (fase 1: login biometrik & master user)",
-  "main": "server.js",
+  "version": "0.2.0",
+  "private": true,
+  "description": "RME - Rekam Medis Elektronik (Next.js + Neon Postgres)",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "seed:demo": "node --env-file-if-exists=.env seed-demo.js"
+    "dev": "node scripts/copy-models.mjs && next dev",
+    "build": "node scripts/copy-models.mjs && node scripts/migrate.mjs && next build",
+    "start": "next start",
+    "db:migrate": "node scripts/migrate.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": ">=20"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^13.0.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "@simplewebauthn/server": "^14.1.0",
     "@vladmandic/face-api": "^1.7.15",
-    "express": "^4.21.0"
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   }
 }
