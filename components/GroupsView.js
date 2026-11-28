@@ -26,18 +26,17 @@ export default function GroupsView() {
         </div>
         <button className="btn primary" onClick={() => setEditing({})}>+ Tambah Golongan</button>
       </div>
-      <div className="card tbl-wrap">
+      <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Kode</th><th>Golongan</th><th>Hak akses</th><th>User</th><th></th></tr></thead>
+          <thead><tr><th>Golongan</th><th>Hak akses</th><th>User</th><th></th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={5} className="muted">Memuat…</td></tr>}
+            {rows === null && <tr><td colSpan={4} className="muted">Memuat…</td></tr>}
             {rows?.map(g => (
               <tr key={g.id}>
-                <td><b>{g.kode}</b></td>
-                <td>{g.nama}<div className="muted small">{g.deskripsi}</div></td>
-                <td className="wrap">{g.permissions.map(p => <Badge key={p}>{moduleName(p)}</Badge>)}</td>
-                <td>{g.jumlah_user}</td>
-                <td>
+                <td className="main-cell"><b>{g.nama}</b> <span className="muted small">({g.kode})</span><div className="muted small">{g.deskripsi}</div></td>
+                <td data-label="Hak akses" className="wrap"><span>{g.permissions.map(p => <Badge key={p}>{moduleName(p)}</Badge>)}</span></td>
+                <td data-label="Jumlah user">{g.jumlah_user}</td>
+                <td className="actions">
                   <button className="btn sm" onClick={() => setEditing(g)}>Ubah</button>{' '}
                   {!g.is_system && <button className="btn sm danger" onClick={() => remove(g)}>Hapus</button>}
                 </td>

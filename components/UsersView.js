@@ -33,7 +33,7 @@ export default function UsersView() {
           {groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
         </select>
       </div>
-      <div className="card tbl-wrap">
+      <div className="card tbl-wrap cards">
         <table>
           <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Biometrik</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
           <tbody>
@@ -41,17 +41,17 @@ export default function UsersView() {
             {rows?.length === 0 && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
             {rows?.map(u => (
               <tr key={u.id}>
-                <td><b>{u.nama}</b><div className="muted small">{u.nip}</div></td>
-                <td>{u.username}</td>
-                <td><Badge>{u.group_nama}</Badge></td>
-                <td>
-                  {u.fingerprints > 0 && <Badge kind="ok">Sidik jari</Badge>}
+                <td className="main-cell"><b>{u.nama}</b><div className="muted small">{u.nip}</div></td>
+                <td data-label="Username">{u.username}</td>
+                <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
+                <td data-label="Biometrik">
+                  <span>{u.fingerprints > 0 && <Badge kind="ok">Sidik jari</Badge>}
                   {u.has_face && <Badge kind="ok">Wajah</Badge>}
-                  {!u.fingerprints && !u.has_face && <Badge kind="gray">Belum</Badge>}
+                  {!u.fingerprints && !u.has_face && <Badge kind="gray">Belum</Badge>}</span>
                 </td>
-                <td><UserStatus u={u} /></td>
-                <td className="small">{fmtTime(u.last_login)}</td>
-                <td>
+                <td data-label="Status"><UserStatus u={u} /></td>
+                <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
+                <td className="actions">
                   <button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
                   <button className="btn sm" onClick={() => setActing(u)}>Aksi ▾</button>
                 </td>

@@ -108,33 +108,44 @@ function FaceEnroll({ onClose, onSaved }) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        await loadFaceApi();
+        await loadFaceApi(s => alive && setStatus(s));
+        if (!alive) return;
+        setStatus('Mengaktifkan kamera…');
         const s = await startCamera(videoRef.current);
         if (!alive) return stopCamera(s);
-        streamRef.current = s; setStatus('Siap'); setReady(true);
-      } catch (e) { if (alive) setStatus(e.message); }
+        streamRef.current = s; setStatus('Siap — posisikan wajah di dalam lingkaran'); setReady(true);
+      } catch (e) { if (alive) { setStatus(e.message); setFailed(true); } }
     })();
     return () => { alive = false; stopCamera(streamRef.current); };
   }, []);
 
   async function capture() {
-    setBusy(true);
+    setBusy(true); setFailed(false);
     try {
-      const descriptor = await captureDescriptor(videoRef.current, 6, setStatus);
-      await api('/api/me/face', 'POST', { descriptor });
+      // Simpan beberapa sampel (bukan hanya rata-rata) agar login dari kamera lain tetap cocok
+      const { samples } = await captureDescriptor(videoRef.current, 5, setStatus);
+      setStatus('Menyimpan…');
+      await api('/api/me/face', 'POST', { descriptors: samples });
       onSaved();
-    } catch (e) { setStatus(e.message); setBusy(false); }
+    } catch (e) { setStatus(e.message); setFailed(true); setBusy(false); }
   }
 
   return (
     <Modal title="Daftarkan wajah" onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" disabled={!ready || busy} onClick={capture}>Ambil & simpan</button></>}>
-      <p className="muted small">Hadapkan wajah ke kamera dengan pencahayaan cukup, tanpa masker/kacamata gelap.</p>
-      <div className="camera"><video ref={videoRef} playsInline muted /><div className="ring" /><div className="stat">{status}</div></div>
+      footer={<><button className="btn" onClick={onClose}>Batal</button>
+        <button className="btn primary" disabled={!ready || busy} onClick={capture}>{busy ? 'Memindai…' : failed && ready ? 'Coba lagi' : 'Ambil & simpan'}</button></>}>
+      <p className="muted small">Hadapkan wajah ke kamera dengan pencahayaan cukup, tanpa masker/kacamata gelap. Tahan posisi beberapa detik.</p>
+      <div className="camera">
+        <video ref={videoRef} playsInline muted autoPlay />
+        <div className="ring" />
+        <div className={`stat ${failed ? 'err' : ''}`} aria-live="polite">{status}</div>
+      </div>
     </Modal>
   );
 }

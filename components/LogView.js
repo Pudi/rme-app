@@ -19,17 +19,17 @@ export default function LogView() {
           <input type="checkbox" checked={failedOnly} onChange={e => setFailedOnly(e.target.checked)} /> Hanya yang gagal
         </label>
       </div>
-      <div className="card tbl-wrap">
+      <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Waktu</th><th>Username</th><th>Metode</th><th>Hasil</th><th>Keterangan</th><th>IP</th></tr></thead>
+          <thead><tr><th>Username</th><th>Waktu</th><th>Metode</th><th>Hasil</th><th>Keterangan</th><th>IP</th></tr></thead>
           <tbody>
             {rows === null && <tr><td colSpan={6} className="muted">Memuat…</td></tr>}
             {rows?.length === 0 && <tr><td colSpan={6} className="muted">Belum ada log.</td></tr>}
             {rows?.map(r => (
               <tr key={r.id}>
-                <td className="small">{fmtTime(r.created_at)}</td><td>{r.username}</td><td>{r.method}</td>
-                <td>{r.success ? <Badge kind="ok">Berhasil</Badge> : <Badge kind="bad">Gagal</Badge>}</td>
-                <td className="small">{r.reason}</td><td className="small">{r.ip}</td>
+                <td className="main-cell"><b>{r.username || '-'}</b> <span className="muted small mob-only">{fmtTime(r.created_at)}</span></td><td data-label="Waktu" className="small desk-only">{fmtTime(r.created_at)}</td><td data-label="Metode">{r.method}</td>
+                <td data-label="Hasil">{r.success ? <Badge kind="ok">Berhasil</Badge> : <Badge kind="bad">Gagal</Badge>}</td>
+                <td data-label="Keterangan" className="small">{r.reason || '-'}</td><td data-label="IP" className="small">{r.ip || '-'}</td>
               </tr>
             ))}
           </tbody>
