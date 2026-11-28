@@ -1,0 +1,4 @@
+node_modules/
+rme.db*
+.env
+*.log

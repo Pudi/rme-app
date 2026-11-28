@@ -1,0 +1,13 @@
+{
+  "name": "rme-app",
+  "version": "0.1.0",
+  "description": "RME - Rekam Medis Elektronik (fase 1: login biometrik & master user)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.0.0",
+    "@vladmandic/face-api": "^1.7.15",
+    "express": "^4.21.0"
+  }
+}
