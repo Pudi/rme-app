@@ -98,6 +98,42 @@ Struktur menu disimpan di tabel `menus` dengan kode hierarkis, misalnya `master.
 - Auditor (baca saja)
 - Viewer
 
+## Clinical Terminology Service (CTS)
+Mengacu pada *Kajian Awal CTS & Master Terminologi RME*. Platform ini menyediakan fitur berikut, dengan nomor FR merujuk ke dokumen tersebut:
+
+| Fitur | Lokasi / FR |
+|---|---|
+| Registri sistem (URI kanonis FHIR/SATUSEHAT, penerbit, lisensi) | FR-001 |
+| Versi rilis dan aktivasinya | FR-002 |
+| Import job ber-checksum | FR-003 |
+| Pencarian kode, istilah, dan sinonim | FR-004 |
+| Detail konsep dan hierarki | FR-005/006 |
+| Mapping Workbench dengan review oleh petugas lain | FR-007 |
+| ValueSet | FR-008 |
+| API internal | `/api/cts/*` |
+| Endpoint FHIR | `/fhir/CodeSystem/$lookup`, `/fhir/ValueSet/$expand`, `/fhir/ConceptMap/$translate`, `/fhir/CodeSystem/_list` |
+| Audit | FR-011 |
+
+**Data aktual yang dimuat otomatis saat build** (bila masih kosong):
+
+| Sistem | Isi | Sumber |
+|---|---|---|
+| UCUM | 772 unit + sinonim | Paket resmi NLM `@lhncbc/ucum-lhc` |
+| ICD-10 WHO 2019 | 12.542 kode (bab/blok/kategori/subkategori) | Paket PyPI `simple-icd-10`, diverifikasi SHA-256 |
+
+Edisi ICD-10 nasional (Kemenkes/INA-CBG) perlu divalidasi tim Rekam Medis.
+
+**Wajib berkas berlisensi** (dimuat lewat *Import & Versi Rilis*; berkas diparsing bertahap di browser):
+
+| Sistem | Berkas yang dimuat |
+|---|---|
+| SNOMED CT | RF2 Description + Relationship |
+| LOINC | `Loinc.csv` |
+| ICD-9-CM prosedur | CMS `CMS32_DESC_LONG_SG.txt` |
+| KFA, KPTL, ATC | CSV `code,display[,parent_code,status,synonyms,…]` |
+
+**Catatan kapasitas:** paket gratis Neon berukuran 0,5 GB, tidak cukup untuk SNOMED CT penuh (jutaan baris). Naikkan paket sebelum memuat SNOMED.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

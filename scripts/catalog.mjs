@@ -115,3 +115,24 @@ export const POLICIES = [
   ['Laboratorium hanya untuk unit Lab', 'Contoh pembatasan unit: menu Laboratorium hanya untuk user yang ditempatkan di unit LAB.',
     'svc.lab', 'all', [{ attr: 'user.units', op: 'not_contains', value: 'LAB' }], false],
 ];
+
+/* Sistem terminologi CTS. URI kanonis mengikuti FHIR/HL7 & SATUSEHAT.
+   uri_status PERLU_VERIFIKASI = cocokkan dengan dokumentasi SATUSEHAT terbaru sebelum dipakai untuk integrasi. */
+export const CTS_SYSTEMS = [
+  ['SNOMED', 'SNOMED CT', 'http://snomed.info/sct', 'TERVERIFIKASI', 'SNOMED International', 'Wajib lisensi Affiliate/Member (MLDS)', 'Klinis', 'master.cts.snomed', 'Terminologi klinis: temuan, kondisi, prosedur, konsep klinis (format RF2).'],
+  ['ICD10', 'ICD-10', 'http://hl7.org/fhir/sid/icd-10', 'TERVERIFIKASI', 'World Health Organization', 'Hak cipta WHO; edisi nasional mengikuti ketetapan Kemenkes', 'Diagnosis', 'master.cts.icd10', 'Klasifikasi penyakit dan kondisi kesehatan.'],
+  ['ICD9CM', 'ICD-9-CM (Prosedur)', 'http://hl7.org/fhir/sid/icd-9-cm', 'TERVERIFIKASI', 'NCHS/CMS', 'Domain publik (CMS); versi mengikuti ketetapan nasional', 'Prosedur', 'master.cts.icd9cm', 'Klasifikasi prosedur/tindakan (volume 3).'],
+  ['LOINC', 'LOINC', 'http://loinc.org', 'TERVERIFIKASI', 'Regenstrief Institute', 'Lisensi LOINC (gratis, wajib akun & persetujuan)', 'Laboratorium & observasi', 'master.cts.loinc', 'Identifikasi pemeriksaan, observasi, dan panel (6 sumbu).'],
+  ['UCUM', 'UCUM', 'http://unitsofmeasure.org', 'TERVERIFIKASI', 'Regenstrief Institute / NLM ucum-lhc', 'UCUM Terms of Use', 'Satuan', 'master.cts.ucum', 'Representasi satuan pengukuran terstandar.'],
+  ['KPTL', 'KPTL', 'http://terminology.kemkes.go.id/CodeSystem/kptl', 'PERLU_VERIFIKASI', 'Kementerian Kesehatan RI', 'Sesuai ketentuan Kemenkes', 'Pembiayaan/tindakan', 'master.cts.kptl', 'Terminologi tindakan dalam konteks nasional.'],
+  ['KFA', 'Kamus Farmasi & Alkes (KFA)', 'http://sys-ids.kemkes.go.id/kfa', 'PERLU_VERIFIKASI', 'Kementerian Kesehatan RI', 'Akses melalui SATUSEHAT', 'Farmasi & alkes', 'master.pharmacy.kfa', 'Referensi produk farmasi dan alat kesehatan nasional.'],
+  ['ATC', 'ATC', 'http://www.whocc.no/atc', 'TERVERIFIKASI', 'WHO Collaborating Centre for Drug Statistics', 'Hak cipta WHOCC', 'Farmasi', 'master.pharmacy.atc', 'Klasifikasi obat Anatomical Therapeutic Chemical.'],
+];
+export const CTS_PATHS = [
+  ['master.cts.dashboard', '/cts'], ['master.cts.search', '/cts/search'], ['master.cts.systems', '/cts/systems'],
+  ['master.cts.imports', '/cts/imports'], ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
+  ['master.cts.audit', '/cts/audit'],
+  ['master.cts.snomed', '/cts/browse/SNOMED'], ['master.cts.icd10', '/cts/browse/ICD10'], ['master.cts.icd9cm', '/cts/browse/ICD9CM'],
+  ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/browse/KPTL'],
+  ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
+];

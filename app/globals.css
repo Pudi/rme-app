@@ -281,3 +281,34 @@ td.main-cell { min-width: 200px }
 .module:hover { border-color: var(--brand) }
 .module svg { color: var(--brand); flex: none }
 .module small { display: block; color: var(--muted) }
+
+/* ===== CTS ===== */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; color: var(--muted) }
+.crumbs span { display: inline-flex; align-items: center }
+.crumbs .btn-ghost { padding: 2px 4px; font-size: 13px }
+.concept-list { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 10px }
+.concept-list li { border-bottom: 1px solid var(--line); padding: 4px 8px }
+.concept-list li:last-child { border-bottom: 0 }
+.concept-list .btn-ghost { text-align: left; color: var(--ink); font-weight: 400; padding: 4px 0 }
+.modal h4 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted) }
+.modal { max-width: 720px }
+.loinc-axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px }
+.loinc-axes div { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px }
+.loinc-axes small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em }
+.picker-list { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; max-height: 220px; overflow: auto; background: var(--card) }
+.picker-list button { width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; cursor: pointer; font: inherit; font-size: 14px }
+.picker-list button:hover { background: var(--brand-l) }
+.tree { list-style: none; margin: 0; padding: 0 }
+.tree .tree { padding-left: 18px; border-left: 1px dashed var(--line); margin-left: 10px }
+.tree-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; min-height: 32px }
+.tree-row .tog { width: 26px; height: 26px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 6px; color: var(--muted); flex: none }
+.tree-row .tog:hover { background: var(--bg) }
+.tree-row .lbl { border: 0; background: none; cursor: pointer; text-align: left; font: inherit; font-size: 14px; color: var(--ink); padding: 2px 4px; border-radius: 6px }
+.tree-row .lbl:hover { background: var(--brand-l) }
+.tree-row code { color: var(--brand); font-weight: 600 }
+.sys-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px }
+.sys-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--card); text-decoration: none; color: var(--ink) }
+.sys-card b.n { font-size: 24px; display: block; font-variant-numeric: tabular-nums }
+.progress { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden }
+.progress span { display: block; height: 100%; background: var(--brand); transition: width .2s }
+@media (max-width: 640px) { .loinc-axes { grid-template-columns: 1fr 1fr } }

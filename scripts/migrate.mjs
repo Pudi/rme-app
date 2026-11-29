@@ -1,6 +1,6 @@
 // Membuat tabel & data awal (idempoten). Dijalankan otomatis saat `npm run build`.
 import { pool, hashPassword } from './_db.mjs';
-import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES } from './catalog.mjs';
+import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS } from './catalog.mjs';
 
 const db = pool();
 if (!db) {
@@ -280,7 +280,112 @@ ALTER TABLE units ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAU
 -- ===== v0.5: aktivasi dengan password default =====
 ALTER TABLE users ADD COLUMN IF NOT EXISTS temp_password_expires TIMESTAMPTZ;
 -- Kebijakan RS: email yang diregistrasikan admin dianggap terverifikasi untuk lupa password
-UPDATE users SET email_verified_at = now() WHERE email <> '' AND email_verified_at IS NULL;`;
+UPDATE users SET email_verified_at = now() WHERE email <> '' AND email_verified_at IS NULL;
+
+-- ===== v0.6: Clinical Terminology Service (CTS) =====
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE TABLE IF NOT EXISTS cts_systems (
+  code TEXT PRIMARY KEY,                    -- SNOMED, LOINC, ICD10, ICD9CM, UCUM, KFA, KPTL, ATC
+  name TEXT NOT NULL,
+  canonical_uri TEXT NOT NULL,              -- system URI untuk FHIR/SATUSEHAT
+  uri_status TEXT NOT NULL DEFAULT 'PERLU_VERIFIKASI', -- TERVERIFIKASI | PERLU_VERIFIKASI
+  publisher TEXT NOT NULL DEFAULT '',
+  license_ref TEXT NOT NULL DEFAULT '',
+  domain TEXT NOT NULL DEFAULT '',
+  menu_code TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS cts_releases (
+  id SERIAL PRIMARY KEY,
+  system_code TEXT NOT NULL REFERENCES cts_systems(code),
+  version TEXT NOT NULL,
+  effective_date DATE,
+  source TEXT NOT NULL DEFAULT '',
+  checksum TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'IMPORTING',  -- IMPORTING | ACTIVE | INACTIVE | FAILED
+  concept_count INTEGER NOT NULL DEFAULT 0,
+  imported_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  activated_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS cts_concepts (
+  system_code TEXT NOT NULL REFERENCES cts_systems(code),
+  code TEXT NOT NULL,
+  display TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  kind TEXT NOT NULL DEFAULT '',            -- chapter | block | category | subcategory | unit | ...
+  parent_code TEXT,
+  properties JSONB NOT NULL DEFAULT '{}',
+  release_id INTEGER REFERENCES cts_releases(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (system_code, code)
+);
+CREATE INDEX IF NOT EXISTS cts_concepts_parent ON cts_concepts (system_code, parent_code);
+CREATE INDEX IF NOT EXISTS cts_concepts_display_trgm ON cts_concepts USING gin (lower(display) gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS cts_concepts_code_trgm ON cts_concepts USING gin (lower(code) gin_trgm_ops);
+CREATE TABLE IF NOT EXISTS cts_designations (
+  id BIGSERIAL PRIMARY KEY,
+  system_code TEXT NOT NULL,
+  code TEXT NOT NULL,
+  term TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'en',
+  use TEXT NOT NULL DEFAULT 'synonym',
+  FOREIGN KEY (system_code, code) REFERENCES cts_concepts(system_code, code) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS cts_designations_concept ON cts_designations (system_code, code);
+CREATE INDEX IF NOT EXISTS cts_designations_term_trgm ON cts_designations USING gin (lower(term) gin_trgm_ops);
+CREATE TABLE IF NOT EXISTS cts_import_jobs (
+  id SERIAL PRIMARY KEY,
+  release_id INTEGER REFERENCES cts_releases(id) ON DELETE CASCADE,
+  system_code TEXT NOT NULL,
+  source TEXT NOT NULL,
+  format TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'RUNNING',     -- RUNNING | DONE | FAILED
+  rows_processed INTEGER NOT NULL DEFAULT 0,
+  error_summary TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS cts_mappings (
+  id SERIAL PRIMARY KEY,
+  source_system TEXT NOT NULL, source_code TEXT NOT NULL,
+  target_system TEXT NOT NULL, target_code TEXT NOT NULL,
+  relationship TEXT NOT NULL DEFAULT 'equivalent', -- equivalent | source-is-broader-than-target | source-is-narrower-than-target | related-to | not-related-to
+  purpose TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'DRAFT',          -- DRAFT | IN_REVIEW | APPROVED | REJECTED | RETIRED
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  review_note TEXT NOT NULL DEFAULT '',
+  valid_from DATE, valid_until DATE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at TIMESTAMPTZ,
+  UNIQUE (source_system, source_code, target_system, target_code)
+);
+CREATE TABLE IF NOT EXISTS cts_valuesets (
+  id SERIAL PRIMARY KEY,
+  url TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  title TEXT NOT NULL,
+  version TEXT NOT NULL DEFAULT '1.0.0',
+  purpose TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft',          -- draft | active | retired (FHIR PublicationStatus)
+  compose JSONB NOT NULL DEFAULT '[]',           -- [{system, codes:[...], descendantOf:'kode'}]
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS cts_audit (
+  id BIGSERIAL PRIMARY KEY,
+  actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  entity TEXT NOT NULL,
+  entity_id TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS cts_audit_time ON cts_audit (created_at DESC);`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],
@@ -351,6 +456,15 @@ try {
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);
+  }
+  /* ---- CTS: sistem terminologi & aktivasi menu ---- */
+  for (const [code, name, uri, uriStatus, publisher, lic, domain, menu, desc] of CTS_SYSTEMS) {
+    await db.query(`INSERT INTO cts_systems (code, name, canonical_uri, uri_status, publisher, license_ref, domain, menu_code, description, sort_order)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (code) DO NOTHING`, [code, name, uri, uriStatus, publisher, lic, domain, menu, desc, CTS_SYSTEMS.findIndex(x => x[0] === code)]);
+  }
+  // Menu CTS yang kini sudah dibangun: ubah dari Rencana menjadi Aktif (hanya bila belum diubah admin)
+  for (const [code, path] of CTS_PATHS) {
+    await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2 WHERE code = $1 AND status = 'PLANNED' AND path IS NULL`, [code, path]);
   }
   console.log('[migrate] Selesai.');
 } finally {
