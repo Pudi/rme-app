@@ -34,7 +34,7 @@ export const POST = authed(async (req, { user }) => {
   const g = await one(`SELECT id FROM user_groups WHERE kode = 'PPDS'`);
   if (b.nip && (await one(`SELECT 1 FROM users WHERE nip <> '' AND lower(nip) = lower($1)`, [b.nip]))) return err('Nomor identitas sudah dipakai akun lain.');
   const u = await one(`INSERT INTO users (username, nama, nip, email, phone, group_id, password_hash, user_type, email_verified_at, phone_verified_at)
-    VALUES ($1,$2,$3,$4,$5,$6,NULL,'PPDS', CASE WHEN $7 AND $4 <> '' THEN now() END, CASE WHEN $7 AND $5 <> '' THEN now() END)
+    VALUES ($1,$2,$3,$4,$5,$6,NULL,'PPDS', CASE WHEN $4 <> '' THEN now() END, CASE WHEN $7 AND $5 <> '' THEN now() END)
     ON CONFLICT DO NOTHING RETURNING id`,
     [username, String(b.nama).trim(), String(b.nip || '').trim(), String(b.email || '').trim(), String(b.phone || '').trim(), g.id, !!b.contact_verified]);
   if (!u) return err('Username sudah dipakai.');

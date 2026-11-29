@@ -24,7 +24,7 @@ export const PUT = authed(async (req, { user: actor, params }) => {
   // Kontak yang berubah harus diverifikasi ulang (blueprint: OTP tidak dikirim ke kontak yang belum terverifikasi)
   const emailChanged = next.email !== u.email, phoneChanged = next.phone !== u.phone;
   await q(`UPDATE users SET nama=$1, nip=$2, email=$3, phone=$4, group_id=$5, active=$6, updated_at=now(),
-    email_verified_at = CASE WHEN $8 THEN NULL ELSE email_verified_at END,
+    email_verified_at = CASE WHEN $8 THEN (CASE WHEN $3 <> '' THEN now() END) ELSE email_verified_at END,
     phone_verified_at = CASE WHEN $9 THEN NULL ELSE phone_verified_at END WHERE id=$7`,
     [next.nama, next.nip, next.email, next.phone, next.group_id, next.active, u.id, emailChanged, phoneChanged]);
   await setUserUnits(u.id, b.unit_ids);

@@ -5,6 +5,7 @@ import { api, fmtDate, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from './ui';
 import Notice from './Notice';
 import RecoveryCaseModal from './RecoveryCaseModal';
+import ActivateDefaultModal from './ActivateDefaultModal';
 import { useCan, ReadOnlyBadge } from './Shell';
 
 const STATUS = { PENDING: ['warn', 'Pending'], ACTIVE: ['ok', 'Aktif'], SUSPENDED: ['bad', 'Ditangguhkan'], EXPIRED: ['gray', 'Berakhir'], REVOKED: ['bad', 'Dicabut'] };
@@ -19,6 +20,7 @@ export default function PpdsView() {
   const [adding, setAdding] = useState(false);
   const [detail, setDetail] = useState(null);
   const [recovering, setRecovering] = useState(null);
+  const [activating, setActivating] = useState(null);
 
   const load = useCallback(() => api('/api/ppds').then(d => { setData(d); setDetail(x => x && d.trainees.find(t => t.id === x.id)); })
     .catch(e => toast('Gagal memuat', e.message, 'danger')), [toast]);
@@ -62,7 +64,8 @@ export default function PpdsView() {
       </div>
       {adding && <RegisterModal data={data} onClose={() => setAdding(false)} onDone={() => { setAdding(false); load(); }} />}
       {detail && <DetailModal t={detail} data={data} canWrite={canWrite} onClose={() => setDetail(null)} onChanged={load}
-        onRecover={() => setRecovering({ ...detail, activated: detail.activated })} />}
+        onRecover={() => setRecovering({ ...detail, activated: detail.activated })} onActivate={() => setActivating(detail)} />}
+      {activating && <ActivateDefaultModal user={{ ...activating, active: true }} onClose={() => setActivating(null)} onDone={load} />}
       {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
     </>
   );
@@ -98,7 +101,7 @@ function RegisterModal({ data, onClose, onDone }) {
   );
 }
 
-function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover }) {
+function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActivate }) {
   const toast = useToast();
   const [rot, setRot] = useState({ unit_id: data.units[0]?.id || '', supervisor_user_id: data.supervisors[0]?.id || '', start_date: today(), end_date: '' });
   const [status, setStatus] = useState({ status: t.status, status_note: '' });
@@ -115,7 +118,7 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover }) {
         <dt>Program</dt><dd>{t.program}{t.tingkat ? ` · ${t.tingkat}` : ''}</dd>
         <dt>Akun</dt><dd>{t.activated ? `Teraktivasi · login terakhir ${fmtTime(t.last_login)}` : 'Belum aktivasi'}</dd>
       </dl>
-      {canWrite && <div className="row" style={{ marginTop: 10 }}><button className="btn sm" onClick={onRecover}>{t.activated ? 'Pemulihan akun' : 'Terbitkan aktivasi'}</button></div>}
+      {canWrite && <div className="row" style={{ marginTop: 10 }}><button className="btn sm primary" onClick={onActivate}>{t.activated ? 'Reset ke password default' : 'Aktivasi (password default)'}</button><button className="btn sm" onClick={onRecover}>{t.activated ? 'Pemulihan via tautan/kode' : 'Aktivasi via tautan/kode'}</button></div>}
 
       <h3 style={{ marginTop: 18 }} className="row"><GraduationCap size={18} /> Rotasi & supervisor</h3>
       {(t.rotations || []).map(r => (

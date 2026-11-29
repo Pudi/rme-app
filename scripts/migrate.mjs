@@ -275,7 +275,12 @@ CREATE TABLE IF NOT EXISTS user_units (
   PRIMARY KEY (user_id, unit_id)
 );
 ALTER TABLE units ADD COLUMN IF NOT EXISTS jenis TEXT NOT NULL DEFAULT 'PELAYANAN';
-ALTER TABLE units ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();`;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+
+-- ===== v0.5: aktivasi dengan password default =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS temp_password_expires TIMESTAMPTZ;
+-- Kebijakan RS: email yang diregistrasikan admin dianggap terverifikasi untuk lupa password
+UPDATE users SET email_verified_at = now() WHERE email <> '' AND email_verified_at IS NULL;`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],

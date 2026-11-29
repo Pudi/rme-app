@@ -16,7 +16,8 @@ export const GET = authed(async req => {
 }, 'master.iam.users');
 
 /* Akun baru dibuat TANPA password. Aktivasi dilakukan lewat Pemulihan Akun (Helpdesk):
-   user membuat password sendiri. contact_verified = data email/HP sudah dicocokkan dengan data kepegawaian. */
+   user membuat password sendiri. Email yang didaftarkan admin otomatis terverifikasi (kebijakan RS);
+   contact_verified = nomor HP sudah dicocokkan dengan data kepegawaian. */
 export const POST = authed(async (req, { user }) => {
   const { username = '', nama = '', nip = '', email = '', phone = '', group_id, contact_verified = false, unit_ids } = await body(req);
   if (!/^[a-zA-Z0-9._-]{3,30}$/.test(username)) return err('Username 3-30 karakter (huruf, angka, . _ -).');
@@ -28,7 +29,7 @@ export const POST = authed(async (req, { user }) => {
   if (g.kode === 'PPDS') return err('Akun PPDS dibuat melalui menu Akses PPDS.');
   if (nip && (await one(`SELECT 1 FROM users WHERE nip <> '' AND lower(nip) = lower($1)`, [nip]))) return err('NIP sudah dipakai akun lain.');
   const r = await one(`INSERT INTO users (username, nama, nip, email, phone, group_id, password_hash, email_verified_at, phone_verified_at)
-    VALUES ($1,$2,$3,$4,$5,$6,NULL, CASE WHEN $7 AND $4 <> '' THEN now() END, CASE WHEN $7 AND $5 <> '' THEN now() END)
+    VALUES ($1,$2,$3,$4,$5,$6,NULL, CASE WHEN $4 <> '' THEN now() END, CASE WHEN $7 AND $5 <> '' THEN now() END)
     ON CONFLICT DO NOTHING RETURNING id`,
     [username, String(nama).trim(), String(nip).trim(), String(email).trim(), String(phone).trim(), Number(group_id), !!contact_verified]);
   if (!r) return err('Username sudah dipakai.');

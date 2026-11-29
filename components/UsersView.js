@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, UserStatus, useToast } from './ui';
 import RecoveryCaseModal from './RecoveryCaseModal';
+import ActivateDefaultModal from './ActivateDefaultModal';
 import { useCan, ReadOnlyBadge } from './Shell';
 import Link from 'next/link';
 
@@ -19,9 +20,10 @@ export default function UsersView() {
   const [editing, setEditing] = useState(null);
   const [acting, setActing] = useState(null);
   const [recovering, setRecovering] = useState(null);
+  const [activating, setActivating] = useState(null);
 
   const load = useCallback(async () => {
-    try { setRows(await api(`/api/users?q=${encodeURIComponent(q)}&group_id=${groupId}`)); }
+    try { const r = await api(`/api/users?q=${encodeURIComponent(q)}&group_id=${groupId}`); setRows(r); return r; }
     catch (e) { toast('Gagal memuat', e.message, 'danger'); }
   }, [q, groupId, toast]);
 
@@ -57,6 +59,7 @@ export default function UsersView() {
                 <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} /></span></td>
                 <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
                 <td className="actions">
+                  {canWrite && !u.activated && u.active && <><button className="btn sm primary" onClick={() => setActivating(u)}>Aktivasi</button>{' '}</>}
                   {canWrite && <><button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
                   <button className="btn sm" onClick={() => setActing(u)}>Aksi ▾</button></>}
                   {canAccess && <>{' '}<Link className="btn sm" href={`/master/access?user=${u.id}`}>Hak</Link></>}
@@ -66,9 +69,10 @@ export default function UsersView() {
           </tbody>
         </table>
       </div>
-      {editing && <UserForm user={editing} groups={groups} units={units} onClose={() => setEditing(null)} onSaved={(id, isNew) => { setEditing(null); load(); if (isNew) toast('User dibuat', 'Terbitkan aktivasi agar user dapat membuat password sendiri.'); }} />}
+      {editing && <UserForm user={editing} groups={groups} units={units} onClose={() => setEditing(null)} onSaved={async (id, isNew) => { setEditing(null); const r = await load(); if (isNew) { toast('User dibuat'); const nu = r?.find(x => x.id === id); if (nu) setActivating(nu); } }} />}
       {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }}
-        onRecover={() => { setRecovering(acting); setActing(null); }} />}
+        onRecover={() => { setRecovering(acting); setActing(null); }} onActivate={() => { setActivating(acting); setActing(null); }} />}
+      {activating && <ActivateDefaultModal user={activating} onClose={() => setActivating(null)} onDone={load} />}
       {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
     </>
   );
@@ -125,15 +129,15 @@ function UserForm({ user, groups, units, onClose, onSaved }) {
       {isNew ? (
         <label className="row" style={{ fontWeight: 400, marginTop: 14 }}>
           <input type="checkbox" checked={f.contact_verified} onChange={set('contact_verified')} />
-          Email/HP sudah dicocokkan dengan data kepegawaian (boleh dipakai untuk pemulihan)
+          Nomor HP sudah dicocokkan dengan data kepegawaian (boleh dipakai untuk pemulihan)
         </label>
-      ) : <p className="muted small">Mengubah email/HP akan menghapus status terverifikasi kontak tersebut.</p>}
-      {isNew && <p className="muted small">Akun dibuat tanpa password. Setelah disimpan, terbitkan aktivasi melalui menu Aksi agar user membuat password sendiri.</p>}
+      ) : <p className="muted small">Email yang didaftarkan dipakai untuk verifikasi lupa password. Mengubah nomor HP menghapus status terverifikasinya.</p>}
+      {isNew && <p className="muted small">Setelah disimpan, lanjutkan dengan Aktivasi: user login memakai password default lalu wajib menggantinya. Isi email agar user dapat memakai fitur lupa password.</p>}
     </Modal>
   );
 }
 
-function UserActions({ user, onClose, onDone, onRecover }) {
+function UserActions({ user, onClose, onDone, onRecover, onActivate }) {
   const toast = useToast();
   const [verify, setVerify] = useState(null);
   const [note, setNote] = useState('');
@@ -157,7 +161,8 @@ function UserActions({ user, onClose, onDone, onRecover }) {
   return (
     <Modal title={user.nama} onClose={onClose}>
       <div className="row col">
-        <button className="btn primary" onClick={onRecover}>{user.activated ? 'Pemulihan akun (Helpdesk)' : 'Terbitkan aktivasi akun'}</button>
+        <button className="btn primary" onClick={onActivate}>{user.activated ? 'Reset ke password default' : 'Aktivasi (password default)'}</button>
+        <button className="btn" onClick={onRecover}>{user.activated ? 'Pemulihan via tautan/kode (Helpdesk)' : 'Aktivasi via tautan/kode (Helpdesk)'}</button>
         {user.locked && <button className="btn" onClick={() => run('/unlock', undefined, 'Pembatasan login dibuka')}>Buka pembatasan login</button>}
         {user.email && !user.email_verified && <button className="btn" onClick={() => setVerify('email')}>Tandai email terverifikasi</button>}
         {user.phone && !user.phone_verified && <button className="btn" onClick={() => setVerify('phone')}>Tandai nomor HP terverifikasi</button>}
