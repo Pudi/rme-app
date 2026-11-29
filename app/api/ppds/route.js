@@ -2,7 +2,7 @@ import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { logAuth } from '@/lib/security';
 
-const PERM = 'akses_ppds';
+const PERM = 'master.iam.ppds';
 
 // Daftar peserta PPDS + master data untuk form
 export const GET = authed(async () => {

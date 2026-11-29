@@ -43,6 +43,61 @@ Modul autentikasi RSUD R.T. Notopuro Sidoarjo. Mengikuti dokumen:
 - **Banner konteks** penugasan, supervisor, dan masa berlaku tampil di aplikasi.
 - **Halaman *Akses PPDS*** untuk registrasi, rotasi, supervisor, dan status. Hak aksesnya `akses_ppds`, sehingga bisa diberikan ke golongan koordinator.
 
+## Menu dinamis & hak akses (hybrid RBAC + ABAC)
+Struktur menu disimpan di tabel `menus` dengan kode hierarkis, misalnya `master.cts.snomed`. Katalog awalnya ada di `scripts/catalog.mjs` dan mengikuti *Kajian Awal CTS & Master Terminologi*:
+
+| Section | Domain / isi |
+|---|---|
+| Pelayanan | Pendaftaran, Rekam Medis, Clinical Pathway, Resep, Lab, Radiologi, Kasir, Laporan |
+| Master › Clinical Terminology | Dashboard, Search, Sistem & Versi, Import, SNOMED CT, ICD-10, ICD-9-CM, LOINC, UCUM, KPTL, Mapping, ValueSet, Audit |
+| Master › Pharmacy & Medical Device | KFA, ATC, Obat lokal/Formularium, Alkes |
+| Master › Healthcare Services | Unit/Instalasi (aktif), Layanan, Tindakan, Tarif |
+| Master › Master Data Integration | MPI, MSI, Tenaga Kesehatan, Organisasi, Lokasi, Wilayah, SATUSEHAT/FHIR |
+| Master › Manajemen User | Pengguna, Golongan/Role, Hak Akses Menu, Kebijakan ABAC, Manajemen Menu, Akses PPDS, Pemulihan Akun, Audit Login |
+
+**Status menu**
+- **Aktif**: halaman sudah tersedia.
+- **Rencana**: muncul sebagai halaman "dalam pengembangan" di `/m/<kode>`. Hak aksesnya sudah bisa diatur sejak sekarang.
+- **Tersembunyi**: tidak ditampilkan.
+
+**Cara menambah fitur baru:** daftarkan di *Manajemen Menu*, atau tambahkan baris di `catalog.mjs`. Menu tersebut otomatis muncul di sidebar bagi yang berhak, dan di matriks hak akses.
+
+**Hak efektif per menu (Read/Write).** Write selalu mensyaratkan Read.
+1. **RBAC**: hak per golongan, diatur di *Hak Akses Menu › Per Golongan*.
+2. **Override user**: izinkan atau tolak baca/tulis untuk user tertentu, opsional berbatas tanggal dan wajib disertai alasan.
+3. **ABAC**: kebijakan *deny* yang aktif bila semua kondisinya terpenuhi, misalnya:
+   - PPDS hanya baca di Master
+   - Ubah hak akses wajib login passkey
+   - Hanya jam kerja
+   - Lab hanya untuk unit LAB
+
+   Atribut yang tersedia:
+
+   | Atribut | Arti |
+   |---|---|
+   | `user.user_type` | Jenis akun |
+   | `user.group` | Golongan |
+   | `user.units` | Unit penempatan |
+   | `user.rotation_unit` | Unit rotasi PPDS |
+   | `session.method` | Metode login sesi |
+   | `env.hour` | Jam (WIB) |
+   | `env.weekday` | Hari |
+   | `env.ip` | Alamat IP |
+
+**Simulator** di halaman Kebijakan ABAC menghitung hak efektif seorang user untuk konteks tertentu, lengkap dengan alasan keputusannya.
+
+**Penegakan di server:** semua API memeriksa kode menu. GET butuh Read, perubahan data butuh Write. Menyembunyikan menu saja tidak cukup.
+
+**Golongan sistem (Administrator):** selalu mendapat akses penuh dan tidak terkena ABAC, supaya sistem tidak terkunci.
+
+**Role CTS bawaan:**
+- Terminology Administrator
+- Terminologist/Coder
+- Clinical Reviewer
+- Integration Developer
+- Auditor (baca saja)
+- Viewer
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

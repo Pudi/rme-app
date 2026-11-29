@@ -26,4 +26,4 @@ export const PUT = authed(async (req, { user, params }) => {
     await notify(t.user_id, status === 'ACTIVE' ? 'info' : 'warning', 'Status akses PPDS berubah', `Status akun PPDS Anda sekarang: ${status}.`);
   }
   return json({ ok: true });
-}, 'akses_ppds');
+}, 'master.iam.ppds');

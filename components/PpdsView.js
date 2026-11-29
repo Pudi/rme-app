@@ -5,6 +5,7 @@ import { api, fmtDate, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from './ui';
 import Notice from './Notice';
 import RecoveryCaseModal from './RecoveryCaseModal';
+import { useCan, ReadOnlyBadge } from './Shell';
 
 const STATUS = { PENDING: ['warn', 'Pending'], ACTIVE: ['ok', 'Aktif'], SUSPENDED: ['bad', 'Ditangguhkan'], EXPIRED: ['gray', 'Berakhir'], REVOKED: ['bad', 'Dicabut'] };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -13,6 +14,7 @@ const today = () => new Date().toISOString().slice(0, 10);
    registrasi peserta, institusi, rotasi & unit, supervisor, aktivasi/penonaktifan. */
 export default function PpdsView() {
   const toast = useToast();
+  const { write: canWrite } = useCan('master.iam.ppds');
   const [data, setData] = useState(null);
   const [adding, setAdding] = useState(false);
   const [detail, setDetail] = useState(null);
@@ -29,7 +31,7 @@ export default function PpdsView() {
     <>
       <div className="top">
         <div><h2 style={{ margin: 0 }}>Akses PPDS</h2><div className="muted small">Akun individual peserta PPDS — akses berbatas waktu sesuai rotasi dan supervisor.</div></div>
-        <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} /> Registrasi Peserta</button>
+        <div className="row"><ReadOnlyBadge code="master.iam.ppds" />{canWrite && <button className="btn primary" onClick={() => setAdding(true)}><Plus size={16} /> Registrasi Peserta</button>}</div>
       </div>
       <div className="grid stats" style={{ marginBottom: 14 }}>
         {[['Peserta terdaftar', data.trainees.length], ['Aktif & dalam rotasi', active], ['Menunggu aktivasi', data.trainees.filter(t => t.status === 'PENDING').length], ['Institusi', data.institutions.length]].map(([l, v]) => (
@@ -51,7 +53,7 @@ export default function PpdsView() {
                   <td data-label="Rotasi" className="small wrap">{cur ? `${cur.unit} · s/d ${fmtDate(cur.end_date)} · ${cur.supervisor}` : <Badge kind="gray">Tidak ada</Badge>}</td>
                   <td data-label="Status"><Badge kind={k}>{l}</Badge></td>
                   <td data-label="Akun">{t.activated ? <Badge kind="ok">Teraktivasi</Badge> : <Badge kind="warn">Belum aktivasi</Badge>}</td>
-                  <td className="actions"><button className="btn sm" onClick={() => setDetail(t)}>Kelola</button></td>
+                  <td className="actions"><button className="btn sm" onClick={() => setDetail(t)}>{canWrite ? 'Kelola' : 'Detail'}</button></td>
                 </tr>
               );
             })}
@@ -59,7 +61,7 @@ export default function PpdsView() {
         </table>
       </div>
       {adding && <RegisterModal data={data} onClose={() => setAdding(false)} onDone={() => { setAdding(false); load(); }} />}
-      {detail && <DetailModal t={detail} data={data} onClose={() => setDetail(null)} onChanged={load}
+      {detail && <DetailModal t={detail} data={data} canWrite={canWrite} onClose={() => setDetail(null)} onChanged={load}
         onRecover={() => setRecovering({ ...detail, activated: detail.activated })} />}
       {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
     </>
@@ -96,7 +98,7 @@ function RegisterModal({ data, onClose, onDone }) {
   );
 }
 
-function DetailModal({ t, data, onClose, onChanged, onRecover }) {
+function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover }) {
   const toast = useToast();
   const [rot, setRot] = useState({ unit_id: data.units[0]?.id || '', supervisor_user_id: data.supervisors[0]?.id || '', start_date: today(), end_date: '' });
   const [status, setStatus] = useState({ status: t.status, status_note: '' });
@@ -113,16 +115,17 @@ function DetailModal({ t, data, onClose, onChanged, onRecover }) {
         <dt>Program</dt><dd>{t.program}{t.tingkat ? ` · ${t.tingkat}` : ''}</dd>
         <dt>Akun</dt><dd>{t.activated ? `Teraktivasi · login terakhir ${fmtTime(t.last_login)}` : 'Belum aktivasi'}</dd>
       </dl>
-      <div className="row" style={{ marginTop: 10 }}><button className="btn sm" onClick={onRecover}>{t.activated ? 'Pemulihan akun' : 'Terbitkan aktivasi'}</button></div>
+      {canWrite && <div className="row" style={{ marginTop: 10 }}><button className="btn sm" onClick={onRecover}>{t.activated ? 'Pemulihan akun' : 'Terbitkan aktivasi'}</button></div>}
 
       <h3 style={{ marginTop: 18 }} className="row"><GraduationCap size={18} /> Rotasi & supervisor</h3>
       {(t.rotations || []).map(r => (
         <div key={r.id} className="row between" style={{ padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
           <div className="small"><b>{r.unit}</b> · {fmtDate(r.start_date)} – {fmtDate(r.end_date)} · {r.supervisor}<br />
             {r.berlaku ? <Badge kind="ok">Berlaku</Badge> : <Badge kind="gray">{r.status === 'ACTIVE' ? (r.start_date > today() ? 'Akan datang' : 'Lewat') : r.status}</Badge>}</div>
-          {r.status === 'ACTIVE' && <button className="btn sm" onClick={() => setEnding(r)}>Akhiri</button>}
+          {canWrite && r.status === 'ACTIVE' && <button className="btn sm" onClick={() => setEnding(r)}>Akhiri</button>}
         </div>
       ))}
+      {canWrite && <>
       <div className="form-grid" style={{ marginTop: 8 }}>
         <div><label htmlFor="r-u">Unit</label><select id="r-u" value={rot.unit_id} onChange={e => setRot({ ...rot, unit_id: e.target.value })}>{data.units.map(u => <option key={u.id} value={u.id}>{u.nama}</option>)}</select></div>
         <div><label htmlFor="r-s">Supervisor (dokter)</label><select id="r-s" value={rot.supervisor_user_id} onChange={e => setRot({ ...rot, supervisor_user_id: e.target.value })}>
@@ -139,6 +142,7 @@ function DetailModal({ t, data, onClose, onChanged, onRecover }) {
         <div><label htmlFor="s-n">Alasan perubahan</label><input id="s-n" value={status.status_note} onChange={e => setStatus({ ...status, status_note: e.target.value })} placeholder="Wajib bila menonaktifkan" /></div>
       </div>
       <button className="btn primary" style={{ marginTop: 10 }} disabled={status.status === t.status} onClick={saveStatus}>Simpan status</button>
+      </>}
       <p className="muted small">Login PPDS hanya diizinkan bila status Aktif dan ada rotasi yang berlaku hari ini. Menangguhkan/mencabut langsung mengakhiri sesi.</p>
 
       {ending && <EndRotation r={ending} onClose={() => setEnding(null)} onDone={() => { setEnding(null); onChanged(); }} />}

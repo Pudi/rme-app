@@ -1,6 +1,6 @@
 import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
-import { otherActiveAdmins } from '@/lib/admin';
+import { otherActiveAdmins, setUserUnits } from '@/lib/admin';
 import { revokeAllSessions } from '@/lib/auth';
 import { logAuth } from '@/lib/security';
 
@@ -15,11 +15,11 @@ export const PUT = authed(async (req, { user: actor, params }) => {
   };
   if (!next.nama) return err('Nama wajib diisi.');
   if (next.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next.email)) return err('Format email tidak valid.');
-  const g = await one('SELECT kode, permissions FROM user_groups WHERE id = $1', [next.group_id]);
+  const g = await one('SELECT kode, is_system FROM user_groups WHERE id = $1', [next.group_id]);
   if (!g) return err('Golongan tidak valid.');
   if ((g.kode === 'PPDS') !== (u.user_type === 'PPDS')) return err('Perpindahan dari/ke golongan PPDS dilakukan melalui menu Akses PPDS.');
   if (next.nip && (await one(`SELECT 1 FROM users WHERE id <> $1 AND nip <> '' AND lower(nip) = lower($2)`, [u.id, next.nip]))) return err('NIP sudah dipakai akun lain.');
-  const staysAdmin = next.active && g.permissions.includes('master_user');
+  const staysAdmin = next.active && g.is_system;
   if (!staysAdmin && (await otherActiveAdmins(u.id)) === 0) return err('Harus tersisa minimal satu admin aktif.');
   // Kontak yang berubah harus diverifikasi ulang (blueprint: OTP tidak dikirim ke kontak yang belum terverifikasi)
   const emailChanged = next.email !== u.email, phoneChanged = next.phone !== u.phone;
@@ -27,11 +27,12 @@ export const PUT = authed(async (req, { user: actor, params }) => {
     email_verified_at = CASE WHEN $8 THEN NULL ELSE email_verified_at END,
     phone_verified_at = CASE WHEN $9 THEN NULL ELSE phone_verified_at END WHERE id=$7`,
     [next.nama, next.nip, next.email, next.phone, next.group_id, next.active, u.id, emailChanged, phoneChanged]);
+  await setUserUnits(u.id, b.unit_ids);
   if (!next.active) await revokeAllSessions(u.id);
   await logAuth(req, { userId: u.id, username: u.username, method: 'ADMIN', event: 'USER_UPDATE', status: 'SUCCESS',
     reason: `oleh ${actor.username}${!next.active && u.active ? ', dinonaktifkan' : ''}${emailChanged || phoneChanged ? ', kontak diubah' : ''}` });
   return json({ ok: true });
-}, 'master_user');
+}, 'master.iam.users');
 
 export const DELETE = authed(async (req, { user, params }) => {
   const u = await one('SELECT id, username FROM users WHERE id = $1', [Number(params.id)]);
@@ -41,4 +42,4 @@ export const DELETE = authed(async (req, { user, params }) => {
   await q('DELETE FROM users WHERE id = $1', [u.id]);
   await logAuth(req, { username: u.username, method: 'ADMIN', event: 'USER_DELETE', status: 'SUCCESS', reason: `oleh ${user.username}` });
   return json({ ok: true });
-}, 'master_user');
+}, 'master.iam.users');

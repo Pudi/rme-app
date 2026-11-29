@@ -4,10 +4,15 @@ import { Plus } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, UserStatus, useToast } from './ui';
 import RecoveryCaseModal from './RecoveryCaseModal';
+import { useCan, ReadOnlyBadge } from './Shell';
+import Link from 'next/link';
 
 export default function UsersView() {
   const toast = useToast();
+  const { write: canWrite } = useCan('master.iam.users');
+  const { read: canAccess } = useCan('master.iam.access');
   const [groups, setGroups] = useState([]);
+  const [units, setUnits] = useState([]);
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [groupId, setGroupId] = useState('');
@@ -20,14 +25,14 @@ export default function UsersView() {
     catch (e) { toast('Gagal memuat', e.message, 'danger'); }
   }, [q, groupId, toast]);
 
-  useEffect(() => { api('/api/groups').then(setGroups).catch(() => {}); }, []);
+  useEffect(() => { api('/api/groups/options').then(setGroups).catch(() => {}); api('/api/units').then(setUnits).catch(() => {}); }, []);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
   return (
     <>
       <div className="top">
         <div><h2 style={{ margin: 0 }}>Master User</h2><div className="muted small">Akun pegawai per golongan. Akun PPDS dikelola di menu Akses PPDS.</div></div>
-        <button className="btn primary" onClick={() => setEditing({})}><Plus size={16} /> Tambah User</button>
+        <div className="row"><ReadOnlyBadge code="master.iam.users" />{canWrite && <button className="btn primary" onClick={() => setEditing({})}><Plus size={16} /> Tambah User</button>}</div>
       </div>
       <div className="toolbar">
         <input placeholder="Cari nama / username / NIP" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" />
@@ -38,7 +43,7 @@ export default function UsersView() {
       </div>
       <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Biometrik</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
+          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Unit</th><th>Biometrik</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
           <tbody>
             {rows === null && <tr><td colSpan={7} className="muted">Memuat…</td></tr>}
             {rows?.length === 0 && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
@@ -47,19 +52,21 @@ export default function UsersView() {
                 <td className="main-cell"><b>{u.nama}</b><div className="muted small">{u.nip}</div></td>
                 <td data-label="Username">{u.username}</td>
                 <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
+                <td data-label="Unit" className="small wrap"><span>{u.units.map(x => x.kode).join(', ') || '-'}</span></td>
                 <td data-label="Biometrik">{u.fingerprints ? <Badge kind="ok">{u.fingerprints} perangkat</Badge> : <Badge kind="gray">Belum</Badge>}</td>
                 <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} /></span></td>
                 <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
                 <td className="actions">
-                  <button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
-                  <button className="btn sm" onClick={() => setActing(u)}>Aksi ▾</button>
+                  {canWrite && <><button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
+                  <button className="btn sm" onClick={() => setActing(u)}>Aksi ▾</button></>}
+                  {canAccess && <>{' '}<Link className="btn sm" href={`/master/access?user=${u.id}`}>Hak</Link></>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {editing && <UserForm user={editing} groups={groups} onClose={() => setEditing(null)} onSaved={(id, isNew) => { setEditing(null); load(); if (isNew) toast('User dibuat', 'Terbitkan aktivasi agar user dapat membuat password sendiri.'); }} />}
+      {editing && <UserForm user={editing} groups={groups} units={units} onClose={() => setEditing(null)} onSaved={(id, isNew) => { setEditing(null); load(); if (isNew) toast('User dibuat', 'Terbitkan aktivasi agar user dapat membuat password sendiri.'); }} />}
       {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }}
         onRecover={() => { setRecovering(acting); setActing(null); }} />}
       {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
@@ -67,7 +74,7 @@ export default function UsersView() {
   );
 }
 
-function UserForm({ user, groups, onClose, onSaved }) {
+function UserForm({ user, groups, units, onClose, onSaved }) {
   const toast = useToast();
   const isNew = !user.id;
   const choices = groups.filter(g => g.kode !== 'PPDS' || user.user_type === 'PPDS');
@@ -76,12 +83,13 @@ function UserForm({ user, groups, onClose, onSaved }) {
     phone: user.phone || '', group_id: user.group_id || choices.find(g => g.kode === 'DOKTER')?.id || choices[0]?.id || '',
     active: user.active ?? true, contact_verified: false,
   });
+  const [unitIds, setUnitIds] = useState((user.units || []).map(x => x.id));
   const [busy, setBusy] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function save() {
     setBusy(true);
-    const body = { nama: f.nama, nip: f.nip, email: f.email, phone: f.phone, group_id: Number(f.group_id) };
+    const body = { nama: f.nama, nip: f.nip, email: f.email, phone: f.phone, group_id: Number(f.group_id), unit_ids: unitIds };
     try {
       if (isNew) { const r = await api('/api/users', 'POST', { ...body, username: f.username, contact_verified: f.contact_verified }); onSaved(r.id, true); }
       else { await api(`/api/users/${user.id}`, 'PUT', { ...body, active: f.active === true || f.active === 'true' }); toast('Tersimpan', '', 'ok', 2500); onSaved(user.id, false); }
@@ -107,6 +115,12 @@ function UserForm({ user, groups, onClose, onSaved }) {
               <option value="true">Aktif</option><option value="false">Nonaktif</option>
             </select></div>
         )}
+      </div>
+      <label>Penempatan unit kerja <span className="muted small">(atribut ABAC; unit pertama = unit utama)</span></label>
+      <div className="perm-grid">
+        {units.filter(x => x.is_active).map(x => (
+          <label key={x.id}><input type="checkbox" checked={unitIds.includes(x.id)} onChange={e => setUnitIds(ids => e.target.checked ? [...ids, x.id] : ids.filter(i => i !== x.id))} /> {x.nama}</label>
+        ))}
       </div>
       {isNew ? (
         <label className="row" style={{ fontWeight: 400, marginTop: 14 }}>

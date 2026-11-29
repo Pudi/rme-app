@@ -19,4 +19,4 @@ export const POST = authed(async (req, { user, params }) => {
   await q(`UPDATE account_recovery_cases SET approved_by = $2 WHERE id = $1`, [c.id, user.id]);
   await logAuth(req, { userId: c.user_id, username: c.username, method: 'HELPDESK', event: 'RECOVERY_CASE_APPROVE', status: 'SUCCESS', reason: `kasus #${c.id} oleh ${user.username}` });
   return json({ ok: true, ...(await issueHelpdeskRecovery(req, c)) });
-}, 'master_user');
+}, 'master.iam.recovery');

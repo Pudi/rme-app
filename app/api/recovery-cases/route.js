@@ -3,8 +3,9 @@ import { q, one } from '@/lib/db';
 import { channelAvailable } from '@/lib/delivery';
 import { issueHelpdeskRecovery, verifiedDest } from '@/lib/recovery';
 import { logAuth, notify } from '@/lib/security';
+import { isPrivileged } from '@/lib/admin';
 
-const PERM = 'master_user';
+const PERM = 'master.iam.recovery';
 
 export const GET = authed(async () => json(await q(`
   SELECT c.*, u.username, u.nama, rq.nama AS requested_by_nama, ap.nama AS approved_by_nama
@@ -16,7 +17,7 @@ export const GET = authed(async () => json(await q(`
    Petugas tidak menentukan password; user membuat password sendiri melalui tautan/kode. */
 export const POST = authed(async (req, { user }) => {
   const { user_id, delivery, verification_note = '' } = await body(req);
-  const target = await one(`SELECT u.*, g.permissions FROM users u JOIN user_groups g ON g.id = u.group_id WHERE u.id = $1`, [Number(user_id)]);
+  const target = await one(`SELECT * FROM users WHERE id = $1`, [Number(user_id)]);
   if (!target) return err('User tidak ditemukan.', 404);
   if (target.id === user.id) return err('Tidak dapat memproses pemulihan akun sendiri. Gunakan menu Lupa Password.');
   if (!target.active) return err('Akun nonaktif. Aktifkan akun terlebih dahulu.');
@@ -27,7 +28,7 @@ export const POST = authed(async (req, { user }) => {
     if (!channelAvailable(delivery)) return err('Layanan pengiriman untuk kanal ini belum dikonfigurasi. Gunakan serah langsung.');
   }
   const kind = target.password_hash ? 'RESET' : 'ACTIVATION';
-  const needsApproval = (target.permissions || []).includes(PERM); // akun hak istimewa: persetujuan petugas kedua
+  const needsApproval = await isPrivileged(target.id); // akun hak istimewa: persetujuan petugas kedua
   const c = await one(`INSERT INTO account_recovery_cases (user_id, kind, delivery, verification_note, status, requested_by)
     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
     [target.id, kind, delivery, String(verification_note).trim().slice(0, 1000), needsApproval ? 'PENDING_APPROVAL' : 'ISSUED', user.id]);

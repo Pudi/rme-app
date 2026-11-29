@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from './ui';
-import { useMe } from './Shell';
+import { useMe, useCan, ReadOnlyBadge } from './Shell';
 import Notice from './Notice';
 
 const STATUS = {
@@ -13,6 +13,7 @@ const DELIVERY = { email: 'Tautan email', phone: 'Tautan HP', in_person: 'Serah 
 
 export default function RecoveryView() {
   const me = useMe();
+  const { write: canWrite } = useCan('master.iam.recovery');
   const toast = useToast();
   const [rows, setRows] = useState(null);
   const [issued, setIssued] = useState(null);
@@ -29,8 +30,8 @@ export default function RecoveryView() {
     <>
       <div className="top"><div>
         <h2 style={{ margin: 0 }}>Pemulihan Akun (Helpdesk)</h2>
-        <div className="muted small">Kasus aktivasi/pemulihan yang diterbitkan petugas. Untuk membuat kasus baru, buka Master User → Aksi.</div>
-      </div></div>
+        <div className="muted small">Kasus aktivasi/pemulihan yang diterbitkan petugas. Untuk membuat kasus baru, buka Pengguna → Aksi.</div>
+      </div><ReadOnlyBadge code="master.iam.recovery" /></div>
       <div className="card tbl-wrap cards">
         <table>
           <thead><tr><th>Kasus</th><th>Jenis</th><th>Penyampaian</th><th>Verifikasi identitas</th><th>Petugas</th><th>Status</th><th></th></tr></thead>
@@ -39,7 +40,7 @@ export default function RecoveryView() {
             {rows?.length === 0 && <tr><td colSpan={7} className="muted">Belum ada kasus.</td></tr>}
             {rows?.map(c => {
               const [kind, label] = STATUS[c.status] || ['gray', c.status];
-              const canApprove = c.status === 'PENDING_APPROVAL' && c.requested_by !== me.id && c.user_id !== me.id;
+              const canApprove = canWrite && c.status === 'PENDING_APPROVAL' && c.requested_by !== me.id && c.user_id !== me.id;
               return (
                 <tr key={c.id}>
                   <td className="main-cell"><b>#{c.id} · {c.nama}</b> <span className="muted small">{c.username} · {fmtTime(c.created_at)}</span></td>

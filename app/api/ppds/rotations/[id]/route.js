@@ -13,4 +13,4 @@ export const POST = authed(async (req, { user, params }) => {
   await q(`UPDATE rotations SET status = $2, end_date = LEAST(end_date, current_date) WHERE id = $1`, [r.id, status]);
   await logAuth(req, { userId: r.user_id, username: r.username, method: 'ADMIN', event: `PPDS_ROTATION_${status}`, status: 'SUCCESS', reason: `rotasi #${r.id} oleh ${user.username}: ${String(note).trim().slice(0, 200)}` });
   return json({ ok: true });
-}, 'akses_ppds');
+}, 'master.iam.ppds');

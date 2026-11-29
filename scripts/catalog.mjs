@@ -1,0 +1,117 @@
+/* Katalog menu & role bawaan. Menambah fitur baru = menambah baris di sini (atau lewat menu
+   "Manajemen Menu"). Seed bersifat INSERT ... ON CONFLICT DO NOTHING: label/urutan yang sudah
+   diubah admin tidak ditimpa.
+
+   Kolom: [code, label, kind, status, path, icon, doc]
+   - code   : hierarkis bertitik; induk = kode tanpa segmen terakhir (master.cts.snomed -> master.cts)
+   - kind   : SECTION (judul di sidebar) | GROUP (domain, bisa dilipat) | PAGE (fitur yang diberi hak)
+   - status : ACTIVE (sudah ada) | PLANNED (dalam pengembangan, tampil sebagai halaman rencana) | HIDDEN
+   - path   : null untuk PLANNED -> otomatis /m/<code> */
+const CTS = 'Kajian Awal CTS & Master Terminologi RME';
+const LOGIN = 'Blueprint Teknis Modul Login Biometrik';
+const PPDS = 'Kajian Tata Kelola Akses RME PPDS';
+const REC = 'Blueprint Fungsional Lupa Password';
+const CP = 'Blueprint RME Clinical Pathway';
+
+export const MENUS = [
+  ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
+
+  ['svc', 'Pelayanan', 'SECTION', 'ACTIVE', null, null, null],
+  ['svc.pendaftaran', 'Pendaftaran Pasien', 'PAGE', 'PLANNED', null, 'ClipboardList', null],
+  ['svc.rekam_medis', 'Rekam Medis (SOAP)', 'PAGE', 'PLANNED', null, 'FileHeart', null],
+  ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
+  ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
+  ['svc.lab', 'Laboratorium', 'PAGE', 'PLANNED', null, 'FlaskConical', null],
+  ['svc.radiologi', 'Radiologi', 'PAGE', 'PLANNED', null, 'Scan', null],
+  ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
+  ['svc.laporan', 'Laporan & Statistik', 'PAGE', 'PLANNED', null, 'ChartColumn', null],
+
+  ['master', 'Master', 'SECTION', 'ACTIVE', null, null, null],
+
+  ['master.cts', 'Clinical Terminology', 'GROUP', 'ACTIVE', null, 'BookOpenText', CTS],
+  ['master.cts.dashboard', 'Dashboard CTS', 'PAGE', 'PLANNED', null, 'Gauge', CTS],
+  ['master.cts.search', 'Terminology Search', 'PAGE', 'PLANNED', null, 'Search', CTS],
+  ['master.cts.systems', 'Sistem & Versi Terminologi', 'PAGE', 'PLANNED', null, 'Library', CTS],
+  ['master.cts.imports', 'Import & Versi Rilis', 'PAGE', 'PLANNED', null, 'Upload', CTS],
+  ['master.cts.snomed', 'SNOMED CT', 'PAGE', 'PLANNED', null, 'Network', CTS],
+  ['master.cts.icd10', 'ICD-10 (Diagnosis)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
+  ['master.cts.icd9cm', 'ICD-9-CM (Prosedur)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
+  ['master.cts.loinc', 'LOINC', 'PAGE', 'PLANNED', null, 'TestTube', CTS],
+  ['master.cts.ucum', 'UCUM (Satuan)', 'PAGE', 'PLANNED', null, 'Ruler', CTS],
+  ['master.cts.kptl', 'KPTL', 'PAGE', 'PLANNED', null, 'ListChecks', CTS],
+  ['master.cts.mapping', 'Mapping Workbench', 'PAGE', 'PLANNED', null, 'GitCompareArrows', CTS],
+  ['master.cts.valueset', 'ValueSet', 'PAGE', 'PLANNED', null, 'Boxes', CTS],
+  ['master.cts.audit', 'Audit & Monitoring CTS', 'PAGE', 'PLANNED', null, 'Activity', CTS],
+
+  ['master.pharmacy', 'Pharmacy & Medical Device', 'GROUP', 'ACTIVE', null, 'Pill', CTS],
+  ['master.pharmacy.kfa', 'Katalog KFA', 'PAGE', 'PLANNED', null, 'BookMarked', CTS],
+  ['master.pharmacy.atc', 'Klasifikasi ATC', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
+  ['master.pharmacy.obat', 'Katalog Obat Lokal / Formularium', 'PAGE', 'PLANNED', null, 'Tablets', CTS],
+  ['master.pharmacy.alkes', 'Alat Kesehatan', 'PAGE', 'PLANNED', null, 'Stethoscope', CTS],
+
+  ['master.services', 'Healthcare Services', 'GROUP', 'ACTIVE', null, 'Hospital', CTS],
+  ['master.services.units', 'Unit / Instalasi', 'PAGE', 'ACTIVE', '/master/units', 'Building2', PPDS],
+  ['master.services.layanan', 'Layanan', 'PAGE', 'PLANNED', null, 'HeartPulse', CTS],
+  ['master.services.tindakan', 'Tindakan', 'PAGE', 'PLANNED', null, 'Syringe', CTS],
+  ['master.services.tarif', 'Tarif', 'PAGE', 'PLANNED', null, 'Receipt', CTS],
+
+  ['master.mdi', 'Master Data Integration', 'GROUP', 'ACTIVE', null, 'Waypoints', CTS],
+  ['master.mdi.mpi', 'MPI (Identitas Pasien)', 'PAGE', 'PLANNED', null, 'IdCard', CTS],
+  ['master.mdi.msi', 'MSI (Fasilitas Kesehatan)', 'PAGE', 'PLANNED', null, 'Hospital', CTS],
+  ['master.mdi.practitioner', 'Tenaga Kesehatan', 'PAGE', 'PLANNED', null, 'UserRound', CTS],
+  ['master.mdi.organization', 'Organisasi', 'PAGE', 'PLANNED', null, 'Network', CTS],
+  ['master.mdi.location', 'Lokasi & Ruangan', 'PAGE', 'PLANNED', null, 'MapPin', CTS],
+  ['master.mdi.wilayah', 'Master Wilayah', 'PAGE', 'PLANNED', null, 'Map', CTS],
+  ['master.mdi.satusehat', 'Konektor SATUSEHAT / FHIR', 'PAGE', 'PLANNED', null, 'Cable', CTS],
+
+  ['master.iam', 'Manajemen User', 'GROUP', 'ACTIVE', null, 'Users', LOGIN],
+  ['master.iam.users', 'Pengguna', 'PAGE', 'ACTIVE', '/users', 'Users', LOGIN],
+  ['master.iam.roles', 'Golongan / Role', 'PAGE', 'ACTIVE', '/groups', 'Layers', LOGIN],
+  ['master.iam.access', 'Hak Akses Menu', 'PAGE', 'ACTIVE', '/master/access', 'ShieldCheck', LOGIN],
+  ['master.iam.policies', 'Kebijakan ABAC', 'PAGE', 'ACTIVE', '/master/policies', 'SlidersHorizontal', PPDS],
+  ['master.iam.menus', 'Manajemen Menu', 'PAGE', 'ACTIVE', '/master/menus', 'PanelsTopLeft', null],
+  ['master.iam.ppds', 'Akses PPDS', 'PAGE', 'ACTIVE', '/ppds', 'GraduationCap', PPDS],
+  ['master.iam.recovery', 'Pemulihan Akun', 'PAGE', 'ACTIVE', '/recovery', 'LifeBuoy', REC],
+  ['master.iam.audit', 'Audit Login', 'PAGE', 'ACTIVE', '/log', 'ScrollText', LOGIN],
+
+  ['account', 'Akun', 'SECTION', 'ACTIVE', null, null, null],
+  ['account.security', 'Keamanan Saya', 'PAGE', 'ACTIVE', '/security', 'ShieldCheck', LOGIN],
+];
+// Menu yang selalu boleh diakses setiap user yang login (tidak diatur hak aksesnya)
+export const PUBLIC_MENUS = ['home', 'account.security'];
+
+// Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
+export const LEGACY = {
+  pendaftaran: ['svc.pendaftaran'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
+  radiologi: ['svc.radiologi'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
+  master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
+  akses_ppds: ['master.iam.ppds'],
+};
+
+/* Role tata kelola CTS (dokumen CTS bab 8). Hak: [kode/prefix, 'R' | 'RW'] — prefix diakhiri '*'. */
+export const CTS_ROLES = [
+  ['TERM_ADMIN', 'Terminology Administrator', 'Import rilis, pengelolaan versi, dan konfigurasi domain terminologi',
+    [['master.cts.*', 'RW'], ['master.pharmacy.*', 'RW'], ['master.mdi.*', 'R']]],
+  ['TERM_CODER', 'Terminologist / Coder', 'Review istilah, klasifikasi, dan mapping',
+    [['master.cts.*', 'R'], ['master.cts.mapping', 'RW'], ['master.cts.valueset', 'RW'], ['master.pharmacy.*', 'R']]],
+  ['CLIN_REVIEWER', 'Clinical Reviewer', 'Validasi makna klinis dan persetujuan perubahan terminologi',
+    [['master.cts.*', 'R'], ['master.cts.mapping', 'RW'], ['master.pharmacy.*', 'R']]],
+  ['INTEG_DEV', 'Integration Developer', 'Adapter, API, dan pemetaan teknis tanpa mengubah makna klinis',
+    [['master.cts.*', 'R'], ['master.mdi.*', 'RW']]],
+  ['AUDITOR', 'Auditor', 'Akses baca riwayat dan bukti perubahan',
+    [['master.cts.*', 'R'], ['master.pharmacy.*', 'R'], ['master.services.*', 'R'], ['master.mdi.*', 'R'], ['master.iam.audit', 'R'], ['master.iam.roles', 'R'], ['master.iam.access', 'R'], ['master.iam.policies', 'R']]],
+  ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
+    [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
+];
+
+/* Contoh kebijakan ABAC (membatasi hak RBAC). Yang berisiko mengunci admin dibuat nonaktif. */
+export const POLICIES = [
+  ['PPDS hanya baca di menu Master', 'Peserta PPDS tidak boleh mengubah data master (least privilege, kajian PPDS).',
+    'master', 'write', [{ attr: 'user.user_type', op: 'eq', value: 'PPDS' }], true],
+  ['Ubah hak akses wajib login passkey', 'Step-up: perubahan hak akses/kebijakan hanya dari sesi yang login dengan biometrik (blueprint login VIII).',
+    'master.iam.access', 'write', [{ attr: 'session.method', op: 'neq', value: 'PASSKEY' }], false],
+  ['Manajemen user hanya jam kerja', 'Contoh pembatasan waktu: perubahan data user di luar pukul 07.00–16.59 WIB ditolak.',
+    'master.iam', 'write', [{ attr: 'env.hour', op: 'not_between', value: '7-16' }], false],
+  ['Laboratorium hanya untuk unit Lab', 'Contoh pembatasan unit: menu Laboratorium hanya untuk user yang ditempatkan di unit LAB.',
+    'svc.lab', 'all', [{ attr: 'user.units', op: 'not_contains', value: 'LAB' }], false],
+];

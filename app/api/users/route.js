@@ -2,6 +2,7 @@ import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { userView, USER_SELECT } from '@/lib/auth';
 import { logAuth } from '@/lib/security';
+import { setUserUnits } from '@/lib/admin';
 
 export const GET = authed(async req => {
   const sp = req.nextUrl.searchParams;
@@ -12,12 +13,12 @@ export const GET = authed(async req => {
       AND lower(u.username || ' ' || u.nama || ' ' || u.nip) LIKE $2
     ORDER BY u.nama`, [groupId, search]);
   return json(rows.map(userView));
-}, 'master_user');
+}, 'master.iam.users');
 
 /* Akun baru dibuat TANPA password. Aktivasi dilakukan lewat Pemulihan Akun (Helpdesk):
    user membuat password sendiri. contact_verified = data email/HP sudah dicocokkan dengan data kepegawaian. */
 export const POST = authed(async (req, { user }) => {
-  const { username = '', nama = '', nip = '', email = '', phone = '', group_id, contact_verified = false } = await body(req);
+  const { username = '', nama = '', nip = '', email = '', phone = '', group_id, contact_verified = false, unit_ids } = await body(req);
   if (!/^[a-zA-Z0-9._-]{3,30}$/.test(username)) return err('Username 3-30 karakter (huruf, angka, . _ -).');
   if (!String(nama).trim()) return err('Nama wajib diisi.');
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Format email tidak valid.');
@@ -31,6 +32,7 @@ export const POST = authed(async (req, { user }) => {
     ON CONFLICT DO NOTHING RETURNING id`,
     [username, String(nama).trim(), String(nip).trim(), String(email).trim(), String(phone).trim(), Number(group_id), !!contact_verified]);
   if (!r) return err('Username sudah dipakai.');
+  await setUserUnits(r.id, unit_ids);
   await logAuth(req, { userId: r.id, username, method: 'ADMIN', event: 'USER_CREATE', status: 'SUCCESS', reason: `oleh ${user.username}${contact_verified ? ', kontak terverifikasi data kepegawaian' : ''}` });
   return json({ ok: true, id: r.id });
-}, 'master_user');
+}, 'master.iam.users');

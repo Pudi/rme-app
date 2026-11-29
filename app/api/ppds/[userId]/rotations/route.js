@@ -22,4 +22,4 @@ export const POST = authed(async (req, { user, params }) => {
   await logAuth(req, { userId: t.user_id, username: t.username, method: 'ADMIN', event: 'PPDS_ROTATION_ADD', status: 'SUCCESS', reason: `rotasi #${r.id} ${start_date} s/d ${end_date}, supervisor ${sv.nama}, oleh ${user.username}` });
   await notify(t.user_id, 'info', 'Rotasi PPDS ditetapkan', `Periode ${start_date} s/d ${end_date}, supervisor ${sv.nama}.`);
   return json({ ok: true, id: r.id });
-}, 'akses_ppds');
+}, 'master.iam.ppds');

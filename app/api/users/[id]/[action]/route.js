@@ -33,4 +33,4 @@ export const POST = authed(async (req, { user, params }) => {
   }
   await logAuth(req, { userId: id, username: u.username, method: 'ADMIN', event: `ADMIN_${params.action.toUpperCase().replace(/-/g, '_')}`, status: 'SUCCESS', reason });
   return json({ ok: true });
-}, 'master_user');
+}, 'master.iam.users');

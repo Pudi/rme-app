@@ -1,5 +1,6 @@
 // Membuat tabel & data awal (idempoten). Dijalankan otomatis saat `npm run build`.
 import { pool, hashPassword } from './_db.mjs';
+import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES } from './catalog.mjs';
 
 const db = pool();
 if (!db) {
@@ -212,12 +213,75 @@ CREATE TABLE IF NOT EXISTS rotations (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (end_date >= start_date)
 );
-CREATE INDEX IF NOT EXISTS rotations_user ON rotations (user_id, start_date, end_date);`;
+CREATE INDEX IF NOT EXISTS rotations_user ON rotations (user_id, start_date, end_date);
+
+-- ===== v0.4: menu dinamis + hybrid RBAC/ABAC =====
+CREATE TABLE IF NOT EXISTS menus (
+  code TEXT PRIMARY KEY,                         -- hierarkis bertitik, induk = kode tanpa segmen terakhir
+  parent_code TEXT REFERENCES menus(code) ON UPDATE CASCADE,
+  label TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'PAGE',             -- SECTION | GROUP | PAGE
+  status TEXT NOT NULL DEFAULT 'PLANNED',        -- ACTIVE | PLANNED | HIDDEN
+  path TEXT,
+  icon TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  doc_ref TEXT,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_public BOOLEAN NOT NULL DEFAULT false,      -- selalu boleh diakses user yang login
+  is_system BOOLEAN NOT NULL DEFAULT false,      -- bawaan aplikasi: kode/path tidak boleh dihapus
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- RBAC: hak per golongan per menu
+CREATE TABLE IF NOT EXISTS role_menu_permissions (
+  group_id INTEGER NOT NULL REFERENCES user_groups(id) ON DELETE CASCADE,
+  menu_code TEXT NOT NULL REFERENCES menus(code) ON DELETE CASCADE ON UPDATE CASCADE,
+  can_read BOOLEAN NOT NULL DEFAULT false,
+  can_write BOOLEAN NOT NULL DEFAULT false,
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (group_id, menu_code)
+);
+-- Override per user (izinkan/tolak), opsional berbatas waktu
+CREATE TABLE IF NOT EXISTS user_menu_overrides (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  menu_code TEXT NOT NULL REFERENCES menus(code) ON DELETE CASCADE ON UPDATE CASCADE,
+  action TEXT NOT NULL CHECK (action IN ('read','write')),
+  effect TEXT NOT NULL CHECK (effect IN ('ALLOW','DENY')),
+  valid_from DATE,
+  valid_until DATE,
+  reason TEXT NOT NULL DEFAULT '',
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, menu_code, action)
+);
+-- ABAC: kebijakan DENY berbasis atribut (membatasi hasil RBAC)
+CREATE TABLE IF NOT EXISTS access_policies (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT '',
+  menu_scope TEXT NOT NULL DEFAULT '*',          -- '*' = semua menu, atau kode menu (berlaku ke seluruh turunannya)
+  action TEXT NOT NULL DEFAULT 'all' CHECK (action IN ('read','write','all')),
+  conditions JSONB NOT NULL DEFAULT '[]',        -- [{attr, op, value}] semua harus terpenuhi (AND)
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- Penempatan user di unit kerja (many-to-many) — atribut ABAC user.units
+CREATE TABLE IF NOT EXISTS user_units (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  PRIMARY KEY (user_id, unit_id)
+);
+ALTER TABLE units ADD COLUMN IF NOT EXISTS jenis TEXT NOT NULL DEFAULT 'PELAYANAN';
+ALTER TABLE units ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],
   ['RAJAL', 'Rawat Jalan / Poliklinik'], ['OK', 'Instalasi Bedah Sentral'], ['VK', 'Kamar Bersalin'],
   ['NICU', 'NICU / Perinatologi'], ['HD', 'Hemodialisa'],
+  ['LAB', 'Instalasi Laboratorium'], ['RAD', 'Instalasi Radiologi'], ['FAR', 'Instalasi Farmasi'], ['RM', 'Instalasi Rekam Medis'], ['IT', 'Instalasi Teknologi Informasi'],
 ];
 
 try {
@@ -252,6 +316,37 @@ try {
   }
   // Golongan sistem (ADMIN) selalu memegang seluruh hak akses, termasuk modul baru
   await db.query(`UPDATE user_groups SET permissions = $1 WHERE is_system`, [JSON.stringify(ALL)]);
+
+  /* ---- menu dinamis ---- */
+  let order = 0;
+  for (const [code, label, kind, status, path, icon, doc] of MENUS) {
+    const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
+    await db.query(`INSERT INTO menus (code, parent_code, label, kind, status, path, icon, doc_ref, sort_order, is_public, is_system)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) ON CONFLICT (code) DO NOTHING`,
+      [code, parent, label, kind, status, path, icon, doc, (order += 10), PUBLIC_MENUS.includes(code)]);
+  }
+  const allPages = (await db.query(`SELECT code FROM menus WHERE kind = 'PAGE'`)).rows.map(r => r.code);
+  const expand = pat => (pat.endsWith('*') ? allPages.filter(c => c.startsWith(pat.slice(0, -1))) : allPages.filter(c => c === pat));
+  const grant = (gid, code, rw) => db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) VALUES ($1,$2,true,$3)
+    ON CONFLICT (group_id, menu_code) DO UPDATE SET can_read = true, can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [gid, code, rw]);
+
+  // Migrasi sekali: hak lama (JSON permissions per golongan) -> matriks menu
+  const { rows: [{ n: permCount }] } = await db.query('SELECT COUNT(*)::int AS n FROM role_menu_permissions');
+  if (permCount === 0) {
+    const groups = (await db.query('SELECT id, permissions FROM user_groups WHERE NOT is_system')).rows;
+    for (const g of groups) for (const p of g.permissions || []) for (const code of LEGACY[p] || []) await grant(g.id, code, true);
+    console.log(`[migrate] Hak akses lama ${groups.length} golongan dipindahkan ke matriks menu.`);
+  }
+  // Role tata kelola CTS — hak awal hanya diberikan saat golongan baru dibuat
+  for (const [kode, nama, desk, perms] of CTS_ROLES) {
+    const r = await db.query(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]')
+      ON CONFLICT (kode) DO NOTHING RETURNING id`, [kode, nama, desk]);
+    if (r.rows[0]) for (const [pat, rw] of perms) for (const code of expand(pat)) await grant(r.rows[0].id, code, rw === 'RW');
+  }
+  for (const [name, desc, scope, action, conditions, active] of POLICIES) {
+    await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
+      VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);
+  }
   console.log('[migrate] Selesai.');
 } finally {
   await db.end();
