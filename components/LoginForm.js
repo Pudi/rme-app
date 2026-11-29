@@ -1,136 +1,147 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useToast } from './ui';
-import {
-  api, failedLoginSignal, webauthnLogin, webauthnSupported,
-  loadFaceApi, startCamera, stopCamera, captureDescriptor,
-} from '@/lib/client';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Fingerprint, ScanFace, LockKeyhole, User, Eye, EyeOff, ShieldCheck, Hospital, Loader2, Info } from 'lucide-react';
+import { api, failedLoginSignal, passkeyLogin, passkeySupport } from '@/lib/client';
+import { AUTH } from '@/lib/codes';
+import Notice from './Notice';
 
-const FingerprintIcon = () => (
-  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-    <path d="M12 11v4c0 2-.5 4-1.5 6M8.5 15c0-2 0-3 .5-4a3.5 3.5 0 0 1 6 0M5.5 18c.7-1.5 1-3 1-5a5.5 5.5 0 0 1 11 0c0 1.2-.1 2.3-.3 3.3M3 11a9 9 0 0 1 18 0c0 1.3-.1 2.4-.3 3.5M12 6.5V7" />
-  </svg>
+export function AuthBrand({ title = 'Selamat Datang', subtitle = 'Silakan masuk ke akun Anda' }) {
+  return (
+    <div className="auth-brand">
+      <div className="auth-logo"><Hospital size={36} aria-hidden="true" /></div>
+      <h1>RME NOTOPURO</h1>
+      <div className="sub">Electronic Medical Record System</div>
+      <h2>{title}</h2>
+      <p>{subtitle}</p>
+    </div>
+  );
+}
+export const AuthFooter = () => (
+  <div className="auth-foot"><ShieldCheck size={15} aria-hidden="true" /> RSUD R.T. Notopuro Sidoarjo</div>
 );
 
-const TABS = [['password', 'Password'], ['fp', 'Sidik Jari'], ['face', 'Wajah']];
+const fromError = e => (e?.data?.code
+  ? { type: e.data.type || 'error', title: e.data.title || 'Login gagal', message: e.data.error, code: e.data.code }
+  : { ...AUTH.SERVER, message: e?.message || AUTH.SERVER.message });
 
 export default function LoginForm() {
   const router = useRouter();
-  const toast = useToast();
-  const [tab, setTab] = useState('password');
+  const params = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [camOn, setCamOn] = useState(false);
-  const [camStatus, setCamStatus] = useState('');
-  const [shaking, setShaking] = useState(false);
-  const [fpSupported, setFpSupported] = useState(true);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(null); // null | 'password' | 'passkey'
+  const [notice, setNotice] = useState(null);
+  const [bio, setBio] = useState({ supported: true, platform: true });
+  const pwRef = useRef(null);
 
-  useEffect(() => setFpSupported(webauthnSupported()), []);
-  // Matikan kamera saat pindah tab atau keluar halaman
-  useEffect(() => () => { stopCamera(streamRef.current); streamRef.current = null; }, [tab]);
+  useEffect(() => { passkeySupport().then(setBio); }, []);
+  useEffect(() => {
+    const reason = params.get('reason');
+    if (reason === 'idle') setNotice(AUTH.SESSION_IDLE);
+    if (reason === 'reset') setNotice({ type: 'success', title: 'Password tersimpan', message: 'Silakan masuk dengan password baru Anda.', code: 'REC-000' });
+  }, [params]);
 
-  const showError = (msg, notify = true) => {
-    setError(msg);
-    setShaking(false);
-    requestAnimationFrame(() => setShaking(true));
-    if (notify) {
-      toast('Login gagal', msg, 'danger', 9000);
-      failedLoginSignal(msg);
-    }
-  };
-  const handle = e => {
-    if (e.name === 'NotAllowedError' && tab === 'fp') return showError('Verifikasi biometrik dibatalkan atau ditolak oleh perangkat.', false);
-    showError(e.message, !!e.data?.notify);
-  };
-  const done = () => { router.replace('/dashboard'); router.refresh(); };
-  const askNotify = () => {
-    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-  };
+  function fail(n) {
+    setNotice(n);
+    if (n.type !== 'success') failedLoginSignal(n.title, n.message);
+  }
+  function success(res) {
+    setNotice({ type: 'success', title: res.title, message: res.message, code: res.code });
+    setTimeout(() => { router.replace(res.redirect || '/dashboard'); router.refresh(); }, 600);
+  }
 
-  async function loginPassword(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-    if (busy) return;
-    setError(''); setBusy(true);
-    try { await api('/api/auth/login', 'POST', { username, password }); done(); }
-    catch (err) { handle(err); setPassword(''); setBusy(false); }
-  }
-  async function loginFingerprint() {
-    setError(''); setBusy(true);
-    try { await webauthnLogin(username.trim()); done(); }
-    catch (err) { handle(err); setBusy(false); }
-  }
-  async function loginFace() {
-    setError('');
-    if (!username.trim()) return showError('Isi username terlebih dahulu untuk login wajah.', false);
-    setBusy(true); setCamOn(true);
-    try {
-      await loadFaceApi(setCamStatus);
-      setCamStatus('Mengaktifkan kamera…');
-      streamRef.current = await startCamera(videoRef.current);
-      const { mean } = await captureDescriptor(videoRef.current, 3, setCamStatus);
-      setCamStatus('Memverifikasi…');
-      await api('/api/auth/face', 'POST', { username: username.trim(), descriptor: mean });
-      stopCamera(streamRef.current);
-      done();
-    } catch (err) {
-      stopCamera(streamRef.current); streamRef.current = null;
-      setCamOn(false); setCamStatus('');
-      handle(err); setBusy(false);
+    if (loading) return;
+    setLoading('password'); setNotice(null);
+    try { success(await api('/api/auth/login', 'POST', { username, password })); }
+    catch (err) {
+      fail(fromError(err));
+      setPassword('');               // username yang benar tidak dihapus
+      setTimeout(() => pwRef.current?.focus(), 0);
+      setLoading(null);
     }
   }
 
-  const switchTab = t => { if (!busy) { setTab(t); setError(''); setCamOn(false); } };
+  async function biometricLogin() {
+    if (loading) return;
+    if (!bio.supported) return fail(AUTH.BIO_UNSUPPORTED);
+    setLoading('passkey'); setNotice(null);
+    try { success(await passkeyLogin(username.trim())); }
+    catch (err) {
+      if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') fail(AUTH.BIO_CANCELLED);
+      else if (err?.data?.code) fail(fromError(err));
+      else fail(AUTH.BIO_FAILED);
+      setLoading(null);
+    }
+  }
+
+  const busy = !!loading;
+  const bioTip = bio.supported ? null : 'Perangkat/browser ini tidak mendukung passkey';
 
   return (
-    <div className="login-wrap">
-      <div className={`login-card ${shaking ? 'shake' : ''}`} onAnimationEnd={() => setShaking(false)}>
-        <div className="logo"><i>RM</i><div><h2 style={{ margin: 0 }}>RME</h2><div className="muted small">Rekam Medis Elektronik</div></div></div>
-        <div className="tabs" role="tablist">
-          {TABS.map(([k, l]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => switchTab(k)} disabled={busy && tab !== k}>{l}</button>
-          ))}
-        </div>
-        <form onSubmit={tab === 'password' ? loginPassword : e => e.preventDefault()}>
-          <label htmlFor="u">Username</label>
-          <input id="u" value={username} onChange={e => setUsername(e.target.value)} onFocus={askNotify}
-            autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-            enterKeyHint={tab === 'password' ? 'next' : 'go'} disabled={busy} />
+    <main className="auth-wrap">
+      <section className="auth-card" aria-labelledby="judul-login">
+        <AuthBrand />
+        <form onSubmit={handleLogin} className="auth-form" noValidate>
+          <div aria-live="polite">{notice && <Notice {...notice} onClose={() => setNotice(null)} />}</div>
 
-          {tab === 'password' && (<>
-            <label htmlFor="p">Password</label>
-            <input id="p" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" enterKeyHint="go" />
-            <button className="btn primary block" disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
-          </>)}
-
-          {tab === 'fp' && (<>
-            <div className="fp"><FingerprintIcon /></div>
-            <p className="muted small center">
-              Gunakan sensor sidik jari / Face ID / Windows Hello perangkat ini. Username boleh dikosongkan bila perangkat sudah terdaftar.
-            </p>
-            {!fpSupported && <div className="alert">Sidik jari memerlukan HTTPS/localhost dan browser yang mendukung WebAuthn.</div>}
-            <button type="button" className="btn primary block" disabled={busy || !fpSupported} onClick={loginFingerprint}>
-              {busy ? 'Menunggu sidik jari…' : 'Verifikasi Sidik Jari'}
-            </button>
-          </>)}
-
-          {tab === 'face' && (<>
-            <div className={`camera ${camOn ? '' : 'idle'}`}>
-              <video ref={videoRef} playsInline muted autoPlay />
-              {camOn ? <><div className="ring" /><div className="stat" aria-live="polite">{camStatus}</div></>
-                : <div className="cam-hint">Kamera depan akan aktif saat pemindaian dimulai</div>}
+          <div>
+            <label htmlFor="username" id="judul-login">Username / NIP</label>
+            <div className="field">
+              <User size={19} aria-hidden="true" />
+              <input id="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="Masukkan username atau NIP"
+                required autoComplete="username webauthn" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" />
             </div>
-            <button type="button" className="btn primary block" disabled={busy} onClick={loginFace}>
-              {busy ? 'Memindai…' : 'Mulai Pindai Wajah'}
-            </button>
-          </>)}
+          </div>
+
+          <div>
+            <label htmlFor="password">Password</label>
+            <div className="field">
+              <LockKeyhole size={19} aria-hidden="true" />
+              <input id="password" ref={pwRef} className="has-eye" type={showPassword ? 'text' : 'password'} value={password}
+                onChange={e => setPassword(e.target.value)} placeholder="Masukkan password" required autoComplete="current-password" enterKeyHint="go" />
+              <button type="button" className="eye" onClick={() => setShowPassword(v => !v)}
+                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={showPassword}>
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="row-between" style={{ marginTop: -4 }}>
+            <span />
+            <Link href="/forgot-password" className="btn-ghost">Lupa password?</Link>
+          </div>
+
+          <button type="submit" className="btn-main" disabled={busy || !username.trim() || !password}>
+            {loading === 'password' ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Memproses...</> : 'MASUK'}
+          </button>
         </form>
-        {error && <div className="alert" role="alert">{error}</div>}
-      </div>
-    </div>
+
+        <div className="divider" role="separator">ATAU LOGIN BIOMETRIK</div>
+
+        <div className="bio-row">
+          <button type="button" className="bio-btn" onClick={biometricLogin} disabled={busy}
+            data-tip={bioTip || 'Login dengan sidik jari'} aria-label="Login biometrik sidik jari">
+            {loading === 'passkey' ? <Loader2 size={36} className="spin" aria-hidden="true" /> : <Fingerprint size={38} aria-hidden="true" />}
+          </button>
+          <button type="button" className="bio-btn" onClick={biometricLogin} disabled={busy}
+            data-tip={bioTip || 'Login dengan pengenalan wajah'} aria-label="Login biometrik pengenalan wajah">
+            {loading === 'passkey' ? <Loader2 size={36} className="spin" aria-hidden="true" /> : <ScanFace size={38} aria-hidden="true" />}
+          </button>
+        </div>
+        <p className="bio-hint">Gunakan autentikator yang tersedia pada perangkat Anda.</p>
+
+        <div className="auth-note" style={{ marginTop: 18 }}>
+          <Info size={15} aria-hidden="true" />
+          <span><b>Peserta PPDS</b>: gunakan akun pribadi Anda. Akun DPJP tidak boleh dipinjamkan atau digunakan bersama.</span>
+        </div>
+
+        <AuthFooter />
+      </section>
+    </main>
   );
 }

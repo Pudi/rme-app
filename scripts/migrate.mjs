@@ -7,7 +7,7 @@ if (!db) {
   process.exit(0);
 }
 
-const ALL = ['pendaftaran', 'rekam_medis', 'resep', 'lab', 'radiologi', 'kasir', 'laporan', 'master_user'];
+const ALL = ['pendaftaran', 'rekam_medis', 'resep', 'lab', 'radiologi', 'kasir', 'laporan', 'master_user', 'akses_ppds'];
 const GROUPS = [
   ['ADMIN', 'Administrator Sistem', 'Pengelola sistem & master user', ALL, true],
   ['DOKTER', 'Dokter', 'Dokter umum / spesialis (DPJP)', ['pendaftaran', 'rekam_medis', 'resep', 'lab', 'radiologi', 'laporan'], false],
@@ -19,6 +19,8 @@ const GROUPS = [
   ['PENDAFTARAN', 'Petugas Pendaftaran', 'Admisi / loket pendaftaran', ['pendaftaran'], false],
   ['KASIR', 'Kasir', 'Billing & pembayaran', ['kasir'], false],
   ['MANAJEMEN', 'Manajemen', 'Direksi / manajemen (laporan)', ['laporan'], false],
+  ['REKAM_MEDIS', 'Rekam Medis', 'Petugas rekam medis', ['pendaftaran', 'rekam_medis', 'laporan'], false],
+  ['PPDS', 'Dokter PPDS', 'Peserta PPDS — akses terbatas, dokumentasi sebagai draft untuk direview supervisor', ['rekam_medis'], false],
 ];
 
 const SCHEMA = `
@@ -92,10 +94,139 @@ CREATE TABLE IF NOT EXISTS notifications (
   message TEXT NOT NULL,
   is_read BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);`;
+);
+
+-- ===== v0.3: blueprint login, lupa password, PPDS (aditif, tidak menghapus data) =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS user_type TEXT NOT NULL DEFAULT 'STAFF';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;   -- akun baru belum punya password sampai diaktivasi
+CREATE INDEX IF NOT EXISTS users_nip_lower ON users (lower(nip)) WHERE nip <> '';
+
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS aaguid TEXT;
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS backup_eligible BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE credentials ADD COLUMN IF NOT EXISTS backup_state BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS ip TEXT NOT NULL DEFAULT '';
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS user_agent TEXT NOT NULL DEFAULT '';
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
+
+ALTER TABLE challenges ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'LOGIN';
+
+-- Audit autentikasi (kolom tambahan sesuai blueprint audit.auth_logs)
+ALTER TABLE login_log ADD COLUMN IF NOT EXISTS event_type TEXT NOT NULL DEFAULT 'LOGIN';
+ALTER TABLE login_log ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'FAILED';
+ALTER TABLE login_log ADD COLUMN IF NOT EXISTS failure_code TEXT NOT NULL DEFAULT '';
+UPDATE login_log SET status = 'SUCCESS' WHERE success AND status = 'FAILED' AND failure_code = '';
+
+-- Pembatasan percobaan per identitas (username/NIP yang dicoba), dengan jeda progresif
+CREATE TABLE IF NOT EXISTS auth_throttle (
+  key TEXT PRIMARY KEY,
+  failed_count INTEGER NOT NULL DEFAULT 0,
+  lock_level INTEGER NOT NULL DEFAULT 0,
+  locked_until TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Lupa password & pemulihan akun
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  source TEXT NOT NULL DEFAULT 'SELF',          -- SELF | HELPDESK
+  channel TEXT,                                  -- email | phone | in_person
+  otp_hash TEXT,
+  otp_expires TIMESTAMPTZ,
+  otp_attempts INTEGER NOT NULL DEFAULT 0,
+  token_hash TEXT UNIQUE,
+  token_expires TIMESTAMPTZ,
+  status TEXT NOT NULL DEFAULT 'STARTED',        -- STARTED | OTP_SENT | VERIFIED | COMPLETED | EXPIRED | LOCKED
+  ip TEXT NOT NULL DEFAULT '',
+  case_id INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  completed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS prr_user_time ON password_reset_requests (user_id, created_at);
+CREATE TABLE IF NOT EXISTS password_history (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  password_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS account_recovery_cases (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'RESET',            -- RESET | ACTIVATION
+  delivery TEXT NOT NULL,                        -- email | phone | in_person
+  verification_note TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'ISSUED',         -- PENDING_APPROVAL | ISSUED | COMPLETED | REJECTED | EXPIRED
+  requested_by INTEGER REFERENCES users(id),
+  approved_by INTEGER REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS contact_verifications (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL,
+  destination TEXT NOT NULL,
+  otp_hash TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires TIMESTAMPTZ NOT NULL,
+  verified_at TIMESTAMPTZ
+);
+
+-- PPDS (peserta pendidikan dokter spesialis)
+CREATE TABLE IF NOT EXISTS institutions (
+  id SERIAL PRIMARY KEY, kode TEXT NOT NULL UNIQUE, nama TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS units (
+  id SERIAL PRIMARY KEY, kode TEXT NOT NULL UNIQUE, nama TEXT NOT NULL, is_active BOOLEAN NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS trainees (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  institution_id INTEGER NOT NULL REFERENCES institutions(id),
+  program TEXT NOT NULL,
+  tingkat TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'PENDING',        -- PENDING | ACTIVE | SUSPENDED | EXPIRED | REVOKED
+  status_note TEXT NOT NULL DEFAULT '',
+  validated_by INTEGER REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS rotations (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES trainees(user_id) ON DELETE CASCADE,
+  unit_id INTEGER NOT NULL REFERENCES units(id),
+  supervisor_user_id INTEGER NOT NULL REFERENCES users(id),
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  status TEXT NOT NULL DEFAULT 'ACTIVE',         -- ACTIVE | ENDED | REVOKED
+  approved_by INTEGER REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (end_date >= start_date)
+);
+CREATE INDEX IF NOT EXISTS rotations_user ON rotations (user_id, start_date, end_date);`;
+
+const UNITS = [
+  ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],
+  ['RAJAL', 'Rawat Jalan / Poliklinik'], ['OK', 'Instalasi Bedah Sentral'], ['VK', 'Kamar Bersalin'],
+  ['NICU', 'NICU / Perinatologi'], ['HD', 'Hemodialisa'],
+];
 
 try {
   await db.query(SCHEMA);
+
+  for (const [kode, nama] of UNITS) {
+    await db.query('INSERT INTO units (kode, nama) VALUES ($1, $2) ON CONFLICT (kode) DO NOTHING', [kode, nama]);
+  }
+  await db.query(`INSERT INTO institutions (kode, nama) VALUES ('UWK', 'Universitas Wijaya Kusuma Surabaya') ON CONFLICT (kode) DO NOTHING`);
 
   for (const [kode, nama, desk, perms, sys] of GROUPS) {
     await db.query(
@@ -119,6 +250,8 @@ try {
       console.log('[migrate] Akun "admin" dibuat (password dari ADMIN_PASSWORD, wajib diganti saat login pertama).');
     }
   }
+  // Golongan sistem (ADMIN) selalu memegang seluruh hak akses, termasuk modul baru
+  await db.query(`UPDATE user_groups SET permissions = $1 WHERE is_system`, [JSON.stringify(ALL)]);
   console.log('[migrate] Selesai.');
 } finally {
   await db.end();

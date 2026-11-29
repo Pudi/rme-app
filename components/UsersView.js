@@ -1,7 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, UserStatus, useToast } from './ui';
+import RecoveryCaseModal from './RecoveryCaseModal';
 
 export default function UsersView() {
   const toast = useToast();
@@ -9,8 +11,9 @@ export default function UsersView() {
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [groupId, setGroupId] = useState('');
-  const [editing, setEditing] = useState(null);   // null | {} (baru) | user
-  const [acting, setActing] = useState(null);     // user untuk menu aksi
+  const [editing, setEditing] = useState(null);
+  const [acting, setActing] = useState(null);
+  const [recovering, setRecovering] = useState(null);
 
   const load = useCallback(async () => {
     try { setRows(await api(`/api/users?q=${encodeURIComponent(q)}&group_id=${groupId}`)); }
@@ -23,8 +26,8 @@ export default function UsersView() {
   return (
     <>
       <div className="top">
-        <h2 style={{ margin: 0 }}>Master User</h2>
-        <button className="btn primary" onClick={() => setEditing({})}>+ Tambah User</button>
+        <div><h2 style={{ margin: 0 }}>Master User</h2><div className="muted small">Akun pegawai per golongan. Akun PPDS dikelola di menu Akses PPDS.</div></div>
+        <button className="btn primary" onClick={() => setEditing({})}><Plus size={16} /> Tambah User</button>
       </div>
       <div className="toolbar">
         <input placeholder="Cari nama / username / NIP" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" />
@@ -44,12 +47,8 @@ export default function UsersView() {
                 <td className="main-cell"><b>{u.nama}</b><div className="muted small">{u.nip}</div></td>
                 <td data-label="Username">{u.username}</td>
                 <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
-                <td data-label="Biometrik">
-                  <span>{u.fingerprints > 0 && <Badge kind="ok">Sidik jari</Badge>}
-                  {u.has_face && <Badge kind="ok">Wajah</Badge>}
-                  {!u.fingerprints && !u.has_face && <Badge kind="gray">Belum</Badge>}</span>
-                </td>
-                <td data-label="Status"><UserStatus u={u} /></td>
+                <td data-label="Biometrik">{u.fingerprints ? <Badge kind="ok">{u.fingerprints} perangkat</Badge> : <Badge kind="gray">Belum</Badge>}</td>
+                <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} /></span></td>
                 <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
                 <td className="actions">
                   <button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
@@ -60,8 +59,10 @@ export default function UsersView() {
           </tbody>
         </table>
       </div>
-      {editing && <UserForm user={editing} groups={groups} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
-      {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }} />}
+      {editing && <UserForm user={editing} groups={groups} onClose={() => setEditing(null)} onSaved={(id, isNew) => { setEditing(null); load(); if (isNew) toast('User dibuat', 'Terbitkan aktivasi agar user dapat membuat password sendiri.'); }} />}
+      {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }}
+        onRecover={() => { setRecovering(acting); setActing(null); }} />}
+      {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
     </>
   );
 }
@@ -69,22 +70,21 @@ export default function UsersView() {
 function UserForm({ user, groups, onClose, onSaved }) {
   const toast = useToast();
   const isNew = !user.id;
+  const choices = groups.filter(g => g.kode !== 'PPDS' || user.user_type === 'PPDS');
   const [f, setF] = useState({
     username: user.username || '', nama: user.nama || '', nip: user.nip || '', email: user.email || '',
-    phone: user.phone || '', group_id: user.group_id || groups[1]?.id || groups[0]?.id || '',
-    active: user.active ?? true, password: '',
+    phone: user.phone || '', group_id: user.group_id || choices.find(g => g.kode === 'DOKTER')?.id || choices[0]?.id || '',
+    active: user.active ?? true, contact_verified: false,
   });
   const [busy, setBusy] = useState(false);
-  const set = k => e => setF({ ...f, [k]: e.target.value });
+  const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function save() {
     setBusy(true);
     const body = { nama: f.nama, nip: f.nip, email: f.email, phone: f.phone, group_id: Number(f.group_id) };
     try {
-      if (isNew) await api('/api/users', 'POST', { ...body, username: f.username, password: f.password });
-      else await api(`/api/users/${user.id}`, 'PUT', { ...body, active: f.active === true || f.active === 'true' });
-      toast('Tersimpan', '', 'ok', 2500);
-      onSaved();
+      if (isNew) { const r = await api('/api/users', 'POST', { ...body, username: f.username, contact_verified: f.contact_verified }); onSaved(r.id, true); }
+      else { await api(`/api/users/${user.id}`, 'PUT', { ...body, active: f.active === true || f.active === 'true' }); toast('Tersimpan', '', 'ok', 2500); onSaved(user.id, false); }
     } catch (e) { toast('Gagal menyimpan', e.message, 'danger'); setBusy(false); }
   }
 
@@ -94,57 +94,61 @@ function UserForm({ user, groups, onClose, onSaved }) {
       <div className="form-grid">
         <div><label htmlFor="f-u">Username</label><input id="f-u" value={f.username} onChange={set('username')} disabled={!isNew} autoComplete="off" /></div>
         <div><label htmlFor="f-n">Nama lengkap</label><input id="f-n" value={f.nama} onChange={set('nama')} /></div>
-        <div><label htmlFor="f-nip">NIP / No. STR</label><input id="f-nip" value={f.nip} onChange={set('nip')} /></div>
+        <div><label htmlFor="f-nip">NIP</label><input id="f-nip" value={f.nip} onChange={set('nip')} /></div>
         <div><label htmlFor="f-g">Golongan</label>
-          <select id="f-g" value={f.group_id} onChange={set('group_id')}>
-            {groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
+          <select id="f-g" value={f.group_id} onChange={set('group_id')} disabled={user.user_type === 'PPDS'}>
+            {choices.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
           </select></div>
         <div><label htmlFor="f-e">Email</label><input id="f-e" type="email" value={f.email} onChange={set('email')} /></div>
-        <div><label htmlFor="f-p">No. HP</label><input id="f-p" value={f.phone} onChange={set('phone')} /></div>
-        {isNew ? (
-          <div><label htmlFor="f-pw">Password awal (min. 8)</label><input id="f-pw" type="password" value={f.password} onChange={set('password')} autoComplete="new-password" /></div>
-        ) : (
+        <div><label htmlFor="f-p">No. HP</label><input id="f-p" type="tel" value={f.phone} onChange={set('phone')} /></div>
+        {!isNew && (
           <div><label htmlFor="f-a">Status</label>
             <select id="f-a" value={String(f.active)} onChange={set('active')}>
               <option value="true">Aktif</option><option value="false">Nonaktif</option>
             </select></div>
         )}
       </div>
+      {isNew ? (
+        <label className="row" style={{ fontWeight: 400, marginTop: 14 }}>
+          <input type="checkbox" checked={f.contact_verified} onChange={set('contact_verified')} />
+          Email/HP sudah dicocokkan dengan data kepegawaian (boleh dipakai untuk pemulihan)
+        </label>
+      ) : <p className="muted small">Mengubah email/HP akan menghapus status terverifikasi kontak tersebut.</p>}
+      {isNew && <p className="muted small">Akun dibuat tanpa password. Setelah disimpan, terbitkan aktivasi melalui menu Aksi agar user membuat password sendiri.</p>}
     </Modal>
   );
 }
 
-function UserActions({ user, onClose, onDone }) {
+function UserActions({ user, onClose, onDone, onRecover }) {
   const toast = useToast();
-  const [pw, setPw] = useState(null); // null = belum mode reset password
+  const [verify, setVerify] = useState(null);
+  const [note, setNote] = useState('');
 
-  async function run(path, body, msg) {
-    try { await api(`/api/users/${user.id}${path}`, path ? 'POST' : 'DELETE', body); toast(msg); onDone(); }
+  async function run(path, body, msg, method = 'POST') {
+    try { await api(`/api/users/${user.id}${path}`, method, body); toast(msg); onDone(); }
     catch (e) { toast('Gagal', e.message, 'danger'); }
   }
 
-  if (pw !== null) {
+  if (verify) {
     return (
-      <Modal title={`Reset password: ${user.username}`} onClose={onClose}
-        footer={<><button className="btn" onClick={() => setPw(null)}>Kembali</button>
-          <button className="btn primary" onClick={() => run('/reset-password', { password: pw }, 'Password direset')}>Simpan</button></>}>
-        <label htmlFor="rp">Password baru (min. 8 karakter)</label>
-        <input id="rp" type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password" autoFocus />
-        <p className="muted small">User wajib mengganti password ini saat login berikutnya.</p>
+      <Modal title={`Tandai ${verify === 'email' ? 'email' : 'nomor HP'} terverifikasi`} onClose={onClose}
+        footer={<><button className="btn" onClick={() => setVerify(null)}>Kembali</button>
+          <button className="btn primary" disabled={note.trim().length < 15} onClick={() => run('/verify-contact', { channel: verify, note }, 'Kontak ditandai terverifikasi')}>Simpan</button></>}>
+        <p><b>{verify === 'email' ? user.email : user.phone}</b></p>
+        <label htmlFor="vn2">Dasar verifikasi (wajib)</label>
+        <textarea id="vn2" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Mis.: Sesuai data SIMPEG per tanggal ..., dikonfirmasi langsung oleh pegawai" />
       </Modal>
     );
   }
   return (
     <Modal title={user.nama} onClose={onClose}>
       <div className="row col">
-        <button className="btn" onClick={() => setPw('')}>Reset password</button>
-        {user.locked && <button className="btn" onClick={() => run('/unlock', undefined, 'Akun dibuka')}>Buka kunci akun</button>}
-        <button className="btn" onClick={() => confirm('Hapus semua data biometrik (sidik jari & wajah) user ini?') && run('/reset-biometric', undefined, 'Biometrik direset')}>
-          Reset data biometrik
-        </button>
-        <button className="btn danger" onClick={() => confirm(`Hapus user ${user.username}? Tindakan ini permanen.`) && run('', undefined, 'User dihapus')}>
-          Hapus user
-        </button>
+        <button className="btn primary" onClick={onRecover}>{user.activated ? 'Pemulihan akun (Helpdesk)' : 'Terbitkan aktivasi akun'}</button>
+        {user.locked && <button className="btn" onClick={() => run('/unlock', undefined, 'Pembatasan login dibuka')}>Buka pembatasan login</button>}
+        {user.email && !user.email_verified && <button className="btn" onClick={() => setVerify('email')}>Tandai email terverifikasi</button>}
+        {user.phone && !user.phone_verified && <button className="btn" onClick={() => setVerify('phone')}>Tandai nomor HP terverifikasi</button>}
+        {user.fingerprints > 0 && <button className="btn" onClick={() => confirm('Cabut semua perangkat biometrik user ini (mis. perangkat hilang)?') && run('/revoke-passkeys', undefined, 'Semua perangkat dicabut')}>Cabut semua perangkat biometrik</button>}
+        <button className="btn danger" onClick={() => confirm(`Hapus user ${user.username}? Tindakan ini permanen. Pertimbangkan menonaktifkan saja.`) && run('', undefined, 'User dihapus', 'DELETE')}>Hapus user</button>
         <button className="btn" onClick={onClose}>Tutup</button>
       </div>
     </Modal>

@@ -1,48 +1,50 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  api, fmtTime, webauthnRegister, webauthnSupported,
-  loadFaceApi, startCamera, stopCamera, captureDescriptor,
-} from '@/lib/client';
+import { Fingerprint, Mail, Smartphone, Plus, Trash2, LockKeyhole, KeyRound } from 'lucide-react';
+import { api, fmtTime, guessDeviceName, passkeyRegister, passkeySupport } from '@/lib/client';
 import { Badge, Modal, useToast } from './ui';
+import Notice from './Notice';
+import NewPasswordForm from './NewPasswordForm';
 
 export default function SecurityView() {
   const toast = useToast();
   const router = useRouter();
   const [me, setMe] = useState(null);
   const [creds, setCreds] = useState([]);
-  const [fpOk, setFpOk] = useState(false);
-  const [fpLabel, setFpLabel] = useState(null); // null = form nama perangkat tertutup
-  const [faceOpen, setFaceOpen] = useState(false);
-  const [pw, setPw] = useState({ current: '', next: '' });
+  const [support, setSupport] = useState({ supported: true, platform: true });
+  const [adding, setAdding] = useState(null);     // nama perangkat yang sedang didaftarkan
+  const [revoking, setRevoking] = useState(null); // perangkat yang akan dicabut
+  const [verifying, setVerifying] = useState(null); // 'email' | 'phone'
+  const [current, setCurrent] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const [m, c] = await Promise.all([api('/api/me'), api('/api/me/credentials')]);
+    const [m, c] = await Promise.all([api('/api/me'), api('/api/auth/credentials')]);
     setMe(m.user); setCreds(c);
   }, []);
-  useEffect(() => { load(); setFpOk(webauthnSupported()); }, [load]);
+  useEffect(() => { load(); passkeySupport().then(setSupport); }, [load]);
 
-  async function addFingerprint() {
+  async function addPasskey() {
+    setBusy(true);
     try {
-      await webauthnRegister(fpLabel || undefined);
-      toast('Berhasil', 'Sidik jari terdaftar.');
-      setFpLabel(null); load();
+      await passkeyRegister(adding);
+      toast('Perangkat terdaftar', 'Anda kini dapat masuk dengan sidik jari / pengenalan wajah perangkat ini.');
+      setAdding(null); load();
     } catch (e) {
-      toast('Gagal mendaftar', e.name === 'NotAllowedError' ? 'Dibatalkan atau ditolak perangkat.' : e.message, 'danger');
+      toast('Pendaftaran gagal', e.name === 'NotAllowedError' ? 'Dibatalkan atau ditolak perangkat.' : e.name === 'InvalidStateError' ? 'Perangkat ini sudah terdaftar.' : e.message, 'danger');
     }
+    setBusy(false);
   }
-  async function removeCred(id) { await api(`/api/me/credentials/${id}`, 'DELETE'); load(); }
-  async function removeFace() { await api('/api/me/face', 'DELETE'); load(); }
-  async function savePassword(e) {
-    e.preventDefault();
+
+  async function changePassword(next) {
+    setBusy(true);
     try {
-      await api('/api/me/password', 'POST', pw);
-      toast('Password diganti');
-      setPw({ current: '', next: '' });
-      await load();     // perbarui status wajib ganti password di halaman ini
-      router.refresh(); // perbarui data user di layout (sidebar & pengalihan)
-    } catch (err) { toast('Gagal', err.message, 'danger'); }
+      await api('/api/me/password', 'POST', { current, next });
+      toast('Password diganti', 'Sesi di perangkat lain telah diakhiri.');
+      setCurrent(''); await load(); router.refresh();
+    } catch (e) { toast('Gagal', e.message, 'danger'); }
+    setBusy(false);
   }
 
   if (!me) return <p className="muted">Memuat…</p>;
@@ -50,102 +52,98 @@ export default function SecurityView() {
   return (
     <>
       <h2>Keamanan Saya</h2>
-      {me.must_change && <div className="alert" style={{ marginBottom: 14 }}>Anda masih memakai password awal. Ganti password sebelum melanjutkan.</div>}
+      {me.must_change && <div style={{ marginBottom: 14 }}><Notice type="warning" title="Wajib ganti password" message="Anda masih memakai password awal. Ganti password sebelum melanjutkan." /></div>}
       <div className="grid cols">
-        <div className="card">
-          <h3>Sidik jari / biometrik perangkat</h3>
-          <p className="muted small">Daftarkan sensor sidik jari, Face ID, atau Windows Hello perangkat ini. Data biometrik tetap di perangkat; server hanya menyimpan kunci publik.</p>
+        <section className="card">
+          <h3 className="row"><Fingerprint size={20} aria-hidden="true" /> Perangkat biometrik (passkey)</h3>
+          <p className="muted small">Sidik jari, pengenalan wajah, atau Windows Hello diverifikasi oleh perangkat Anda. RME tidak membaca atau menyimpan data biometrik; server hanya menyimpan kunci publik.</p>
           {creds.length ? creds.map(c => (
-            <div key={c.id} className="row between" style={{ margin: '6px 0' }}>
-              <span>{c.label} <span className="muted small">{fmtTime(c.created_at)}</span></span>
-              <button className="btn sm danger" onClick={() => removeCred(c.id)}>Hapus</button>
+            <div key={c.id} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
+              <div><b>{c.device_name}</b><div className="muted small">Didaftarkan {fmtTime(c.created_at)} · Terakhir dipakai {fmtTime(c.last_used_at)}</div></div>
+              <button className="btn sm danger" onClick={() => setRevoking(c)} aria-label={`Cabut ${c.device_name}`}><Trash2 size={15} /> Cabut</button>
             </div>
           )) : <p className="muted">Belum ada perangkat terdaftar.</p>}
-          {fpLabel === null ? (
-            <button className="btn primary" disabled={!fpOk} title={fpOk ? '' : 'Perlu HTTPS/localhost'} onClick={() => setFpLabel('Perangkat ini')}>
-              + Daftarkan sidik jari
-            </button>
+          {!support.supported && <div style={{ marginTop: 10 }}><Notice type="warning" title="Tidak didukung" message="Browser/perangkat ini tidak mendukung passkey atau tidak diakses lewat HTTPS." code="AUTH-012" /></div>}
+          {adding === null ? (
+            <button className="btn primary" style={{ marginTop: 12 }} disabled={!support.supported} onClick={() => setAdding(guessDeviceName())}><Plus size={16} /> Daftarkan perangkat ini</button>
           ) : (
-            <div>
-              <label htmlFor="fpl">Nama perangkat</label>
-              <input id="fpl" value={fpLabel} onChange={e => setFpLabel(e.target.value)} maxLength={60} />
-              <div className="row" style={{ marginTop: 10 }}>
-                <button className="btn" onClick={() => setFpLabel(null)}>Batal</button>
-                <button className="btn primary" onClick={addFingerprint}>Lanjut verifikasi</button>
-              </div>
+            <div style={{ marginTop: 12 }}>
+              <label htmlFor="dev">Nama perangkat</label>
+              <input id="dev" value={adding} onChange={e => setAdding(e.target.value)} maxLength={150} />
+              <p className="muted small">Daftarkan hanya perangkat pribadi atau perangkat kerja yang diizinkan — bukan komputer bersama.</p>
+              <div className="row"><button className="btn" onClick={() => setAdding(null)}>Batal</button><button className="btn primary" disabled={busy || !adding.trim()} onClick={addPasskey}>Lanjut verifikasi</button></div>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="card">
-          <h3>Wajah (kamera)</h3>
-          <p className="muted small">Status: {me.has_face ? <Badge kind="ok">Terdaftar</Badge> : <Badge kind="gray">Belum terdaftar</Badge>}</p>
-          <div className="row">
-            <button className="btn primary" onClick={() => setFaceOpen(true)}>{me.has_face ? 'Daftarkan ulang wajah' : 'Daftarkan wajah'}</button>
-            {me.has_face && <button className="btn danger" onClick={removeFace}>Hapus</button>}
-          </div>
-        </div>
+        <section className="card">
+          <h3 className="row"><KeyRound size={20} aria-hidden="true" /> Kanal pemulihan akun</h3>
+          <p className="muted small">Kode lupa password hanya dikirim ke kontak yang sudah terverifikasi. Perubahan data kontak dilakukan oleh admin sesuai data kepegawaian.</p>
+          {[['email', Mail, 'Email', me.email, me.email_verified], ['phone', Smartphone, 'Nomor HP', me.phone, me.phone_verified]].map(([k, Icon, label, val, ok]) => (
+            <div key={k} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
+              <div className="row"><Icon size={18} aria-hidden="true" /><div><b>{label}</b><div className="muted small">{val || 'Belum diisi'}</div></div></div>
+              {ok ? <Badge kind="ok">Terverifikasi</Badge> : val ? <button className="btn sm" onClick={() => setVerifying(k)}>Verifikasi</button> : <Badge kind="gray">Kosong</Badge>}
+            </div>
+          ))}
+        </section>
 
-        <form className="card" onSubmit={savePassword}>
-          <h3>Ganti password</h3>
+        <section className="card">
+          <h3 className="row"><LockKeyhole size={20} aria-hidden="true" /> Ganti password</h3>
           <input type="text" autoComplete="username" value={me.username} readOnly hidden />
           <label htmlFor="pw0">Password saat ini</label>
-          <input id="pw0" type="password" value={pw.current} onChange={e => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
-          <label htmlFor="pw1">Password baru (min. 8 karakter)</label>
-          <input id="pw1" type="password" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
-          <button className="btn primary" style={{ marginTop: 14 }}>Simpan password</button>
-        </form>
+          <input id="pw0" type="password" value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" />
+          <div style={{ marginTop: 12 }}>
+            {current ? <NewPasswordForm onSubmit={changePassword} busy={busy} username={me.username} /> : <p className="muted small">Isi password saat ini untuk melanjutkan.</p>}
+          </div>
+        </section>
       </div>
-      {faceOpen && <FaceEnroll onClose={() => setFaceOpen(false)} onSaved={() => { setFaceOpen(false); toast('Berhasil', 'Wajah terdaftar.'); load(); }} />}
+
+      {revoking && <RevokeModal cred={revoking} onClose={() => setRevoking(null)} onDone={() => { setRevoking(null); toast('Perangkat dicabut'); load(); }} />}
+      {verifying && <VerifyContactModal channel={verifying} onClose={() => setVerifying(null)} onDone={() => { setVerifying(null); toast('Kontak terverifikasi'); load(); }} />}
     </>
   );
 }
 
-function FaceEnroll({ onClose, onSaved }) {
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
-  const [status, setStatus] = useState('Memuat…');
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        await loadFaceApi(s => alive && setStatus(s));
-        if (!alive) return;
-        setStatus('Mengaktifkan kamera…');
-        const s = await startCamera(videoRef.current);
-        if (!alive) return stopCamera(s);
-        streamRef.current = s; setStatus('Siap — posisikan wajah di dalam lingkaran'); setReady(true);
-      } catch (e) { if (alive) { setStatus(e.message); setFailed(true); } }
-    })();
-    return () => { alive = false; stopCamera(streamRef.current); };
-  }, []);
-
-  async function capture() {
-    setBusy(true); setFailed(false);
-    try {
-      // Simpan beberapa sampel (bukan hanya rata-rata) agar login dari kamera lain tetap cocok
-      const { samples } = await captureDescriptor(videoRef.current, 5, setStatus);
-      setStatus('Menyimpan…');
-      await api('/api/me/face', 'POST', { descriptors: samples });
-      onSaved();
-    } catch (e) { setStatus(e.message); setFailed(true); setBusy(false); }
+// Pencabutan perangkat wajib autentikasi ulang
+function RevokeModal({ cred, onClose, onDone }) {
+  const [pw, setPw] = useState('');
+  const [error, setError] = useState('');
+  async function go() {
+    try { await api('/api/auth/credentials/revoke', 'POST', { id: cred.id, password: pw }); onDone(); }
+    catch (e) { setError(e.message); }
   }
-
   return (
-    <Modal title="Daftarkan wajah" onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Batal</button>
-        <button className="btn primary" disabled={!ready || busy} onClick={capture}>{busy ? 'Memindai…' : failed && ready ? 'Coba lagi' : 'Ambil & simpan'}</button></>}>
-      <p className="muted small">Hadapkan wajah ke kamera dengan pencahayaan cukup, tanpa masker/kacamata gelap. Tahan posisi beberapa detik.</p>
-      <div className="camera">
-        <video ref={videoRef} playsInline muted autoPlay />
-        <div className="ring" />
-        <div className={`stat ${failed ? 'err' : ''}`} aria-live="polite">{status}</div>
-      </div>
+    <Modal title={`Cabut "${cred.device_name}"`} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn danger" disabled={!pw} onClick={go}>Cabut perangkat</button></>}>
+      <p className="muted small">Konfirmasi dengan password Anda. Perangkat ini tidak dapat lagi dipakai untuk login biometrik.</p>
+      <label htmlFor="rv">Password</label>
+      <input id="rv" type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" autoFocus />
+      {error && <div className="alert" style={{ marginTop: 10 }}>{error}</div>}
+    </Modal>
+  );
+}
+
+function VerifyContactModal({ channel, onClose, onDone }) {
+  const [id, setId] = useState(null);
+  const [otp, setOtp] = useState('');
+  const [msg, setMsg] = useState(null);
+  async function send() {
+    setMsg(null);
+    try { const r = await api('/api/me/contact/start', 'POST', { channel }); setId(r.id); if (r.devEcho) setMsg({ type: 'warning', title: 'MODE UJI LOKAL', message: r.devEcho }); }
+    catch (e) { setMsg({ type: 'error', title: 'Gagal', message: e.message }); }
+  }
+  async function verify() {
+    try { await api('/api/me/contact/verify', 'POST', { id, otp }); onDone(); }
+    catch (e) { setMsg({ type: 'error', title: 'Gagal', message: e.message }); }
+  }
+  return (
+    <Modal title={`Verifikasi ${channel === 'email' ? 'email' : 'nomor HP'}`} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Batal</button>{id ? <button className="btn primary" disabled={otp.length !== 6} onClick={verify}>Verifikasi</button> : <button className="btn primary" onClick={send}>Kirim kode</button>}</>}>
+      {msg && <div style={{ marginBottom: 10 }}><Notice {...msg} /></div>}
+      {id ? <>
+        <label htmlFor="cv">Kode 6 digit</label>
+        <input id="cv" className="otp" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus />
+      </> : <p className="muted small">Kode verifikasi akan dikirim ke kontak terdaftar dan berlaku 5 menit.</p>}
     </Modal>
   );
 }
