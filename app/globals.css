@@ -902,3 +902,9 @@ a.bm-tr:hover { background: var(--bg) } .bm-th { border-top: 0; font-size: 12px;
   .bm-tr { grid-template-columns: 1fr; gap: 4px } .bm-th { display: none } .bm-tr > span[data-label]::before { content: attr(data-label); font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted) }
   .bm-reqs { grid-template-columns: 1fr } .bm-sum { grid-template-columns: 1fr } .bm-flow li { min-width: 50%; justify-content: flex-start } .bm-flow li + li::before { display: none }
 }
+.lm-code { display: inline-block; font: 600 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; padding: 1px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); text-transform: none; vertical-align: middle }
+.bm-card > header h3 .lm-code { font-size: 12px }
+.lm-auto { font-size: 11px; font-weight: 700; color: var(--ok); background: var(--bs-av-l); padding: 1px 7px; border-radius: 99px; margin-left: 6px }
+.lm-floor-h .row { margin-left: auto; display: flex; gap: 6px; align-items: center } .lm-floor-h .row .btn { margin-left: 0 }
+.lm-ward-w { position: relative; display: grid } .lm-ward-w .lm-ward { padding-right: 44px } .lm-edit { position: absolute; top: 8px; right: 8px; background: var(--card) }
+.lm-bed b svg { color: var(--faint); vertical-align: -1px }

@@ -199,7 +199,7 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 | Bed Management › Command Center (`/bed`) | KPI bed siap/terisi/reservasi/tidak operasional + BOR, denah gedung per lantai, antrean IGD (ESI), permintaan bed berjalan |
 | Bed Management › Denah Bed (`/bed/denah`) | Kartu bed per kamar berwarna status + tampilan tabel; penempatan IGD, keluar, transfer, cleaning, maintenance |
 | Bed Management › Permintaan Bed (`/bed/permintaan`) | Validasi klinis → matching → reservasi → konfirmasi bangsal → alokasi |
-| Master Data Integration › Lokasi & Ruangan (`/master/lokasi`) | Gedung/lantai/bangsal/kamar/bed, generator, verifikasi fisik |
+| Master Data Integration › Lokasi & Ruangan (`/master/lokasi`) | Gedung/lantai/bangsal/kamar/bed dengan kode otomatis (GD-01, RI-01, 201, A) yang dapat diubah, edit semua tingkat, generator, verifikasi fisik |
 
 - Skema `rwm` (`scripts/rwm-schema.mjs`): building, floor, ward, room, bed, bed_status_history, bed_request, reservation, assignment, transfer, cleaning_task, maintenance_ticket, audit_event, outbox.
 - Perubahan status bed hanya lewat `rwm.transition_bed()` (row lock `FOR UPDATE`); indeks unik parsial menjamin satu reservasi/penempatan aktif per bed → reservasi bersamaan = tepat satu sukses, lainnya HTTP 409.

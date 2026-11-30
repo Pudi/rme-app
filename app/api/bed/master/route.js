@@ -6,8 +6,33 @@ import { auditQ, CAPABILITY, CARE_TYPE, CLASS_RANK, MENU } from '@/lib/rwm';
    Tidak ada hard delete — nonaktifkan; bed terisi/reservasi tidak dapat dinonaktifkan. */
 const txt = (v, n = 120) => String(v ?? '').trim().slice(0, n);
 const code = v => txt(v, 20).toUpperCase().replace(/\s+/g, '-');
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const WARD_PREFIX = { inpatient: 'RI', icu: 'ICU', hcu: 'HCU', nicu: 'NICU', picu: 'PICU', isolation: 'ISO', maternity: 'KBD', perinatology: 'PERI', igd: 'IGD', observation: 'OBS' };
+const maxNum = (codes, re) => Math.max(0, ...codes.map(c => Number((re.exec(c) || [])[1])).filter(Number.isFinite));
 
-export const GET = bedRoute(async () => {
+/* Kode otomatis: Gedung GD-01 · Bangsal <jenis>-01 (RI-01, ICU-01, IGD-01) · Kamar <lantai><urut> (201, 202) · Bed A, B, C */
+async function nextCode(type, parent, careType) {
+  if (type === 'building') return `GD-${pad(maxNum((await q('SELECT code FROM rwm.building')).map(r => r.code), /^GD-(\d+)$/) + 1)}`;
+  if (type === 'floor') return String(maxNum((await q('SELECT level::text AS code FROM rwm.floor WHERE building_id = $1', [parent])).map(r => r.code), /^(-?\d+)$/) + 1);
+  if (type === 'ward') { const pf = WARD_PREFIX[careType] || 'BS'; return `${pf}-${pad(maxNum((await q('SELECT code FROM rwm.ward WHERE code LIKE $1', [`${pf}-%`])).map(r => r.code), new RegExp(`^${pf}-(\\d+)$`)) + 1)}`; }
+  if (type === 'room') {
+    const w = await one('SELECT f.level FROM rwm.ward w JOIN rwm.floor f USING (floor_id) WHERE w.ward_id = $1', [parent]);
+    const base = Math.max(0, Number(w?.level) || 0) * 100;
+    const nums = (await q(`SELECT r.code FROM rwm.room r JOIN rwm.ward w USING (ward_id) WHERE w.floor_id = (SELECT floor_id FROM rwm.ward WHERE ward_id = $1)`, [parent])).map(r => r.code);
+    return String(Math.max(base, maxNum(nums, /^(\d+)$/)) + 1);
+  }
+  if (type === 'bed') {
+    const used = new Set((await q('SELECT code FROM rwm.bed WHERE room_id = $1', [parent])).map(r => r.code));
+    for (let i = 0; i < 26; i++) { const c = String.fromCharCode(65 + i); if (!used.has(c)) return c; }
+    let n = 1; while (used.has(String(n))) n++; return String(n);
+  }
+  return '';
+}
+const dupMsg = e => e?.code === '23505' ? (/floor/.test(e.constraint || e.message) ? 'Nomor lantai sudah dipakai di gedung ini.' : 'Kode sudah dipakai. Gunakan kode lain atau kosongkan agar dibuat otomatis.') : null;
+
+export const GET = bedRoute(async req => {
+  const sp = new URL(req.url).searchParams;
+  if (sp.get('next')) return json({ code: await nextCode(sp.get('next'), sp.get('parent'), sp.get('care_type')) });
   const [b, f, w, r, beds] = await Promise.all([
     q('SELECT * FROM rwm.building ORDER BY sort_order, code'), q('SELECT * FROM rwm.floor ORDER BY level'),
     q(`SELECT w.*, u.nama AS verified_by_nama FROM rwm.ward w LEFT JOIN users u ON u.id = w.verified_by ORDER BY w.name`),
@@ -17,20 +42,24 @@ export const GET = bedRoute(async () => {
     .map(z => ({ ...z, rooms: r.filter(k => k.ward_id === z.ward_id).map(k => ({ ...k, beds: beds.filter(m => m.room_id === k.room_id) })) })) })) })));
 }, [MENU.master, MENU.denah]);
 
-export const POST = bedRoute(async (req, { user }) => {
+export const POST = bedRoute(async (req, ctx) => { try { return await createEntity(req, ctx); } catch (e) { const m = dupMsg(e); if (m) return err(m, 409); throw e; } }, [MENU.master]);
+
+async function createEntity(req, { user }) {
   const b = await req.json();
+  if (['building', 'ward', 'room', 'bed'].includes(b.type) && !code(b.code)) b.code = await nextCode(b.type, b.type === 'room' ? b.ward_id : b.room_id, b.care_type);
+  if (b.type === 'floor' && (b.level === '' || b.level == null)) b.level = await nextCode('floor', b.building_id);
   const caps = (Array.isArray(b.capabilities) ? b.capabilities : []).filter(c => CAPABILITY[c]);
   const cls = CLASS_RANK[b.class_code] != null ? b.class_code : null;
   let id;
   switch (b.type) {
     case 'building':
-      if (!code(b.code) || txt(b.name).length < 2) return err('Kode dan nama gedung wajib diisi.');
+      if (txt(b.name).length < 2) return err('Nama gedung wajib diisi.');
       id = (await one(`INSERT INTO rwm.building (code, name, description, sort_order) VALUES ($1,$2,$3,$4) RETURNING building_id AS id`, [code(b.code), txt(b.name), txt(b.description, 500), Number(b.sort_order) || 0])).id; break;
     case 'floor':
       if (!Number.isInteger(Number(b.level))) return err('Nomor lantai wajib angka.');
       id = (await one(`INSERT INTO rwm.floor (building_id, level, name) VALUES ($1,$2,$3) RETURNING floor_id AS id`, [b.building_id, Number(b.level), txt(b.name) || `Lantai ${b.level}`])).id; break;
     case 'ward':
-      if (!code(b.code) || txt(b.name).length < 2) return err('Kode dan nama bangsal wajib diisi.');
+      if (txt(b.name).length < 2) return err('Nama bangsal wajib diisi.');
       if (!CARE_TYPE[b.care_type]) return err('Pilih jenis perawatan.');
       id = (await one(`INSERT INTO rwm.ward (floor_id, code, name, care_type, class_code, gender_policy, esi_zone, notes) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ward_id AS id`,
         [b.floor_id, code(b.code), txt(b.name), b.care_type, cls || 'NONE', ['male', 'female'].includes(b.gender_policy) ? b.gender_policy : 'mixed', b.care_type === 'igd' ? txt(b.esi_zone, 40) || null : null, txt(b.notes, 500)])).id; break;
@@ -66,30 +95,55 @@ export const POST = bedRoute(async (req, { user }) => {
   }
   const [as, ap] = auditQ(user.id, 'MASTER_CREATE', b.type, id, { detail: { code: b.code, name: b.name } });
   await q(as, ap);
-  return json({ ok: true, id });
-}, [MENU.master]);
+  return json({ ok: true, id, code: code(b.code) || undefined });
+}
 
-export const PUT = bedRoute(async (req, { user }) => {
+export const PUT = bedRoute(async (req, ctx) => { try { return await updateEntity(req, ctx); } catch (e) { const m = dupMsg(e); if (m) return err(m, 409); throw e; } }, [MENU.master]);
+
+async function updateEntity(req, { user }) {
   const b = await req.json();
   const cls = CLASS_RANK[b.class_code] != null ? b.class_code : null;
+  const newCode = code(b.code);
   switch (b.type) {
-    case 'building': await q(`UPDATE rwm.building SET name = $2, description = $3, sort_order = $4, is_active = $5 WHERE building_id = $1`, [b.id, txt(b.name), txt(b.description, 500), Number(b.sort_order) || 0, b.is_active !== false]); break;
-    case 'floor': await q(`UPDATE rwm.floor SET name = $2, is_active = $3 WHERE floor_id = $1`, [b.id, txt(b.name), b.is_active !== false]); break;
-    case 'ward':
+    case 'building':
+      if (txt(b.name).length < 2 || !newCode) return err('Kode dan nama gedung wajib diisi.');
+      await q(`UPDATE rwm.building SET code = $2, name = $3, description = $4, sort_order = $5, is_active = $6 WHERE building_id = $1`, [b.id, newCode, txt(b.name), txt(b.description, 500), Number(b.sort_order) || 0, b.is_active !== false]); break;
+    case 'floor':
+      if (!Number.isInteger(Number(b.level)) || b.level === '') return err('Nomor lantai wajib angka.');
+      await q(`UPDATE rwm.floor SET level = $2, name = $3, is_active = $4 WHERE floor_id = $1`, [b.id, Number(b.level), txt(b.name) || `Lantai ${b.level}`, b.is_active !== false]); break;
+    case 'ward': {
       if (b.verify) { await q(`UPDATE rwm.ward SET verified_at = now(), verified_by = $2 WHERE ward_id = $1`, [b.id, user.id]); break; }
-      await q(`UPDATE rwm.ward SET name = $2, care_type = $3, class_code = $4, gender_policy = $5, esi_zone = $6, notes = $7, is_active = $8, verified_at = NULL, verified_by = NULL WHERE ward_id = $1`,
-        [b.id, txt(b.name), CARE_TYPE[b.care_type] ? b.care_type : 'inpatient', cls || 'NONE', ['male', 'female'].includes(b.gender_policy) ? b.gender_policy : 'mixed', b.care_type === 'igd' ? txt(b.esi_zone, 40) || null : null, txt(b.notes, 500), b.is_active !== false]); break;
-    case 'room': await q(`UPDATE rwm.room SET name = $2, class_code = $3, isolation = $4, negative_pressure = $5, gender_policy = $6, is_active = $7 WHERE room_id = $1`,
-      [b.id, txt(b.name, 80), cls, ['contact', 'droplet', 'airborne'].includes(b.isolation) ? b.isolation : 'none', !!b.negative_pressure, ['male', 'female', 'mixed'].includes(b.gender_policy) ? b.gender_policy : null, b.is_active !== false]); break;
+      if (txt(b.name).length < 2 || !newCode) return err('Kode dan nama bangsal wajib diisi.');
+      const care = CARE_TYPE[b.care_type] ? b.care_type : 'inpatient'; const gp = ['male', 'female'].includes(b.gender_policy) ? b.gender_policy : 'mixed';
+      // Verifikasi fisik direset hanya bila atribut klinis berubah (jenis, kelas, gender)
+      await q(`UPDATE rwm.ward SET code = $2, name = $3, care_type = $4::varchar, class_code = $5::varchar, gender_policy = $6::varchar, esi_zone = $7, notes = $8, is_active = $9,
+          verified_at = CASE WHEN care_type IS DISTINCT FROM $4::varchar OR class_code IS DISTINCT FROM $5::varchar OR gender_policy IS DISTINCT FROM $6::varchar THEN NULL ELSE verified_at END,
+          verified_by = CASE WHEN care_type IS DISTINCT FROM $4::varchar OR class_code IS DISTINCT FROM $5::varchar OR gender_policy IS DISTINCT FROM $6::varchar THEN NULL ELSE verified_by END WHERE ward_id = $1`,
+        [b.id, newCode, txt(b.name), care, cls || 'NONE', gp, care === 'igd' ? txt(b.esi_zone, 40) || null : null, txt(b.notes, 500), b.is_active !== false]); break;
+    }
+    case 'room': {
+      if (!newCode) return err('Kode kamar wajib diisi.');
+      const old = await one('SELECT code FROM rwm.room WHERE room_id = $1', [b.id]);
+      if (!old) return err('Kamar tidak ditemukan.', 404);
+      await tx([
+        [`UPDATE rwm.room SET code = $2, name = $3, class_code = $4, isolation = $5, negative_pressure = $6, gender_policy = $7, is_active = $8 WHERE room_id = $1`,
+          [b.id, newCode, txt(b.name, 80), cls, ['contact', 'droplet', 'airborne'].includes(b.isolation) ? b.isolation : 'none', b.isolation === 'airborne', ['male', 'female', 'mixed'].includes(b.gender_policy) ? b.gender_policy : null, b.is_active !== false]],
+        // label bed bawaan "<kamar>-<bed>" ikut berganti
+        [`UPDATE rwm.bed SET label = $2 || '-' || code WHERE room_id = $1 AND label = $3 || '-' || code`, [b.id, newCode, old.code]],
+      ]); break;
+    }
     case 'bed': {
-      const cur = await one('SELECT status FROM rwm.bed WHERE bed_id = $1', [b.id]);
+      const cur = await one('SELECT b.status, b.code, b.label, r.code AS room_code FROM rwm.bed b JOIN rwm.room r USING (room_id) WHERE b.bed_id = $1', [b.id]);
       if (!cur) return err('Bed tidak ditemukan.', 404);
+      if (!newCode) return err('Kode bed wajib diisi.');
       if (b.is_operational === false && ['occupied', 'reserved'].includes(cur.status)) return err('Bed sedang terisi/direservasi; tidak dapat dinonaktifkan.', 409);
-      await q(`UPDATE rwm.bed SET label = $2, capabilities = $3, is_operational = $4 WHERE bed_id = $1`, [b.id, txt(b.label, 40), (b.capabilities || []).filter(c => CAPABILITY[c]), b.is_operational !== false]); break;
+      let label = txt(b.label, 40);
+      if (!label || (label === cur.label && cur.label === `${cur.room_code}-${cur.code}`)) label = `${cur.room_code}-${newCode}`;
+      await q(`UPDATE rwm.bed SET code = $2, label = $3, capabilities = $4, is_operational = $5 WHERE bed_id = $1`, [b.id, newCode, label, (b.capabilities || []).filter(c => CAPABILITY[c]), b.is_operational !== false]); break;
     }
     default: return err('Jenis data tidak dikenal.');
   }
-  const [s, p] = auditQ(user.id, b.verify ? 'WARD_VERIFY' : 'MASTER_UPDATE', b.type, b.id, { detail: { name: b.name } });
+  const [s, p] = auditQ(user.id, b.verify ? 'WARD_VERIFY' : 'MASTER_UPDATE', b.type, b.id, { detail: { code: newCode || undefined, name: b.name } });
   await q(s, p);
   return json({ ok: true });
-}, [MENU.master]);
+}
