@@ -742,3 +742,11 @@ tr.rg-called td { background: var(--warn-l) } tr.rg-cancelled td { opacity: .55 
   .nc-hero h2 { font-size: 22px } .nc-filters select { max-width: none; flex: 1 1 45% } .nc-row input.grp { flex-basis: 40% }
 }
 @media (max-width: 480px) { .nc-stats { grid-template-columns: 1fr 1fr; gap: 8px } .nc-stat { padding: 10px 12px } .nc-stat b { font-size: 22px } .nc-onboard ol { grid-template-columns: 1fr } }
+/* hero keperawatan di layar kecil: judul utuh, keterangan disembunyikan, tombol di baris sendiri */
+@media (max-width: 800px) {
+  .nc-hero { gap: 10px 12px; align-items: center; margin-bottom: 12px }
+  .nc-hero p { display: none }
+  .nc-hero-ico { width: 42px; height: 42px; border-radius: 12px } .nc-hero-ico svg { width: 22px; height: 22px }
+  .nc-hero > :last-child:not(:nth-child(2)) { flex: 1 1 100%; justify-content: flex-start }
+  .nc-hero-act .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; gap: 6px }
+}

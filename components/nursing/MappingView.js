@@ -54,7 +54,7 @@ export default function MappingView() {
         </aside>
 
         <section className="nc-map-right">
-          {!sel && <div className="nc-empty big"><Stethoscope size={36} aria-hidden="true" /><p>Pilih diagnosis SDKI di sebelah kiri untuk melihat dan menyusun luaran serta intervensi terkait.</p></div>}
+          {!sel && <div className="nc-empty big"><Stethoscope size={36} aria-hidden="true" /><p>Pilih diagnosis SDKI dari daftar untuk melihat dan menyusun luaran serta intervensi terkait.</p></div>}
           {sel && dx && <>
             <article className="nc-dxcard">
               <div><div className="nc-eyebrow">Diagnosis SDKI terpilih</div>

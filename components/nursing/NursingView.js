@@ -38,9 +38,9 @@ export default function NursingView() {
         <div className="nc-hero-ico" aria-hidden="true"><HeartPulse size={28} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2>Master Keperawatan</h2>
-          <p>Repository terminologi SDKI · SLKI · SIKI dan klasifikasi — terversi, tertelusur sumbernya, dan disahkan Komite Keperawatan.</p>
+          <p>Repository terminologi SDKI · SLKI · SIKI</p>
         </div>
-        <div className="row"><ReadOnlyBadge code="master.nursing.terms" />
+        <div className="row nc-hero-act"><ReadOnlyBadge code="master.nursing.terms" />
           {can.author && <button className="btn" onClick={() => setImp(true)} disabled={noVersions}><FileUp size={16} /> Impor</button>}
           {can.author && isTerm && <button className="btn primary" onClick={() => setEdit({ kind: tab })} disabled={!meta.versions.some(v => v.terminology === tab && v.status !== 'retired')}><Plus size={16} /> Tambah {KIND[tab].label}</button>}
         </div>
