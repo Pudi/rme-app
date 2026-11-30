@@ -160,6 +160,24 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 2. Tambahkan baris di `RELEASES` dan ubah/tambahkan artikel di `scripts/help-content.mjs` (isi `updated` = versi baru).
 3. Deploy.
 
+## Pendaftaran Pasien Terintegrasi (v0.10, Blueprint v1.0)
+| Menu | Isi |
+|---|---|
+| Loket Admisi | Identifikasi (NIK/No. RM/IHS/BPJS = exact; nama = kandidat), pasien baru + No. RM otomatis, kunjungan, antrean, bukti ber-QR, pembatalan |
+| IGD – Pendaftaran Cepat | Identitas diketahui / sementara (`TMP-YYYYMMDD-NNN`), encounter IGD local-first, gelang ber-QR |
+| Pendaftaran Mandiri (Kiosk) | NIK/No. RM + tanggal lahir (dua faktor), data tersamarkan, token kiosk 10 menit; pasien baru = *pending* verifikasi loket |
+| Antrean | Worklist per poli: panggil → layani → selesai / lewati |
+| Data Pasien (MPI) | Detail, identifier tersamarkan (buka = diaudit), riwayat, ubah data (IHS tidak dapat diubah manual) |
+| Rekonsiliasi & Merge | Pratinjau dampak, alasan wajib, tolak bila identitas bertentangan, histori tidak dihapus |
+| Integrasi SATUSEHAT | Outbox: queued/processing/succeeded/retry/failed/dead_letter, proses manual, antre ulang |
+
+- Skema `reg`, `integ`, `audit` mengikuti DDL blueprint (`scripts/reg-schema.mjs`); kolom aktor memakai FK `users(id)` (integer). Migrasi aditif.
+- Transaksi lokal atomik (`tx()` di `lib/db.js`): pasien, identifier, registrasi, encounter, antrean, outbox, dan audit dalam satu commit.
+- Penomoran (RM, REG, RJ/IGD, antrean, TMP) memakai `reg.counter` (upsert atomik) — aman untuk transaksi paralel.
+- **NIK/BPJS/telepon** dienkripsi AES-256-GCM (`PII_ENC_KEY`), pencarian exact memakai token HMAC-SHA256 (`PII_HMAC_KEY`). Kedua kunci **wajib** di produksi dan **harus dicadangkan** — kehilangan kunci = data terenkripsi tidak dapat dibaca.
+- Worker SATUSEHAT (`lib/satusehat.js`) aktif bila `SATUSEHAT_ENV`, `SATUSEHAT_CLIENT_ID`, `SATUSEHAT_CLIENT_SECRET`, `SATUSEHAT_ORG_ID` diisi. Saat ini: Patient search by NIK → simpan IHS. Encounter create menunggu pemetaan lokasi & praktisi (status `MAPPING_REQUIRED`).
+- Belum: adapter OCR KTP & biometrik (butuh perangkat/SDK, DPIA, consent), create Patient ke MPI, kirim Encounter, master poli/penjamin dari Healthcare Services.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

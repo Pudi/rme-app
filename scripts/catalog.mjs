@@ -12,12 +12,20 @@ const LOGIN = 'Blueprint Teknis Modul Login Biometrik';
 const PPDS = 'Kajian Tata Kelola Akses RME PPDS';
 const REC = 'Blueprint Fungsional Lupa Password';
 const CP = 'Blueprint RME Clinical Pathway';
+const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
 
   ['svc', 'Pelayanan', 'SECTION', 'ACTIVE', null, null, null],
-  ['svc.pendaftaran', 'Pendaftaran Pasien', 'PAGE', 'PLANNED', null, 'ClipboardList', null],
+  ['svc.pendaftaran', 'Pendaftaran Pasien', 'GROUP', 'ACTIVE', null, 'ClipboardList', REG],
+  ['svc.pendaftaran.loket', 'Loket Admisi', 'PAGE', 'ACTIVE', '/pendaftaran/loket', 'IdCard', REG],
+  ['svc.pendaftaran.igd', 'IGD – Pendaftaran Cepat', 'PAGE', 'ACTIVE', '/pendaftaran/igd', 'Ambulance', REG],
+  ['svc.pendaftaran.mandiri', 'Pendaftaran Mandiri (Kiosk)', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri', 'MonitorSmartphone', REG],
+  ['svc.pendaftaran.antrean', 'Antrean', 'PAGE', 'ACTIVE', '/pendaftaran/antrean', 'Ticket', REG],
+  ['svc.pendaftaran.pasien', 'Data Pasien (MPI)', 'PAGE', 'ACTIVE', '/pendaftaran/pasien', 'Users', REG],
+  ['svc.pendaftaran.merge', 'Rekonsiliasi & Merge Pasien', 'PAGE', 'ACTIVE', '/pendaftaran/pasien?merge=1', 'GitMerge', REG],
+  ['svc.pendaftaran.integrasi', 'Integrasi SATUSEHAT', 'PAGE', 'ACTIVE', '/pendaftaran/integrasi', 'CloudUpload', REG],
   ['svc.rekam_medis', 'Rekam Medis (SOAP)', 'PAGE', 'PLANNED', null, 'FileHeart', null],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
@@ -92,7 +100,7 @@ export const PUBLIC_MENUS = ['home', 'account.security', 'help.guide', 'help.faq
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {
-  pendaftaran: ['svc.pendaftaran'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
+  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.antrean', 'svc.pendaftaran.pasien'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
   radiologi: ['svc.radiologi'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
   master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
   akses_ppds: ['master.iam.ppds'],

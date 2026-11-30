@@ -16,6 +16,7 @@ export const RELEASES = [
   ['0.8.0', '2026-11-30', 'Kategori ICD-10 & Diagnosa Klinis', '- Kode **ICD-10** dapat ditandai **Diagnosa Kronis** atau **Diagnosa Penyakit Khusus** (bisa berlaku untuk seluruh turunannya)\n- Master baru **Diagnosa Klinis**: nama diagnosa RS yang mengelompokkan satu atau lebih kode ICD-10\n- Inisialisasi diagnosa klinis langsung dari detail kode ICD-10'],
   ['0.9.0', '2026-11-30', 'Desain baru Grouping ICD-10 ke Diagnosa Klinis', '- Halaman **Grouping ICD-10 ke Diagnosa Klinis** dengan tabel, filter kategori/status, dan halaman bernomor\n- Panel **Tambah/Ubah Diagnosa Klinis**: pilih banyak kode ICD-10 sekaligus, kode utama, dan opsi turunan\n- **Flagging Kronis / Penyakit Khusus langsung pada diagnosa klinis**, selain otomatis dari kode ICD-10\n- Kolom **Kelompok Penyakit** (bab ICD-10) dan sakelar status'],
   ['0.9.1', '2026-11-30', 'Perbaikan simpan Diagnosa Klinis', '- Tombol **Simpan** selalu bisa diklik dan menampilkan isian yang kurang\n- Kode ICD-10 yang diketik tetapi belum dipilih dari daftar ikut tersimpan bila kodenya cocok\n- Daftar hasil pencarian ICD-10 tertutup saat klik di luar atau menekan Esc, sehingga tidak lagi menutupi isian\n- Kartu Alur Pengelolaan, Contoh Pemanfaatan, dan Manfaat dihapus dari halaman'],
+  ['0.10.0', '2026-11-30', 'Pendaftaran Pasien Terintegrasi', '- **Loket Admisi**: cari pasien (NIK/No. RM/IHS/BPJS/nama), pasien baru dengan No. RM otomatis, kunjungan & antrean, cetak bukti ber-QR\n- **IGD – Pendaftaran Cepat**: identitas diketahui atau **identitas sementara** (TMP-…), kunjungan IGD tanpa menunggu SATUSEHAT, cetak gelang\n- **Pendaftaran Mandiri (Kiosk)**: NIK/No. RM + tanggal lahir, data tersamarkan\n- **Antrean** per poli, **Data Pasien (MPI)**, **Rekonsiliasi & Merge** terkontrol\n- **Integrasi SATUSEHAT** lewat outbox (retry, dead-letter); NIK terenkripsi dan diaudit'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -152,6 +153,53 @@ Jika kode sudah tercakup di diagnosa klinis lain, muncul peringatan (tidak melar
 Kode ICD-10 juga bisa ditandai kategori di **ICD-10 (Diagnosis)** › detail kode › **Kategori diagnosa**. Diagnosa klinis yang memuat kode tersebut otomatis ikut berkategori sama (ditampilkan *otomatis dari ICD-10 …*). Dari detail kode ICD-10 juga tersedia **Inisialisasi sebagai diagnosa klinis**.
 
 > Penetapan kode/diagnosa yang termasuk kronis atau penyakit khusus mengikuti keputusan Komite Medik dan Unit Rekam Medis.`],
+  ['pendaftaran-loket', 'GUIDE', 'Pendaftaran Pasien', 'Mendaftarkan pasien di Loket Admisi', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', `## Pasien lama
+1. Buka **Pendaftaran Pasien › Loket Admisi**.
+2. Ketik **NIK**, **No. RM** (mis. RM-000123), **No. IHS**, **No. BPJS**, atau **nama** lalu **Cari**.
+   - NIK/No. RM/IHS/BPJS → pasien pasti.
+   - Nama → hanya **kandidat**; cocokkan tanggal lahir & data pembeda sebelum memilih. Sistem tidak pernah menggabungkan pasien otomatis.
+3. Klik **Pilih**, periksa data, lalu isi **Kunjungan**: jenis, poliklinik, penjamin (BPJS wajib no. rujukan untuk rawat jalan), tanggal.
+4. Centang **Identitas telah diverifikasi** bila sudah dicocokkan dengan dokumen asli.
+5. Klik **Simpan & Cetak Bukti** — bukti berisi nomor antrean dan QR nomor registrasi.
+
+## Pasien baru
+Dari hasil pencarian klik **Daftarkan sebagai pasien baru**. Isi NIK (tanggal lahir & jenis kelamin terisi dari struktur NIK), nama sesuai KTP, dan data lain. **No. RM dibuat otomatis.**
+- NIK yang sudah terdaftar ditolak → gunakan pasien yang ada.
+- Bila ada pasien dengan nama & tanggal lahir mirip, sistem meminta konfirmasi.
+- Data yang tidak sesuai NIK (tanggal lahir/jenis kelamin) perlu konfirmasi petugas.
+
+## Setelah disimpan
+- Nomor IHS dicari ke MPI SATUSEHAT **di latar belakang**; pendaftaran tidak menunggu.
+- Pendaftaran dapat **dibatalkan** dengan alasan (tidak dihapus) dari tabel *Riwayat pendaftaran hari ini*.
+- Scan KTP dan biometrik akan aktif setelah perangkat & adapternya terpasang.`],
+  ['pendaftaran-igd', 'GUIDE', 'Pendaftaran Pasien', 'Pendaftaran cepat IGD dan identitas sementara', 'svc.pendaftaran.igd', '0.10.0', '0.10.0', `Triase dan tindakan **tidak boleh tertunda** oleh administrasi.
+
+## Identitas diketahui
+Pilih **Identitas Diketahui**, cari pasien, **Pilih**, tentukan asal kedatangan, lalu **Buat Kunjungan IGD** dan **Cetak Gelang**.
+
+## Pasien tidak dikenal
+1. Pilih **Pasien Tidak Dikenal**.
+2. Isi perkiraan jenis kelamin & usia, **alasan identitas sementara** (wajib), dan ciri-ciri.
+3. **Buat Kunjungan IGD** → sistem membuat nomor unik **TMP-YYYYMMDD-NNN**; cetak gelang dengan nomor tersebut.
+
+Jangan pernah memakai identitas orang lain. Setelah identitas diketahui, lakukan **Rekonsiliasi & Merge** (lihat panduan Data Pasien).
+
+Status SATUSEHAT tampil *Menunggu* dan tidak menghambat pelayanan.`],
+  ['pendaftaran-mpi', 'GUIDE', 'Pendaftaran Pasien', 'Data Pasien (MPI), antrean, dan rekonsiliasi', 'svc.pendaftaran.pasien', '0.10.0', '0.10.0', `## Data Pasien (MPI)
+Cari pasien lalu **Detail** untuk melihat identifier, riwayat kunjungan (termasuk dari data yang telah digabung), dan riwayat penggabungan.
+- NIK & No. BPJS **disamarkan**. Tombol **Tampilkan** meminta keperluan dan **dicatat di audit**.
+- **Nomor IHS tidak dapat diubah manual** — hanya dari respons MPI SATUSEHAT.
+
+## Rekonsiliasi & Merge
+Untuk identitas sementara IGD yang sudah diketahui, atau rekam medis ganda:
+1. Pilih **data yang digabung** (mis. TMP-…) dan **survivor** (rekam medis yang dipertahankan).
+2. Periksa **pratinjau dampak**. Bila NIK/IHS/BPJS kedua pasien berbeda, merge ditolak.
+3. Pilih alasan, tulis uraian & dasar verifikasi, lalu **Gabungkan**.
+
+Merge **tidak menghapus** histori: data yang digabung berstatus *merged*, kunjungannya tampil di riwayat survivor.
+
+## Antrean
+**Antrean** menampilkan worklist per tanggal & poli: **Panggil → Layani → Selesai**, atau **Lewati / Kembalikan**. Halaman diperbarui otomatis tiap 15 detik.`],
   // ===== FAQ =====
   ['faq-username-nip', 'FAQ', 'Akun & Login', 'Apakah bisa login memakai NIP?', null, '0.3.0', '0.3.0', 'Bisa. Kolom **Username / NIP** menerima username maupun NIP yang terdaftar.'],
   ['faq-auth-002', 'FAQ', 'Akun & Login', 'Muncul kode AUTH-002 "Login dibatasi sementara", apa yang harus dilakukan?', null, '0.3.0', '0.3.0', 'Terjadi setelah 5 kali percobaan gagal. Tunggu sesuai menit yang tertera (5, 15, 30, lalu 60 menit), gunakan **Lupa password?**, atau minta admin membuka pembatasan di menu Pengguna.'],
@@ -168,4 +216,6 @@ Kode ICD-10 juga bisa ditandai kategori di **ICD-10 (Diagnosis)** › detail kod
   ['faq-snomed-kosong', 'FAQ', 'Clinical Terminology', 'Kenapa SNOMED CT dan LOINC masih kosong?', 'master.cts.search', '0.6.0', '0.6.0', 'Keduanya memerlukan lisensi/akun resmi. Setelah RS memperoleh berkas rilis, Terminology Administrator memuatnya lewat **Import & Versi Rilis**.'],
   ['faq-chat-pasien', 'FAQ', 'Bantuan', 'Bolehkah mengirim data pasien lewat Chat?', null, '0.7.0', '0.7.0', 'Tidak. Chat untuk koordinasi kerja dan bantuan teknis. Jangan mengirim identitas pasien, hasil pemeriksaan, atau password.'],
   ['faq-kategori-dx-klinis', 'FAQ', 'Terminologi Klinis', 'Kenapa kategori Kronis tercentang tetapi tidak bisa dihapus?', 'master.cts.clinical_dx', '0.8.0', '0.9.0', 'Kategori itu berasal **otomatis dari kode ICD-10** anggotanya (keterangan *otomatis dari ICD-10 …*). Untuk menghapusnya, lepaskan kode tersebut dari kelompok atau hapus tandanya di detail kode ICD-10. Kategori yang Anda centang sendiri di panel dapat dihapus kapan saja.'],
+  ['faq-kiosk-pasien-baru', 'FAQ', 'Pendaftaran Pasien', 'Pasien baru dari kiosk berstatus "Menunggu verifikasi loket" — apa yang harus dilakukan?', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', 'Cari pasien di Loket Admisi, cocokkan dengan KTP asli, lalu ubah data bila perlu dan centang **Identitas diverifikasi dengan dokumen asli**. Pendaftaran berikutnya untuk pasien tersebut akan berstatus terverifikasi.'],
+  ['faq-ihs-menunggu', 'FAQ', 'Pendaftaran Pasien', 'Kenapa Nomor IHS pasien masih "Menunggu"?', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', 'Nomor IHS hanya diperoleh dari MPI SATUSEHAT melalui antrean integrasi. Status *Menunggu* berarti job belum diproses (mis. kredensial SATUSEHAT belum dikonfigurasi). Pelayanan tetap berjalan; pantau di menu **Integrasi SATUSEHAT**.'],
 ];

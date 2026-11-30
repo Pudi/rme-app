@@ -1,0 +1,19 @@
+import { regRoute, json } from '@/lib/reg-http';
+import { q } from '@/lib/db';
+import { todayJakarta } from '@/lib/registration';
+
+// Daftar registrasi per tanggal (riwayat loket / IGD)
+export const GET = regRoute(async req => {
+  const sp = req.nextUrl.searchParams;
+  const date = sp.get('date') || todayJakarta();
+  const rows = await q(`SELECT r.registration_id, r.registration_number, r.registration_channel, r.visit_type, r.registration_status, r.temporary_identity,
+      r.service_date::text AS service_date, r.created_at, c.name AS clinic_name, py.name AS payer_name, p.full_name, p.mrn, p.patient_status,
+      e.encounter_number, e.status AS encounter_status, qt.queue_number, qt.status AS queue_status, u.nama AS created_by_nama,
+      (SELECT status FROM integ.satusehat_integration_log l WHERE l.local_resource_type = 'encounter' AND l.local_resource_id = e.encounter_id ORDER BY created_at DESC LIMIT 1) AS ss_status
+    FROM reg.registration r JOIN reg.patient p ON p.patient_id = r.patient_id LEFT JOIN reg.clinic c ON c.code = r.clinic_code
+    LEFT JOIN reg.payer py ON py.code = r.payer_code LEFT JOIN reg.encounter e ON e.registration_id = r.registration_id
+    LEFT JOIN reg.queue_ticket qt ON qt.registration_id = r.registration_id LEFT JOIN users u ON u.id = r.created_by
+    WHERE r.service_date = $1::date AND ($2 = '' OR r.registration_channel = $2) AND ($3 = '' OR r.visit_type = $3)
+    ORDER BY r.created_at DESC LIMIT 300`, [date, sp.get('channel') || '', sp.get('visit') || '']);
+  return json({ date, rows });
+});

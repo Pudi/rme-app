@@ -2,6 +2,7 @@
 import { pool, hashPassword } from './_db.mjs';
 import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS } from './catalog.mjs';
 import { RELEASES, ARTICLES } from './help-content.mjs';
+import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -511,6 +512,13 @@ const UNITS = [
 
 try {
   await db.query(SCHEMA);
+  await db.query(REG_SCHEMA);
+  for (const [i, [code, name, prefix, loc, type]] of CLINICS.entries()) {
+    await db.query(`INSERT INTO reg.clinic (code, name, queue_prefix, location_code, service_type, sort_order) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (code) DO NOTHING`, [code, name, prefix, loc, type, i * 10]);
+  }
+  for (const [i, [code, name, ref]] of PAYERS.entries()) {
+    await db.query(`INSERT INTO reg.payer (code, name, needs_referral, sort_order) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING`, [code, name, ref, i * 10]);
+  }
 
   for (const [kode, nama] of UNITS) {
     await db.query('INSERT INTO units (kode, nama) VALUES ($1, $2) ON CONFLICT (kode) DO NOTHING', [kode, nama]);
@@ -543,12 +551,28 @@ try {
   await db.query(`UPDATE user_groups SET permissions = $1 WHERE is_system`, [JSON.stringify(ALL)]);
 
   /* ---- menu dinamis ---- */
+  // v0.10: "Pendaftaran Pasien" berubah dari halaman rencana menjadi grup modul (sekali, saat masih PAGE)
+  const regWasPage = (await db.query(`SELECT 1 FROM menus WHERE code = 'svc.pendaftaran' AND kind = 'PAGE'`)).rows.length > 0;
+  if (regWasPage) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = 'svc.pendaftaran'`);
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
     await db.query(`INSERT INTO menus (code, parent_code, label, kind, status, path, icon, doc_ref, sort_order, is_public, is_system)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) ON CONFLICT (code) DO NOTHING`,
       [code, parent, label, kind, status, path, icon, doc, (order += 10), PUBLIC_MENUS.includes(code)]);
+  }
+  if (regWasPage) {
+    // Hak lama pada "Pendaftaran Pasien" diteruskan ke halaman operasional (merge & integrasi tetap khusus)
+    const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.antrean', 'svc.pendaftaran.pasien'];
+    for (const m of ops) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+        SELECT group_id, $1, can_read, can_write FROM role_menu_permissions WHERE menu_code = 'svc.pendaftaran' ON CONFLICT DO NOTHING`, [m]);
+      await db.query(`INSERT INTO user_menu_overrides (user_id, menu_code, action, effect, valid_from, valid_until, reason, created_by)
+        SELECT user_id, $1, action, effect, valid_from, valid_until, reason, created_by FROM user_menu_overrides WHERE menu_code = 'svc.pendaftaran' ON CONFLICT DO NOTHING`, [m]);
+    }
+    await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.pendaftaran'`);
+    await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.pendaftaran'`);
+    console.log('[migrate] Menu Pendaftaran Pasien diaktifkan; hak akses lama diteruskan ke sub-menu.');
   }
   const allPages = (await db.query(`SELECT code FROM menus WHERE kind = 'PAGE'`)).rows.map(r => r.code);
   const expand = pat => (pat.endsWith('*') ? allPages.filter(c => c.startsWith(pat.slice(0, -1))) : allPages.filter(c => c === pat));
