@@ -20,12 +20,10 @@ export const MENUS = [
   ['svc', 'Pelayanan', 'SECTION', 'ACTIVE', null, null, null],
   ['svc.pendaftaran', 'Pendaftaran Pasien', 'GROUP', 'ACTIVE', null, 'ClipboardList', REG],
   ['svc.pendaftaran.loket', 'Loket Admisi', 'PAGE', 'ACTIVE', '/pendaftaran/loket', 'IdCard', REG],
-  ['svc.pendaftaran.igd', 'IGD – Pendaftaran Cepat', 'PAGE', 'ACTIVE', '/pendaftaran/igd', 'Ambulance', REG],
-  ['svc.pendaftaran.mandiri', 'Pendaftaran Mandiri (Kiosk)', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri', 'MonitorSmartphone', REG],
-  ['svc.pendaftaran.antrean', 'Antrean', 'PAGE', 'ACTIVE', '/pendaftaran/antrean', 'Ticket', REG],
-  ['svc.pendaftaran.pasien', 'Data Pasien (MPI)', 'PAGE', 'ACTIVE', '/pendaftaran/pasien', 'Users', REG],
-  ['svc.pendaftaran.merge', 'Rekonsiliasi & Merge Pasien', 'PAGE', 'ACTIVE', '/pendaftaran/pasien?merge=1', 'GitMerge', REG],
-  ['svc.pendaftaran.integrasi', 'Integrasi SATUSEHAT', 'PAGE', 'ACTIVE', '/pendaftaran/integrasi', 'CloudUpload', REG],
+  ['svc.pendaftaran.igd', 'Loket IGD', 'PAGE', 'ACTIVE', '/pendaftaran/igd', 'Ambulance', REG],
+  ['svc.pendaftaran.mandiri', 'Kiosk', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri', 'MonitorSmartphone', REG],
+  // fitur di dalam halaman Kiosk (tab Antrean) — tidak tampil di sidebar, hak diatur terpisah
+  ['svc.pendaftaran.mandiri.antrean', 'Antrean (tab di Kiosk)', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri?tab=antrean', 'Ticket', REG],
   ['svc.rekam_medis', 'Rekam Medis (SOAP)', 'PAGE', 'PLANNED', null, 'FileHeart', null],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
@@ -65,13 +63,14 @@ export const MENUS = [
   ['master.services.tarif', 'Tarif', 'PAGE', 'PLANNED', null, 'Receipt', CTS],
 
   ['master.mdi', 'Master Data Integration', 'GROUP', 'ACTIVE', null, 'Waypoints', CTS],
-  ['master.mdi.mpi', 'MPI (Identitas Pasien)', 'PAGE', 'PLANNED', null, 'IdCard', CTS],
+  ['master.mdi.mpi', 'MPI (Identitas Pasien)', 'PAGE', 'ACTIVE', '/master/mpi', 'IdCard', REG],
+  ['master.mdi.mpi_merge', 'Rekonsiliasi & Merge Pasien', 'PAGE', 'ACTIVE', '/master/mpi/rekonsiliasi', 'GitMerge', REG],
   ['master.mdi.msi', 'MSI (Fasilitas Kesehatan)', 'PAGE', 'PLANNED', null, 'Hospital', CTS],
   ['master.mdi.practitioner', 'Tenaga Kesehatan', 'PAGE', 'PLANNED', null, 'UserRound', CTS],
   ['master.mdi.organization', 'Organisasi', 'PAGE', 'PLANNED', null, 'Network', CTS],
   ['master.mdi.location', 'Lokasi & Ruangan', 'PAGE', 'PLANNED', null, 'MapPin', CTS],
   ['master.mdi.wilayah', 'Master Wilayah', 'PAGE', 'PLANNED', null, 'Map', CTS],
-  ['master.mdi.satusehat', 'Konektor SATUSEHAT / FHIR', 'PAGE', 'PLANNED', null, 'Cable', CTS],
+  ['master.mdi.satusehat', 'Konektor SATUSEHAT / FHIR', 'PAGE', 'ACTIVE', '/master/satusehat', 'Cable', REG],
 
   ['master.iam', 'Manajemen User', 'GROUP', 'ACTIVE', null, 'Users', LOGIN],
   ['master.iam.users', 'Pengguna', 'PAGE', 'ACTIVE', '/users', 'Users', LOGIN],
@@ -100,7 +99,7 @@ export const PUBLIC_MENUS = ['home', 'account.security', 'help.guide', 'help.faq
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {
-  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.antrean', 'svc.pendaftaran.pasien'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
+  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
   radiologi: ['svc.radiologi'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
   master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
   akses_ppds: ['master.iam.ppds'],

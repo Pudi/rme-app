@@ -14,9 +14,9 @@ export const GET = regRoute(async (req, { user, params }) => {
   ]);
   await audit(user.id, 'PATIENT_VIEW', { patientId: p.patient_id, resourceType: 'patient', resourceId: p.patient_id });
   return json({ ...p, history, identifiers, merges });
-}, [...STAFF_MENUS, 'svc.pendaftaran.antrean']);
+}, [...STAFF_MENUS, 'svc.pendaftaran.mandiri.antrean']);
 
 export const PUT = regRoute(async (req, { user, params }) => {
   await updatePatient(params.id, await req.json(), user);
   return json({ ok: true, patient: await patientSummary(params.id) });
-}, ['svc.pendaftaran.loket', 'svc.pendaftaran.pasien']);
+}, ['svc.pendaftaran.loket', 'master.mdi.mpi']);

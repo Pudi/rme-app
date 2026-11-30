@@ -163,13 +163,12 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 ## Pendaftaran Pasien Terintegrasi (v0.10, Blueprint v1.0)
 | Menu | Isi |
 |---|---|
-| Loket Admisi | Identifikasi (NIK/No. RM/IHS/BPJS = exact; nama = kandidat), pasien baru + No. RM otomatis, kunjungan, antrean, bukti ber-QR, pembatalan |
-| IGD – Pendaftaran Cepat | Identitas diketahui / sementara (`TMP-YYYYMMDD-NNN`), encounter IGD local-first, gelang ber-QR |
-| Pendaftaran Mandiri (Kiosk) | NIK/No. RM + tanggal lahir (dua faktor), data tersamarkan, token kiosk 10 menit; pasien baru = *pending* verifikasi loket |
-| Antrean | Worklist per poli: panggil → layani → selesai / lewati |
-| Data Pasien (MPI) | Detail, identifier tersamarkan (buka = diaudit), riwayat, ubah data (IHS tidak dapat diubah manual) |
-| Rekonsiliasi & Merge | Pratinjau dampak, alasan wajib, tolak bila identitas bertentangan, histori tidak dihapus |
-| Integrasi SATUSEHAT | Outbox: queued/processing/succeeded/retry/failed/dead_letter, proses manual, antre ulang |
+| Pendaftaran Pasien › Loket Admisi | Identifikasi (Scan KTP/NIK/No. RM/IHS/BPJS = exact; nama = kandidat), pasien baru + No. RM otomatis, kunjungan, antrean, bukti ber-QR, pembatalan |
+| Pendaftaran Pasien › Loket IGD | Identitas diketahui / baru (data minimal) / sementara (`TMP-YYYYMMDD-NNN`), encounter IGD local-first, gelang ber-QR |
+| Pendaftaran Pasien › Kiosk | Pendaftaran mandiri (NIK/No. RM + tanggal lahir, token 10 menit) + tab **Antrean** (hak `svc.pendaftaran.mandiri.antrean`) |
+| Master Data Integration › MPI (Identitas Pasien) | Detail, identifier tersamarkan (buka = diaudit), riwayat, ubah data (IHS tidak dapat diubah manual) |
+| Master Data Integration › Rekonsiliasi & Merge Pasien | Daftar identitas sementara, pratinjau dampak, alasan wajib, tolak bila identitas bertentangan |
+| Master Data Integration › Konektor SATUSEHAT / FHIR | Outbox: queued/processing/succeeded/retry/failed/dead_letter, proses manual, antre ulang |
 
 - Skema `reg`, `integ`, `audit` mengikuti DDL blueprint (`scripts/reg-schema.mjs`); kolom aktor memakai FK `users(id)` (integer). Migrasi aditif.
 - Transaksi lokal atomik (`tx()` di `lib/db.js`): pasien, identifier, registrasi, encounter, antrean, outbox, dan audit dalam satu commit.

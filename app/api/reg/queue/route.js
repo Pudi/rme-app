@@ -15,4 +15,4 @@ export const GET = regRoute(async req => {
     ORDER BY qt.service_point_code, qt.queue_sequence`, [date, clinic]);
   const stats = rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
   return json({ date, rows, stats });
-}, ['svc.pendaftaran.antrean', 'svc.pendaftaran.loket']);
+}, ['svc.pendaftaran.mandiri.antrean', 'svc.pendaftaran.loket']);

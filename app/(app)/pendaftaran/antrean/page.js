@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
-import { requirePage } from '@/lib/guard';
-import QueueView from '@/components/reg/QueueView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Antrean - RME NOTOPURO' };
-export default async function Page() { await requirePage('svc.pendaftaran.antrean'); return <Suspense><QueueView /></Suspense>; }
+// Dipindahkan (v0.10.2)
+export default function Page() { redirect('/pendaftaran/mandiri?tab=antrean'); }

@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
-import { requirePage } from '@/lib/guard';
-import IntegrationView from '@/components/reg/IntegrationView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Integrasi SATUSEHAT - RME NOTOPURO' };
-export default async function Page() { await requirePage('svc.pendaftaran.integrasi'); return <Suspense><IntegrationView /></Suspense>; }
+// Dipindahkan (v0.10.2)
+export default function Page() { redirect('/master/satusehat'); }

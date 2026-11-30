@@ -25,4 +25,4 @@ export const POST = regRoute(async (req, { user, params }) => {
   if (action === 'call' && t.encounter_id) qs.push([`UPDATE reg.encounter SET status = 'arrived', period_start = COALESCE(period_start, now()) WHERE encounter_id = $1 AND status = 'planned'`, [t.encounter_id]]);
   await tx(qs);
   return json({ ok: true, status: n.to });
-}, ['svc.pendaftaran.antrean']);
+}, ['svc.pendaftaran.mandiri.antrean']);

@@ -554,6 +554,42 @@ try {
   // v0.10: "Pendaftaran Pasien" berubah dari halaman rencana menjadi grup modul (sekali, saat masih PAGE)
   const regWasPage = (await db.query(`SELECT 1 FROM menus WHERE code = 'svc.pendaftaran' AND kind = 'PAGE'`)).rows.length > 0;
   if (regWasPage) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = 'svc.pendaftaran'`);
+
+  /* v0.10.2: Pendaftaran Pasien = Loket Admisi, Loket IGD, Kiosk (Antrean jadi tab di Kiosk);
+     MPI, Rekonsiliasi & Merge, dan Integrasi SATUSEHAT pindah ke Master Data Integration.
+     Hak akses (role & override per user) ikut pindah. Idempoten: hanya jalan bila kode lama masih ada. */
+  const has = async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0;
+  const moveMenu = async (from, to, set) => {
+    if (!(await has(from))) return false;
+    if (await has(to)) {
+      // tujuan sudah ada (menu rencana): gabungkan hak, lalu hapus menu lama
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+        SELECT group_id, $2, can_read, can_write FROM role_menu_permissions WHERE menu_code = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_read = role_menu_permissions.can_read OR EXCLUDED.can_read,
+          can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [from, to]);
+      await db.query(`INSERT INTO user_menu_overrides (user_id, menu_code, action, effect, valid_from, valid_until, reason, created_by)
+        SELECT user_id, $2, action, effect, valid_from, valid_until, reason, created_by FROM user_menu_overrides WHERE menu_code = $1 ON CONFLICT DO NOTHING`, [from, to]);
+      await db.query('DELETE FROM menus WHERE code = $1', [from]);
+    } else {
+      // kode baru: ganti kode (FK ON UPDATE CASCADE membawa hak & override)
+      await db.query('UPDATE menus SET code = $2, parent_code = $3 WHERE code = $1', [from, to, to.slice(0, to.lastIndexOf('.'))]);
+    }
+    await db.query(`UPDATE menus SET label = $2, path = $3, icon = $4, status = 'ACTIVE', kind = 'PAGE', doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = $1`,
+      [to, set.label, set.path, set.icon]);
+    return true;
+  };
+  const moved = [
+    await moveMenu('svc.pendaftaran.antrean', 'svc.pendaftaran.mandiri.antrean', { label: 'Antrean (tab di Kiosk)', path: '/pendaftaran/mandiri?tab=antrean', icon: 'Ticket' }),
+    await moveMenu('svc.pendaftaran.pasien', 'master.mdi.mpi', { label: 'MPI (Identitas Pasien)', path: '/master/mpi', icon: 'IdCard' }),
+    await moveMenu('svc.pendaftaran.merge', 'master.mdi.mpi_merge', { label: 'Rekonsiliasi & Merge Pasien', path: '/master/mpi/rekonsiliasi', icon: 'GitMerge' }),
+    await moveMenu('svc.pendaftaran.integrasi', 'master.mdi.satusehat', { label: 'Konektor SATUSEHAT / FHIR', path: '/master/satusehat', icon: 'Cable' }),
+  ];
+  if (moved.some(Boolean)) {
+    await db.query(`UPDATE menus SET sort_order = (SELECT sort_order FROM menus WHERE code = 'master.mdi.mpi') + 1 WHERE code = 'master.mdi.mpi_merge'`);
+    await db.query(`UPDATE menus SET label = 'Loket IGD' WHERE code = 'svc.pendaftaran.igd' AND label = 'IGD – Pendaftaran Cepat'`);
+    await db.query(`UPDATE menus SET label = 'Kiosk' WHERE code = 'svc.pendaftaran.mandiri' AND label = 'Pendaftaran Mandiri (Kiosk)'`);
+    console.log('[migrate] Menu Pendaftaran Pasien dirapikan (MPI/merge/SATUSEHAT → Master Data Integration, Antrean → Kiosk).');
+  }
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -563,7 +599,7 @@ try {
   }
   if (regWasPage) {
     // Hak lama pada "Pendaftaran Pasien" diteruskan ke halaman operasional (merge & integrasi tetap khusus)
-    const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.antrean', 'svc.pendaftaran.pasien'];
+    const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'];
     for (const m of ops) {
       await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
         SELECT group_id, $1, can_read, can_write FROM role_menu_permissions WHERE menu_code = 'svc.pendaftaran' ON CONFLICT DO NOTHING`, [m]);

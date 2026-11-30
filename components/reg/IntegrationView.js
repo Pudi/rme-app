@@ -7,7 +7,7 @@ import { useCan, ReadOnlyBadge } from '../Shell';
 import Notice from '../Notice';
 import { SS_KIND, SS_LABEL } from './common';
 
-const CODE = 'svc.pendaftaran.integrasi';
+const CODE = 'master.mdi.satusehat';
 
 /* Monitor outbox SATUSEHAT (Blueprint 7.3, NFR observability): status, retry, dead-letter, rekonsiliasi */
 export default function IntegrationView() {

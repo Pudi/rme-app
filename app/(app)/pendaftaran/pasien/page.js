@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
-import { requirePage } from '@/lib/guard';
-import PatientsView from '@/components/reg/PatientsView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Data Pasien - RME NOTOPURO' };
-export default async function Page() { await requirePage('svc.pendaftaran.pasien'); return <Suspense><PatientsView /></Suspense>; }
+// Dipindahkan (v0.10.2)
+export default function Page() { redirect('/master/mpi'); }

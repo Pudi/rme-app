@@ -13,16 +13,16 @@ const ENC_ST = { planned: 'Direncanakan', arrived: 'Hadir', 'in-progress': 'Dila
 /* Data Pasien (MPI lokal): cari, detail, identifier, riwayat, ubah, rekonsiliasi & merge terkontrol */
 export default function PatientsView() {
   const params = useSearchParams();
-  const { write } = useCan('svc.pendaftaran.pasien');
-  const { write: canMerge } = useCan('svc.pendaftaran.merge');
+  const { write } = useCan('master.mdi.mpi');
+  const { write: canMerge } = useCan('master.mdi.mpi_merge');
   const [result, setResult] = useState(null);
   const [open, setOpen] = useState(null);
   const [merge, setMerge] = useState(params.get('merge') ? {} : null);
 
   return (
     <div className="rg">
-      <div className="rg-head"><div><h2>Data Pasien (MPI)</h2><p className="muted">Satu identitas pasien lokal untuk seluruh kanal. Pencarian nama hanya menghasilkan kandidat — tidak ada penggabungan otomatis.</p></div>
-        <div className="row"><ReadOnlyBadge code="svc.pendaftaran.pasien" />{canMerge && <button className="btn" onClick={() => setMerge({})}><GitMerge size={16} /> Rekonsiliasi & Merge</button>}</div></div>
+      <div className="rg-head"><div><h2>MPI — Identitas Pasien</h2><p className="muted">Satu identitas pasien lokal untuk seluruh kanal. Pencarian nama hanya menghasilkan kandidat — tidak ada penggabungan otomatis.</p></div>
+        <div className="row"><ReadOnlyBadge code="master.mdi.mpi" />{canMerge && <a className="btn" href="/master/mpi/rekonsiliasi"><GitMerge size={16} /> Rekonsiliasi & Merge</a>}</div></div>
       <section className="rg-card"><PatientSearch autoFocus onResult={setResult} /></section>
       {result && <section className="rg-card">
         <h3>{result.mode === 'exact' ? 'Hasil pencarian identitas' : 'Kandidat'} <span className="muted small">({result.candidates.length})</span></h3>
@@ -32,6 +32,31 @@ export default function PatientsView() {
       </section>}
       {open && <PatientDetail id={open} canWrite={write} onClose={() => setOpen(null)} onMerge={canMerge ? p => { setOpen(null); setMerge({ merged: p }); } : null} />}
       {merge && <MergeDialog init={merge} onClose={() => setMerge(null)} />}
+    </div>
+  );
+}
+
+/* Rekonsiliasi & Merge: daftar identitas sementara (IGD) yang belum direkonsiliasi + merge terkontrol */
+export function ReconcileView() {
+  const { write } = useCan('master.mdi.mpi_merge');
+  const [temps, setTemps] = useState(null);
+  const [merge, setMerge] = useState(null);
+  const [open, setOpen] = useState(null);
+  const load = () => api('/api/reg/patients?status=temporary').then(r => setTemps(r.candidates)).catch(() => setTemps([]));
+  useEffect(() => { load(); }, []);
+  return (
+    <div className="rg">
+      <div className="rg-head"><div><h2>Rekonsiliasi & Merge Pasien</h2><p className="muted">Gabungkan identitas sementara IGD ke rekam medis definitif, atau rekam medis ganda. Wajib alasan, pratinjau dampak, dan tercatat di audit; histori tidak dihapus.</p></div>
+        <div className="row"><ReadOnlyBadge code="master.mdi.mpi_merge" />{write && <button className="btn primary" onClick={() => setMerge({})}><GitMerge size={16} /> Merge rekam medis</button>}</div></div>
+      <section className="rg-card">
+        <h3>Identitas sementara belum direkonsiliasi <span className="muted small">({temps?.length ?? '…'})</span></h3>
+        {temps?.map(p => <PatientCard key={p.patient_id} p={p} compact actions={<div className="row" style={{ flexWrap: 'nowrap' }}>
+          <button className="btn sm" onClick={() => setOpen(p.patient_id)}>Detail</button>
+          {write && <button className="btn sm primary" onClick={() => setMerge({ merged: p })}><GitMerge size={14} /> Rekonsiliasi</button>}</div>} />)}
+        {temps && !temps.length && <p className="muted">Tidak ada identitas sementara yang menunggu rekonsiliasi.</p>}
+      </section>
+      {open && <PatientDetail id={open} canWrite={false} onClose={() => setOpen(null)} onMerge={write ? p => { setOpen(null); setMerge({ merged: p }); } : null} />}
+      {merge && <MergeDialog init={merge} onClose={() => { setMerge(null); load(); }} />}
     </div>
   );
 }

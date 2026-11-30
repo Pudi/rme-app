@@ -6,7 +6,7 @@ import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import { useRegMaster } from './common';
 
-const CODE = 'svc.pendaftaran.antrean';
+const CODE = 'svc.pendaftaran.mandiri.antrean';
 const ST = { waiting: ['gray', 'Menunggu'], called: ['warn', 'Dipanggil'], serving: ['', 'Dilayani'], done: ['ok', 'Selesai'], skipped: ['bad', 'Dilewati'], cancelled: ['gray', 'Batal'] };
 const ACTIONS = { waiting: [['call', 'Panggil'], ['skip', 'Lewati']], called: [['serve', 'Layani'], ['call', 'Panggil ulang'], ['skip', 'Lewati']], serving: [['done', 'Selesai']], skipped: [['requeue', 'Kembalikan'], ['call', 'Panggil']] };
 

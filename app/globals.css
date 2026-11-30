@@ -604,3 +604,4 @@ tr.rg-called td { background: var(--warn-l) } tr.rg-cancelled td { opacity: .55 
 .conf { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--ok-l); color: var(--ok); margin-left: 4px }
 .conf.low { background: var(--warn-l); color: var(--warn) }
 .ktp-res .rg-warn { display: flex; gap: 6px; align-items: flex-start }
+.kiosk-tabs { margin: 0 auto 14px; max-width: 720px; display: flex } .kiosk-tabs button { flex: 1; display: inline-flex; gap: 6px; align-items: center; justify-content: center }

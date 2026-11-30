@@ -20,7 +20,7 @@ export const GET = regRoute(async req => {
   ]);
   const cfg = ssConfig();
   return json({ config: { configured: cfg.configured, env: cfg.env }, counts: Object.fromEntries(counts.map(c => [c.status, c.n])), rows });
-}, ['svc.pendaftaran.integrasi']);
+}, ['master.mdi.satusehat']);
 
 export const POST = regRoute(async (req, { user }) => {
   const b = await req.json();
@@ -38,4 +38,4 @@ export const POST = regRoute(async (req, { user }) => {
     return json({ ok: true });
   }
   return err('Aksi tidak dikenal.');
-}, ['svc.pendaftaran.integrasi']);
+}, ['master.mdi.satusehat']);
