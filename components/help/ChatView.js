@@ -6,6 +6,7 @@ import { Plus, Headset, Send, ArrowLeft, Search, ShieldAlert } from 'lucide-reac
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from '../ui';
 import { useMe } from '../Shell';
+import { HelpTabs } from './HelpViews';
 
 /* Chat internal & Tanya Helpdesk IT. Pembaruan dengan polling (Vercel tidak memakai WebSocket). */
 export default function ChatView() {
@@ -25,6 +26,7 @@ export default function ChatView() {
   const title = c => (c.kind === 'HELPDESK' ? `#${c.id} ${c.subject}` : c.others || 'Percakapan');
   return (
     <>
+      <HelpTabs current="chat" />
       <div className="top"><div><h2 style={{ margin: 0 }}>Chat & Helpdesk</h2><div className="muted small">Koordinasi kerja dan bantuan teknis. Jangan mengirim data identitas pasien atau password.</div></div>
         <div className="row"><button className="btn" onClick={() => setNewDirect(true)}><Plus size={16} /> Pesan baru</button><button className="btn primary" onClick={() => setNewTicket(true)}><Headset size={16} /> Tanya Helpdesk IT</button></div></div>
       {agent && <div className="seg" role="tablist" style={{ marginBottom: 12 }}>

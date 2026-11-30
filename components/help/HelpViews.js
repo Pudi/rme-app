@@ -33,9 +33,10 @@ export function GuideView() {
   if (slug) return <ArticleView slug={slug} onBack={() => router.push('/help')} />;
   return (
     <>
+      <HelpTabs current="guide" />
       <div className="top"><div><h2 style={{ margin: 0 }}>Panduan Penggunaan</h2>
         <div className="muted small">Panduan menyesuaikan versi aplikasi {d ? `v${d.version}` : ''} dan menu yang dapat Anda akses.</div></div>
-        <div className="row"><Link className="btn" href="/help/releases"><Sparkles size={16} /> Apa yang baru</Link><Link className="btn" href="/chat"><MessageCircle size={16} /> Tanya Helpdesk</Link></div></div>
+        <Link className="btn" href="/chat"><MessageCircle size={16} /> Tanya Helpdesk</Link></div>
       <div className="field" style={{ marginBottom: 14 }}><Search size={18} aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari panduan…" aria-label="Cari panduan" /></div>
       {!d ? <p className="muted">Memuat…</p> : !d.items.length ? <p className="muted">Tidak ada panduan yang cocok.</p> : Object.entries(groupBy(d.items)).map(([cat, items]) => (
         <section key={cat} style={{ marginBottom: 18 }}>
@@ -74,12 +75,19 @@ function ArticleView({ slug, onBack }) {
   );
 }
 
+/* Navigasi antar halaman bantuan (pengganti menu Bantuan di sidebar) */
+export function HelpTabs({ current }) {
+  const tabs = [['guide', '/help', 'Panduan'], ['faq', '/help/faq', 'FAQ'], ['releases', '/help/releases', 'Catatan Rilis'], ['chat', '/chat', 'Chat & Helpdesk']];
+  return <nav className="seg help-tabs" aria-label="Bantuan">{tabs.map(([k, href, l]) => <Link key={k} href={href} className={k === current ? 'on' : ''} aria-current={k === current ? 'page' : undefined}>{l}</Link>)}</nav>;
+}
+
 /* ===== FAQ ===== */
 export function FaqView() {
   const { d, q, setQ } = useArticles('FAQ');
   const [open, setOpen] = useState(null);
   return (
     <>
+      <HelpTabs current="faq" />
       <div className="top"><div><h2 style={{ margin: 0 }}>FAQ</h2><div className="muted small">Pertanyaan yang sering diajukan {d ? `— versi aplikasi v${d.version}` : ''}</div></div>
         <Link className="btn" href="/chat"><MessageCircle size={16} /> Tidak menemukan jawaban?</Link></div>
       <div className="field" style={{ marginBottom: 14 }}><Search size={18} aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari pertanyaan…" aria-label="Cari FAQ" /></div>
@@ -111,6 +119,7 @@ export function ReleasesView() {
   useEffect(() => { api('/api/help/releases').then(setD).catch(() => setD({ releases: [] })); }, []);
   return (
     <>
+      <HelpTabs current="releases" />
       <div className="top"><div><h2 style={{ margin: 0 }}>Catatan Rilis</h2><div className="muted small">Riwayat perubahan aplikasi RME. Versi berjalan: <b>v{d?.version}</b></div></div></div>
       {d?.releases.map(r => (
         <section key={r.version} className="card" style={{ marginBottom: 12, maxWidth: 820 }}>

@@ -157,7 +157,7 @@ export default function Shell({ me, tree, perms, version, children }) {
               <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{me.nama}</b> <Badge>{me.group_nama}</Badge></div>
             </div>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <Link className="btn icon hide-sm" href="/help" aria-label="Panduan penggunaan" title="Panduan"><CircleHelp size={19} /></Link>
+              <Link className="btn icon" href="/help" aria-label="Panduan, FAQ & catatan rilis" title="Panduan & FAQ"><CircleHelp size={19} /></Link>
               <Link className="btn icon" href="/chat" aria-label={`Chat, ${chatUnread} pesan belum dibaca`} title="Chat" style={{ position: 'relative' }}>
                 <MessageCircle size={19} />{chatUnread > 0 && <span className="hdr-badge">{chatUnread}</span>}</Link>
               <div className="bell">

@@ -555,6 +555,21 @@ try {
   const regWasPage = (await db.query(`SELECT 1 FROM menus WHERE code = 'svc.pendaftaran' AND kind = 'PAGE'`)).rows.length > 0;
   if (regWasPage) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = 'svc.pendaftaran'`);
 
+  /* v0.10.3: hapus bagian "Bantuan" di sidebar (dobel dengan ikon Panduan & Chat di header);
+     Catatan Rilis pindah ke Konten Bantuan. Halaman /help, /help/faq, /chat, /help/releases tetap untuk semua user. */
+  if (await (async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0)('help.releases')) {
+    const exists = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.help.releases'`)).rows.length > 0;
+    if (exists) await db.query(`DELETE FROM menus WHERE code = 'help.releases'`);
+    else await db.query(`UPDATE menus SET code = 'master.help.releases', parent_code = 'master.help', is_public = false,
+      sort_order = COALESCE((SELECT max(sort_order) FROM menus WHERE parent_code = 'master.help'), 0) + 1 WHERE code = 'help.releases'`);
+    // pengelola konten bantuan ikut dapat melihat menu Catatan Rilis
+    await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+      SELECT group_id, 'master.help.releases', true, false FROM role_menu_permissions WHERE menu_code = 'master.help.articles' AND can_read ON CONFLICT DO NOTHING`);
+    await db.query(`DELETE FROM menus WHERE code IN ('help.guide','help.faq','help.chat')`);
+    await db.query(`DELETE FROM menus WHERE code = 'help' AND NOT EXISTS (SELECT 1 FROM menus c WHERE c.parent_code = 'help')`);
+    console.log('[migrate] Bagian Bantuan di sidebar dihapus; Catatan Rilis dipindah ke Konten Bantuan.');
+  }
+
   /* v0.10.2: Pendaftaran Pasien = Loket Admisi, Loket IGD, Kiosk (Antrean jadi tab di Kiosk);
      MPI, Rekonsiliasi & Merge, dan Integrasi SATUSEHAT pindah ke Master Data Integration.
      Hak akses (role & override per user) ikut pindah. Idempoten: hanya jalan bila kode lama masih ada. */

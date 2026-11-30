@@ -19,6 +19,7 @@ export const RELEASES = [
   ['0.10.0', '2026-11-30', 'Pendaftaran Pasien Terintegrasi', '- **Loket Admisi**: cari pasien (NIK/No. RM/IHS/BPJS/nama), pasien baru dengan No. RM otomatis, kunjungan & antrean, cetak bukti ber-QR\n- **IGD – Pendaftaran Cepat**: identitas diketahui atau **identitas sementara** (TMP-…), kunjungan IGD tanpa menunggu SATUSEHAT, cetak gelang\n- **Pendaftaran Mandiri (Kiosk)**: NIK/No. RM + tanggal lahir, data tersamarkan\n- **Antrean** per poli, **Data Pasien (MPI)**, **Rekonsiliasi & Merge** terkontrol\n- **Integrasi SATUSEHAT** lewat outbox (retry, dead-letter); NIK terenkripsi dan diaudit'],
   ['0.10.1', '2026-11-30', 'Scan KTP dengan kamera (OCR)', '- **Scan KTP** di Loket Admisi, IGD, dan Pendaftaran Mandiri: kamera → OCR di perangkat → NIK, nama, tempat/tgl lahir, jenis kelamin, alamat terisi otomatis\n- Skor keyakinan per isian, validasi silang dengan struktur NIK, wajib dicocokkan dengan KTP asli\n- Alternatif **Unggah foto KTP** bila kamera tidak tersedia; foto tidak diunggah ke server\n- IGD: pasien beridentitas jelas yang belum pernah berobat dapat didaftarkan dengan data minimal'],
   ['0.10.2', '2026-11-30', 'Penataan menu Pendaftaran & Master Data Integration', '- **Pendaftaran Pasien** kini berisi **Loket Admisi**, **Loket IGD**, dan **Kiosk**\n- **Antrean** pindah menjadi tab di dalam **Kiosk** (tampil bila memiliki hak Antrean)\n- **MPI (Identitas Pasien)**, **Rekonsiliasi & Merge Pasien**, dan **Konektor SATUSEHAT / FHIR** pindah ke **Master › Master Data Integration**\n- Halaman Rekonsiliasi menampilkan daftar identitas sementara IGD yang belum direkonsiliasi'],
+  ['0.10.3', '2026-11-30', 'Penyederhanaan menu Bantuan', '- Bagian **Bantuan** di sidebar dihapus karena dobel: buka **Panduan, FAQ & Catatan Rilis** lewat ikon **?** dan **Chat & Helpdesk** lewat ikon chat di pojok kanan atas (juga di HP)\n- Halaman bantuan memiliki tab Panduan · FAQ · Catatan Rilis · Chat & Helpdesk\n- Menu **Catatan Rilis** pindah ke **Master › Konten Bantuan**'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -125,7 +126,7 @@ Hanya mapping **APPROVED** yang dipakai oleh API dan FHIR \`$translate\`.
 
 ## ValueSet
 Kumpulan kode untuk konteks tertentu, misalnya "turunan E10-E14". ValueSet berstatus *active* dapat dipakai modul lain lewat \`/fhir/ValueSet/$expand?url=…\`.`],
-  ['chat-helpdesk', 'GUIDE', 'Bantuan', 'Chat dan Tanya Helpdesk IT', 'help.chat', '0.7.0', '0.7.0', `Buka **Bantuan › Chat**.
+  ['chat-helpdesk', 'GUIDE', 'Bantuan', 'Chat dan Tanya Helpdesk IT', null, '0.7.0', '0.10.3', `Klik ikon **Chat** (balon percakapan) di pojok kanan atas.
 - **Percakapan baru**: cari nama rekan kerja untuk mengirim pesan langsung.
 - **Tanya Helpdesk IT**: tulis judul dan pertanyaan. Sistem menyarankan artikel Panduan/FAQ yang relevan sebelum dikirim. Petugas Helpdesk akan membalas di percakapan yang sama.
 

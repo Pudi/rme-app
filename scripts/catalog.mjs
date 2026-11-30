@@ -85,17 +85,14 @@ export const MENUS = [
   ['account', 'Akun', 'SECTION', 'ACTIVE', null, null, null],
   ['account.security', 'Keamanan Saya', 'PAGE', 'ACTIVE', '/security', 'ShieldCheck', LOGIN],
 
-  ['help', 'Bantuan', 'SECTION', 'ACTIVE', null, null, null],
-  ['help.guide', 'Panduan Penggunaan', 'PAGE', 'ACTIVE', '/help', 'BookOpenText', null],
-  ['help.faq', 'FAQ', 'PAGE', 'ACTIVE', '/help/faq', 'Info', null],
-  ['help.chat', 'Chat & Helpdesk', 'PAGE', 'ACTIVE', '/chat', 'MessageCircle', null],
-  ['help.releases', 'Catatan Rilis', 'PAGE', 'ACTIVE', '/help/releases', 'Sparkles', null],
+  // Panduan, FAQ & Chat dibuka dari ikon di header (bukan menu sidebar); halaman terbuka untuk semua user yang login
   ['master.help', 'Konten Bantuan', 'GROUP', 'ACTIVE', null, 'LifeBuoy', null],
   ['master.help.articles', 'Kelola Panduan & FAQ', 'PAGE', 'ACTIVE', '/master/help', 'FileText', null],
   ['master.help.helpdesk', 'Antrian Helpdesk', 'PAGE', 'ACTIVE', '/chat?tab=helpdesk', 'Headset', null],
+  ['master.help.releases', 'Catatan Rilis', 'PAGE', 'ACTIVE', '/help/releases', 'Sparkles', null],
 ];
 // Menu yang selalu boleh diakses setiap user yang login (tidak diatur hak aksesnya)
-export const PUBLIC_MENUS = ['home', 'account.security', 'help.guide', 'help.faq', 'help.chat', 'help.releases'];
+export const PUBLIC_MENUS = ['home', 'account.security'];
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {

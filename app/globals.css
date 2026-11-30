@@ -605,3 +605,8 @@ tr.rg-called td { background: var(--warn-l) } tr.rg-cancelled td { opacity: .55 
 .conf.low { background: var(--warn-l); color: var(--warn) }
 .ktp-res .rg-warn { display: flex; gap: 6px; align-items: flex-start }
 .kiosk-tabs { margin: 0 auto 14px; max-width: 720px; display: flex } .kiosk-tabs button { flex: 1; display: inline-flex; gap: 6px; align-items: center; justify-content: center }
+.help-tabs { display: flex; flex-wrap: wrap; margin-bottom: 14px; max-width: 100% }
+.help-tabs a { padding: .5em 1em; font-size: 14px; color: var(--ink); text-decoration: none; min-height: 38px; display: inline-flex; align-items: center; background: var(--card) }
+.help-tabs a + a { border-left: 1px solid var(--line) }
+.help-tabs a.on { background: var(--brand); color: #fff; font-weight: 600 }
+@media (max-width: 480px) { .help-tabs { display: grid; grid-template-columns: 1fr 1fr } .help-tabs a { justify-content: center } .help-tabs a + a { border-left: 0 } }
