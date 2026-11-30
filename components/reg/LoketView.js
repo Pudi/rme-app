@@ -1,11 +1,12 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import { Bell, Camera, CheckCircle2, Pencil, Printer, RotateCcw, UserPlus, XCircle } from 'lucide-react';
-import { api, fmtTime } from '@/lib/client';
+import { useEffect, useState } from 'react';
+import { Camera, CheckCircle2, Pencil, Printer, RotateCcw, UserPlus } from 'lucide-react';
+import { api } from '@/lib/client';
 import { parseNik } from '@/lib/nik';
-import { Badge, Modal, useToast } from '../ui';
+import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import KtpScanner from './KtpScanner';
+import IgdList from './IgdList';
 import { ConflictDialog, DeviceNotice, IdentifyMethods, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
 
 const CODE = 'svc.pendaftaran.loket';
@@ -149,7 +150,7 @@ export default function LoketView() {
           </section>)}
       </>}
 
-      <TodayList tick={tick} channel="admission_desk" canWrite={write} />
+      <IgdList tick={tick} canWrite={write} mode="loket" />
       <ConflictDialog conflict={conflict} onClose={() => setConflict(null)}
         onUse={conflict?.code === 'DUP_NIK' || conflict?.code === 'POSSIBLE_DUP' || conflict?.code === 'MERGED' ? p => { choose(p); setNewP(null); } : null}
         onConfirm={() => save({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {})} />
@@ -178,52 +179,6 @@ function Done({ r, onNew }) {
         </div>
         <div className="row"><button className="btn" onClick={() => openPrint('bukti', r.registration_id)}><Printer size={16} /> Cetak ulang bukti</button><button className="btn primary" onClick={onNew}>Pendaftaran berikutnya</button></div>
       </div>
-    </section>
-  );
-}
-
-/* Riwayat pendaftaran hari ini (kanal tertentu) + pembatalan */
-export function TodayList({ tick, channel, canWrite, title = 'Riwayat pendaftaran hari ini' }) {
-  const toast = useToast();
-  const [d, setD] = useState(null);
-  const [cancel, setCancel] = useState(null);
-  const [reason, setReason] = useState('');
-  const load = useCallback(() => api(`/api/reg/registrations?channel=${channel}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [channel]);
-  useEffect(() => { load(); }, [load, tick]);
-  async function doCancel() {
-    try { await api(`/api/reg/registrations/${cancel.registration_id}`, 'POST', { action: 'cancel', reason }); toast('Registrasi dibatalkan', cancel.registration_number); setCancel(null); setReason(''); load(); }
-    catch (e) { toast('Gagal', e.message, 'danger'); }
-  }
-  if (!d) return null;
-  return (
-    <section className="rg-card">
-      <div className="row between"><h3>{title} <span className="muted small">({d.rows.length})</span></h3><button className="btn sm" onClick={load}><Bell size={14} /> Muat ulang</button></div>
-      <div className="tbl-wrap cards">
-        <table>
-          <thead><tr><th>Waktu</th><th>Pasien</th><th>Registrasi</th><th>Layanan</th><th>Antrean</th><th>SATUSEHAT</th><th /></tr></thead>
-          <tbody>
-            {!d.rows.length && <tr><td colSpan={7} className="muted">Belum ada pendaftaran.</td></tr>}
-            {d.rows.map(r => (
-              <tr key={r.registration_id} className={r.registration_status === 'cancelled' ? 'rg-cancelled' : ''}>
-                <td data-label="Waktu">{fmtTime(r.created_at).split(', ').pop()}</td>
-                <td className="main-cell"><b>{r.full_name}</b><div className="muted small">{r.mrn || 'identitas sementara'}</div></td>
-                <td data-label="Registrasi" className="mono small">{r.registration_number}<div className="muted">{r.encounter_number}</div></td>
-                <td data-label="Layanan">{r.clinic_name}<div className="muted small">{r.payer_name}</div></td>
-                <td data-label="Antrean"><b>{r.queue_number || '-'}</b>{r.registration_status === 'cancelled' && <Badge kind="gray">batal</Badge>}</td>
-                <td data-label="SATUSEHAT"><Badge kind={SS_KIND[r.ss_status] || 'gray'}>{SS_LABEL[r.ss_status] || '-'}</Badge></td>
-                <td className="row" style={{ flexWrap: 'nowrap' }}>
-                  <button className="btn sm" onClick={() => openPrint(r.visit_type === 'emergency' ? 'gelang' : 'bukti', r.registration_id)} aria-label={`Cetak ${r.registration_number}`}><Printer size={14} /></button>
-                  {canWrite && r.registration_status !== 'cancelled' && <button className="btn sm danger" onClick={() => setCancel(r)} aria-label={`Batalkan ${r.registration_number}`}><XCircle size={14} /></button>}
-                </td>
-              </tr>))}
-          </tbody>
-        </table>
-      </div>
-      {cancel && <Modal title={`Batalkan ${cancel.registration_number}?`} onClose={() => setCancel(null)}
-        footer={<><button className="btn" onClick={() => setCancel(null)}>Kembali</button><button className="btn danger" disabled={reason.trim().length < 5} onClick={doCancel}>Batalkan registrasi</button></>}>
-        <p>{cancel.full_name} · {cancel.clinic_name}. Registrasi, kunjungan, dan antrean akan berstatus batal (tidak dihapus).</p>
-        <label htmlFor="cx-r">Alasan pembatalan</label><input id="cx-r" value={reason} onChange={e => setReason(e.target.value)} />
-      </Modal>}
     </section>
   );
 }

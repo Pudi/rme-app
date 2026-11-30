@@ -26,9 +26,17 @@ const when = s => {
 };
 const ago = s => { const m = Math.max(0, Math.round((Date.now() - new Date(s)) / 60000)); return m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.floor(m / 60)} j ${m % 60} mnt lalu` : ''; };
 const payerKind = c => (c === 'BPJS' ? 'bpjs' : c === 'UMUM' ? 'umum' : 'lain');
+// Status antrean (mode loket) — ringkasan & label
+const QS = { waiting: 'Menunggu', called: 'Dipanggil', serving: 'Dilayani', done: 'Selesai', skipped: 'Dilewati' };
+const VISIT = { outpatient: 'Rawat Jalan', control: 'Kontrol', emergency: 'IGD', inpatient: 'Rawat Inap', other: 'Lainnya' };
+const queueKey = n => { const m = String(n || '').match(/^([A-Z]+)-(\d+)$/); return m ? [m[1], Number(m[2])] : ['~', 9999]; };
 
-/* Daftar kunjungan IGD hari ini: ringkasan triase, filter, kartu pasien */
-export default function IgdList({ tick, canWrite }) {
+/* Daftar kunjungan hari ini berbentuk kartu pasien.
+   mode 'igd'  : ringkasan & filter triase ESI, urut prioritas triase, cetak gelang
+   mode 'loket': ringkasan & filter status antrean, filter poli, urut nomor antrean, cetak bukti */
+export default function IgdList({ tick, canWrite, mode = 'igd' }) {
+  const igd = mode === 'igd';
+  const [poli, setPoli] = useState('');
   const toast = useToast();
   const [d, setD] = useState(null);
   const [q, setQ] = useState('');
@@ -38,18 +46,22 @@ export default function IgdList({ tick, canWrite }) {
   const [cancel, setCancel] = useState(null);
   const [reason, setReason] = useState('');
   const [menu, setMenu] = useState(null);
-  const load = useCallback(() => api('/api/reg/registrations?channel=igd_desk', 'GET', undefined, { background: true }).then(setD).catch(() => {}), []);
+  const load = useCallback(() => api(`/api/reg/registrations?channel=${igd ? 'igd_desk' : 'admission_desk'}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [igd]);
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load, tick]);
   useEffect(() => { if (!menu) return; const h = () => setMenu(null); document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, [menu]);
 
   const active = (d?.rows || []).filter(r => r.registration_status !== 'cancelled');
-  const counts = useMemo(() => active.reduce((a, r) => { a[r.triage_level || 0] = (a[r.triage_level || 0] || 0) + 1; return a; }, {}), [active]);
+  const keyOf = r => (igd ? String(r.triage_level || 0) : (r.queue_status || 'waiting'));
+  const counts = useMemo(() => active.filter(r => !poli || r.clinic_name === poli).reduce((a, r) => { a[keyOf(r)] = (a[keyOf(r)] || 0) + 1; return a; }, {}), [active, poli]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clinics = useMemo(() => [...new Set((d?.rows || []).map(r => r.clinic_name).filter(Boolean))].sort(), [d]);
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
-    let x = (d?.rows || []).filter(r => (lv === 'all' || String(r.triage_level || 0) === lv) && (!s || [r.full_name, r.mrn, r.temp_id, r.encounter_number].some(v => v?.toLowerCase().includes(s))));
+    let x = (d?.rows || []).filter(r => (lv === 'all' || (r.registration_status !== 'cancelled' && keyOf(r) === lv)) && (!poli || r.clinic_name === poli)
+      && (!s || [r.full_name, r.mrn, r.temp_id, r.encounter_number, r.registration_number, r.queue_number].some(v => v?.toLowerCase().includes(s))));
     if (sort === 'esi') x = [...x].sort((a, b) => (a.triage_level || 9) - (b.triage_level || 9) || new Date(a.created_at) - new Date(b.created_at));
+    if (sort === 'queue') x = [...x].sort((a, b) => { const [pa, na] = queueKey(a.queue_number); const [pb, nb] = queueKey(b.queue_number); return pa.localeCompare(pb) || na - nb; });
     return x;
-  }, [d, q, lv, sort]);
+  }, [d, q, lv, sort, poli]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function setLevel(level) {
     try { await api(`/api/reg/registrations/${triage.registration_id}`, 'POST', { action: 'triage', level }); toast(`Triase ESI ${level}`, triage.full_name); setTriage(null); load(); }
@@ -64,26 +76,28 @@ export default function IgdList({ tick, canWrite }) {
   return (
     <section className="rg-card igd-list">
       <header className="igd-list-head">
-        <div><h3>Kunjungan IGD hari ini</h3><span className="muted small">{active.length} pasien aktif{d.rows.length > active.length ? ` · ${d.rows.length - active.length} dibatalkan` : ''}</span></div>
+        <div><h3>{igd ? 'Kunjungan IGD hari ini' : 'Pendaftaran loket hari ini'}</h3><span className="muted small">{active.length} pasien aktif{d.rows.length > active.length ? ` · ${d.rows.length - active.length} dibatalkan` : ''}</span></div>
         <button className="btn sm" onClick={load}><RefreshCw size={14} /> Muat ulang</button>
       </header>
 
-      <div className="igd-summary" role="group" aria-label="Filter triase">
-        <button className={lv === 'all' ? 'on' : ''} onClick={() => setLv('all')}><b>{active.length}</b><span>Semua</span></button>
-        {[1, 2, 3, 4, 5, 0].map(k => (
-          <button key={k} className={`esi-${k}${lv === String(k) ? ' on' : ''}`} aria-pressed={lv === String(k)} onClick={() => setLv(lv === String(k) ? 'all' : String(k))}>
-            <b>{counts[k] || 0}</b><span>{k ? `Level ${k}` : 'Belum'}</span></button>))}
+      <div className={`igd-summary${igd ? '' : ' qs'}`} role="group" aria-label={igd ? 'Filter triase' : 'Filter status antrean'}>
+        <button className={lv === 'all' ? 'on' : ''} onClick={() => setLv('all')}><b>{Object.values(counts).reduce((a, b) => a + b, 0)}</b><span>Semua</span></button>
+        {(igd ? [1, 2, 3, 4, 5, 0].map(k => [String(k), k ? `Level ${k}` : 'Belum', `esi-${k}`]) : Object.entries(QS).map(([k, l]) => [k, l, `qs-${k}`])).map(([k, l, cls]) => (
+          <button key={k} className={`${cls}${lv === k ? ' on' : ''}`} aria-pressed={lv === k} onClick={() => setLv(lv === k ? 'all' : k)}>
+            <b>{counts[k] || 0}</b><span>{l}</span></button>))}
       </div>
 
       <div className="igd-tools">
-        <div className="igd-search"><Search size={16} aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama, No. RM, TMP, atau no. kunjungan" aria-label="Cari kunjungan IGD" /></div>
+        <div className="igd-search"><Search size={16} aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder={igd ? 'Cari nama, No. RM, TMP, atau no. kunjungan' : 'Cari nama, No. RM, no. antrean, atau no. registrasi'} aria-label="Cari kunjungan" /></div>
+        {!igd && clinics.length > 1 && <select value={poli} onChange={e => setPoli(e.target.value)} aria-label="Poliklinik" className="igd-poli"><option value="">Semua poliklinik</option>{clinics.map(c => <option key={c}>{c}</option>)}</select>}
         <div className="seg" role="tablist" aria-label="Urutkan">
           <button role="tab" aria-selected={sort === 'time'} className={sort === 'time' ? 'on' : ''} onClick={() => setSort('time')}>Terbaru</button>
-          <button role="tab" aria-selected={sort === 'esi'} className={sort === 'esi' ? 'on' : ''} onClick={() => setSort('esi')}>Prioritas triase</button>
+          {igd ? <button role="tab" aria-selected={sort === 'esi'} className={sort === 'esi' ? 'on' : ''} onClick={() => setSort('esi')}>Prioritas triase</button>
+            : <button role="tab" aria-selected={sort === 'queue'} className={sort === 'queue' ? 'on' : ''} onClick={() => setSort('queue')}>No. antrean</button>}
         </div>
       </div>
 
-      {!rows.length && <p className="muted igd-empty">{d.rows.length ? 'Tidak ada kunjungan yang cocok dengan filter.' : 'Belum ada kunjungan IGD hari ini.'}</p>}
+      {!rows.length && <p className="muted igd-empty">{d.rows.length ? 'Tidak ada kunjungan yang cocok dengan filter.' : (igd ? 'Belum ada kunjungan IGD hari ini.' : 'Belum ada pendaftaran loket hari ini.')}</p>}
       <ul className="igd-cards">
         {rows.map(r => {
           const temp = r.patient_status === 'temporary' || r.temporary_identity;
@@ -106,22 +120,26 @@ export default function IgdList({ tick, canWrite }) {
                 <div className="igd-more">
                   <button className="icon-btn" aria-label={`Aksi ${r.encounter_number}`} onClick={e => { e.stopPropagation(); setMenu(menu === r.registration_id ? null : r.registration_id); }}><MoreVertical size={18} /></button>
                   {menu === r.registration_id && <ul role="menu" onClick={e => e.stopPropagation()}>
-                    <li><button role="menuitem" onClick={() => { setMenu(null); openPrint('gelang', r.registration_id); }}><Printer size={15} /> Cetak gelang</button></li>
-                    {canWrite && !cancelled && <li><button role="menuitem" onClick={() => { setMenu(null); setTriage(r); }}>Ubah triase</button></li>}
+                    <li><button role="menuitem" onClick={() => { setMenu(null); openPrint(igd ? 'gelang' : 'bukti', r.registration_id); }}><Printer size={15} /> {igd ? 'Cetak gelang' : 'Cetak bukti pendaftaran'}</button></li>
+                    {igd && canWrite && !cancelled && <li><button role="menuitem" onClick={() => { setMenu(null); setTriage(r); }}>Ubah triase</button></li>}
                     {canWrite && !cancelled && <li><button role="menuitem" className="danger" onClick={() => { setMenu(null); setCancel(r); }}><XCircle size={15} /> Batalkan kunjungan</button></li>}
                   </ul>}
                 </div>
               </div>
               <div className="igd-chips">
-                <EsiChip level={r.triage_level} onClick={canWrite && !cancelled ? () => setTriage(r) : undefined} />
+                {igd ? <EsiChip level={r.triage_level} onClick={canWrite && !cancelled ? () => setTriage(r) : undefined} />
+                  : <><span className="q-no" title="Nomor antrean">{r.queue_number || '—'}</span>
+                    {!cancelled && <span className={`q-st qs-${r.queue_status || 'waiting'}`}>{QS[r.queue_status] || 'Menunggu'}</span>}
+                    <span className="q-poli">{r.clinic_name}</span></>}
                 {cancelled && <span className="igd-badge cancel">Dibatalkan</span>}
                 <span className={`igd-payer p-${payerKind(r.payer_code)}`}>{r.payer_name || 'Penjamin belum diisi'}</span>
               </div>
               <div className="igd-meta">
-                <span>{r.arrival_source || 'Asal kedatangan -'}</span><span className="mono">{r.encounter_number}</span>
+                {igd ? <><span>{r.arrival_source || 'Asal kedatangan -'}</span><span className="mono">{r.encounter_number}</span></>
+                  : <><span>{VISIT[r.visit_type] || r.visit_type}</span><span className="mono">{r.registration_number}</span></>}
                 <span title="Status integrasi SATUSEHAT">SATUSEHAT: {SS_LABEL[r.ss_status] || '-'}</span>
               </div>
-              <div className="igd-time"><Clock3 size={14} aria-hidden="true" /><span title={new Date(r.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' })}>{when(r.created_at)}</span>{!cancelled && ago(r.created_at) && <span className="igd-ago">{ago(r.created_at)}</span>}</div>
+              <div className="igd-time"><Clock3 size={14} aria-hidden="true" /><span title={new Date(r.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' })}>{when(r.created_at)}</span>{!cancelled && (igd || ['waiting', 'called'].includes(r.queue_status || 'waiting')) && ago(r.created_at) && <span className="igd-ago">{ago(r.created_at)}</span>}</div>
             </li>);
         })}
       </ul>
