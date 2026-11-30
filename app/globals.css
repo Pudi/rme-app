@@ -410,22 +410,6 @@ td.main-cell { min-width: 200px }
 .pager button.on { background: var(--dk-blue); border-color: var(--dk-blue); color: #fff; font-weight: 700 }
 .pager button[disabled] { opacity: .4; cursor: default }
 .pager .gap { padding: 0 4px; color: var(--muted) }
-.dxk-info { display: grid; grid-template-columns: 1.6fr 1fr .85fr; gap: 16px; margin-top: 16px; align-items: start }
-.dxk-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px }
-.dxk-box h3 { margin: 0 0 14px; font-size: 18px; display: flex; gap: 8px; align-items: center }
-.dxk-box h3 svg { color: var(--dk-blue) }
-.flow { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 2px }
-.flow li { display: flex; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0 }
-.flow-step { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; line-height: 1.35; padding: 12px 4px; hyphens: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-height: 108px; justify-content: center }
-.flow-step svg { color: var(--dk-blue) } .flow-step.done svg { color: var(--ok) }
-.flow-arrow { color: var(--dk-blue); flex: none; align-self: center }
-.demo b { display: block; margin-bottom: 8px }
-.demo-list { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.08) }
-.demo-list li { padding: 10px 12px } .demo-list li + li { border-top: 1px solid var(--line) }
-.dxk-box.benefit { background: var(--dk-blue-l) }
-.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
-.checks li { display: flex; gap: 10px; align-items: flex-start }
-.checks svg { color: var(--dk-blue); flex: none; margin-top: 2px }
 .side-bg { position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 60; display: flex; justify-content: flex-end }
 .side-panel { width: min(500px, 100%); height: 100%; background: var(--card); display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,.15); animation: slide-in .18s ease-out }
 @keyframes slide-in { from { transform: translateX(40px) } to { transform: none } }
@@ -450,6 +434,8 @@ td.main-cell { min-width: 200px }
 .icd-selected .x:hover { color: var(--danger) }
 .icd-selected .desc { border: 1px dashed var(--line); background: var(--card); border-radius: 6px; font-size: 11.5px; padding: 1px 6px; cursor: pointer; color: var(--muted); white-space: nowrap }
 .icd-selected .desc.on { border-style: solid; border-color: var(--dk-blue); color: var(--dk-blue); font-weight: 600 }
+.field-err { color: var(--danger); font-size: 13px; margin: 6px 0 0 }
+.side-body input[aria-invalid="true"] { border-color: var(--danger) }
 .warn-line { display: flex; gap: 6px; align-items: flex-start; color: var(--warn); font-size: 13px; margin: 6px 0 0 }
 .warn-line svg { flex: none; margin-top: 2px }
 .side-sub { margin: 18px 0 6px; font-size: 16px }
@@ -472,7 +458,6 @@ td.main-cell { min-width: 200px }
 .switch input:focus-visible + .track { outline: 2px solid var(--ring); outline-offset: 2px }
 .side-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line) }
 .side-foot .btn { min-width: 100px } .side-foot .btn.primary { background: var(--dk-blue); border-color: var(--dk-blue) }
-@media (max-width: 1100px) { .dxk-info { grid-template-columns: 1fr 1fr } .dxk-info > :first-child { grid-column: 1 / -1 } }
 @media (max-width: 800px) {
   .dxk-head { padding: 16px } .dxk-head h2 { font-size: 21px }
   .dxk-toolbar { padding: 12px } .dxk-select { flex: 1 1 140px } .dxk-select select { flex: 1 } .btn.dxk-add { flex: 1 1 100%; justify-content: center }
@@ -486,8 +471,5 @@ td.main-cell { min-width: 200px }
   .dxk-table td.c-no { display: none }
   .dxk-table td.c-name { padding-right: 84px }
   .dxk-table td.c-act { position: absolute; top: 6px; right: 6px; width: auto }
-  .dxk-info { grid-template-columns: 1fr }
-  .flow { flex-direction: column; align-items: stretch } .flow li { flex-direction: column } .flow-step { flex-direction: row; min-height: 0; justify-content: flex-start; text-align: left; padding: 10px 12px; width: 100%; box-sizing: border-box }
-  .flow-arrow { transform: rotate(90deg) }
   .more-grid { grid-template-columns: 1fr }
 }

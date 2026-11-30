@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
-  ArrowRight, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, Eye, FilePlus2, Heart,
-  Info, Layers, MoreVertical, Pencil, Plus, Search, Settings, ShieldCheck, Star, Tag, UserRound, X,
+  ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardList, Eye, Heart,
+  Info, MoreVertical, Pencil, Plus, Search, Star, Tag, X,
 } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { ICD_CHAPTERS, chapterName, chapterOf } from '@/lib/icd-chapters';
@@ -119,27 +119,6 @@ export default function ClinicalDxView() {
           </footer>)}
       </div>
 
-      <div className="dxk-info">
-        <section className="dxk-box">
-          <h3><Settings size={20} aria-hidden="true" /> Alur Pengelolaan</h3>
-          <ol className="flow">
-            {[[UserRound, 'Administrator Terminologi'], [FilePlus2, 'Tambah/Ubah Diagnosa Klinis'], [Layers, 'Pilih ≥ 1 Kode ICD-10'],
-              [Tag, 'Set Flagging (Kronis / Penyakit Khusus)'], [CheckCircle2, 'Simpan & Aktifkan']].map(([I, t], i, a) => (
-              <li key={t}><div className={`flow-step${i === a.length - 1 ? ' done' : ''}`}><I size={26} aria-hidden="true" /><span>{t}</span></div>
-                {i < a.length - 1 && <ArrowRight className="flow-arrow" size={20} aria-hidden="true" />}</li>))}
-          </ol>
-        </section>
-        <UsageDemo />
-        <section className="dxk-box benefit">
-          <h3><ShieldCheck size={20} aria-hidden="true" /> Manfaat</h3>
-          <ul className="checks">
-            <li><Check size={18} aria-hidden="true" />Satu Diagnosa Klinis dapat memiliki &gt; 1 kode ICD-10.</li>
-            <li><Check size={18} aria-hidden="true" />Flagging kategori Kronis dan/atau Penyakit Khusus.</li>
-            <li><Check size={18} aria-hidden="true" />Memudahkan standardisasi input diagnosa, pelaporan, dan manajemen penyakit kronis/khusus.</li>
-          </ul>
-        </section>
-      </div>
-
       {panel && <DxPanel id={panel.id} canWrite={write} flagTypes={flagTypes} onClose={() => setPanel(null)} onSaved={() => { setPanel(null); load(); }} />}
       {concept && <ConceptDetail system="ICD10" code={concept} onClose={() => { setConcept(null); load(); }} />}
     </div>
@@ -177,33 +156,6 @@ function RowMenu({ items, label }) {
   );
 }
 
-/* Contoh pemanfaatan: pencarian diagnosa klinis seperti saat dokter mengisi diagnosa pasien (data asli). */
-function UsageDemo() {
-  const [q, setQ] = useState('');
-  const [res, setRes] = useState([]);
-  useEffect(() => {
-    if (q.trim().length < 2) return setRes([]);
-    const t = setTimeout(() => api(`/api/cts/clinical-dx?q=${encodeURIComponent(q)}&status=ACTIVE&size=3`).then(r => setRes(r.rows)).catch(() => setRes([])), 250);
-    return () => clearTimeout(t);
-  }, [q]);
-  return (
-    <section className="dxk-box">
-      <h3>Contoh Pemanfaatan di RME</h3>
-      <div className="demo">
-        <b>Entry Diagnosa Pasien</b>
-        <div className="dxk-search"><input value={q} onChange={e => setQ(e.target.value)} placeholder="Ketik diagnosa, mis. Diabetes" aria-label="Contoh entry diagnosa pasien" /><Search size={18} aria-hidden="true" /></div>
-        {res.length > 0 && <ul className="demo-list">{res.map(d => (
-          <li key={d.id}>
-            <div className="row" style={{ gap: 6 }}><span>{d.nama} ({d.kode})</span><FlagChips flags={d.flags} short /></div>
-            <div className="muted small">({d.icd.map(c => c.code).join(', ') || 'tanpa kode ICD-10'})</div>
-          </li>))}</ul>}
-        {q.trim().length >= 2 && !res.length && <p className="muted small" style={{ margin: '8px 0 0' }}>Tidak ada diagnosa klinis aktif yang cocok.</p>}
-        {q.trim().length < 2 && <p className="muted small" style={{ margin: '8px 0 0' }}>Pratinjau: dokter memilih diagnosa klinis, kode ICD-10 dan kategorinya terisi otomatis.</p>}
-      </div>
-    </section>
-  );
-}
-
 const EMPTY = { kode: '', nama: '', deskripsi: '', sinonim: '', kelompok: '', status: 'ACTIVE', flags: [], icd: [] };
 
 /* Panel kanan: tambah / ubah diagnosa klinis */
@@ -214,6 +166,8 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
   const [more, setMore] = useState(true);
   const [saving, setSaving] = useState(false);
   const [warn, setWarn] = useState({});
+  const [icdText, setIcdText] = useState('');
+  const [errs, setErrs] = useState({});
   const ro = !canWrite;
 
   useEffect(() => {
@@ -229,8 +183,12 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
   const set = patch => setF(x => ({ ...x, ...patch }));
   async function addIcd(c) {
     if (f.icd.some(x => x.code === c.code)) return;
-    const first = !f.icd.length;
-    set({ icd: [...f.icd, { code: c.code, display: c.display, include_descendants: false, is_primary: first, flags: c.flags }], ...(first && !f.kelompok ? { kelompok: chapterOf(c.code)?.code || '' } : {}) });
+    setErrs(e => ({ ...e, icd: null }));
+    setF(x => {
+      if (x.icd.some(y => y.code === c.code)) return x;
+      const first = !x.icd.length;
+      return { ...x, icd: [...x.icd, { code: c.code, display: c.display, include_descendants: false, is_primary: first, flags: c.flags }], ...(first && !x.kelompok ? { kelompok: chapterOf(c.code)?.code || '' } : {}) };
+    });
     try {
       const r = await api(`/api/cts/clinical-dx/icd-search?code=${encodeURIComponent(c.code)}`);
       const others = r.clinical.filter(x => x.id !== id);
@@ -245,21 +203,47 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
   }
   const toggleFlag = code => set({ flags: f.flags.includes(code) ? f.flags.filter(x => x !== code) : [...f.flags, code] });
 
+  // Kode yang diketik di kotak pencarian tetapi belum dipilih: cocokkan persis (boleh beberapa, dipisah koma/spasi)
+  async function resolveTyped() {
+    const tokens = [...new Set(icdText.toUpperCase().split(/[\s,;]+/).filter(Boolean))];
+    const found = [];
+    for (const t of tokens) {
+      const r = await api(`/api/cts/clinical-dx/icd-search?q=${encodeURIComponent(t)}`).catch(() => []);
+      const hit = r.find(x => x.code.toUpperCase() === t || x.code.toUpperCase().replace('.', '') === t.replace('.', ''));
+      if (hit) found.push(hit);
+    }
+    return found;
+  }
+
   async function save() {
+    const e = {};
+    let icd = f.icd;
+    let kelompok = f.kelompok;
+    if (icdText.trim()) {
+      const typed = (await resolveTyped()).filter(x => !icd.some(y => y.code === x.code));
+      if (typed.length) {
+        icd = [...icd, ...typed.map((c, i) => ({ code: c.code, display: c.display, include_descendants: false, is_primary: !icd.length && i === 0, flags: c.flags }))];
+        if (!kelompok) kelompok = chapterOf(icd[0].code)?.code || '';
+        set({ icd, kelompok }); setIcdText('');
+      } else if (!icd.length) e.icd = `Kode "${icdText.trim()}" tidak ditemukan. Ketik kode/nama lalu pilih dari daftar hasil pencarian.`;
+    }
+    if (f.nama.trim().length < 3) e.nama = 'Nama diagnosa klinis wajib diisi (minimal 3 karakter).';
+    if (!icd.length && !e.icd) e.icd = 'Pilih minimal satu kode ICD-10: ketik kode/nama, lalu klik salah satu hasil di daftar.';
+    setErrs(e);
+    if (Object.keys(e).length) { toast('Belum bisa disimpan', Object.values(e)[0], 'danger'); return; }
     setSaving(true);
     try {
-      const payload = { kode: f.kode, nama: f.nama, deskripsi: f.deskripsi, sinonim: f.sinonim, kelompok: f.kelompok, status: f.status, flags: f.flags,
-        icd: f.icd.map(x => ({ code: x.code, include_descendants: x.include_descendants, is_primary: x.is_primary })) };
+      const payload = { kode: f.kode, nama: f.nama, deskripsi: f.deskripsi, sinonim: f.sinonim, kelompok, status: f.status, flags: f.flags,
+        icd: icd.map(x => ({ code: x.code, include_descendants: x.include_descendants, is_primary: x.is_primary })) };
       const r = id ? await api(`/api/cts/clinical-dx/${id}`, 'PUT', payload) : await api('/api/cts/clinical-dx', 'POST', payload);
       toast(id ? 'Diagnosa klinis diperbarui' : 'Diagnosa klinis ditambahkan', `${r.kode} — ${f.nama}`); onSaved();
-    } catch (e) { toast('Gagal menyimpan', e.message, 'danger'); }
+    } catch (err) { toast('Gagal menyimpan', err.message, 'danger'); setErrs({ server: err.message }); }
     setSaving(false);
   }
 
   // Kategori otomatis dari kode ICD-10 terpilih
   const auto = {};
   for (const c of f?.icd || []) for (const fl of c.flags || []) auto[fl.flag] ||= c.code;
-  const valid = f && f.nama.trim().length >= 3 && f.kode.trim() && f.icd.length > 0;
 
   return (
     <div className="side-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}>
@@ -269,15 +253,16 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
         {!f ? <div className="side-body"><p className="muted">Memuat…</p></div> : <>
           <div className="side-body">
             <label htmlFor="dk-kode">Kode Diagnosa Klinis <i className="req">*</i></label>
-            <input id="dk-kode" value={f.kode} disabled={ro} onChange={e => set({ kode: e.target.value.toUpperCase() })} maxLength={20} />
+            <input id="dk-kode" value={f.kode} disabled={ro} onChange={e => set({ kode: e.target.value.toUpperCase() })} maxLength={20} placeholder="Kosongkan untuk kode otomatis" />
             <label htmlFor="dk-nama">Nama Diagnosa Klinis <i className="req">*</i></label>
-            <input id="dk-nama" value={f.nama} disabled={ro} onChange={e => set({ nama: e.target.value })} placeholder="mis. Diabetes Melitus" />
+            <input id="dk-nama" value={f.nama} disabled={ro} onChange={e => set({ nama: e.target.value })} placeholder="mis. Diabetes Melitus" aria-invalid={!!errs.nama} />
+            {errs.nama && <p className="field-err">{errs.nama}</p>}
             <label htmlFor="dk-desk">Deskripsi</label>
             <textarea id="dk-desk" rows={3} value={f.deskripsi} disabled={ro} onChange={e => set({ deskripsi: e.target.value })} placeholder="mis. Kelompok diagnosis Diabetes Melitus (tipe 1, tipe 2, terkait lainnya)." />
 
             <label htmlFor="dk-icd">Pilih Kode ICD-10 (bisa lebih dari satu) <i className="req">*</i></label>
             <div className="icd-box">
-              {!ro && <IcdSearch onPick={addIcd} exclude={f.icd.map(x => x.code)} />}
+              {!ro && <IcdSearch q={icdText} setQ={setIcdText} onPick={addIcd} exclude={f.icd.map(x => x.code)} />}
               <ul className="icd-selected">
                 {f.icd.map(c => (
                   <li key={c.code} className={c.is_primary ? 'primary' : ''}>
@@ -291,6 +276,7 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
                 {!f.icd.length && <li className="empty muted small">Belum ada kode. Cari dan pilih kode ICD-10 di atas.</li>}
               </ul>
             </div>
+            {errs.icd && <p className="field-err">{errs.icd}</p>}
             {Object.entries(warn).filter(([k]) => f.icd.some(x => x.code === k)).map(([k, o]) => (
               <p key={k} className="warn-line"><Info size={14} aria-hidden="true" /> {k} sudah tercakup di {o.map(x => `${x.kode} ${x.nama}${x.inherited ? ` (lewat ${x.via})` : ''}`).join(', ')}.</p>))}
 
@@ -327,9 +313,10 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
               </div>}
             </section>
           </div>
+          {errs.server && <p className="field-err" style={{ margin: '0 20px' }} role="alert">{errs.server}</p>}
           <footer className="side-foot">
             <button className="btn" onClick={onClose}>{ro ? 'Tutup' : 'Batal'}</button>
-            {!ro && <button className="btn primary" disabled={!valid || saving} onClick={save} title={valid ? '' : 'Isi kode, nama, dan minimal satu kode ICD-10'}>{saving ? 'Menyimpan…' : 'Simpan'}</button>}
+            {!ro && <button className="btn primary" disabled={saving} onClick={save}>{saving ? 'Menyimpan…' : 'Simpan'}</button>}
           </footer>
         </>}
       </aside>
@@ -337,8 +324,14 @@ function DxPanel({ id, canWrite, flagTypes, onClose, onSaved }) {
   );
 }
 
-function IcdSearch({ onPick, exclude }) {
-  const [q, setQ] = useState('');
+function IcdSearch({ q, setQ, onPick, exclude }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const h = e => { if (!box.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', h); document.addEventListener('touchstart', h);
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('touchstart', h); };
+  }, []);
   const [res, setRes] = useState([]);
   const [hi, setHi] = useState(0);
   useEffect(() => {
@@ -347,20 +340,23 @@ function IcdSearch({ onPick, exclude }) {
     return () => clearTimeout(t);
   }, [q]);
   const list = res.filter(r => !exclude.includes(r.code));
-  const pick = r => { onPick(r); setQ(''); setRes([]); };
+  const pick = r => { onPick(r); setQ(''); setRes([]); setOpen(false); };
+  const show = open && list.length > 0;
   return (
-    <div className="icd-search">
+    <div className="icd-search" ref={box}>
       <div className="dxk-search">
-        <input id="dk-icd" value={q} onChange={e => setQ(e.target.value)} placeholder="Cari kode/nama ICD-10…" autoComplete="off"
-          role="combobox" aria-expanded={list.length > 0} aria-controls="dk-icd-list"
+        <input id="dk-icd" value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} placeholder="Cari kode/nama ICD-10…" autoComplete="off"
+          role="combobox" aria-expanded={show} aria-controls="dk-icd-list"
           onKeyDown={e => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(h + 1, list.length - 1)); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
             else if (e.key === 'Enter' && list[hi]) { e.preventDefault(); pick(list[hi]); }
+            else if (e.key === 'Escape' && show) { e.nativeEvent.stopPropagation(); setOpen(false); }
+            else if (e.key === 'Tab') setOpen(false);
           }} />
         <Search size={18} aria-hidden="true" />
       </div>
-      {list.length > 0 && (
+      {show && (
         <ul className="icd-results" id="dk-icd-list" role="listbox">{list.map((r, i) => (
           <li key={r.code} role="option" aria-selected={i === hi}><button type="button" className={i === hi ? 'hi' : ''} onMouseEnter={() => setHi(i)} onClick={() => pick(r)}>
             <b>{r.code}</b> {r.display}{r.matched_synonym && <span className="muted small"> · “{r.matched_synonym}”</span>} <FlagChips flags={r.flags} short /></button></li>))}
