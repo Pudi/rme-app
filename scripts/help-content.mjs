@@ -20,6 +20,7 @@ export const RELEASES = [
   ['0.10.1', '2026-11-30', 'Scan KTP dengan kamera (OCR)', '- **Scan KTP** di Loket Admisi, IGD, dan Pendaftaran Mandiri: kamera → OCR di perangkat → NIK, nama, tempat/tgl lahir, jenis kelamin, alamat terisi otomatis\n- Skor keyakinan per isian, validasi silang dengan struktur NIK, wajib dicocokkan dengan KTP asli\n- Alternatif **Unggah foto KTP** bila kamera tidak tersedia; foto tidak diunggah ke server\n- IGD: pasien beridentitas jelas yang belum pernah berobat dapat didaftarkan dengan data minimal'],
   ['0.10.2', '2026-11-30', 'Penataan menu Pendaftaran & Master Data Integration', '- **Pendaftaran Pasien** kini berisi **Loket Admisi**, **Loket IGD**, dan **Kiosk**\n- **Antrean** pindah menjadi tab di dalam **Kiosk** (tampil bila memiliki hak Antrean)\n- **MPI (Identitas Pasien)**, **Rekonsiliasi & Merge Pasien**, dan **Konektor SATUSEHAT / FHIR** pindah ke **Master › Master Data Integration**\n- Halaman Rekonsiliasi menampilkan daftar identitas sementara IGD yang belum direkonsiliasi'],
   ['0.10.3', '2026-11-30', 'Penyederhanaan menu Bantuan', '- Bagian **Bantuan** di sidebar dihapus karena dobel: buka **Panduan, FAQ & Catatan Rilis** lewat ikon **?** dan **Chat & Helpdesk** lewat ikon chat di pojok kanan atas (juga di HP)\n- Halaman bantuan memiliki tab Panduan · FAQ · Catatan Rilis · Chat & Helpdesk\n- Menu **Catatan Rilis** pindah ke **Master › Konten Bantuan**'],
+  ['0.11.0', '2026-11-30', 'Master Asuhan Keperawatan (SDKI · SLKI · SIKI)', '- **Master Keperawatan**: repository SDKI, SLKI, SIKI terversi dengan komponen diagnostik, indikator & skala, aktivitas, sinonim, dan sumber referensi\n- **Clinical Mapping**: relasi diagnosis–luaran–intervensi dengan alasan klinis & referensi\n- **Review & Persetujuan**: Draft → Review klinis → Disetujui (Komite) → Terbit; penyusun tidak dapat menyetujui karyanya sendiri\n- Revisi tanpa mengubah versi terbit, impor CSV bertahap, dan audit lengkap'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -215,6 +216,31 @@ Memantau antrean integrasi (outbox): Menunggu, Diproses, Terkirim, Coba ulang, G
 
 ## Antrean (di menu Kiosk)
 Buka **Pendaftaran Pasien › Kiosk** lalu tab **Antrean** (tampil bila memiliki hak Antrean): **Panggil → Layani → Selesai**, atau **Lewati / Kembalikan**. Diperbarui otomatis tiap 15 detik.`],
+  ['nursing-master', 'GUIDE', 'Asuhan Keperawatan', 'Master Keperawatan & Clinical Mapping', 'master.nursing.terms', '0.11.0', '0.11.0', `Menu berada di **Master › Asuhan Keperawatan**.
+
+## Menyiapkan repository (sekali)
+1. **Versi & Sumber › Sumber**: catat buku/pedoman resmi, edisi, dan **catatan izin penggunaan**.
+2. **Versi & Sumber › Versi**: buat versi SDKI, SLKI, SIKI yang menjadi acuan resmi RS, lalu **Aktifkan** (satu versi aktif per terminologi; versi lama tetap tersimpan).
+3. **Klasifikasi**: cocokkan kategori & subkategori dengan edisi resmi, lalu tandai **terverifikasi**.
+
+## Menyusun entri
+- **Tambah Diagnosis/Luaran/Intervensi** atau **Impor** (CSV, unduh template). Semua masuk sebagai **Draft**.
+- Diagnosis: penyebab, gejala & tanda mayor/minor (subjektif/objektif), faktor risiko (untuk jenis risiko), kondisi klinis terkait.
+- Luaran: ekspektasi, indikator dengan deskripsi skala. Intervensi: aktivitas observasi, terapeutik, edukasi, kolaborasi.
+- Klik **Ajukan review** bila lengkap; sistem memeriksa kelengkapan sesuai jenis.
+
+## Clinical Mapping
+Pilih diagnosis, lalu **Tambah** luaran SLKI / intervensi SIKI. Isi prioritas, **alasan klinis**, dan sumber/rujukan, lalu ajukan review. Mapping hanya dapat diterbitkan bila diagnosis dan luaran/intervensinya sudah terbit. Mapping adalah rekomendasi — perawat tetap memutuskan sesuai pengkajian.
+
+## Review & persetujuan
+- **Reviewer klinis**: memberi catatan atau **Kembalikan** ke penyusun dengan catatan revisi.
+- **Komite Keperawatan (approver)**: **Setujui** — tidak dapat menyetujui konten yang disusunnya sendiri.
+- **Penerbit**: **Terbitkan** atau **Nonaktifkan** (dengan alasan).
+
+## Mengubah entri terbit
+Entri terbit tidak diubah langsung. Klik **Buat revisi** → ubah draft → ajukan → setujui → terbitkan. Saat revisi terbit, versi lama otomatis **Tidak berlaku** dan perubahannya terlihat di bagian *Perubahan dari revisi sebelumnya*. Entri yang pernah terbit tidak dapat dihapus.
+
+> Isi SDKI, SLKI, SIKI tidak disertakan aplikasi; impor dari sumber resmi yang sah dan berizin.`],
   // ===== FAQ =====
   ['faq-username-nip', 'FAQ', 'Akun & Login', 'Apakah bisa login memakai NIP?', null, '0.3.0', '0.3.0', 'Bisa. Kolom **Username / NIP** menerima username maupun NIP yang terdaftar.'],
   ['faq-auth-002', 'FAQ', 'Akun & Login', 'Muncul kode AUTH-002 "Login dibatasi sementara", apa yang harus dilakukan?', null, '0.3.0', '0.3.0', 'Terjadi setelah 5 kali percobaan gagal. Tunggu sesuai menit yang tertera (5, 15, 30, lalu 60 menit), gunakan **Lupa password?**, atau minta admin membuka pembatasan di menu Pengguna.'],

@@ -178,6 +178,21 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - **Scan KTP (v0.10.1)**: kamera (`getUserMedia`, Permissions-Policy `camera=(self)`) → OCR Tesseract bahasa Indonesia di browser (aset disalin ke `public/ocr` oleh `scripts/copy-ocr.mjs` saat build, tanpa CDN) → parser `lib/ktp-parse.js` + validasi silang NIK. Foto tidak diunggah.
 - Belum: adapter biometrik (butuh perangkat/SDK, DPIA, consent), create Patient ke MPI, kirim Encounter, master poli/penjamin dari Healthcare Services.
 
+## Master Asuhan Keperawatan (v0.11, Blueprint NCM v1.0)
+| Menu (Master › Asuhan Keperawatan) | Isi |
+|---|---|
+| Master Keperawatan | Tab SDKI/SLKI/SIKI (cari kode/nama/sinonim, filter jenis/kategori/subkategori/status/versi), Klasifikasi, Versi & Sumber, Impor CSV bertahap |
+| Clinical Mapping | Relasi SDKI–SLKI & SDKI–SIKI (many-to-many) dengan prioritas, alasan klinis, sumber/rujukan |
+| Review & Persetujuan | Antrean Review klinis & Disetujui; diff revisi; catatan/kembalikan, setujui, terbitkan |
+| Audit Master Keperawatan | Seluruh perubahan & transisi status |
+| CTS Builder | Rencana (tahap 3) |
+
+- Tabel `nursing_*` (`scripts/nursing-schema.mjs`): versi standar, sumber, kategori/subkategori, SDKI (+penyebab, gejala mayor/minor S/O, faktor risiko, kondisi klinis), SLKI (+indikator, skala), SIKI (+aktivitas), alias, mapping, audit.
+- Workflow `draft → review → approved → published → deprecated`; revisi = baris baru (`revision_no`, `supersedes_id`), entri terbit tidak pernah diubah; mapping merujuk kode per versi standar.
+- Hak: `master.nursing.terms` (penyusun), `.mapping`, `.review` (reviewer), `.review.approve` (Komite), `.review.publish` (penerbit), `.audit`. Server menolak penyusun menyetujui karyanya sendiri.
+- Role bawaan: Pengelola Terminologi Keperawatan, Reviewer Klinis Keperawatan, Komite Keperawatan (Approver). Perawat & bidan: baca konten terbit.
+- Tidak ada konten SDKI/SLKI/SIKI yang di-seed (lisensi); klasifikasi 5 kategori/14 subkategori disediakan sebagai draft belum terverifikasi.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

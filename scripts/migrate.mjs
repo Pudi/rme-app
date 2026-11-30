@@ -3,6 +3,7 @@ import { pool, hashPassword } from './_db.mjs';
 import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS } from './catalog.mjs';
 import { RELEASES, ARTICLES } from './help-content.mjs';
 import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
+import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -513,6 +514,14 @@ const UNITS = [
 try {
   await db.query(SCHEMA);
   await db.query(REG_SCHEMA);
+  await db.query(NURSING_SCHEMA);
+  // Klasifikasi SDKI awal: draft belum terverifikasi (sekali; tidak menimpa perubahan Komite)
+  for (const [ci, [cc, cn, subs]] of NURSING_CLASSIFICATION.entries()) {
+    const c = await db.query(`INSERT INTO nursing_category (code, name, sort_order, description) VALUES ($1,$2,$3,'Perlu verifikasi terhadap edisi SDKI resmi RS')
+      ON CONFLICT (code) DO NOTHING RETURNING id`, [cc, cn, (ci + 1) * 10]);
+    if (!c.rows[0]) continue;
+    for (const [si, [sc, sn]] of subs.entries()) await db.query(`INSERT INTO nursing_subcategory (category_id, code, name, sort_order) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING`, [c.rows[0].id, sc, sn, (si + 1) * 10]);
+  }
   for (const [i, [code, name, prefix, loc, type]] of CLINICS.entries()) {
     await db.query(`INSERT INTO reg.clinic (code, name, queue_prefix, location_code, service_type, sort_order) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (code) DO NOTHING`, [code, name, prefix, loc, type, i * 10]);
   }
@@ -554,6 +563,8 @@ try {
   // v0.10: "Pendaftaran Pasien" berubah dari halaman rencana menjadi grup modul (sekali, saat masih PAGE)
   const regWasPage = (await db.query(`SELECT 1 FROM menus WHERE code = 'svc.pendaftaran' AND kind = 'PAGE'`)).rows.length > 0;
   if (regWasPage) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = 'svc.pendaftaran'`);
+
+  const nursingNew = !(await (async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0)('master.nursing.terms'));
 
   /* v0.10.3: hapus bagian "Bantuan" di sidebar (dobel dengan ikon Panduan & Chat di header);
      Catatan Rilis pindah ke Konten Bantuan. Halaman /help, /help/faq, /chat, /help/releases tetap untuk semua user. */
@@ -624,6 +635,12 @@ try {
     await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.pendaftaran'`);
     await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.pendaftaran'`);
     console.log('[migrate] Menu Pendaftaran Pasien diaktifkan; hak akses lama diteruskan ke sub-menu.');
+  }
+  if (nursingNew) {
+    // Perawat & bidan pelaksana: membaca terminologi & mapping yang telah terbit (sekali saat menu dibuat)
+    for (const kode of ['PERAWAT', 'BIDAN']) for (const m of ['master.nursing.terms', 'master.nursing.mapping']) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, false FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, m]);
+    }
   }
   const allPages = (await db.query(`SELECT code FROM menus WHERE kind = 'PAGE'`)).rows.map(r => r.code);
   const expand = pat => (pat.endsWith('*') ? allPages.filter(c => c.startsWith(pat.slice(0, -1))) : allPages.filter(c => c === pat));

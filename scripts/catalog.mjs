@@ -13,6 +13,7 @@ const PPDS = 'Kajian Tata Kelola Akses RME PPDS';
 const REC = 'Blueprint Fungsional Lupa Password';
 const CP = 'Blueprint RME Clinical Pathway';
 const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
+const NCM = 'Blueprint Master Nursing Care Management v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -50,6 +51,15 @@ export const MENUS = [
   ['master.cts.valueset', 'ValueSet', 'PAGE', 'PLANNED', null, 'Boxes', CTS],
   ['master.cts.audit', 'Audit & Monitoring CTS', 'PAGE', 'PLANNED', null, 'Activity', CTS],
 
+  ['master.nursing', 'Asuhan Keperawatan', 'GROUP', 'ACTIVE', null, 'HeartPulse', NCM],
+  ['master.nursing.terms', 'Master Keperawatan', 'PAGE', 'ACTIVE', '/nursing', 'BookMarked', NCM],
+  ['master.nursing.mapping', 'Clinical Mapping', 'PAGE', 'ACTIVE', '/nursing/mapping', 'GitCompareArrows', NCM],
+  ['master.nursing.review', 'Review & Persetujuan', 'PAGE', 'ACTIVE', '/nursing/review', 'ListChecks', NCM],
+  // hak di dalam halaman Review (tidak tampil di sidebar): menyetujui & menerbitkan
+  ['master.nursing.review.approve', 'Menyetujui (Approver)', 'PAGE', 'ACTIVE', '/nursing/review', 'ShieldCheck', NCM],
+  ['master.nursing.review.publish', 'Menerbitkan / Deprecate', 'PAGE', 'ACTIVE', '/nursing/review', 'Upload', NCM],
+  ['master.nursing.audit', 'Audit Master Keperawatan', 'PAGE', 'ACTIVE', '/nursing/audit', 'ScrollText', NCM],
+  ['master.nursing.cts', 'CTS Builder (Template Asuhan)', 'PAGE', 'PLANNED', null, 'Layers', NCM],
   ['master.pharmacy', 'Pharmacy & Medical Device', 'GROUP', 'ACTIVE', null, 'Pill', CTS],
   ['master.pharmacy.kfa', 'Katalog KFA', 'PAGE', 'PLANNED', null, 'BookMarked', CTS],
   ['master.pharmacy.atc', 'Klasifikasi ATC', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
@@ -114,6 +124,13 @@ export const CTS_ROLES = [
     [['master.cts.*', 'R'], ['master.mdi.*', 'RW']]],
   ['AUDITOR', 'Auditor', 'Akses baca riwayat dan bukti perubahan',
     [['master.cts.*', 'R'], ['master.pharmacy.*', 'R'], ['master.services.*', 'R'], ['master.mdi.*', 'R'], ['master.iam.audit', 'R'], ['master.iam.roles', 'R'], ['master.iam.access', 'R'], ['master.iam.policies', 'R']]],
+  // Tata kelola Nursing Care Management (blueprint bab 11): author ≠ reviewer ≠ approver
+  ['NURS_TERM', 'Pengelola Terminologi Keperawatan', 'Menyusun entri SDKI/SLKI/SIKI & mapping sesuai sumber resmi',
+    [['master.nursing.terms', 'RW'], ['master.nursing.mapping', 'RW'], ['master.nursing.review', 'R'], ['master.nursing.audit', 'R']]],
+  ['NURS_REVIEWER', 'Reviewer Klinis Keperawatan', 'Menilai akurasi terminologi & relevansi mapping; mengembalikan untuk revisi',
+    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW']]],
+  ['NURS_APPROVER', 'Komite Keperawatan (Approver)', 'Menyetujui standar & mapping sesuai mandat internal',
+    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW'], ['master.nursing.review.approve', 'RW'], ['master.nursing.audit', 'R']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];
