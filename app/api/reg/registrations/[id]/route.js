@@ -9,7 +9,18 @@ export const GET = regRoute(async (req, { params }) => {
 
 // Batalkan registrasi (bukan hapus): status cancelled, encounter cancelled, antrean dibatalkan
 export const POST = regRoute(async (req, { user, params }) => {
-  const { action, reason } = await req.json();
+  const { action, reason, level } = await req.json();
+  if (action === 'triage') {
+    // Triase IGD (ESI 1–5): hanya kunjungan IGD aktif
+    const lv = Number(level);
+    if (![1, 2, 3, 4, 5].includes(lv)) return err('Pilih level triase 1–5.');
+    const r = await registrationDetail(params.id);
+    if (!r || r.visit_type !== 'emergency') return err('Kunjungan IGD tidak ditemukan.', 404);
+    if (r.registration_status === 'cancelled') return err('Kunjungan sudah dibatalkan.', 409);
+    await q(`UPDATE reg.encounter SET triage_level = $2, triage_at = now(), triage_by = $3 WHERE encounter_id = $1`, [r.encounter_id, lv, user.id]);
+    await audit(user.id, 'TRIAGE_SET', { patientId: r.patient_id, resourceType: 'encounter', resourceId: r.encounter_id, detail: { from: r.triage_level ?? null, to: lv } });
+    return json({ ok: true });
+  }
   if (action !== 'cancel') return err('Aksi tidak dikenal.');
   if (String(reason || '').trim().length < 5) return err('Alasan pembatalan wajib diisi (min. 5 karakter).');
   const r = await registrationDetail(params.id);

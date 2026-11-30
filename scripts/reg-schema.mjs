@@ -122,6 +122,10 @@ CREATE TABLE IF NOT EXISTS reg.encounter (
 );
 CREATE INDEX IF NOT EXISTS ix_enc_patient_period ON reg.encounter (patient_id, period_start DESC);
 CREATE INDEX IF NOT EXISTS ix_enc_registration ON reg.encounter (registration_id);
+-- v0.11.2: triase IGD (Emergency Severity Index 1–5), dapat diperbarui petugas triase
+ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_level SMALLINT CHECK (triage_level BETWEEN 1 AND 5);
+ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_at TIMESTAMPTZ;
+ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS reg.queue_ticket (
   queue_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

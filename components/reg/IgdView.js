@@ -6,7 +6,7 @@ import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import KtpScanner from './KtpScanner';
 import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
-import { TodayList } from './LoketView';
+import IgdList, { ESI } from './IgdList';
 
 const CODE = 'svc.pendaftaran.igd';
 const STEPS = ['Identifikasi', 'Data Minimal', 'Gelang Pasien', 'Selesai'];
@@ -26,6 +26,7 @@ export default function IgdView() {
   const [unknown, setUnknown] = useState({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' });
   const [arrival, setArrival] = useState(ARRIVAL[0]);
   const [payer, setPayer] = useState('UMUM');
+  const [triage, setTriage] = useState(null);
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(null);
   const [conflict, setConflict] = useState(null);
@@ -33,7 +34,7 @@ export default function IgdView() {
 
   const ready = mode === 'unknown' ? unknown.reason.trim().length >= 3 : !!patient || !!(newP && newP.full_name && newP.birth_date && newP.gender_code);
   const step = done ? 3 : ready ? 1 : 0;
-  function reset() { setResult(null); setPatient(null); setNewP(null); setViaKtp(false); setUnknown({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' }); setDone(null); setConflict(null); }
+  function reset() { setTriage(null); setResult(null); setPatient(null); setNewP(null); setViaKtp(false); setUnknown({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' }); setDone(null); setConflict(null); }
 
   async function onKtp(f) {
     setScan(false); setViaKtp(true);
@@ -47,7 +48,7 @@ export default function IgdView() {
   async function create(extra = {}) {
     setSaving(true);
     try {
-      const body = { channel: 'igd_desk', arrival_source: arrival, payer_code: payer, identity_method: mode === 'unknown' ? 'temporary' : viaKtp ? 'ktp_scan' : 'manual', identity_verified: false, ...extra,
+      const body = { channel: 'igd_desk', arrival_source: arrival, payer_code: payer, triage_level: triage, identity_method: mode === 'unknown' ? 'temporary' : viaKtp ? 'ktp_scan' : 'manual', identity_verified: false, ...extra,
         ...(mode === 'unknown' ? { unknown, notes: unknown.notes } : patient ? { patient_id: patient.patient_id } : { patient: newP }) };
       const r = await api('/api/reg/register', 'POST', body);
       setDone(r); setTick(t => t + 1); setConflict(null);
@@ -127,6 +128,10 @@ export default function IgdView() {
           <h3>Asal Kedatangan</h3>
           <div className="rg-form">
             <div className="rg-field"><label htmlFor="igd-asal">Asal kedatangan</label><select id="igd-asal" value={arrival} onChange={e => setArrival(e.target.value)}>{ARRIVAL.map(a => <option key={a}>{a}</option>)}</select></div>
+            <div className="rg-field wide"><label>Triase awal (ESI) <span className="muted small">— opsional, dapat diisi/diubah petugas triase dari daftar</span></label>
+              <div className="esi-seg" role="radiogroup" aria-label="Triase awal">{[1, 2, 3, 4, 5].map(k => (
+                <button key={k} type="button" role="radio" aria-checked={triage === k} className={`esi-${k}${triage === k ? ' on' : ''}`} onClick={() => setTriage(triage === k ? null : k)}>
+                  <b>{k}</b><span>{ESI[k].label}</span></button>))}</div></div>
             <div className="rg-field"><label htmlFor="igd-pj">Penjamin (dapat dilengkapi kemudian)</label><select id="igd-pj" value={payer} onChange={e => setPayer(e.target.value)}>{master.payers.map(p => <option key={p.code} value={p.code}>{p.name}</option>)}</select></div>
           </div>
           <div className="rg-actions">
@@ -137,7 +142,7 @@ export default function IgdView() {
       </>}
 
       {scan && <KtpScanner onClose={() => setScan(false)} onResult={onKtp} />}
-      <TodayList tick={tick} channel="igd_desk" canWrite={write} title="Kunjungan IGD hari ini" />
+      <IgdList tick={tick} canWrite={write} />
       <ConflictDialog conflict={conflict} onClose={() => setConflict(null)} onUse={['MERGED', 'DUP_NIK', 'POSSIBLE_DUP'].includes(conflict?.code) ? p => { setPatient(p); setNewP(null); setConflict(null); } : null}
         onConfirm={() => create({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {})} />
     </div>

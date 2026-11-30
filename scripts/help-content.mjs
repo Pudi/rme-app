@@ -22,6 +22,7 @@ export const RELEASES = [
   ['0.10.3', '2026-11-30', 'Penyederhanaan menu Bantuan', '- Bagian **Bantuan** di sidebar dihapus karena dobel: buka **Panduan, FAQ & Catatan Rilis** lewat ikon **?** dan **Chat & Helpdesk** lewat ikon chat di pojok kanan atas (juga di HP)\n- Halaman bantuan memiliki tab Panduan · FAQ · Catatan Rilis · Chat & Helpdesk\n- Menu **Catatan Rilis** pindah ke **Master › Konten Bantuan**'],
   ['0.11.0', '2026-11-30', 'Master Asuhan Keperawatan (SDKI · SLKI · SIKI)', '- **Master Keperawatan**: repository SDKI, SLKI, SIKI terversi dengan komponen diagnostik, indikator & skala, aktivitas, sinonim, dan sumber referensi\n- **Clinical Mapping**: relasi diagnosis–luaran–intervensi dengan alasan klinis & referensi\n- **Review & Persetujuan**: Draft → Review klinis → Disetujui (Komite) → Terbit; penyusun tidak dapat menyetujui karyanya sendiri\n- Revisi tanpa mengubah versi terbit, impor CSV bertahap, dan audit lengkap'],
   ['0.11.1', '2026-11-30', 'Perbaikan tampilan Asuhan Keperawatan di HP', '- Judul halaman tidak lagi terhimpit tombol; keterangan di bawah judul disembunyikan di layar kecil\n- Tombol Impor & Tambah berada di baris sendiri dengan lebar penuh'],
+  ['0.11.2', '2026-11-30', 'Daftar kunjungan IGD baru & triase ESI', '- Daftar kunjungan IGD berupa kartu pasien: jenis kelamin, No. RM/identitas sementara, usia, tanggal lahir, penjamin, asal kedatangan, waktu datang & lama tunggu\n- **Triase ESI 1–5**: isi saat pendaftaran (opsional) atau ubah dari daftar; tercatat di audit\n- Ringkasan jumlah pasien per level triase sebagai filter, pencarian, dan urutan berdasarkan prioritas triase'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -184,7 +185,7 @@ Dari hasil pencarian klik **Daftarkan sebagai pasien baru**. Isi NIK (tanggal la
 4. Centang **sudah saya cocokkan dengan KTP asli** → **Gunakan data ini**. Bila NIK sudah terdaftar, pasien lama ditampilkan; bila belum, form pasien baru terisi otomatis.
 
 Foto diproses di perangkat dan tidak disimpan. Biometrik akan aktif setelah perangkat, SDK, DPIA, dan consent tersedia.`],
-  ['pendaftaran-igd', 'GUIDE', 'Pendaftaran Pasien', 'Loket IGD: pendaftaran cepat dan identitas sementara', 'svc.pendaftaran.igd', '0.10.0', '0.10.2', `Triase dan tindakan **tidak boleh tertunda** oleh administrasi.
+  ['pendaftaran-igd', 'GUIDE', 'Pendaftaran Pasien', 'Loket IGD: pendaftaran cepat dan identitas sementara', 'svc.pendaftaran.igd', '0.10.0', '0.11.2', `Triase dan tindakan **tidak boleh tertunda** oleh administrasi.
 
 ## Identitas diketahui
 Pilih **Identitas Diketahui**, cari pasien, **Pilih**, tentukan asal kedatangan, lalu **Buat Kunjungan IGD** dan **Cetak Gelang**.
@@ -196,7 +197,12 @@ Pilih **Identitas Diketahui**, cari pasien, **Pilih**, tentukan asal kedatangan,
 
 Jangan pernah memakai identitas orang lain. Setelah identitas diketahui, lakukan rekonsiliasi di **Master › Master Data Integration › Rekonsiliasi & Merge Pasien**.
 
-Status SATUSEHAT tampil *Menunggu* dan tidak menghambat pelayanan.`],
+Status SATUSEHAT tampil *Menunggu* dan tidak menghambat pelayanan.
+
+## Daftar kunjungan & triase
+- **Triase awal (ESI 1–5)** dapat dipilih saat membuat kunjungan, atau diisi/diubah dari daftar dengan mengetuk label triase pada kartu pasien (tercatat di audit).
+- Kotak ringkasan di atas daftar menampilkan jumlah pasien per level triase; ketuk untuk menyaring. Pilih **Prioritas triase** untuk mengurutkan dari ESI 1.
+- Menu ⋮ pada kartu: cetak gelang, ubah triase, batalkan kunjungan.`],
   ['pendaftaran-mpi', 'GUIDE', 'Master Data Integration', 'MPI, Rekonsiliasi & Merge, dan Konektor SATUSEHAT', 'master.mdi.mpi', '0.10.0', '0.10.2', `Menu berada di **Master › Master Data Integration**.
 
 ## MPI (Identitas Pasien)
