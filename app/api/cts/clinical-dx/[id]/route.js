@@ -1,7 +1,7 @@
 import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { audit } from '@/lib/cts';
-import { clinicalFlags, effectiveFlags } from '@/lib/clinical';
+import { clinicalFlags, effectiveFlags, saveClinical } from '@/lib/clinical';
 
 const MENU = 'master.cts.clinical_dx';
 
@@ -15,19 +15,18 @@ export const GET = authed(async (req, { params }) => {
     FROM clinical_diagnosis_icd i JOIN cts_concepts c ON c.system_code = i.system_code AND c.code = i.icd_code
     WHERE i.clinical_id = $1 ORDER BY i.is_primary DESC, i.icd_code`, [d.id]);
   const [flags, df] = await Promise.all([effectiveFlags('ICD10', icd.map(i => i.icd_code)), clinicalFlags([d.id])]);
-  return json({ ...d, flags: df[d.id] || [], icd: icd.map(i => ({ ...i, flags: flags[i.icd_code] || [] })) });
+  const direct = await q('SELECT flag FROM clinical_diagnosis_flags WHERE clinical_id = $1', [d.id]);
+  return json({ ...d, flags: df[d.id] || [], direct_flags: direct.map(x => x.flag), icd: icd.map(i => ({ ...i, flags: flags[i.icd_code] || [] })) });
 }, MENU);
 
+/* Ubah diagnosa klinis. Field yang tidak dikirim tetap; `icd`/`flags` bila dikirim menggantikan seluruh daftar. */
 export const PUT = authed(async (req, { user, params }) => {
   const d = await one('SELECT * FROM clinical_diagnoses WHERE id = $1', [Number(params.id)]);
   if (!d) return err('Diagnosa klinis tidak ditemukan.', 404);
   const b = await body(req);
-  const nama = String(b.nama ?? d.nama).trim();
-  if (nama.length < 3) return err('Nama minimal 3 karakter.');
-  if (await one('SELECT 1 FROM clinical_diagnoses WHERE lower(nama) = lower($1) AND id <> $2', [nama, d.id])) return err('Nama sudah dipakai diagnosa klinis lain.');
-  const status = ['ACTIVE', 'INACTIVE'].includes(b.status) ? b.status : d.status;
-  await q('UPDATE clinical_diagnoses SET nama=$2, sinonim=$3, deskripsi=$4, status=$5, updated_at=now() WHERE id=$1',
-    [d.id, nama, String(b.sinonim ?? d.sinonim).trim(), String(b.deskripsi ?? d.deskripsi).trim(), status]);
-  await audit(user.id, 'CLINICAL_DX_UPDATE', 'clinical_dx', d.id, `${d.kode} ${nama} (${status})`);
-  return json({ ok: true });
+  const r = await saveClinical(d, b, user);
+  if (r.error) return err(r.error);
+  const parts = [b.status && b.status !== d.status ? `status ${b.status}` : '', r.icd ? `ICD-10: ${r.icd.map(x => x.code + (x.include_descendants ? '+' : '')).join(', ') || '-'}` : '', r.flags ? `kategori: ${r.flags.join(', ') || '-'}` : ''].filter(Boolean);
+  await audit(user.id, 'CLINICAL_DX_UPDATE', 'clinical_dx', d.id, `${r.kode} ${String(b.nama ?? d.nama).trim()}${parts.length ? '; ' + parts.join('; ') : ''}`);
+  return json({ ok: true, id: r.id, kode: r.kode });
 }, MENU);

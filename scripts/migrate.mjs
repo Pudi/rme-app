@@ -492,7 +492,15 @@ CREATE TABLE IF NOT EXISTS clinical_diagnosis_icd (
   PRIMARY KEY (clinical_id, icd_code),
   FOREIGN KEY (system_code, icd_code) REFERENCES cts_concepts(system_code, code)
 );
-CREATE INDEX IF NOT EXISTS clinical_dx_icd_code ON clinical_diagnosis_icd (icd_code);`;
+CREATE INDEX IF NOT EXISTS clinical_dx_icd_code ON clinical_diagnosis_icd (icd_code);
+-- v0.9: kelompok penyakit (bab ICD-10) + flag kategori langsung pada diagnosa klinis
+ALTER TABLE clinical_diagnoses ADD COLUMN IF NOT EXISTS kelompok TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS clinical_diagnosis_flags (
+  clinical_id INTEGER NOT NULL REFERENCES clinical_diagnoses(id) ON DELETE CASCADE,
+  flag TEXT NOT NULL REFERENCES cts_flag_types(code) ON UPDATE CASCADE,
+  set_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  set_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (clinical_id, flag));`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],

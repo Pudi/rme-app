@@ -14,6 +14,7 @@ export const RELEASES = [
   ['0.6.0', '2026-11-29', 'Clinical Terminology Service (CTS)', '- Dashboard CTS, Terminology Search, detail konsep & hierarki\n- Data aktual **ICD-10 WHO 2019** (12.542 kode) dan **UCUM** (772 satuan)\n- Import berkas SNOMED CT RF2, LOINC, ICD-9-CM, CSV\n- Mapping Workbench dengan review, ValueSet, endpoint FHIR'],
   ['0.7.0', '2026-11-30', 'Bantuan: Panduan, FAQ, Chat & Helpdesk', '- **Panduan** dan **FAQ** yang mengikuti versi aplikasi dan hak akses Anda\n- **Catatan Rilis** dan jendela "Apa yang baru"\n- **Chat** antar-pegawai dan kanal **Tanya Helpdesk IT**'],
   ['0.8.0', '2026-11-30', 'Kategori ICD-10 & Diagnosa Klinis', '- Kode **ICD-10** dapat ditandai **Diagnosa Kronis** atau **Diagnosa Penyakit Khusus** (bisa berlaku untuk seluruh turunannya)\n- Master baru **Diagnosa Klinis**: nama diagnosa RS yang mengelompokkan satu atau lebih kode ICD-10\n- Inisialisasi diagnosa klinis langsung dari detail kode ICD-10'],
+  ['0.9.0', '2026-11-30', 'Desain baru Grouping ICD-10 ke Diagnosa Klinis', '- Halaman **Grouping ICD-10 ke Diagnosa Klinis** dengan tabel, filter kategori/status, dan halaman bernomor\n- Panel **Tambah/Ubah Diagnosa Klinis**: pilih banyak kode ICD-10 sekaligus, kode utama, dan opsi turunan\n- **Flagging Kronis / Penyakit Khusus langsung pada diagnosa klinis**, selain otomatis dari kode ICD-10\n- Kolom **Kelompok Penyakit** (bab ICD-10) dan sakelar status'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -126,30 +127,30 @@ Kumpulan kode untuk konteks tertentu, misalnya "turunan E10-E14". ValueSet berst
 
 **Jangan mengirim data identitas pasien** atau password melalui chat.`],
 
-  ['diagnosa-klinis', 'GUIDE', 'Terminologi Klinis', 'Kategori ICD-10 dan Diagnosa Klinis', 'master.cts.clinical_dx', '0.8.0', '0.8.0', `## Menandai kategori pada kode ICD-10
-1. Buka **Master › Clinical Terminology › ICD-10 (Diagnosis)** lalu klik sebuah kode.
-2. Pada bagian **Kategori diagnosa**, klik **Diagnosa Kronis** atau **Diagnosa Penyakit Khusus**.
-3. Jika kode memiliki turunan (mis. E11 → E11.0–E11.9), pilih apakah tanda berlaku juga untuk seluruh turunannya.
-4. Tanda yang diwariskan dari induk ditampilkan dengan keterangan *diwariskan dari …*; ubah atau hapus pada kode induknya.
+  ['diagnosa-klinis', 'GUIDE', 'Terminologi Klinis', 'Grouping ICD-10 ke Diagnosa Klinis', 'master.cts.clinical_dx', '0.8.0', '0.9.0', `## Menambah diagnosa klinis
+1. Buka **Master › Clinical Terminology › Diagnosa Klinis**, klik **Tambah Diagnosa Klinis**.
+2. **Kode Diagnosa Klinis** terisi otomatis (mis. DK-000001) dan boleh diubah.
+3. Isi **Nama Diagnosa Klinis** dan **Deskripsi**.
+4. Pada **Pilih Kode ICD-10**, ketik kode atau nama penyakit lalu pilih — bisa lebih dari satu kode.
+   - ☆ menjadikan kode sebagai **kode utama**.
+   - **+turunan** menyertakan seluruh turunan kode (mis. E11 → E11.0–E11.9).
+   - × menghapus kode dari pilihan.
+5. Centang **Kategori Diagnosa (Flagging)**: *Diagnosa Kronis* dan/atau *Diagnosa Penyakit Khusus*.
+6. Di **Informasi Tambahan**, pilih **Kelompok Penyakit** (terisi otomatis dari bab ICD-10 kode pertama) dan atur **Status**.
+7. Klik **Simpan**.
 
-Gunakan tab **Semua / Diagnosa Kronis / Diagnosa Penyakit Khusus** di atas pohon ICD-10 untuk melihat daftar kode yang sudah ditandai.
+Jika kode sudah tercakup di diagnosa klinis lain, muncul peringatan (tidak melarang).
 
-## Membuat diagnosa klinis
-- **Dari kode ICD-10:** di detail kode, klik **Inisialisasi sebagai diagnosa klinis**, isi nama yang dipakai di RS, dan centang *kelompokkan juga seluruh turunan* bila perlu. Kode tersebut menjadi kode **utama**.
-- **Dari menu Diagnosa Klinis:** klik **Diagnosa klinis baru**.
+## Mengubah dan mengelola
+- Klik nama atau ikon pensil untuk membuka panel ubah.
+- Klik × pada chip kode di tabel untuk melepas kode ICD-10 langsung.
+- Menu ⋮: buka kode utama di ICD-10, aktifkan/nonaktifkan.
+- Tanda **⁺** pada chip kode berarti seluruh turunannya ikut dikelompokkan.
 
-## Mengelompokkan kode ICD-10
-Buka sebuah diagnosa klinis, lalu pada **Tambah kode ICD-10 ke kelompok** cari dan tambahkan kode. Setiap kode dapat:
-- mencakup seluruh turunannya (centang **turunan**),
-- dijadikan kode **utama**,
-- dikeluarkan dari kelompok.
+## Kategori otomatis dari ICD-10
+Kode ICD-10 juga bisa ditandai kategori di **ICD-10 (Diagnosis)** › detail kode › **Kategori diagnosa**. Diagnosa klinis yang memuat kode tersebut otomatis ikut berkategori sama (ditampilkan *otomatis dari ICD-10 …*). Dari detail kode ICD-10 juga tersedia **Inisialisasi sebagai diagnosa klinis**.
 
-Jika kode sudah tercakup di diagnosa klinis lain, sistem memberi peringatan (tidak melarang).
-
-## Kategori diagnosa klinis
-Kategori kronis/khusus pada diagnosa klinis **tidak diisi manual**. Kategori ini diturunkan dari tanda pada kode ICD-10 anggotanya, sehingga cukup dikelola di satu tempat.
-
-> Penetapan kode yang termasuk kronis atau penyakit khusus mengikuti keputusan Komite Medik dan Unit Rekam Medis.`],
+> Penetapan kode/diagnosa yang termasuk kronis atau penyakit khusus mengikuti keputusan Komite Medik dan Unit Rekam Medis.`],
   // ===== FAQ =====
   ['faq-username-nip', 'FAQ', 'Akun & Login', 'Apakah bisa login memakai NIP?', null, '0.3.0', '0.3.0', 'Bisa. Kolom **Username / NIP** menerima username maupun NIP yang terdaftar.'],
   ['faq-auth-002', 'FAQ', 'Akun & Login', 'Muncul kode AUTH-002 "Login dibatasi sementara", apa yang harus dilakukan?', null, '0.3.0', '0.3.0', 'Terjadi setelah 5 kali percobaan gagal. Tunggu sesuai menit yang tertera (5, 15, 30, lalu 60 menit), gunakan **Lupa password?**, atau minta admin membuka pembatasan di menu Pengguna.'],
@@ -165,5 +166,5 @@ Kategori kronis/khusus pada diagnosa klinis **tidak diisi manual**. Kategori ini
   ['faq-icd10-edisi', 'FAQ', 'Clinical Terminology', 'ICD-10 yang tersedia edisi berapa?', 'master.cts.icd10', '0.6.0', '0.6.0', 'Saat ini edisi **WHO 2019**. Untuk koding klaim, ikuti edisi nasional yang ditetapkan Kemenkes; tim Rekam Medis dapat memuat edisi nasional melalui Import & Versi Rilis.'],
   ['faq-snomed-kosong', 'FAQ', 'Clinical Terminology', 'Kenapa SNOMED CT dan LOINC masih kosong?', 'master.cts.search', '0.6.0', '0.6.0', 'Keduanya memerlukan lisensi/akun resmi. Setelah RS memperoleh berkas rilis, Terminology Administrator memuatnya lewat **Import & Versi Rilis**.'],
   ['faq-chat-pasien', 'FAQ', 'Bantuan', 'Bolehkah mengirim data pasien lewat Chat?', null, '0.7.0', '0.7.0', 'Tidak. Chat untuk koordinasi kerja dan bantuan teknis. Jangan mengirim identitas pasien, hasil pemeriksaan, atau password.'],
-  ['faq-kategori-dx-klinis', 'FAQ', 'Terminologi Klinis', 'Mengapa kategori diagnosa klinis tidak bisa diubah langsung?', 'master.cts.clinical_dx', '0.8.0', '0.8.0', 'Kategori (Diagnosa Kronis / Diagnosa Penyakit Khusus) diturunkan dari tanda pada kode ICD-10 anggotanya. Ubah tandanya di detail kode ICD-10, atau tambah/keluarkan kode ICD-10 dari kelompok diagnosa klinis tersebut.'],
+  ['faq-kategori-dx-klinis', 'FAQ', 'Terminologi Klinis', 'Kenapa kategori Kronis tercentang tetapi tidak bisa dihapus?', 'master.cts.clinical_dx', '0.8.0', '0.9.0', 'Kategori itu berasal **otomatis dari kode ICD-10** anggotanya (keterangan *otomatis dari ICD-10 …*). Untuk menghapusnya, lepaskan kode tersebut dari kelompok atau hapus tandanya di detail kode ICD-10. Kategori yang Anda centang sendiri di panel dapat dihapus kapan saja.'],
 ];

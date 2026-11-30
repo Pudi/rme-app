@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Heart, Search, Star, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { api, fmtDate } from '@/lib/client';
 import { Badge, Modal, useToast } from '../ui';
@@ -76,9 +76,17 @@ export function ConceptDetail({ system, code, onClose }) {
 }
 const FragmentKV = ({ k, v }) => <><dt>{k}</dt><dd>{v}</dd></>;
 
-export const FlagChips = ({ flags = [] }) => flags.map(f => (
-  <Badge key={f.flag} kind={f.color}>{f.label}{f.inherited ? ` · dari ${f.source}` : ''}</Badge>
-));
+const FLAG_ICON = { KRONIS: Heart, KHUSUS: Star };
+export const flagShort = label => String(label).replace(/^Diagnosa\s+/i, '');
+/* Chip kategori. short: label ringkas ("Kronis"); auto/inherited ditandai keterangan asal. */
+export const FlagChips = ({ flags = [], short = false }) => flags.map(f => {
+  const I = FLAG_ICON[f.flag] || Tag;
+  const from = f.inherited || f.auto ? f.source : null;
+  return (
+    <span key={f.flag} className={`flag-chip f-${f.flag.toLowerCase()} c-${f.color}`} title={from ? `${f.label} — otomatis dari ICD-10 ${from}` : f.label}>
+      <I size={13} aria-hidden="true" fill={f.flag === 'KHUSUS' ? 'currentColor' : 'none'} />{short ? flagShort(f.label) : f.label}{f.inherited ? ` · dari ${f.source}` : ''}
+    </span>);
+});
 
 export function useFlagTypes() {
   const [t, setT] = useState([]);

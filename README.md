@@ -134,10 +134,12 @@ Edisi ICD-10 nasional (Kemenkes/INA-CBG) perlu divalidasi tim Rekam Medis.
 
 **Catatan kapasitas:** paket gratis Neon berukuran 0,5 GB, tidak cukup untuk SNOMED CT penuh (jutaan baris). Naikkan paket sebelum memuat SNOMED.
 
-### Kategori ICD-10 & Diagnosa Klinis (v0.8)
+### Kategori ICD-10 & Diagnosa Klinis (v0.8–v0.9)
 - **Flag kategori** (`cts_flag_types`: `KRONIS`, `KHUSUS`, dapat ditambah) dipasang pada kode ICD-10 (`cts_concept_flags`), opsional berlaku ke seluruh turunan. Hak ubah = *write* pada menu ICD-10.
 - **Diagnosa Klinis** (`clinical_diagnoses`, menu `master.cts.clinical_dx`) mengelompokkan banyak kode ICD-10 (`clinical_diagnosis_icd`, per kode: termasuk turunan, kode utama). Dapat diinisialisasi dari detail kode ICD-10.
-- Kategori diagnosa klinis **diturunkan** dari flag kode anggotanya (tidak diisi manual).
+- Kategori diagnosa klinis = flag yang dicentang langsung (`clinical_diagnosis_flags`) ∪ flag kode ICD-10 anggotanya (otomatis).
+- Kolom `kelompok` = bab ICD-10 (`lib/icd-chapters.js`). Kode baru berformat `DK-000001` (dapat diubah).
+- UI v0.9: halaman *Grouping ICD-10 ke Diagnosa Klinis* + panel kanan tambah/ubah; simpan lengkap lewat `POST/PUT /api/cts/clinical-dx` (`icd`, `flags`).
 - `GET /api/cts/clinical-dx/lookup?icd=E11.9` → flag efektif + diagnosa klinis aktif untuk sebuah kode (untuk modul Rekam Medis).
 - Daftar kode kronis/khusus **tidak** diisi otomatis; ditetapkan oleh Komite Medik / Unit Rekam Medis.
 
