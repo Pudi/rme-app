@@ -586,3 +586,21 @@ tr.rg-called td { background: var(--warn-l) } tr.rg-cancelled td { opacity: .55 
 @media print { .no-print { display: none !important } .print-page { padding: 0 } .slip { border: 0 } body { background: #fff } @page { margin: 4mm } }
 .rg-pcard.compact .rg-kv, .rg-merge .rg-kv, .modal .rg-kv { grid-template-columns: auto 1fr }
 .rg-merge .rg-pcard { flex-wrap: wrap } .rg-merge .rg-pact { width: 100% } .rg-merge .rg-avatar { display: none }
+/* scan KTP */
+.rg-scanbox { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; border: 1px dashed var(--acc); border-radius: 12px; background: var(--acc-l); margin-bottom: 12px }
+.rg-scanbox p { margin: 0; flex: 1 1 300px; font-size: 14px }
+.ktp-cam { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; display: grid; place-items: center }
+.ktp-cam[hidden] { display: none }
+.ktp-cam video { width: 100%; height: 100%; object-fit: cover }
+.ktp-frame { position: absolute; left: 50%; top: 50%; width: 88%; aspect-ratio: 85.6 / 54; max-height: 90%; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.45) }
+.ktp-frame span { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; color: #fff; font-size: 13px; font-weight: 600 }
+.ktp-cam-msg { position: absolute; inset: 0; display: flex; gap: 8px; align-items: center; justify-content: center; color: #fff; padding: 20px; text-align: center }
+.ktp-cam-msg.err { background: rgba(127,29,29,.9) }
+.ktp-actions { display: flex; gap: 8px; flex-wrap: wrap }
+.ktp-ocr, .ktp-res { display: grid; gap: 12px }
+.ktp-ocr img, .ktp-res img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: var(--bg) }
+.ktp-prog { display: grid; gap: 6px; font-weight: 600 } .ktp-prog svg { vertical-align: middle; color: var(--dk-blue) }
+.ktp-prog .bar { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden } .ktp-prog .bar span { display: block; height: 100%; background: var(--dk-blue); transition: width .2s }
+.conf { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--ok-l); color: var(--ok); margin-left: 4px }
+.conf.low { background: var(--warn-l); color: var(--warn) }
+.ktp-res .rg-warn { display: flex; gap: 6px; align-items: flex-start }

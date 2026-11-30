@@ -17,6 +17,7 @@ export const RELEASES = [
   ['0.9.0', '2026-11-30', 'Desain baru Grouping ICD-10 ke Diagnosa Klinis', '- Halaman **Grouping ICD-10 ke Diagnosa Klinis** dengan tabel, filter kategori/status, dan halaman bernomor\n- Panel **Tambah/Ubah Diagnosa Klinis**: pilih banyak kode ICD-10 sekaligus, kode utama, dan opsi turunan\n- **Flagging Kronis / Penyakit Khusus langsung pada diagnosa klinis**, selain otomatis dari kode ICD-10\n- Kolom **Kelompok Penyakit** (bab ICD-10) dan sakelar status'],
   ['0.9.1', '2026-11-30', 'Perbaikan simpan Diagnosa Klinis', '- Tombol **Simpan** selalu bisa diklik dan menampilkan isian yang kurang\n- Kode ICD-10 yang diketik tetapi belum dipilih dari daftar ikut tersimpan bila kodenya cocok\n- Daftar hasil pencarian ICD-10 tertutup saat klik di luar atau menekan Esc, sehingga tidak lagi menutupi isian\n- Kartu Alur Pengelolaan, Contoh Pemanfaatan, dan Manfaat dihapus dari halaman'],
   ['0.10.0', '2026-11-30', 'Pendaftaran Pasien Terintegrasi', '- **Loket Admisi**: cari pasien (NIK/No. RM/IHS/BPJS/nama), pasien baru dengan No. RM otomatis, kunjungan & antrean, cetak bukti ber-QR\n- **IGD – Pendaftaran Cepat**: identitas diketahui atau **identitas sementara** (TMP-…), kunjungan IGD tanpa menunggu SATUSEHAT, cetak gelang\n- **Pendaftaran Mandiri (Kiosk)**: NIK/No. RM + tanggal lahir, data tersamarkan\n- **Antrean** per poli, **Data Pasien (MPI)**, **Rekonsiliasi & Merge** terkontrol\n- **Integrasi SATUSEHAT** lewat outbox (retry, dead-letter); NIK terenkripsi dan diaudit'],
+  ['0.10.1', '2026-11-30', 'Scan KTP dengan kamera (OCR)', '- **Scan KTP** di Loket Admisi, IGD, dan Pendaftaran Mandiri: kamera → OCR di perangkat → NIK, nama, tempat/tgl lahir, jenis kelamin, alamat terisi otomatis\n- Skor keyakinan per isian, validasi silang dengan struktur NIK, wajib dicocokkan dengan KTP asli\n- Alternatif **Unggah foto KTP** bila kamera tidak tersedia; foto tidak diunggah ke server\n- IGD: pasien beridentitas jelas yang belum pernah berobat dapat didaftarkan dengan data minimal'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -153,7 +154,7 @@ Jika kode sudah tercakup di diagnosa klinis lain, muncul peringatan (tidak melar
 Kode ICD-10 juga bisa ditandai kategori di **ICD-10 (Diagnosis)** › detail kode › **Kategori diagnosa**. Diagnosa klinis yang memuat kode tersebut otomatis ikut berkategori sama (ditampilkan *otomatis dari ICD-10 …*). Dari detail kode ICD-10 juga tersedia **Inisialisasi sebagai diagnosa klinis**.
 
 > Penetapan kode/diagnosa yang termasuk kronis atau penyakit khusus mengikuti keputusan Komite Medik dan Unit Rekam Medis.`],
-  ['pendaftaran-loket', 'GUIDE', 'Pendaftaran Pasien', 'Mendaftarkan pasien di Loket Admisi', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', `## Pasien lama
+  ['pendaftaran-loket', 'GUIDE', 'Pendaftaran Pasien', 'Mendaftarkan pasien di Loket Admisi', 'svc.pendaftaran.loket', '0.10.0', '0.10.1', `## Pasien lama
 1. Buka **Pendaftaran Pasien › Loket Admisi**.
 2. Ketik **NIK**, **No. RM** (mis. RM-000123), **No. IHS**, **No. BPJS**, atau **nama** lalu **Cari**.
    - NIK/No. RM/IHS/BPJS → pasien pasti.
@@ -171,7 +172,14 @@ Dari hasil pencarian klik **Daftarkan sebagai pasien baru**. Isi NIK (tanggal la
 ## Setelah disimpan
 - Nomor IHS dicari ke MPI SATUSEHAT **di latar belakang**; pendaftaran tidak menunggu.
 - Pendaftaran dapat **dibatalkan** dengan alasan (tidak dihapus) dari tabel *Riwayat pendaftaran hari ini*.
-- Scan KTP dan biometrik akan aktif setelah perangkat & adapternya terpasang.`],
+
+## Scan KTP (kamera)
+1. Pilih **Scan KTP** → **Buka Kamera & Scan KTP** (izinkan akses kamera bila diminta browser).
+2. Letakkan KTP di permukaan datar, cahaya cukup tanpa pantulan, isi bingkai penuh, lalu **Ambil Foto**. Tanpa kamera: **Unggah foto KTP**.
+3. Periksa setiap isian. Skor kuning = keyakinan OCR rendah. NIK dicek terhadap tanggal lahir & jenis kelamin.
+4. Centang **sudah saya cocokkan dengan KTP asli** → **Gunakan data ini**. Bila NIK sudah terdaftar, pasien lama ditampilkan; bila belum, form pasien baru terisi otomatis.
+
+Foto diproses di perangkat dan tidak disimpan. Biometrik akan aktif setelah perangkat, SDK, DPIA, dan consent tersedia.`],
   ['pendaftaran-igd', 'GUIDE', 'Pendaftaran Pasien', 'Pendaftaran cepat IGD dan identitas sementara', 'svc.pendaftaran.igd', '0.10.0', '0.10.0', `Triase dan tindakan **tidak boleh tertunda** oleh administrasi.
 
 ## Identitas diketahui

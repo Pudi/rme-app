@@ -14,3 +14,6 @@ public/models/
 *.log
 *.tsbuildinfo
 next-env.d.ts
+
+# aset OCR disalin saat build (scripts/copy-ocr.mjs)
+public/ocr/

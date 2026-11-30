@@ -1,11 +1,11 @@
 {
   "name": "rme-app",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "RME - Rekam Medis Elektronik (Next.js + Neon Postgres)",
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/migrate.mjs && node scripts/cts-seed.mjs && next build",
+    "dev": "node scripts/copy-ocr.mjs && next dev",
+    "build": "node scripts/copy-ocr.mjs && node scripts/migrate.mjs && node scripts/cts-seed.mjs && next build",
     "start": "next start",
     "db:migrate": "node scripts/migrate.mjs",
     "db:purge-face": "node scripts/purge-face-data.mjs",
@@ -20,6 +20,7 @@
     "@neondatabase/serverless": "^1.2.2",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
+    "@tesseract.js-data/ind": "^1.0.0",
     "fflate": "^0.8.3",
     "lucide-react": "^1.83.0",
     "next": "^16.4.6",
@@ -28,6 +29,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "tesseract.js": "^6.0.1"
   }
 }

@@ -68,7 +68,7 @@ export function IdentifyMethods({ value, onChange, devices }) {
     <div className="rg-methods" role="tablist" aria-label="Metode identifikasi">
       {items.map(([k, I, label, ready]) => (
         <button key={k} type="button" role="tab" aria-selected={value === k} className={`rg-method${value === k ? ' on' : ''}${k === 'search' ? ' wide' : ''}`} onClick={() => onChange(k)}>
-          <I size={26} aria-hidden="true" /><span>{label}</span>{!ready && <small>perangkat belum terhubung</small>}
+          <I size={26} aria-hidden="true" /><span>{label}</span>{k === 'ktp' && ready ? <small>kamera · OCR</small> : !ready && <small>perangkat belum terhubung</small>}
         </button>))}
     </div>
   );

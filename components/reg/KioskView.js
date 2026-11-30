@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CalendarCheck, CalendarClock, ChevronLeft, ClipboardCheck, Search, UserPlus, Users } from 'lucide-react';
+import { CalendarCheck, CalendarClock, Camera, ChevronLeft, ClipboardCheck, Search, UserPlus, Users } from 'lucide-react';
 import { api } from '@/lib/client';
 import { GENDER_LABEL } from '@/lib/nik';
 import { useToast } from '../ui';
 import { PatientForm, fmtDob, openPrint, useRegMaster } from './common';
+import KtpScanner from './KtpScanner';
 
 /* Pendaftaran Mandiri (kiosk/web): pasien lama = NIK/No.RM + tanggal lahir (dua faktor), data tersamarkan.
    Pasien baru tercatat "menunggu verifikasi loket". Layar kembali ke awal otomatis setelah selesai. */
@@ -20,6 +21,7 @@ export default function KioskView() {
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState(null);
   const [msg, setMsg] = useState('');
+  const [scan, setScan] = useState(null);
 
   useEffect(() => { if (master && !visit.service_date) setVisit(v => ({ ...v, service_date: master.today })); }, [master, visit.service_date]);
   useEffect(() => { if (screen !== 'done') return; const t = setTimeout(reset, 90_000); return () => clearTimeout(t); }, [screen]);
@@ -77,7 +79,7 @@ export default function KioskView() {
         <input id="k-id" className="kiosk-input" inputMode="text" autoComplete="off" value={ident.id} onChange={e => setIdent({ ...ident, id: e.target.value })} placeholder="16 digit NIK / RM-000123" autoFocus />
         <label htmlFor="k-dob">Tanggal lahir</label>
         <input id="k-dob" className="kiosk-input" type="date" value={ident.birth_date} onChange={e => setIdent({ ...ident, birth_date: e.target.value })} />
-        <p className="kiosk-hint">Scan KTP dan biometrik akan tersedia setelah perangkat kiosk terpasang.</p>
+        <button type="button" className="kiosk-btn ghost" onClick={() => setScan('lama')}><Camera size={22} /> Scan KTP</button>
         <button className="kiosk-btn" disabled={busy || !ident.id || !ident.birth_date}><Search size={22} /> {busy ? 'Mencari…' : 'Cari Data Saya'}</button>
       </form>}
 
@@ -98,6 +100,7 @@ export default function KioskView() {
       {screen === 'baru' && <div className="kiosk-body">
         {back('home')}
         <h2>Data Pasien Baru</h2>
+        <button type="button" className="kiosk-btn ghost" style={{ marginTop: 0 }} onClick={() => setScan('baru')}><Camera size={22} /> Isi otomatis dari KTP</button>
         <PatientForm value={newP} onChange={setNewP} kiosk />
         <label className="rg-check"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> Saya menyatakan data di atas benar dan setuju data digunakan untuk pelayanan kesehatan di RSUD R.T. Notopuro.</label>
         <p className="kiosk-hint">Data pasien baru akan diverifikasi petugas loket dengan KTP asli.</p>
@@ -119,6 +122,11 @@ export default function KioskView() {
         <button className="kiosk-btn" disabled={busy || !visit.clinic_code} onClick={submit}>{busy ? 'Mendaftarkan…' : 'Daftar Sekarang'}</button>
       </div>}
 
+      {scan && <KtpScanner title="Scan KTP Anda" confirmLabel="Data sudah benar" onClose={() => setScan(null)} onResult={f => {
+        if (scan === 'lama') setIdent({ id: f.nik, birth_date: f.birth_date });
+        else setNewP(x => ({ ...x, nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, address: f.address, city: f.city }));
+        setScan(null);
+      }} />}
       {screen === 'done' && ticket && <div className="kiosk-body kiosk-done">
         <p>Nomor Antrean Anda</p>
         <div className="kiosk-num">{ticket.queue_number}</div>

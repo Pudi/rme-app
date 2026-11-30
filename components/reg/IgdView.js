@@ -1,10 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { Ambulance, CircleHelp, IdCard, Printer, RotateCcw, Siren } from 'lucide-react';
+import { Ambulance, Camera, CircleHelp, IdCard, Printer, RotateCcw, Siren, UserPlus } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
-import { ConflictDialog, PatientCard, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
+import KtpScanner from './KtpScanner';
+import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
 import { TodayList } from './LoketView';
 
 const CODE = 'svc.pendaftaran.igd';
@@ -19,6 +20,9 @@ export default function IgdView() {
   const [mode, setMode] = useState('known');
   const [result, setResult] = useState(null);
   const [patient, setPatient] = useState(null);
+  const [newP, setNewP] = useState(null);
+  const [scan, setScan] = useState(false);
+  const [viaKtp, setViaKtp] = useState(false);
   const [unknown, setUnknown] = useState({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' });
   const [arrival, setArrival] = useState(ARRIVAL[0]);
   const [payer, setPayer] = useState('UMUM');
@@ -27,15 +31,24 @@ export default function IgdView() {
   const [conflict, setConflict] = useState(null);
   const [tick, setTick] = useState(0);
 
-  const ready = mode === 'unknown' ? unknown.reason.trim().length >= 3 : !!patient;
+  const ready = mode === 'unknown' ? unknown.reason.trim().length >= 3 : !!patient || !!(newP && newP.full_name && newP.birth_date && newP.gender_code);
   const step = done ? 3 : ready ? 1 : 0;
-  function reset() { setResult(null); setPatient(null); setUnknown({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' }); setDone(null); setConflict(null); }
+  function reset() { setResult(null); setPatient(null); setNewP(null); setViaKtp(false); setUnknown({ gender_code: 'unknown', estimated_age: '', reason: '', notes: '' }); setDone(null); setConflict(null); }
 
+  async function onKtp(f) {
+    setScan(false); setViaKtp(true);
+    try {
+      const r = await api(`/api/reg/patients?q=${f.nik}`);
+      if (r.candidates.length) { setResult(r); return; }
+    } catch { /* lanjut sebagai pasien baru */ }
+    setResult({ mode: 'exact', candidates: [] });
+    setNewP({ nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, birth_place: f.birth_place, address: f.address, city: f.city });
+  }
   async function create(extra = {}) {
     setSaving(true);
     try {
-      const body = { channel: 'igd_desk', arrival_source: arrival, payer_code: payer, identity_method: mode === 'unknown' ? 'temporary' : 'manual', identity_verified: false, ...extra,
-        ...(mode === 'unknown' ? { unknown, notes: unknown.notes } : { patient_id: patient.patient_id }) };
+      const body = { channel: 'igd_desk', arrival_source: arrival, payer_code: payer, identity_method: mode === 'unknown' ? 'temporary' : viaKtp ? 'ktp_scan' : 'manual', identity_verified: false, ...extra,
+        ...(mode === 'unknown' ? { unknown, notes: unknown.notes } : patient ? { patient_id: patient.patient_id } : { patient: newP }) };
       const r = await api('/api/reg/register', 'POST', body);
       setDone(r); setTick(t => t + 1); setConflict(null);
       toast('Kunjungan IGD dibuat', `${r.encounter_number}${r.temp_id ? ` · ${r.temp_id}` : ''}`);
@@ -76,15 +89,22 @@ export default function IgdView() {
           <div className="rg-modes">
             <button type="button" className={`rg-mode${mode === 'known' ? ' on' : ''}`} aria-pressed={mode === 'known'} onClick={() => setMode('known')}>
               <IdCard size={30} aria-hidden="true" /><b>Identitas Diketahui</b><small>Scan KTP / Biometrik / Cari</small></button>
-            <button type="button" className={`rg-mode${mode === 'unknown' ? ' on' : ''}`} aria-pressed={mode === 'unknown'} onClick={() => { setMode('unknown'); setPatient(null); }}>
+            <button type="button" className={`rg-mode${mode === 'unknown' ? ' on' : ''}`} aria-pressed={mode === 'unknown'} onClick={() => { setMode('unknown'); setPatient(null); setNewP(null); }}>
               <CircleHelp size={30} aria-hidden="true" /><b>Pasien Tidak Dikenal</b><small>Identitas sementara</small></button>
           </div>
-          {mode === 'known' && !patient && <>
+          {mode === 'known' && !patient && !newP && <>
+            <div className="row" style={{ marginBottom: 8 }}><button className="btn rg-go" onClick={() => setScan(true)}><Camera size={18} /> Scan KTP</button><span className="muted small">atau cari NIK / No. RM / nama:</span></div>
             <PatientSearch autoFocus onResult={setResult} />
             {result && <div className="rg-results">
               {result.candidates.map(p => <PatientCard key={p.patient_id} p={p} compact actions={<button className="btn primary" onClick={() => setPatient(p)}>Pilih</button>} />)}
-              {!result.candidates.length && <p className="muted">Tidak ditemukan. Jika kondisi darurat, gunakan <b>Pasien Tidak Dikenal</b> — rekonsiliasi identitas dilakukan kemudian.</p>}
+              {!result.candidates.length && <p className="muted">Tidak ditemukan di data pasien. Daftarkan sebagai pasien baru dengan data minimal, atau gunakan <b>Pasien Tidak Dikenal</b> bila identitas belum pasti.</p>}
+              {write && <button className="btn" onClick={() => setNewP({ nik: '', full_name: '', birth_date: '', gender_code: '' })}><UserPlus size={16} /> Pasien baru (identitas diketahui)</button>}
             </div>}
+          </>}
+          {mode === 'known' && !patient && newP && <>
+            <div className="row between"><h3>Pasien Baru — Data Minimal</h3><button className="btn sm" onClick={() => setNewP(null)}>Batal</button></div>
+            <PatientForm value={newP} onChange={setNewP} />
+            <p className="muted small">No. RM dibuat otomatis. Data lain dapat dilengkapi di loket setelah pasien stabil.</p>
           </>}
           {mode === 'known' && patient && <>
             <h3>Data Pasien</h3><PatientCard p={patient} compact actions={<button className="btn sm" onClick={() => setPatient(null)}>Ganti</button>} />
@@ -116,9 +136,10 @@ export default function IgdView() {
         </section>
       </>}
 
+      {scan && <KtpScanner onClose={() => setScan(false)} onResult={onKtp} />}
       <TodayList tick={tick} channel="igd_desk" canWrite={write} title="Kunjungan IGD hari ini" />
-      <ConflictDialog conflict={conflict} onClose={() => setConflict(null)} onUse={conflict?.code === 'MERGED' ? p => { setPatient(p); setConflict(null); } : null}
-        onConfirm={() => create({ allow_same_day: true })} />
+      <ConflictDialog conflict={conflict} onClose={() => setConflict(null)} onUse={['MERGED', 'DUP_NIK', 'POSSIBLE_DUP'].includes(conflict?.code) ? p => { setPatient(p); setNewP(null); setConflict(null); } : null}
+        onConfirm={() => create({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {})} />
     </div>
   );
 }

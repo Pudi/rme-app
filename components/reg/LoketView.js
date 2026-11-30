@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CheckCircle2, Pencil, Printer, RotateCcw, UserPlus, XCircle } from 'lucide-react';
+import { Bell, Camera, CheckCircle2, Pencil, Printer, RotateCcw, UserPlus, XCircle } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { parseNik } from '@/lib/nik';
 import { Badge, Modal, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
+import KtpScanner from './KtpScanner';
 import { ConflictDialog, DeviceNotice, IdentifyMethods, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
 
 const CODE = 'svc.pendaftaran.loket';
@@ -17,6 +18,8 @@ export default function LoketView() {
   const master = useRegMaster();
   const { write } = useCan(CODE);
   const [method, setMethod] = useState('search');
+  const [scan, setScan] = useState(false);
+  const [viaKtp, setViaKtp] = useState(false);
   const [result, setResult] = useState(null);
   const [patient, setPatient] = useState(null);     // pasien lama terpilih
   const [newP, setNewP] = useState(null);           // data pasien baru (form)
@@ -32,8 +35,19 @@ export default function LoketView() {
   useEffect(() => { if (master && !visit.service_date) setVisit(v => ({ ...v, service_date: master.today })); }, [master, visit.service_date]);
   const step = done ? 3 : (patient || newP) ? (visit.clinic_code ? 2 : 1) : 0;
 
-  function reset() { setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); }
+  function reset() { setViaKtp(false); setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); }
   function choose(p) { setPatient(p); setNewP(null); setConflict(null); setFlags({}); setVisit(v => ({ ...v, identity_verified: p.verification_status === 'verified' })); }
+  // Hasil OCR KTP: cari NIK di MPI lokal; ada → pilih pasien lama, tidak ada → form pasien baru terisi
+  async function onKtp(f) {
+    setScan(false); setViaKtp(true);
+    try {
+      const r = await api(`/api/reg/patients?q=${f.nik}`);
+      if (r.candidates.length) { setResult({ ...r, q: f.nik }); toast('NIK ditemukan di MPI', 'Pasien lama — periksa lalu pilih.'); return; }
+    } catch { /* lanjut sebagai pasien baru */ }
+    setResult(null); setPatient(null); setErrors({});
+    setNewP({ nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, birth_place: f.birth_place, address: f.address, city: f.city });
+    toast('Data KTP terbaca', 'NIK belum terdaftar — lengkapi data pasien baru.');
+  }
   function startNew(seed = '') {
     const n = parseNik(seed);
     setPatient(null); setErrors({});
@@ -44,7 +58,7 @@ export default function LoketView() {
     const f = { ...flags, ...extra };
     setFlags(f); setSaving(true); setErrors({});
     try {
-      const body = { channel: 'admission_desk', ...visit, identity_method: patient ? (result?.type === 'MRN' ? 'mrn' : result?.type === 'NIK' ? 'nik' : 'manual') : (newP?.nik ? 'nik' : 'manual'), ...f,
+      const body = { channel: 'admission_desk', ...visit, identity_method: viaKtp ? 'ktp_scan' : patient ? (result?.type === 'MRN' ? 'mrn' : result?.type === 'NIK' ? 'nik' : 'manual') : (newP?.nik ? 'nik' : 'manual'), ...f,
         ...(patient ? { patient_id: patient.patient_id } : { patient: newP }) };
       const r = await api('/api/reg/register', 'POST', body);
       setConflict(null); setDone(r); setTick(t => t + 1);
@@ -74,7 +88,11 @@ export default function LoketView() {
       {done ? <Done r={done} onNew={reset} /> : <>
         <section className="rg-card">
           <IdentifyMethods value={method} onChange={setMethod} devices={master.devices} />
-          {method !== 'search' && <DeviceNotice kind={method} />}
+          {method === 'bio' && <DeviceNotice kind="bio" />}
+          {method === 'ktp' && !patient && !newP && <div className="rg-scanbox">
+            <p>Arahkan kamera ke e-KTP. Teks dibaca di perangkat ini (OCR), lalu NIK dicari di data pasien. Hasil OCR wajib dicocokkan dengan KTP asli.</p>
+            <button className="btn rg-go" onClick={() => setScan(true)}><Camera size={18} /> Buka Kamera & Scan KTP</button></div>}
+          {scan && <KtpScanner onClose={() => setScan(false)} onResult={onKtp} />}
           {!patient && !newP && <>
             <PatientSearch autoFocus onResult={(r, qv) => { setResult({ ...r, q: qv }); }} />
             {result && <div className="rg-results">

@@ -12,5 +12,5 @@ export const GET = regRoute(async () => {
   ]);
   const ss = ssConfig();
   return json({ clinics, payers, today: todayJakarta(), pii_configured: piiConfigured(), satusehat: { configured: ss.configured, env: ss.env },
-    devices: { ocr: false, biometric: false } });
+    devices: { ocr: true, biometric: false } });
 });

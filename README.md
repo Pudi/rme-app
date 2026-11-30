@@ -176,7 +176,8 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - Penomoran (RM, REG, RJ/IGD, antrean, TMP) memakai `reg.counter` (upsert atomik) — aman untuk transaksi paralel.
 - **NIK/BPJS/telepon** dienkripsi AES-256-GCM (`PII_ENC_KEY`), pencarian exact memakai token HMAC-SHA256 (`PII_HMAC_KEY`). Kedua kunci **wajib** di produksi dan **harus dicadangkan** — kehilangan kunci = data terenkripsi tidak dapat dibaca.
 - Worker SATUSEHAT (`lib/satusehat.js`) aktif bila `SATUSEHAT_ENV`, `SATUSEHAT_CLIENT_ID`, `SATUSEHAT_CLIENT_SECRET`, `SATUSEHAT_ORG_ID` diisi. Saat ini: Patient search by NIK → simpan IHS. Encounter create menunggu pemetaan lokasi & praktisi (status `MAPPING_REQUIRED`).
-- Belum: adapter OCR KTP & biometrik (butuh perangkat/SDK, DPIA, consent), create Patient ke MPI, kirim Encounter, master poli/penjamin dari Healthcare Services.
+- **Scan KTP (v0.10.1)**: kamera (`getUserMedia`, Permissions-Policy `camera=(self)`) → OCR Tesseract bahasa Indonesia di browser (aset disalin ke `public/ocr` oleh `scripts/copy-ocr.mjs` saat build, tanpa CDN) → parser `lib/ktp-parse.js` + validasi silang NIK. Foto tidak diunggah.
+- Belum: adapter biometrik (butuh perangkat/SDK, DPIA, consent), create Patient ke MPI, kirim Encounter, master poli/penjamin dari Healthcare Services.
 
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
