@@ -4,6 +4,7 @@ import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATH
 import { RELEASES, ARTICLES } from './help-content.mjs';
 import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
+import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -515,6 +516,8 @@ try {
   await db.query(SCHEMA);
   await db.query(REG_SCHEMA);
   await db.query(NURSING_SCHEMA);
+  await db.query(RWM_SCHEMA);
+  await db.query(RWM_FUNCTIONS);
   // Klasifikasi SDKI awal: draft belum terverifikasi (sekali; tidak menimpa perubahan Komite)
   for (const [ci, [cc, cn, subs]] of NURSING_CLASSIFICATION.entries()) {
     const c = await db.query(`INSERT INTO nursing_category (code, name, sort_order, description) VALUES ($1,$2,$3,'Perlu verifikasi terhadap edisi SDKI resmi RS')
@@ -564,6 +567,9 @@ try {
   const regWasPage = (await db.query(`SELECT 1 FROM menus WHERE code = 'svc.pendaftaran' AND kind = 'PAGE'`)).rows.length > 0;
   if (regWasPage) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0' WHERE code = 'svc.pendaftaran'`);
 
+  const bedNew = !(await (async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0)('svc.bed.dashboard'));
+  const locWasPlanned = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.mdi.location' AND status = 'PLANNED'`)).rows.length > 0;
+  if (locWasPlanned) await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/master/lokasi', doc_ref = 'Blueprint Room & Ward Management Final v1.0' WHERE code = 'master.mdi.location'`);
   const nursingNew = !(await (async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0)('master.nursing.terms'));
 
   /* v0.10.3: hapus bagian "Bantuan" di sidebar (dobel dengan ikon Panduan & Chat di header);
@@ -635,6 +641,17 @@ try {
     await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.pendaftaran'`);
     await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.pendaftaran'`);
     console.log('[migrate] Menu Pendaftaran Pasien diaktifkan; hak akses lama diteruskan ke sub-menu.');
+  }
+  if (bedNew) {
+    // Hak awal (sekali saat menu dibuat): admisi mengalokasikan; perawat konfirmasi bangsal/pulang; dokter mengajukan
+    const G = { PENDAFTARAN: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.request.allocate', 1]],
+      PERAWAT: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.denah.ward', 1]],
+      BIDAN: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.denah.ward', 1]],
+      DOKTER: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Bed Management dibuat; hak awal diberikan ke Pendaftaran, Perawat, Bidan, Dokter.');
   }
   if (nursingNew) {
     // Perawat & bidan pelaksana: membaca terminologi & mapping yang telah terbit (sekali saat menu dibuat)

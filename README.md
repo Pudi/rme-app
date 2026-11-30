@@ -193,6 +193,21 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - Role bawaan: Pengelola Terminologi Keperawatan, Reviewer Klinis Keperawatan, Komite Keperawatan (Approver). Perawat & bidan: baca konten terbit.
 - Tidak ada konten SDKI/SLKI/SIKI yang di-seed (lisensi); klasifikasi 5 kategori/14 subkategori disediakan sebagai draft belum terverifikasi.
 
+## Room & Ward Management (v0.12, Blueprint RWM v1.0)
+| Menu | Isi |
+|---|---|
+| Bed Management › Command Center (`/bed`) | KPI bed siap/terisi/reservasi/tidak operasional + BOR, denah gedung per lantai, antrean IGD (ESI), permintaan bed berjalan |
+| Bed Management › Denah Bed (`/bed/denah`) | Kartu bed per kamar berwarna status + tampilan tabel; penempatan IGD, keluar, transfer, cleaning, maintenance |
+| Bed Management › Permintaan Bed (`/bed/permintaan`) | Validasi klinis → matching → reservasi → konfirmasi bangsal → alokasi |
+| Master Data Integration › Lokasi & Ruangan (`/master/lokasi`) | Gedung/lantai/bangsal/kamar/bed, generator, verifikasi fisik |
+
+- Skema `rwm` (`scripts/rwm-schema.mjs`): building, floor, ward, room, bed, bed_status_history, bed_request, reservation, assignment, transfer, cleaning_task, maintenance_ticket, audit_event, outbox.
+- Perubahan status bed hanya lewat `rwm.transition_bed()` (row lock `FOR UPDATE`); indeks unik parsial menjamin satu reservasi/penempatan aktif per bed → reservasi bersamaan = tepat satu sukses, lainnya HTTP 409.
+- Matching (`lib/rwm.js`): hard constraint (status & operasional, jenis unit, alat, isolasi/tekanan negatif, gender) → skor klinis & administratif → keputusan manusia; override wajib alasan dan diaudit.
+- Reservasi kedaluwarsa 30 menit (diperpanjang 60 menit saat dikonfirmasi bangsal); pasien keluar/maintenance selesai → Cleaning; transfer tidak menutup bed asal sebelum tujuan menerima.
+- Hak: `svc.bed.dashboard`, `svc.bed.denah` (+`.ward`, `.ops`), `svc.bed.request` (+`.allocate`), `master.mdi.location`. Role baru **Petugas IPSRS / Housekeeping**. Nama pasien disamarkan bagi pengguna tanpa hak klinis.
+- Tidak ada data gedung/bed yang di-seed: inventaris wajib diverifikasi fisik lalu diinput di Master Lokasi.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

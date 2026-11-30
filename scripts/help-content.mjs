@@ -24,6 +24,7 @@ export const RELEASES = [
   ['0.11.1', '2026-11-30', 'Perbaikan tampilan Asuhan Keperawatan di HP', '- Judul halaman tidak lagi terhimpit tombol; keterangan di bawah judul disembunyikan di layar kecil\n- Tombol Impor & Tambah berada di baris sendiri dengan lebar penuh'],
   ['0.11.2', '2026-11-30', 'Daftar kunjungan IGD baru & triase ESI', '- Daftar kunjungan IGD berupa kartu pasien: jenis kelamin, No. RM/identitas sementara, usia, tanggal lahir, penjamin, asal kedatangan, waktu datang & lama tunggu\n- **Triase ESI 1–5**: isi saat pendaftaran (opsional) atau ubah dari daftar; tercatat di audit\n- Ringkasan jumlah pasien per level triase sebagai filter, pencarian, dan urutan berdasarkan prioritas triase'],
   ['0.11.3', '2026-11-30', 'Daftar Loket Admisi berbasis kartu', '- Daftar pendaftaran Loket Admisi memakai kartu pasien yang sama dengan IGD: nomor antrean, status antrean, poliklinik, penjamin, jenis kunjungan, waktu daftar & lama tunggu\n- Ringkasan per status antrean (Menunggu, Dipanggil, Dilayani, Selesai, Dilewati) sebagai filter, filter poliklinik, dan urutan nomor antrean'],
+  ['0.12.0', '2026-11-30', 'Room & Ward Management (Bed Management)', '- **Command Center**: bed siap, terisi, reservasi, tidak operasional & BOR; denah gedung per lantai/bangsal; antrean IGD menurut triase ESI; permintaan bed berjalan\n- **Denah Bed**: kartu bed per kamar dengan warna status (Tersedia, Terisi, Reservasi, Cleaning, Maintenance, Ditutup) dan tampilan tabel; penempatan IGD, pasien keluar, transfer, maintenance\n- **Permintaan Bed & Clinical Matching**: hard constraint keselamatan (unit, alat, isolasi, gender) → skor kecocokan klinis & administratif → keputusan petugas; override wajib alasan\n- Reservasi 30 menit → konfirmasi bangsal → alokasi; satu bed tidak bisa direservasi dua kali bersamaan; pasien keluar membuat bed masuk Cleaning, bukan langsung tersedia\n- **Master › Lokasi & Ruangan**: gedung, lantai, bangsal, kamar, bed + generator bed & verifikasi fisik'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -267,4 +268,30 @@ Entri terbit tidak diubah langsung. Klik **Buat revisi** → ubah draft → ajuk
   ['faq-kategori-dx-klinis', 'FAQ', 'Terminologi Klinis', 'Kenapa kategori Kronis tercentang tetapi tidak bisa dihapus?', 'master.cts.clinical_dx', '0.8.0', '0.9.0', 'Kategori itu berasal **otomatis dari kode ICD-10** anggotanya (keterangan *otomatis dari ICD-10 …*). Untuk menghapusnya, lepaskan kode tersebut dari kelompok atau hapus tandanya di detail kode ICD-10. Kategori yang Anda centang sendiri di panel dapat dihapus kapan saja.'],
   ['faq-kiosk-pasien-baru', 'FAQ', 'Pendaftaran Pasien', 'Pasien baru dari kiosk berstatus "Menunggu verifikasi loket" — apa yang harus dilakukan?', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', 'Cari pasien di Loket Admisi, cocokkan dengan KTP asli, lalu ubah data bila perlu dan centang **Identitas diverifikasi dengan dokumen asli**. Pendaftaran berikutnya untuk pasien tersebut akan berstatus terverifikasi.'],
   ['faq-ihs-menunggu', 'FAQ', 'Pendaftaran Pasien', 'Kenapa Nomor IHS pasien masih "Menunggu"?', 'svc.pendaftaran.loket', '0.10.0', '0.10.2', 'Nomor IHS hanya diperoleh dari MPI SATUSEHAT melalui antrean integrasi. Status *Menunggu* berarti job belum diproses (mis. kredensial SATUSEHAT belum dikonfigurasi). Pelayanan tetap berjalan; pantau di **Master › Master Data Integration › Konektor SATUSEHAT / FHIR**.'],
+  ['bed-management', 'GUIDE', 'Bed Management', 'Room & Ward Management: Command Center, Denah & Permintaan Bed', 'svc.bed.dashboard', '0.12.0', '0.12.0', `Menu berada di **Pelayanan › Bed Management**.
+
+### 1. Siapkan data lokasi (sekali)
+Buka **Master Data Integration › Lokasi & Ruangan**. Tambahkan **Gedung → Lantai → Bangsal → Kamar → Bed**. Gunakan **Generator** untuk membuat banyak kamar & bed sekaligus. Setiap bangsal harus **diverifikasi fisik** oleh IPSRS & Kepala Ruang sebelum digunakan.
+
+### 2. Command Center
+Ringkasan langsung (diperbarui otomatis): **Bed siap**, **Terisi** (+BOR operasional), **Reservasi**, **Tidak operasional** (cleaning, maintenance, ditutup). Klik bangsal untuk membuka denahnya. Antrean IGD diurutkan menurut triase ESI; tombol **Ajukan bed** membuka permintaan untuk pasien tersebut.
+
+### 3. Denah Bed
+Pilih bangsal, lalu klik kartu bed:
+- **Tersedia** – tempatkan pasien IGD (khusus bed zona IGD)
+- **Terisi** – Pasien keluar (bed otomatis masuk **Cleaning**) atau Transfer
+- **Cleaning** – petugas housekeeping menandai selesai → bed tersedia
+- **Maintenance / Ditutup** – dibuka & ditutup oleh IPSRS; setelah selesai bed masuk Cleaning dulu
+
+### 4. Permintaan Bed & Clinical Matching
+1. **Validasi klinis** – pilih encounter, tujuan unit, prioritas klinis, DPJP, kebutuhan alat & isolasi, hak kelas/penjamin.
+2. **Matching** – sistem hanya menampilkan bed yang lolos kriteria keselamatan, diurutkan menurut skor beserta alasannya.
+3. **Reservasi** – berlaku 30 menit. Memilih bed selain rekomendasi teratas **wajib** diberi alasan (tercatat di audit).
+4. **Konfirmasi bangsal** – perawat bangsal menyatakan siap menerima (reservasi diperpanjang 60 menit).
+5. **Alokasi** – pasien resmi menempati bed; bed IGD sebelumnya masuk Cleaning.
+
+> Jika dua petugas mereservasi bed yang sama bersamaan, hanya satu yang berhasil; yang lain mendapat pesan konflik dan dapat memilih bed lain.
+
+### Transfer
+Transfer diajukan dari bed asal; bed asal **tetap terisi** sampai bangsal tujuan menerima.`],
 ];

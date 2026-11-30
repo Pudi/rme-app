@@ -14,6 +14,7 @@ const REC = 'Blueprint Fungsional Lupa Password';
 const CP = 'Blueprint RME Clinical Pathway';
 const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 const NCM = 'Blueprint Master Nursing Care Management v1.0';
+const RWM = 'Blueprint Room & Ward Management Final v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -25,6 +26,14 @@ export const MENUS = [
   ['svc.pendaftaran.mandiri', 'Kiosk', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri', 'MonitorSmartphone', REG],
   // fitur di dalam halaman Kiosk (tab Antrean) — tidak tampil di sidebar, hak diatur terpisah
   ['svc.pendaftaran.mandiri.antrean', 'Antrean (tab di Kiosk)', 'PAGE', 'ACTIVE', '/pendaftaran/mandiri?tab=antrean', 'Ticket', REG],
+  ['svc.bed', 'Bed Management', 'GROUP', 'ACTIVE', null, 'Bed', RWM],
+  ['svc.bed.dashboard', 'Command Center', 'PAGE', 'ACTIVE', '/bed', 'Gauge', RWM],
+  ['svc.bed.denah', 'Denah Bed', 'PAGE', 'ACTIVE', '/bed/denah', 'Map', RWM],
+  ['svc.bed.request', 'Permintaan Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ClipboardList', RWM],
+  // hak di dalam halaman (tidak tampil di sidebar)
+  ['svc.bed.request.allocate', 'Reservasi & Alokasi Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ShieldCheck', RWM],
+  ['svc.bed.denah.ward', 'Konfirmasi Bangsal, Transfer & Pulang', 'PAGE', 'ACTIVE', '/bed/denah', 'Hospital', RWM],
+  ['svc.bed.denah.ops', 'Cleaning & Maintenance (IPSRS)', 'PAGE', 'ACTIVE', '/bed/denah', 'Settings', RWM],
   ['svc.rekam_medis', 'Rekam Medis (SOAP)', 'PAGE', 'PLANNED', null, 'FileHeart', null],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
@@ -78,7 +87,7 @@ export const MENUS = [
   ['master.mdi.msi', 'MSI (Fasilitas Kesehatan)', 'PAGE', 'PLANNED', null, 'Hospital', CTS],
   ['master.mdi.practitioner', 'Tenaga Kesehatan', 'PAGE', 'PLANNED', null, 'UserRound', CTS],
   ['master.mdi.organization', 'Organisasi', 'PAGE', 'PLANNED', null, 'Network', CTS],
-  ['master.mdi.location', 'Lokasi & Ruangan', 'PAGE', 'PLANNED', null, 'MapPin', CTS],
+  ['master.mdi.location', 'Lokasi & Ruangan', 'PAGE', 'ACTIVE', '/master/lokasi', 'MapPin', RWM],
   ['master.mdi.wilayah', 'Master Wilayah', 'PAGE', 'PLANNED', null, 'Map', CTS],
   ['master.mdi.satusehat', 'Konektor SATUSEHAT / FHIR', 'PAGE', 'ACTIVE', '/master/satusehat', 'Cable', REG],
 
@@ -131,6 +140,9 @@ export const CTS_ROLES = [
     [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW']]],
   ['NURS_APPROVER', 'Komite Keperawatan (Approver)', 'Menyetujui standar & mapping sesuai mandat internal',
     [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW'], ['master.nursing.review.approve', 'RW'], ['master.nursing.audit', 'R']]],
+  // Room & Ward Management (blueprint bab 12): akses IPSRS tanpa detail klinis
+  ['IPSRS', 'Petugas IPSRS / Housekeeping', 'Cleaning, maintenance, dan penutupan bed tanpa akses detail klinis pasien',
+    [['svc.bed.dashboard', 'R'], ['svc.bed.denah', 'R'], ['svc.bed.denah.ops', 'RW']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];
