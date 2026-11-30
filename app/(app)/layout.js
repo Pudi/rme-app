@@ -2,6 +2,7 @@ import { currentUser, userView } from '@/lib/auth';
 import { getAccess, permMap } from '@/lib/access';
 import { pageCtx, toLogin } from '@/lib/guard';
 import Shell from '@/components/Shell';
+import { APP_VERSION } from '@/lib/version';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,5 +11,5 @@ export default async function AppLayout({ children }) {
   if (!user) await toLogin();
   // Menu & hak dihitung di server (RBAC + ABAC); browser hanya menerima menu yang boleh dibaca
   const access = await getAccess(user, await pageCtx());
-  return <Shell me={userView(user)} tree={access.tree} perms={permMap(access)}>{children}</Shell>;
+  return <Shell me={userView(user)} tree={access.tree} perms={permMap(access)} version={APP_VERSION}>{children}</Shell>;
 }

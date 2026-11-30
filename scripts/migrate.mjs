@@ -1,6 +1,9 @@
 // Membuat tabel & data awal (idempoten). Dijalankan otomatis saat `npm run build`.
 import { pool, hashPassword } from './_db.mjs';
 import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS } from './catalog.mjs';
+import { RELEASES, ARTICLES } from './help-content.mjs';
+import { readFileSync } from 'node:fs';
+const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
 if (!db) {
@@ -385,7 +388,65 @@ CREATE TABLE IF NOT EXISTS cts_audit (
   detail TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS cts_audit_time ON cts_audit (created_at DESC);`;
+CREATE INDEX IF NOT EXISTS cts_audit_time ON cts_audit (created_at DESC);
+
+-- ===== v0.7: Bantuan (Panduan/FAQ/Catatan Rilis) & Chat =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_version TEXT;
+CREATE TABLE IF NOT EXISTS app_releases (
+  version TEXT PRIMARY KEY, released_at DATE NOT NULL, title TEXT NOT NULL, notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS help_articles (
+  id SERIAL PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  kind TEXT NOT NULL CHECK (kind IN ('GUIDE','FAQ')),
+  category TEXT NOT NULL DEFAULT 'Umum',
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  menu_code TEXT REFERENCES menus(code) ON DELETE SET NULL ON UPDATE CASCADE,
+  since_version TEXT NOT NULL,
+  updated_version TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')),
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_builtin BOOLEAN NOT NULL DEFAULT false,
+  edited_by INTEGER REFERENCES users(id) ON DELETE SET NULL,  -- terisi bila disunting admin (konten bawaan tidak ditimpa lagi)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS help_article_revisions (
+  id SERIAL PRIMARY KEY,
+  article_id INTEGER NOT NULL REFERENCES help_articles(id) ON DELETE CASCADE,
+  version TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  edited_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS chat_conversations (
+  id SERIAL PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('DIRECT','HELPDESK')),
+  subject TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','CLOSED')),
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_message_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS chat_members (
+  conversation_id INTEGER NOT NULL REFERENCES chat_conversations(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  last_read_id BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (conversation_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id BIGSERIAL PRIMARY KEY,
+  conversation_id INTEGER NOT NULL REFERENCES chat_conversations(id) ON DELETE CASCADE,
+  sender_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  is_system BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS chat_messages_conv ON chat_messages (conversation_id, id);
+CREATE INDEX IF NOT EXISTS chat_members_user ON chat_members (user_id);`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],
@@ -466,6 +527,29 @@ try {
   for (const [code, path] of CTS_PATHS) {
     await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2 WHERE code = $1 AND status = 'PLANNED' AND path IS NULL`, [code, path]);
   }
+  /* ---- Bantuan: catatan rilis & sinkronisasi konten bawaan per versi ---- */
+  for (const [version, date, title, notes] of RELEASES) {
+    await db.query(`INSERT INTO app_releases (version, released_at, title, notes) VALUES ($1,$2,$3,$4)
+      ON CONFLICT (version) DO UPDATE SET title = EXCLUDED.title, notes = EXCLUDED.notes`, [version, date, title, notes]);
+  }
+  const vnum = v => String(v).split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
+  let artOrder = 0, changed = 0;
+  for (const [slug, kind, category, title, menu, since, updated, body] of ARTICLES) {
+    artOrder += 10;
+    const cur = (await db.query('SELECT * FROM help_articles WHERE slug = $1', [slug])).rows[0];
+    if (!cur) {
+      const r = await db.query(`INSERT INTO help_articles (slug, kind, category, title, body, menu_code, since_version, updated_version, sort_order, is_builtin)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true) RETURNING id`, [slug, kind, category, title, body, menu, since, updated, artOrder]);
+      await db.query(`INSERT INTO help_article_revisions (article_id, version, title, body, note) VALUES ($1,$2,$3,$4,'Konten bawaan')`, [r.rows[0].id, updated, title, body]);
+      changed++;
+    } else if (cur.is_builtin && !cur.edited_by && vnum(updated) > vnum(cur.updated_version)) {
+      await db.query(`UPDATE help_articles SET title=$2, body=$3, category=$4, menu_code=$5, updated_version=$6, updated_at=now() WHERE id=$1`,
+        [cur.id, title, body, category, menu, updated]);
+      await db.query(`INSERT INTO help_article_revisions (article_id, version, title, body, note) VALUES ($1,$2,$3,$4,'Pembaruan konten bawaan')`, [cur.id, updated, title, body]);
+      changed++;
+    }
+  }
+  if (changed) console.log(`[migrate] Konten bantuan: ${changed} artikel ditambah/diperbarui (aplikasi v${APP_VERSION}).`);
   console.log('[migrate] Selesai.');
 } finally {
   await db.end();

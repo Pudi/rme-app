@@ -134,6 +134,23 @@ Edisi ICD-10 nasional (Kemenkes/INA-CBG) perlu divalidasi tim Rekam Medis.
 
 **Catatan kapasitas:** paket gratis Neon berukuran 0,5 GB, tidak cukup untuk SNOMED CT penuh (jutaan baris). Naikkan paket sebelum memuat SNOMED.
 
+## Bantuan: Panduan, FAQ, Catatan Rilis, Chat & Helpdesk
+Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
+
+| Fitur | Perilaku |
+|---|---|
+| Versi & catatan rilis | Versi tampil di sidebar. Catatan rilis per versi, dan jendela **"Apa yang baru"** muncul sekali per versi untuk setiap user. |
+| Panduan & FAQ | Disimpan di DB dengan "berlaku sejak" dan "diperbarui di" versi, plus riwayat revisi per versi. Artikel yang terkait menu hanya tampil bagi user yang boleh membaca menu itu (mengikuti RBAC/ABAC). |
+| Konten bawaan | Ada di `scripts/help-content.mjs`. Ikut diperbarui otomatis saat build bila versinya lebih baru dan belum disunting admin. |
+| Pengelolaan konten | Menu *Konten Bantuan › Kelola Panduan & FAQ* (editor Markdown, pratinjau, draft/terbit/arsip). Setiap suntingan dicatat sebagai revisi versi aplikasi saat itu. |
+| Chat | Pesan langsung antar-pegawai. Pembaruan memakai polling, tanpa WebSocket. |
+| Tanya Helpdesk IT | Tiket dengan saran artikel otomatis. Petugas (hak *Antrian Helpdesk*) bisa mengambil, membalas, dan menutup tiket. Isi chat tidak bisa diedit atau dihapus. |
+
+**Rilis versi baru:**
+1. Naikkan `version` di `package.json`.
+2. Tambahkan baris di `RELEASES` dan ubah/tambahkan artikel di `scripts/help-content.mjs` (isi `updated` = versi baru).
+3. Deploy.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

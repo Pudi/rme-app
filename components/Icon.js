@@ -5,6 +5,7 @@ import {
   Tablets, Stethoscope, Hospital, Building2, HeartPulse, Syringe, Receipt, Waypoints, IdCard, UserRound, MapPin, Map, Cable,
   Users, Layers, ShieldCheck, SlidersHorizontal, PanelsTopLeft, GraduationCap, LifeBuoy, ScrollText, Circle, Folder, Database,
   Settings, FileText, Bed, Ambulance, Baby, Microscope, Bone, Brain, Eye, HandHeart, Calendar, Clipboard, Package, Truck,
+  MessageCircle, Sparkles, Info, Headset,
 } from 'lucide-react';
 
 // Ikon yang boleh dipilih untuk menu (nama disimpan di database)
@@ -14,6 +15,7 @@ export const ICONS = {
   Tablets, Stethoscope, Hospital, Building2, HeartPulse, Syringe, Receipt, Waypoints, IdCard, UserRound, MapPin, Map, Cable,
   Users, Layers, ShieldCheck, SlidersHorizontal, PanelsTopLeft, GraduationCap, LifeBuoy, ScrollText, Circle, Folder, Database,
   Settings, FileText, Bed, Ambulance, Baby, Microscope, Bone, Brain, Eye, HandHeart, Calendar, Clipboard, Package, Truck,
+  MessageCircle, Sparkles, Info, Headset,
 };
 export const ICON_NAMES = Object.keys(ICONS).sort();
 

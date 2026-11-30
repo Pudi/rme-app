@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X } from 'lucide-react';
+import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp } from 'lucide-react';
+import { WhatsNew } from './help/HelpViews';
 import { useToast, Badge } from './ui';
 import Icon from './Icon';
 import { api, fmtTime, fmtDate } from '@/lib/client';
@@ -72,11 +73,12 @@ function NavNode({ node, pathname, depth, open, toggle }) {
   );
 }
 
-export default function Shell({ me, tree, perms, children }) {
+export default function Shell({ me, tree, perms, version, children }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
   const [notifs, setNotifs] = useState({ items: [], unread: 0 });
+  const [chatUnread, setChatUnread] = useState(0);
   const [bellOpen, setBellOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [open, setOpen] = useState({});
@@ -98,8 +100,10 @@ export default function Shell({ me, tree, perms, children }) {
     let alive = true;
     const poll = async () => {
       try {
-        const r = await api('/api/notifications', 'GET', undefined, { background: true });
+        const [r, c] = await Promise.all([api('/api/notifications', 'GET', undefined, { background: true }),
+          api('/api/chat/unread', 'GET', undefined, { background: true }).catch(() => ({ unread: 0 }))]);
         if (!alive) return;
+        setChatUnread(c.unread);
         setNotifs(r);
         const fresh = r.items.filter(i => !i.is_read && i.id > lastMax.current);
         if (lastMax.current) fresh.reverse().forEach(i => {
@@ -143,6 +147,7 @@ export default function Shell({ me, tree, perms, children }) {
           <nav aria-label="Menu utama" onClick={e => { if (e.target.closest('a')) setDrawer(false); }}>
             {tree.map(n => <NavNode key={n.code} node={n} pathname={pathname} depth={0} open={open} toggle={toggle} />)}
           </nav>
+          <div className="app-version"><span>RME v{version}</span><Link href="/help/releases">Catatan rilis</Link></div>
         </aside>
         {drawer && <div className="drawer-bg" onClick={() => setDrawer(false)} />}
         <main className="main">
@@ -152,6 +157,9 @@ export default function Shell({ me, tree, perms, children }) {
               <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{me.nama}</b> <Badge>{me.group_nama}</Badge></div>
             </div>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
+              <Link className="btn icon hide-sm" href="/help" aria-label="Panduan penggunaan" title="Panduan"><CircleHelp size={19} /></Link>
+              <Link className="btn icon" href="/chat" aria-label={`Chat, ${chatUnread} pesan belum dibaca`} title="Chat" style={{ position: 'relative' }}>
+                <MessageCircle size={19} />{chatUnread > 0 && <span className="hdr-badge">{chatUnread}</span>}</Link>
               <div className="bell">
                 <button className="btn icon" onClick={toggleBell} aria-label={`Notifikasi, ${notifs.unread} belum dibaca`}>
                   <Bell size={19} />{notifs.unread > 0 && <span className="n">{notifs.unread}</span>}
@@ -170,6 +178,7 @@ export default function Shell({ me, tree, perms, children }) {
             </div>
           </div>
           <PpdsBanner ppds={me.ppds} />
+          <WhatsNew />
           {children}
         </main>
       </div>

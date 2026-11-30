@@ -1,0 +1,143 @@
+/* Konten bantuan bawaan (Panduan & FAQ) + catatan rilis per versi aplikasi.
+   Aturan sinkronisasi saat build (scripts/migrate.mjs):
+   - artikel baru → ditambahkan;
+   - artikel bawaan yang belum pernah disunting admin dan `updated` lebih baru → diperbarui + revisi dicatat;
+   - artikel yang sudah disunting admin → tidak ditimpa.
+   menu = kode menu terkait; artikel hanya tampil bagi user yang boleh membaca menu tsb (null = semua user). */
+
+export const RELEASES = [
+  ['0.1.0', '2026-11-28', 'Rilis awal', '- Login password, sidik jari, dan wajah\n- Notifikasi login gagal dan kunci akun\n- Master user dan golongan'],
+  ['0.2.0', '2026-11-28', 'Migrasi ke Next.js + Neon Postgres', '- Aplikasi berjalan di Vercel dengan database Neon\n- Perbaikan pindai wajah dan tampilan di HP'],
+  ['0.3.0', '2026-11-29', 'Login, lupa password, dan akses PPDS sesuai blueprint', '- Tampilan login baru: Username/NIP, tombol MASUK, ikon sidik jari & wajah\n- Login biometrik memakai **passkey (WebAuthn)**; data biometrik tidak disimpan server\n- Notifikasi bercode `AUTH-xxx`, pembatasan login bertahap\n- **Lupa password** dengan kode OTP\n- Pemulihan akun lewat Helpdesk\n- Akun individual **PPDS** dengan rotasi dan supervisor'],
+  ['0.4.0', '2026-11-29', 'Menu dinamis dan hak akses RBAC + ABAC', '- Menu **Master** per domain: Clinical Terminology, Pharmacy & Medical Device, Healthcare Services, Master Data Integration, Manajemen User\n- **Hak Akses Menu** Read/Write per golongan dan per user\n- **Kebijakan ABAC** dan simulator akses\n- Manajemen Menu untuk mendaftarkan fitur baru'],
+  ['0.5.0', '2026-11-29', 'Aktivasi dengan password default', '- Tombol **Aktivasi** dan **Reset ke password default**\n- Password default wajib diganti saat login pertama, berlaku 7 hari\n- Email terdaftar dipakai untuk verifikasi lupa password'],
+  ['0.6.0', '2026-11-29', 'Clinical Terminology Service (CTS)', '- Dashboard CTS, Terminology Search, detail konsep & hierarki\n- Data aktual **ICD-10 WHO 2019** (12.542 kode) dan **UCUM** (772 satuan)\n- Import berkas SNOMED CT RF2, LOINC, ICD-9-CM, CSV\n- Mapping Workbench dengan review, ValueSet, endpoint FHIR'],
+  ['0.7.0', '2026-11-30', 'Bantuan: Panduan, FAQ, Chat & Helpdesk', '- **Panduan** dan **FAQ** yang mengikuti versi aplikasi dan hak akses Anda\n- **Catatan Rilis** dan jendela "Apa yang baru"\n- **Chat** antar-pegawai dan kanal **Tanya Helpdesk IT**'],
+];
+
+// [slug, kind, category, title, menu, since, updated, body]
+export const ARTICLES = [
+  // ===== PANDUAN =====
+  ['masuk-ke-rme', 'GUIDE', 'Akun & Login', 'Masuk ke RME', null, '0.1.0', '0.5.0', `## Masuk dengan password
+1. Buka halaman login RME.
+2. Isi **Username atau NIP**.
+3. Isi **Password**. Ketuk ikon mata untuk melihat password yang diketik.
+4. Tekan **MASUK**.
+
+## Login pertama dengan password default
+Setelah akun diaktivasi admin, masuk dengan password default rumah sakit. Anda langsung diarahkan ke **Keamanan Saya** untuk membuat password baru. Password default hanya berlaku 7 hari.
+
+## Bila login gagal
+- Pesan untuk username yang salah dan password yang salah sengaja dibuat sama (kode \`AUTH-001\`).
+- Setelah 5 kali gagal, login dibatasi sementara (\`AUTH-002\`). Tunggu sesuai waktu yang tertera atau gunakan **Lupa password?**.
+- Peserta PPDS yang tidak memiliki rotasi aktif akan melihat \`AUTH-004\`. Hubungi koordinator PPDS.`],
+  ['login-biometrik', 'GUIDE', 'Akun & Login', 'Login dengan sidik jari atau wajah (passkey)', null, '0.3.0', '0.3.0', `RME memakai **passkey (WebAuthn)**. Sidik jari, Face ID, atau Windows Hello diperiksa oleh perangkat Anda. Server tidak pernah menerima atau menyimpan data biometrik.
+
+## Mendaftarkan perangkat
+1. Masuk dengan password.
+2. Buka **Akun › Keamanan Saya**.
+3. Pada **Perangkat biometrik**, tekan **Daftarkan perangkat ini** dan beri nama, misalnya "Laptop Poli Dalam".
+4. Ikuti permintaan sidik jari/wajah dari perangkat.
+
+## Masuk
+Di halaman login, tekan ikon **sidik jari** atau **wajah**. Username boleh dikosongkan bila perangkat sudah terdaftar.
+
+## Catatan
+- Daftarkan hanya perangkat pribadi atau perangkat kerja yang diizinkan, bukan komputer bersama.
+- Mencabut perangkat memerlukan konfirmasi password.`],
+  ['lupa-password', 'GUIDE', 'Akun & Login', 'Lupa password', null, '0.3.0', '0.5.0', `1. Di halaman login, tekan **Lupa password?**.
+2. Isi username atau NIP, lalu **LANJUTKAN**.
+3. Pilih **Email terdaftar** (atau nomor HP bila tersedia).
+4. Masukkan **kode 6 digit** yang dikirim. Kode berlaku 5 menit, maksimal 5 kali percobaan.
+5. Buat password baru sesuai kebijakan (min. 10 karakter, huruf besar & kecil, angka, simbol).
+
+Setelah berhasil, semua sesi lama otomatis diakhiri. Bila email tidak dapat diakses, hubungi **Helpdesk IT** lewat menu **Chat**.`],
+  ['keamanan-saya', 'GUIDE', 'Akun & Login', 'Keamanan Saya: password, perangkat, dan kontak', 'account.security', '0.3.0', '0.5.0', `Menu **Akun › Keamanan Saya** berisi:
+- **Perangkat biometrik**: daftar passkey, waktu terakhir dipakai, dan tombol cabut.
+- **Kanal pemulihan**: email/nomor HP yang dipakai untuk lupa password.
+- **Ganti password**: wajib memenuhi kebijakan dan tidak boleh sama dengan 5 password terakhir. Sesi di perangkat lain diakhiri setelah password diganti.
+
+Sesi otomatis berakhir setelah 30 menit tanpa aktivitas.`],
+  ['kelola-pengguna', 'GUIDE', 'Manajemen User', 'Menambah dan mengaktivasi pengguna', 'master.iam.users', '0.1.0', '0.5.0', `1. Buka **Master › Manajemen User › Pengguna**, tekan **Tambah User**.
+2. Isi username, nama, NIP, golongan, **email** (dipakai untuk lupa password), dan unit kerja.
+3. Setelah disimpan, jendela **Aktivasi** muncul. Tekan **Aktivasi**: user dapat login dengan password default dan wajib menggantinya.
+
+## Aksi lain
+- **Reset ke password default**: untuk user yang lupa password dan tidak dapat memakai email.
+- **Pemulihan via tautan/kode (Helpdesk)**: user membuat password sendiri; akun ber-hak admin perlu persetujuan petugas kedua.
+- **Buka pembatasan login**, **Cabut semua perangkat biometrik**.
+
+Semua aksi tercatat di **Audit Login**.`],
+  ['hak-akses-menu', 'GUIDE', 'Manajemen User', 'Mengatur hak akses menu (RBAC + ABAC)', 'master.iam.access', '0.4.0', '0.4.0', `Hak setiap menu terdiri dari **Read** (melihat) dan **Write** (mengubah). Write selalu menyertakan Read.
+
+## Per golongan
+**Hak Akses Menu › Per Golongan**: pilih golongan, centang Read/Write per menu, lalu **Simpan perubahan**. Tombol **— / R / RW** pada baris domain mengatur semua sub-menu sekaligus.
+
+## Per user (pengecualian)
+**Per User**: pilih user, lalu atur **Izinkan/Tolak** baca atau tulis untuk menu tertentu. Bisa diberi tanggal berakhir, dan alasan wajib diisi.
+
+## Kebijakan ABAC
+Di **Kebijakan ABAC**, aturan dapat **membatasi** hak berdasarkan jenis akun, unit, metode login, jam, hari, atau IP. Gunakan **Simulator akses** sebelum mengaktifkan kebijakan.
+
+Golongan Administrator Sistem selalu memiliki akses penuh.`],
+  ['menu-dinamis', 'GUIDE', 'Manajemen User', 'Menambah menu atau fitur baru', 'master.iam.menus', '0.4.0', '0.4.0', `Di **Manajemen Menu**:
+1. Tekan **Sub** pada domain induk, atau **Domain Master baru**.
+2. Isi segmen kode, label, ikon, dan status:
+   - **Rencana**: muncul sebagai halaman "dalam pengembangan".
+   - **Aktif**: memakai path halaman yang sudah ada.
+3. Atur haknya di **Hak Akses Menu**. Menu baru otomatis muncul di sana.`],
+  ['akses-ppds', 'GUIDE', 'PPDS', 'Mengelola akses peserta PPDS', 'master.iam.ppds', '0.3.0', '0.5.0', `1. **Registrasi Peserta**: data sesuai daftar resmi institusi pendidikan.
+2. Buka **Kelola** dan tambahkan **rotasi**: unit, supervisor (dokter), dan periode.
+3. Ubah status menjadi **Aktif**, lalu **Aktivasi** akun.
+
+PPDS hanya dapat login bila status Aktif **dan** ada rotasi yang berlaku hari ini. Menangguhkan atau mencabut status langsung mengakhiri sesi. Akun DPJP tidak boleh dipinjamkan.`],
+  ['cts-pencarian', 'GUIDE', 'Clinical Terminology', 'Mencari dan membaca terminologi', 'master.cts.search', '0.6.0', '0.6.0', `**Terminology Search**: ketik kode (mis. \`E11.9\`), istilah (mis. *pneumonia*), atau sinonim. Filter per sistem dan status.
+
+Tekan baris hasil untuk membuka **detail konsep**:
+- rantai induk (hierarki) dan turunan,
+- sinonim dan atribut (LOINC menampilkan 6 sumbu),
+- mapping ke sistem lain.
+
+Setiap sistem juga punya halaman penjelajah pohon, misalnya **ICD-10 (Diagnosis)**.`],
+  ['cts-import', 'GUIDE', 'Clinical Terminology', 'Memuat rilis terminologi', 'master.cts.imports', '0.6.0', '0.6.0', `## Sumber resmi siap muat
+UCUM (NLM) dan ICD-10 WHO 2019 dimuat dengan tombol **Muat / perbarui**. Checksum diverifikasi otomatis.
+
+## Berkas berlisensi
+Pilih sistem, format, dan versi, lalu pilih berkas:
+- **SNOMED CT RF2**: muat Description dahulu, lalu Relationship.
+- **LOINC**: berkas \`Loinc.csv\`.
+- **ICD-9-CM prosedur**: berkas CMS \`CMS32_DESC_LONG_SG.txt\`.
+- **KFA/KPTL/ATC**: CSV dengan kolom \`code,display\` (opsional \`parent_code,status,synonyms\`).
+
+Pastikan RS memiliki lisensi sah untuk berkas tersebut.`],
+  ['cts-mapping', 'GUIDE', 'Clinical Terminology', 'Mapping antar-standar dan ValueSet', 'master.cts.mapping', '0.6.0', '0.6.0', `## Mapping Workbench
+1. **Mapping baru**: pilih konsep sumber, jenis relasi, konsep target, dan tujuan.
+2. **Ajukan review**.
+3. Petugas lain **Setujui** atau **Tolak**. Pembuat tidak dapat menyetujui mapping sendiri.
+
+Hanya mapping **APPROVED** yang dipakai oleh API dan FHIR \`$translate\`.
+
+## ValueSet
+Kumpulan kode untuk konteks tertentu, misalnya "turunan E10-E14". ValueSet berstatus *active* dapat dipakai modul lain lewat \`/fhir/ValueSet/$expand?url=…\`.`],
+  ['chat-helpdesk', 'GUIDE', 'Bantuan', 'Chat dan Tanya Helpdesk IT', 'help.chat', '0.7.0', '0.7.0', `Buka **Bantuan › Chat**.
+- **Percakapan baru**: cari nama rekan kerja untuk mengirim pesan langsung.
+- **Tanya Helpdesk IT**: tulis judul dan pertanyaan. Sistem menyarankan artikel Panduan/FAQ yang relevan sebelum dikirim. Petugas Helpdesk akan membalas di percakapan yang sama.
+
+**Jangan mengirim data identitas pasien** atau password melalui chat.`],
+
+  // ===== FAQ =====
+  ['faq-username-nip', 'FAQ', 'Akun & Login', 'Apakah bisa login memakai NIP?', null, '0.3.0', '0.3.0', 'Bisa. Kolom **Username / NIP** menerima username maupun NIP yang terdaftar.'],
+  ['faq-auth-002', 'FAQ', 'Akun & Login', 'Muncul kode AUTH-002 "Login dibatasi sementara", apa yang harus dilakukan?', null, '0.3.0', '0.3.0', 'Terjadi setelah 5 kali percobaan gagal. Tunggu sesuai menit yang tertera (5, 15, 30, lalu 60 menit), gunakan **Lupa password?**, atau minta admin membuka pembatasan di menu Pengguna.'],
+  ['faq-password-default', 'FAQ', 'Akun & Login', 'Password default tidak bisa dipakai (AUTH-007)?', null, '0.5.0', '0.5.0', 'Password default berlaku 7 hari sejak aktivasi. Minta admin menekan **Reset ke password default**, lalu segera login dan ganti password.'],
+  ['faq-kebijakan-password', 'FAQ', 'Akun & Login', 'Apa syarat password baru?', null, '0.3.0', '0.3.0', 'Minimal 10 karakter, ada huruf besar, huruf kecil, angka, dan simbol. Password tidak boleh memuat username dan tidak boleh sama dengan 5 password terakhir.'],
+  ['faq-email-otp', 'FAQ', 'Akun & Login', 'Kode lupa password tidak masuk ke email?', null, '0.5.0', '0.5.0', 'Periksa folder Spam. Pastikan email di data pegawai benar; bila berbeda, minta admin memperbaikinya. Bila tetap tidak masuk, hubungi **Helpdesk IT** lewat Chat.'],
+  ['faq-biometrik-data', 'FAQ', 'Akun & Login', 'Apakah sidik jari/wajah saya disimpan di server?', null, '0.3.0', '0.3.0', 'Tidak. Verifikasi dilakukan perangkat Anda (passkey/WebAuthn). Server hanya menyimpan kunci publik dan nama perangkat.'],
+  ['faq-biometrik-gagal', 'FAQ', 'Akun & Login', 'Login sidik jari gagal (AUTH-011)?', null, '0.3.0', '0.3.0', 'Perangkat belum terdaftar, sudah dicabut, atau Anda memakai domain yang berbeda. Masuk dengan password, lalu daftarkan ulang perangkat di **Keamanan Saya**.'],
+  ['faq-sesi-berakhir', 'FAQ', 'Akun & Login', 'Kenapa saya tiba-tiba keluar (AUTH-005)?', null, '0.3.0', '0.3.0', 'Sesi ditutup otomatis setelah 30 menit tanpa aktivitas, atau karena password diganti/akun dinonaktifkan. Silakan masuk kembali.'],
+  ['faq-mode-baca', 'FAQ', 'Hak akses', 'Kenapa ada label "Mode baca saja"?', null, '0.4.0', '0.4.0', 'Anda hanya memiliki hak **Read** pada menu tersebut. Untuk mengubah data, minta administrator memberi hak **Write** di Hak Akses Menu.'],
+  ['faq-menu-tidak-ada', 'FAQ', 'Hak akses', 'Menu yang saya butuhkan tidak muncul?', null, '0.4.0', '0.4.0', 'Menu hanya tampil bila Anda memiliki hak baca. Ajukan permintaan akses ke administrator atau lewat **Tanya Helpdesk IT**.'],
+  ['faq-ppds-akun-dpjp', 'FAQ', 'PPDS', 'Bolehkah PPDS memakai akun DPJP?', null, '0.3.0', '0.3.0', 'Tidak. Setiap PPDS wajib memakai akun pribadi. Dokumentasi PPDS tercatat atas nama PPDS dan berstatus draft hingga direview supervisor.'],
+  ['faq-icd10-edisi', 'FAQ', 'Clinical Terminology', 'ICD-10 yang tersedia edisi berapa?', 'master.cts.icd10', '0.6.0', '0.6.0', 'Saat ini edisi **WHO 2019**. Untuk koding klaim, ikuti edisi nasional yang ditetapkan Kemenkes; tim Rekam Medis dapat memuat edisi nasional melalui Import & Versi Rilis.'],
+  ['faq-snomed-kosong', 'FAQ', 'Clinical Terminology', 'Kenapa SNOMED CT dan LOINC masih kosong?', 'master.cts.search', '0.6.0', '0.6.0', 'Keduanya memerlukan lisensi/akun resmi. Setelah RS memperoleh berkas rilis, Terminology Administrator memuatnya lewat **Import & Versi Rilis**.'],
+  ['faq-chat-pasien', 'FAQ', 'Bantuan', 'Bolehkah mengirim data pasien lewat Chat?', null, '0.7.0', '0.7.0', 'Tidak. Chat untuk koordinasi kerja dan bantuan teknis. Jangan mengirim identitas pasien, hasil pemeriksaan, atau password.'],
+];
