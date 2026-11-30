@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ChevronRight, Search } from 'lucide-react';
+import Link from 'next/link';
 import { api, fmtDate } from '@/lib/client';
-import { Badge, Modal } from '../ui';
+import { Badge, Modal, useToast } from '../ui';
+import { useCan } from '../Shell';
 
 export const STATUS_KIND = { active: 'ok', inactive: 'gray' };
 const PROP_LABEL = {
@@ -20,10 +22,11 @@ export function ConceptDetail({ system, code, onClose }) {
   const cur = stack[stack.length - 1];
   const [d, setD] = useState(null);
   const [error, setError] = useState('');
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     setD(null); setError('');
     api(`/api/cts/concepts/${cur.system}/${encodeURIComponent(cur.code)}`).then(setD).catch(e => setError(e.message));
-  }, [cur.system, cur.code]);
+  }, [cur.system, cur.code, tick]);
   const go = (sys, c) => setStack(s => [...s, { system: sys, code: c }]);
   const c = d?.concept;
   const props = c ? Object.entries(c.properties || {}).filter(([, v]) => v !== '' && v !== false && v != null) : [];
@@ -54,6 +57,7 @@ export function ConceptDetail({ system, code, onClose }) {
         {props.filter(([k]) => !(isLoinc && LOINC_AXES.includes(k))).length > 0 && (
           <><h4>Atribut</h4><dl className="kv small">{props.filter(([k]) => !(isLoinc && LOINC_AXES.includes(k))).map(([k, v]) => <FragmentKV key={k} k={PROP_LABEL[k] || k} v={Array.isArray(v) ? v.join(', ') : String(v)} />)}</dl></>
         )}
+        {c.system_code === 'ICD10' && <IcdCategories d={d} onChange={() => setTick(t => t + 1)} />}
         {d.designations.length > 0 && <><h4>Sinonim / deskripsi ({d.designations.length})</h4>
           <div className="row" style={{ gap: 4 }}>{d.designations.map((x, i) => <Badge key={i} kind="gray">{x.term}</Badge>)}</div></>}
         {d.children.length > 0 && <><h4>Turunan ({d.children.length})</h4>
@@ -71,6 +75,81 @@ export function ConceptDetail({ system, code, onClose }) {
   );
 }
 const FragmentKV = ({ k, v }) => <><dt>{k}</dt><dd>{v}</dd></>;
+
+export const FlagChips = ({ flags = [] }) => flags.map(f => (
+  <Badge key={f.flag} kind={f.color}>{f.label}{f.inherited ? ` · dari ${f.source}` : ''}</Badge>
+));
+
+export function useFlagTypes() {
+  const [t, setT] = useState([]);
+  useEffect(() => { api('/api/cts/flags').then(setT).catch(() => {}); }, []);
+  return t;
+}
+
+/* Kategori (flag) ICD-10 + diagnosa klinis yang memuat kode ini */
+function IcdCategories({ d, onChange }) {
+  const toast = useToast();
+  const types = useFlagTypes();
+  const { write: canFlag } = useCan('master.cts.icd10');
+  const { read: canDx, write: canDxWrite } = useCan('master.cts.clinical_dx');
+  const [init, setInit] = useState(false);
+  const c = d.concept;
+  const direct = f => d.flags.find(x => x.flag === f && !x.inherited);
+  async function toggle(t) {
+    try {
+      if (direct(t.code)) await api(`/api/cts/flags?system=ICD10&code=${encodeURIComponent(c.code)}&flag=${t.code}`, 'DELETE');
+      else {
+        const desc = d.children.length ? confirm(`Berlakukan "${t.label}" juga untuk ${d.children.length} turunan ${c.code}?\n(OK = termasuk turunan, Batal = hanya kode ini)`) : false;
+        await api('/api/cts/flags', 'POST', { system: 'ICD10', code: c.code, flag: t.code, include_descendants: desc });
+      }
+      onChange();
+    } catch (e) { toast('Gagal', e.message, 'danger'); }
+  }
+  return (
+    <>
+      <h4>Kategori diagnosa</h4>
+      <div className="row" style={{ gap: 6 }}>
+        {types.map(t => {
+          const eff = d.flags.find(x => x.flag === t.code);
+          return canFlag && !eff?.inherited
+            ? <button key={t.code} type="button" className={`btn sm ${eff ? 'primary' : ''}`} aria-pressed={!!eff} onClick={() => toggle(t)}>{eff ? '✓ ' : '+ '}{t.label}</button>
+            : eff ? <Badge key={t.code} kind={t.color}>{t.label}{eff.inherited ? ` · diwariskan dari ${eff.source}` : ''}</Badge> : null;
+        })}
+        {!d.flags.length && !canFlag && <span className="muted small">Tidak termasuk kategori khusus.</span>}
+      </div>
+      {d.flags.some(f => f.inherited) && <p className="muted small" style={{ margin: '4px 0 0' }}>Flag diwariskan diubah dari kode induknya.</p>}
+      {canDx && <>
+        <h4>Diagnosa klinis ({d.clinical.length})</h4>
+        {d.clinical.length ? <ul className="concept-list">{d.clinical.map(x => (
+          <li key={x.id}><Link href={`/cts/clinical-dx?id=${x.id}`}><code>{x.kode}</code> {x.nama}</Link>{x.inherited && <span className="muted small"> · lewat {x.via}</span>}{x.status !== 'ACTIVE' && <> <Badge kind="gray">nonaktif</Badge></>}</li>))}</ul>
+          : <p className="muted small">Belum dikelompokkan ke diagnosa klinis.</p>}
+        {canDxWrite && <button className="btn sm primary" style={{ marginTop: 8 }} onClick={() => setInit(true)}>+ Inisialisasi sebagai diagnosa klinis</button>}
+      </>}
+      {init && <InitClinical c={c} hasChildren={d.children.length > 0} onClose={() => setInit(false)} onDone={() => { setInit(false); onChange(); }} />}
+    </>
+  );
+}
+
+function InitClinical({ c, hasChildren, onClose, onDone }) {
+  const toast = useToast();
+  const [f, setF] = useState({ nama: '', sinonim: '', include_descendants: hasChildren });
+  async function save() {
+    try { const r = await api('/api/cts/clinical-dx', 'POST', { from_icd: c.code, ...f }); toast('Diagnosa klinis dibuat', `${r.kode} — ${f.nama}`); onDone(); }
+    catch (e) { toast('Gagal', e.message, 'danger'); }
+  }
+  return (
+    <Modal title={`Inisialisasi diagnosa klinis dari ${c.code}`} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" disabled={f.nama.trim().length < 3} onClick={save}>Buat</button></>}>
+      <p className="small muted">ICD-10: <code>{c.code}</code> {c.display}</p>
+      <label htmlFor="cn">Nama diagnosa klinis (bahasa yang dipakai dokter)</label>
+      <input id="cn" value={f.nama} onChange={e => setF({ ...f, nama: e.target.value })} placeholder="mis. Diabetes Melitus Tipe 2" autoFocus />
+      <label htmlFor="cs">Sinonim / singkatan (opsional)</label>
+      <input id="cs" value={f.sinonim} onChange={e => setF({ ...f, sinonim: e.target.value })} placeholder="mis. DM tipe 2, T2DM" />
+      {hasChildren && <label className="row" style={{ fontWeight: 400, marginTop: 10 }}><input type="checkbox" checked={f.include_descendants} onChange={e => setF({ ...f, include_descendants: e.target.checked })} /> Kelompokkan juga seluruh turunan {c.code}</label>}
+      <p className="muted small">Kode ICD-10 lain dapat ditambahkan ke kelompok ini di menu Diagnosa Klinis.</p>
+    </Modal>
+  );
+}
 
 /* Pemilih konsep: pilih sistem + cari kode/istilah */
 export function ConceptPicker({ systems, value, onChange, label }) {

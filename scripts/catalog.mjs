@@ -35,6 +35,7 @@ export const MENUS = [
   ['master.cts.imports', 'Import & Versi Rilis', 'PAGE', 'PLANNED', null, 'Upload', CTS],
   ['master.cts.snomed', 'SNOMED CT', 'PAGE', 'PLANNED', null, 'Network', CTS],
   ['master.cts.icd10', 'ICD-10 (Diagnosis)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
+  ['master.cts.clinical_dx', 'Diagnosa Klinis', 'PAGE', 'ACTIVE', '/cts/clinical-dx', 'Stethoscope', null],
   ['master.cts.icd9cm', 'ICD-9-CM (Prosedur)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
   ['master.cts.loinc', 'LOINC', 'PAGE', 'PLANNED', null, 'TestTube', CTS],
   ['master.cts.ucum', 'UCUM (Satuan)', 'PAGE', 'PLANNED', null, 'Ruler', CTS],

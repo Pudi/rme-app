@@ -446,7 +446,53 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS chat_messages_conv ON chat_messages (conversation_id, id);
-CREATE INDEX IF NOT EXISTS chat_members_user ON chat_members (user_id);`;
+CREATE INDEX IF NOT EXISTS chat_members_user ON chat_members (user_id);
+
+-- ===== v0.8: flag kategori konsep (mis. ICD-10 kronis/khusus) & master Diagnosa Klinis =====
+CREATE TABLE IF NOT EXISTS cts_flag_types (
+  code TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT 'warn',            -- ok | warn | bad | gray
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true
+);
+CREATE TABLE IF NOT EXISTS cts_concept_flags (
+  system_code TEXT NOT NULL,
+  code TEXT NOT NULL,
+  flag TEXT NOT NULL REFERENCES cts_flag_types(code) ON UPDATE CASCADE,
+  include_descendants BOOLEAN NOT NULL DEFAULT true,  -- berlaku juga untuk seluruh turunan kode
+  note TEXT NOT NULL DEFAULT '',
+  set_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  set_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (system_code, code, flag),
+  FOREIGN KEY (system_code, code) REFERENCES cts_concepts(system_code, code) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS clinical_diagnoses (
+  id SERIAL PRIMARY KEY,
+  kode TEXT NOT NULL UNIQUE,
+  nama TEXT NOT NULL,                             -- nama klinis (bahasa Indonesia) yang dipakai dokter
+  sinonim TEXT NOT NULL DEFAULT '',
+  deskripsi TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','INACTIVE')),
+  source_icd TEXT,                                -- kode ICD-10 asal inisialisasi
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS clinical_dx_nama_trgm ON clinical_diagnoses USING gin (lower(nama || ' ' || sinonim) gin_trgm_ops);
+CREATE TABLE IF NOT EXISTS clinical_diagnosis_icd (
+  clinical_id INTEGER NOT NULL REFERENCES clinical_diagnoses(id) ON DELETE CASCADE,
+  system_code TEXT NOT NULL DEFAULT 'ICD10',
+  icd_code TEXT NOT NULL,
+  include_descendants BOOLEAN NOT NULL DEFAULT false,
+  is_primary BOOLEAN NOT NULL DEFAULT false,
+  added_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  added_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (clinical_id, icd_code),
+  FOREIGN KEY (system_code, icd_code) REFERENCES cts_concepts(system_code, code)
+);
+CREATE INDEX IF NOT EXISTS clinical_dx_icd_code ON clinical_diagnosis_icd (icd_code);`;
 
 const UNITS = [
   ['IGD', 'Instalasi Gawat Darurat'], ['ICU', 'Intensive Care Unit'], ['RANAP', 'Rawat Inap'],
@@ -527,6 +573,12 @@ try {
   for (const [code, path] of CTS_PATHS) {
     await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2 WHERE code = $1 AND status = 'PLANNED' AND path IS NULL`, [code, path]);
   }
+  // Kategori flag bawaan (daftar kode TIDAK diisi otomatis — ditetapkan tim Rekam Medis/Komite Medik)
+  for (const [code, label, desc, color, ord] of [
+    ['KRONIS', 'Diagnosa Kronis', 'Penyakit kronis (mis. untuk program rujuk balik/PRB, pemantauan jangka panjang).', 'warn', 10],
+    ['KHUSUS', 'Diagnosa Penyakit Khusus', 'Penyakit yang memerlukan penanganan/pelaporan khusus sesuai ketentuan RS/nasional.', 'bad', 20],
+  ]) await db.query(`INSERT INTO cts_flag_types (code, label, description, color, sort_order) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`, [code, label, desc, color, ord]);
+
   /* ---- Bantuan: catatan rilis & sinkronisasi konten bawaan per versi ---- */
   for (const [version, date, title, notes] of RELEASES) {
     await db.query(`INSERT INTO app_releases (version, released_at, title, notes) VALUES ($1,$2,$3,$4)
