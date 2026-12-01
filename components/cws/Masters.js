@@ -21,7 +21,7 @@ export function Formulary({ canWrite }) {
     <div className="rg-head"><div><h2>Katalog Obat Lokal / Formularium</h2><p className="muted">Data awal adalah <b>contoh</b> — Instalasi Farmasi wajib memverifikasi dan melengkapi kode KFA (SATUSEHAT) sebelum dipakai klinis.</p></div>
       {canWrite && <button className="btn primary" onClick={() => setEd({ is_active: true })}><Plus size={15} /> Obat baru</button>}</div>
     <div className="search-box"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama, kode, KFA…" /></div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode</th><th>Nama</th><th>Bentuk</th><th>Rute</th><th>KFA</th><th>Tanda</th><th>Status</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Nama</th><th>Bentuk</th><th>Rute</th><th>KFA</th><th>Tanda</th><th>Status</th></tr></thead>
       <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd(r)}><td>{r.code}</td><td><b>{r.name}</b></td><td>{r.form} {r.strength}</td><td>{r.route}</td><td>{r.kfa_code || <span className="muted">–</span>}</td>
         <td>{r.high_alert && <span className="ha">HA</span>}{r.narcotic && <span className="ha nk">N</span>}{r.fornas && <span className="pill-mini">Fornas</span>}</td>
         <td>{!r.is_active ? <span className="pill-mini">Nonaktif</span> : r.verified ? <span className="pill-mini ok">Terverifikasi</span> : <span className="pill-mini warn">Perlu verifikasi</span>}</td></tr>)}</tbody></table></div>
@@ -86,7 +86,7 @@ export function ServiceCatalog({ canWrite }) {
   const templateCsv = () => download('template-impor-katalog-penunjang.csv', [COLS.map(c => c[0]).join(','), 'PK-HB,LAB_PK,Hematologi,Hemoglobin,718-7,Hemoglobin [Mass/volume] in Blood,numeric,g/dL,12,18,,7,20,Darah EDTA,119297000,true,false', 'RAD-THPA,RAD,Radiologi Konvensional,Foto Thorax PA,,,report,,,,,,,,,true,false'].join('\n'));
   const saveSp = async () => { try { await api('/api/cws/specimens', 'POST', spEd); toast('Spesimen tersimpan'); setSpEd(null); loadSpecs(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return <div className="wl">
-    <div className="rg-head"><div><h2>Katalog Pemeriksaan Penunjang</h2><p className="muted">Item pemeriksaan per instalasi. Kode pemeriksaan memakai <b>LOINC</b> dan jenis spesimen memakai <b>SNOMED CT</b> sesuai standar SATUSEHAT; sumber data dapat berupa Master SATUSEHAT (Kemenkes) atau referensi/SIMRS RS. Nilai rujukan & batas kritis ditetapkan instalasi.</p></div>
+    <div className="rg-head"><div><h2>Katalog Pemeriksaan Penunjang</h2></div>
       <div className="row">{canWrite && <><button className="btn" onClick={templateCsv}><Download size={15} /> Template CSV</button>
         <label className="btn file-btn"><Upload size={15} /> Impor CSV<input type="file" accept=".csv,text/csv" onChange={pickFile} hidden /></label>
         <button className="btn primary" onClick={() => setEd({ category: D[3][0], result_type: dept.startsWith('LAB') || dept === 'MIKRO' ? 'numeric' : 'report', is_active: true, source: 'RS' })}><Plus size={15} /> Item baru</button></>}
@@ -94,7 +94,7 @@ export function ServiceCatalog({ canWrite }) {
     <div className="seg pm-seg">{DEPTS.map(([k, short]) => <button key={k} className={dept === k ? 'on' : ''} onClick={() => setDept(k)}>{short} <small>{(rows || []).filter(r => DEPTS.find(x => x[0] === k)[3].includes(r.category)).length}</small></button>)}</div>
     <div className="row wl-filters"><div className="search-box grow"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama, kode, LOINC, kelompok…" /></div>
       <span className="pill-mini ok">{mapped}/{list.length} ter-mapping LOINC</span></div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode</th><th>Pemeriksaan</th><th>Kelompok</th><th>LOINC</th><th>Spesimen (SNOMED)</th><th>Nilai rujukan</th><th>Sumber</th><th>Status</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Pemeriksaan</th><th>Kelompok</th><th>LOINC</th><th>Spesimen (SNOMED)</th><th>Nilai rujukan</th><th>Sumber</th><th>Status</th></tr></thead>
       <tbody>{list.map(r => <tr key={r.code} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd({ ...r, _existing: true })}><td>{r.code}</td><td><b>{r.name}</b><small className="muted block">{CATEGORY[r.category]}</small></td><td className="small">{r.group_name}</td>
         <td>{r.loinc ? <span className="code" title={r.loinc_display || ''}>{r.loinc}</span> : <span className="muted small">belum</span>}</td>
         <td className="small">{r.specimen_name || r.specimen || '–'}{r.specimen_code && <small className="muted block">{r.specimen_code}</small>}</td>
@@ -152,7 +152,7 @@ export function PathwayMaster({ canWrite }) {
   return <div className="wl">
     <div className="rg-head"><div><h2><Route size={22} /> Clinical Pathway</h2><p className="muted">Disusun per ICD-10 mengacu PNPK/PPK, disahkan pengguna lain (Komite Medik/PMKP), berversi. Pathway aktif otomatis disarankan di EHR saat diagnosa utama cocok.</p></div>
       {canWrite && <button className="btn primary" onClick={() => setEd({ code: '', name: '', icd10_codes: '', target_los: 3, description: '', activities: [{ day_no: 1, profession: 'dokter', category: 'Asesmen', activity: '' }] })}><Plus size={15} /> Pathway baru</button>}</div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode</th><th>Nama</th><th>ICD-10</th><th>Versi</th><th>LOS</th><th>Aktivitas</th><th>Dipakai</th><th>Status</th><th /></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Nama</th><th>ICD-10</th><th>Versi</th><th>LOS</th><th>Aktivitas</th><th>Dipakai</th><th>Status</th><th /></tr></thead>
       <tbody>{rows?.map(p => <tr key={p.id} className="click" onClick={() => open(p, false)}><td>{p.code}</td><td><b>{p.name}</b></td><td>{p.icd10_codes.join(', ')}</td><td>v{p.version}</td><td>{p.target_los} hr</td><td>{p.activities}</td><td>{p.used}</td>
         <td><span className={`wl-st ${ST[p.status][1]}`}>{ST[p.status][0]}</span></td><td>{canWrite && p.status === 'draft' && <button className="btn sm" onClick={e => { e.stopPropagation(); open(p, true); }}>Ubah</button>}</td></tr>)}</tbody></table></div>
     {view && <Modal wide title={`${view.name} · v${view.version}`} onClose={() => setView(null)} footer={canWrite && <>

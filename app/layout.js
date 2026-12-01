@@ -1,6 +1,7 @@
 import './globals.css';
 import { ToastProvider } from '@/components/ui';
 import PwaManager from '@/components/pwa/PwaManager';
+import TableLabels from '@/components/TableLabels';
 import { APP_VERSION, BUILD_ID } from '@/lib/build';
 
 export const metadata = {
@@ -36,7 +37,7 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
       </head>
       <body>
-        <ToastProvider>{children}<PwaManager version={APP_VERSION} build={BUILD_ID} /></ToastProvider>
+        <ToastProvider>{children}<PwaManager version={APP_VERSION} build={BUILD_ID} /><TableLabels /></ToastProvider>
       </body>
     </html>
   );

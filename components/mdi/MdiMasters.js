@@ -11,7 +11,7 @@ function Integ({ s }) {
   if (!s) return null;
   return <p className={`nc-callout small ${s.credentialed ? '' : 'warn'}`}>{s.credentialed ? <CloudDownload size={15} /> : <AlertTriangle size={15} />}
     <span>{s.credentialed ? <>Terhubung ke SATUSEHAT <b>{s.env}</b>{s.orgId ? <> · Organization ID RS <code>{s.orgId}</code></> : ' · SATUSEHAT_ORG_ID belum diset'}.</>
-      : <>Kredensial SATUSEHAT (<b>{s.env}</b>) belum dikonfigurasi di server, sehingga sinkron/pencarian langsung ke SATUSEHAT nonaktif. Atur <code>SATUSEHAT_CLIENT_ID</code>, <code>SATUSEHAT_CLIENT_SECRET</code>, <code>SATUSEHAT_ORG_ID</code> di environment server (bukan di repositori). Data tetap dapat dikelola dan diimpor dari CSV.</>}</span></p>;
+      : <>Kredensial SATUSEHAT (<b>{s.env}</b>) belum diset di server — sinkron langsung nonaktif; data tetap bisa dikelola & diimpor CSV.<span className="hide-m"> Atur <code>SATUSEHAT_CLIENT_ID</code>, <code>SATUSEHAT_CLIENT_SECRET</code>, <code>SATUSEHAT_ORG_ID</code> di environment server (bukan di repositori).</span></>}</span></p>;
 }
 function ImportModal({ title, imp, setImp, onRun, columns, sources }) {
   return <Modal wide title={title} onClose={() => setImp(null)} footer={<><button className="btn" onClick={() => setImp(null)}>Batal</button><button className="btn primary" disabled={!imp.rows.length} onClick={onRun}>Impor {imp.rows.length} baris</button></>}>
@@ -56,7 +56,7 @@ export function RegionMaster({ canWrite }) {
         <button className="btn" onClick={() => download('template-wilayah-kemendagri.csv', toCsv(RCOLS, [{ code: '35.15', name: 'Kabupaten Sidoarjo' }, { code: '35.15.01', name: '(nama kecamatan)' }]))}><Download size={15} /> Template</button>
         <label className="btn file-btn"><Upload size={15} /> Impor CSV<input type="file" accept=".csv,text/csv" onChange={pick} hidden /></label></>}
     </div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode Kemendagri</th><th>Kode SATUSEHAT</th><th>Nama</th><th>Tingkat</th><th>Turunan</th><th>Sumber</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode Kemendagri</th><th>Kode SATUSEHAT</th><th>Nama</th><th>Tingkat</th><th>Turunan</th><th>Sumber</th></tr></thead>
       <tbody>{rows?.map(r => <tr key={r.code} className={r.level < 4 ? 'click' : ''} onClick={() => open(r)}><td><span className="code">{r.code}</span></td><td className="small">{r.code_plain}</td>
         <td><b>{r.name}</b>{r.parent_name && <small className="muted block">{r.parent_name}</small>}</td><td className="small">{LEVEL[r.level]}</td><td>{r.children ?? '–'}{r.level < 4 && <ChevronRight size={13} />}</td><td className="small muted">{r.source}</td></tr>)}
         {rows && !rows.length && <tr><td colSpan={6} className="muted">Belum ada {parent ? LEVEL[parent.level + 1].toLowerCase() : 'data'}. {canWrite && 'Sinkron dari SATUSEHAT atau impor CSV data resmi Kemendagri.'}</td></tr>}</tbody></table></div>
@@ -91,7 +91,7 @@ export function FacilityMaster({ canWrite }) {
         <label className="btn file-btn"><Upload size={15} /> Impor CSV<input type="file" accept=".csv,text/csv" onChange={pick} hidden /></label>
         <button className="btn primary" onClick={() => setEd({ kind: 'RS', referral_target: true, is_active: true })}><Plus size={15} /> Faskes</button></>}
     </div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Nama</th><th>Jenis / kelas</th><th>Kode Kemenkes</th><th>Kode BPJS</th><th>Wilayah</th><th>Rujukan</th><th>Status</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Nama</th><th>Jenis / kelas</th><th>Kode Kemenkes</th><th>Kode BPJS</th><th>Wilayah</th><th>Rujukan</th><th>Status</th></tr></thead>
       <tbody>{rows?.filter(r => !r.is_self).map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd(r)}><td><b>{r.name}</b><small className="muted block">{r.address}</small></td>
         <td className="small">{FKIND[r.kind]}{r.rs_class ? ` · Kelas ${r.rs_class}` : ''}<small className="muted block">{r.ownership}</small></td><td>{r.kode_kemenkes || '–'}</td><td>{r.kode_bpjs || '–'}</td>
         <td className="small">{[r.region_name, r.province_name].filter(Boolean).join(', ') || '–'}</td><td>{r.referral_target ? <span className="pill-mini ok">Ya</span> : '–'}</td><td>{r.is_active ? <span className="pill-mini ok">Aktif</span> : <span className="pill-mini">Nonaktif</span>}</td></tr>)}
@@ -138,7 +138,7 @@ export function OrganizationMaster({ canWrite }) {
     <div className="row wl-filters"><div className="search-box grow"><Search size={15} /><input value={t} onChange={e => setT(e.target.value)} placeholder="Cari nama atau kode organisasi…" /></div>
       {canWrite && <><button className="btn" disabled={!sel.length} onClick={queue}><CloudUpload size={15} /> Antrekan ke SATUSEHAT ({sel.length})</button><button className="btn" onClick={pull}><CloudDownload size={15} /> Tarik dari SATUSEHAT</button>
         <button className="btn primary" onClick={() => setEd({ org_type: 'dept', is_active: true, parent_id: rows?.find(r => r.org_type === 'prov')?.id })}><Plus size={15} /> Organisasi</button></>}</div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr>{canWrite && <th />}<th>Nama</th><th>Kode (identifier)</th><th>Tipe</th><th>Unit</th><th>ID SATUSEHAT</th><th>Status</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr>{canWrite && <th />}<th>Nama</th><th>Kode (identifier)</th><th>Tipe</th><th>Unit</th><th>ID SATUSEHAT</th><th>Status</th></tr></thead>
       <tbody>{flat.map(r => { const kids = (tree[r.id] || []).length; return <tr key={r.id} className={r.is_active ? '' : 'off'}>
         {canWrite && <td>{!r.satusehat_id && r.is_active && <input type="checkbox" checked={sel.includes(r.id)} onChange={e => setSel(s => (e.target.checked ? [...s, r.id] : s.filter(x => x !== r.id)))} aria-label={`Pilih ${r.name}`} />}</td>}
         <td style={{ paddingLeft: 10 + r.depth * 22 }}>{kids > 0 && r.depth > 0 && !t ? <button className="link" onClick={() => setOpen(o => ({ ...o, [r.id]: !o[r.id] }))}>{open[r.id] ? '▾' : '▸'}</button> : null} <b className={canWrite ? 'click-txt' : ''} onClick={() => canWrite && setEd(r)}>{r.name}</b>{kids > 0 && <small className="muted"> · {kids} sub</small>}</td>
@@ -183,7 +183,7 @@ export function PractitionerMaster({ canWrite }) {
       {canWrite && <><button className="btn" disabled={!sel.length || busy} onClick={() => lookup(sel)}><CloudDownload size={15} /> Cari IHS ({sel.length})</button>
         <button className="btn primary" onClick={() => setEd({ profession: 'dokter', is_active: true, str_lifetime: true })}><Plus size={15} /> Nakes</button></>}
     </div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr>{canWrite && <th><input type="checkbox" aria-label="Pilih semua" checked={!!rows?.length && sel.length === Math.min(50, rows.length)} onChange={e => setSel(e.target.checked ? (rows || []).slice(0, 50).map(r => r.id) : [])} /></th>}<th>Nama</th><th>Profesi</th><th>NIK</th><th>STR</th><th>SIP</th><th>Nomor IHS</th><th>Unit kerja</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr>{canWrite && <th><input type="checkbox" aria-label="Pilih semua" checked={!!rows?.length && sel.length === Math.min(50, rows.length)} onChange={e => setSel(e.target.checked ? (rows || []).slice(0, 50).map(r => r.id) : [])} /></th>}<th>Nama</th><th>Profesi</th><th>NIK</th><th>STR</th><th>SIP</th><th>Nomor IHS</th><th>Unit kerja</th></tr></thead>
       <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={e => canWrite && e.target.type !== 'checkbox' && setEd({ ...r, birth_date: r.birth_date?.slice(0, 10), str_valid_until: r.str_valid_until?.slice(0, 10), sip_valid_until: r.sip_valid_until?.slice(0, 10) })}>
         {canWrite && <td><input type="checkbox" checked={sel.includes(r.id)} onChange={e => setSel(x => (e.target.checked ? [...x, r.id].slice(0, 50) : x.filter(y => y !== r.id)))} aria-label={`Pilih ${r.name}`} /></td>}
         <td><b>{r.name}</b><small className="muted block">{r.nip ? `NIP ${r.nip}` : r.username || ''}</small></td><td className="small">{P[r.profession] || r.profession}{r.specialty && <small className="muted block">{r.specialty}</small>}</td>

@@ -75,7 +75,7 @@ function Catalog({ canWrite, toast, onChanged }) {
         <button className="btn primary" onClick={() => setEd({ device_kind: 'BHP', registration_type: 'AKL', is_active: true, uom: 'pcs', source: 'RS' })}><Plus size={15} /> Alkes baru</button></>}
       <button className="btn" onClick={() => download('katalog-alkes.csv', toCsv(COLS, rows || []))}><Download size={15} /> Ekspor</button>
     </div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode</th><th>Nama alkes</th><th>KFA</th><th>Izin edar</th><th>Kelas</th><th>Jenis</th><th>Kategori</th><th>Sumber</th><th>Status</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Nama alkes</th><th>KFA</th><th>Izin edar</th><th>Kelas</th><th>Jenis</th><th>Kategori</th><th>Sumber</th><th>Status</th></tr></thead>
       <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd(r)}>
         <td>{r.code}</td><td><b>{r.name}</b><small className="muted block">{[r.brand, r.model, r.manufacturer].filter(Boolean).join(' · ')}{r.units ? ` · ${r.units} unit` : ''}</small></td>
         <td>{r.kfa_code ? <span className="code" title={r.kfa_display || ''}>{r.kfa_code}</span> : <span className="pill-mini warn">Belum</span>}</td>
@@ -149,7 +149,7 @@ function Units({ canWrite, toast, units, onChanged }) {
       <div className="seg">{[['', 'Semua'], ['overdue', 'Kalibrasi lewat'], ['30', '≤ 30 hari']].map(([k, l]) => <button key={k} className={f.due === k ? 'on' : ''} onClick={() => setF(x => ({ ...x, due: k }))}>{l}</button>)}</div>
       {canWrite && <button className="btn primary" onClick={() => setEd({ status: 'active' })}><Plus size={15} /> Unit alat</button>}
     </div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>No. aset</th><th>Alat</th><th>No. seri / UDI</th><th>Lokasi</th><th>Status</th><th>Kalibrasi terakhir</th><th>Kalibrasi berikutnya</th><th>Sertifikat</th></tr></thead>
+    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>No. aset</th><th>Alat</th><th>No. seri / UDI</th><th>Lokasi</th><th>Status</th><th>Kalibrasi terakhir</th><th>Kalibrasi berikutnya</th><th>Sertifikat</th></tr></thead>
       <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd({ ...r, last_calibration: r.last_calibration?.slice(0, 10), next_calibration: r.next_calibration?.slice(0, 10), acquired_on: r.acquired_on?.slice(0, 10) })}>
         <td><b>{r.asset_code}</b></td><td>{r.name}<small className="muted block">{[r.brand, r.model].filter(Boolean).join(' · ')}{r.kfa_code ? ` · KFA ${r.kfa_code}` : ' · belum KFA'}</small></td>
         <td className="small">{r.serial_number || '–'}{r.udi && <small className="muted block">UDI {r.udi}</small>}</td><td className="small">{r.unit_name || r.location || '–'}</td>

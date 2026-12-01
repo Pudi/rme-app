@@ -1259,3 +1259,42 @@ label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; pa
 .self-card .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px }
 .kv > div { display: flex; flex-direction: column; background: var(--bg); border-radius: 10px; padding: 8px 10px } .kv small { color: var(--muted); font-size: 12px } .kv b { font-size: 13.5px; overflow-wrap: anywhere }
 .click-txt { cursor: pointer } .click-txt:hover { color: var(--brand); text-decoration: underline } .tbl tr.off td { opacity: .55 }
+
+/* ===== Tampilan HP (5–6 inci): header ringkas, aksi & tab bisa digeser, tabel jadi kartu ===== */
+@media (max-width: 700px) {
+  .rg-head { margin-bottom: 10px; gap: 10px }
+  .rg-head h2 { font-size: 20px; display: flex; gap: 8px; align-items: center }
+  .rg-head p.muted { display: none }
+  .rg-head > .row, .al-actions { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch }
+  .rg-head > .row::-webkit-scrollbar, .al-actions::-webkit-scrollbar, .seg::-webkit-scrollbar { display: none }
+  .rg-head > .row .btn, .al-actions .btn { flex: none; min-height: 36px; padding: .3em .85em; font-size: 13.5px; border-radius: 99px; white-space: nowrap }
+  .rg-head > .row .btn.primary { order: -1 }
+  .seg { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 0; gap: 6px; border-radius: 0 }
+  .seg button, .seg a { flex: none; white-space: nowrap; border: 1px solid var(--line); border-radius: 99px; min-height: 34px; padding: .3em .9em; font-size: 13.5px }
+  .seg button.on, .seg a.on { border-color: var(--brand) }
+  .pm-seg { flex-wrap: nowrap }
+  .wl-filters { gap: 8px } .wl-filters .search-box { flex-basis: 100% } .wl-filters select { flex: 1 1 45%; min-width: 0 }
+  .wl-stats, .al-stats { display: flex; overflow-x: auto; gap: 8px; scrollbar-width: none; margin: 8px 0 } .wl-stats::-webkit-scrollbar { display: none }
+  .wl-stat { flex: 0 0 auto; min-width: 128px; padding: 8px 12px; gap: 10px } .wl-stat b { font-size: 18px } .wl-stat span { font-size: 12.5px; white-space: nowrap }
+  .hide-m { display: none }
+  .nc-callout.small { font-size: 12.5px }
+  /* tabel → kartu */
+  .tbl.cardify thead { display: none }
+  .tbl.cardify, .tbl.cardify tbody { display: block; width: 100% }
+  .tbl.cardify tr { display: grid; grid-template-columns: 1fr; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.04) }
+  .tbl.cardify tr.click:active { background: var(--brand-l) }
+  .tbl.cardify tr { position: relative }
+  .tbl.cardify td { display: grid; grid-template-columns: minmax(84px, 42%) 1fr; column-gap: 12px; align-items: baseline; border: 0; padding: 3px 0; text-align: right; min-width: 0 }
+  .tbl.cardify td > * { grid-column: 2; justify-self: end }
+  .tbl.cardify td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 9; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; text-align: left }
+  .tbl.cardify td:has(> input[type=checkbox]:only-child) { position: absolute; top: 12px; right: 14px; padding: 0; display: block } .tbl.cardify td:has(> input[type=checkbox]:only-child)::before { display: none }
+  .tbl.cardify tr:has(> td > input[type=checkbox]) td:nth-child(2) { padding-right: 30px }
+  .tbl.cardify td:not(:has(*)):not(:empty) { grid-template-columns: minmax(84px, 42%) 1fr }
+  .tbl.cardify td:empty, .tbl.cardify td:not([data-label])::before { display: none }
+  .tbl.cardify td:nth-child(2) { order: -1; display: block; text-align: left; font-size: 15px; padding-bottom: 4px; border-bottom: 1px dashed var(--line); margin-bottom: 2px }
+  .tbl.cardify td:nth-child(2)::before { display: none } .tbl.cardify td:nth-child(2) > *, .tbl.cardify td:only-child > * { justify-self: start }
+  .tbl.cardify td:first-child { font-size: 12.5px }
+  .tbl.cardify td > * { min-width: 0; overflow-wrap: anywhere }
+  .tbl.cardify td:only-child { display: block; text-align: left; white-space: normal }
+  .self-card .kv { grid-template-columns: 1fr 1fr; gap: 8px } .kv > div { padding: 6px 9px } .tbl.cardify td:only-child::before { display: none }
+}
