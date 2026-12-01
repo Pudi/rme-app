@@ -527,6 +527,10 @@ try {
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
+  // v0.21: idempotensi kiriman ulang antrean offline perangkat (disimpan 30 hari)
+  await db.query(`CREATE TABLE IF NOT EXISTS offline_request_log (key varchar(80) PRIMARY KEY, user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    path text NOT NULL, status integer NOT NULL, response jsonb, queued_at timestamptz, received_at timestamptz NOT NULL DEFAULT now());
+    DELETE FROM offline_request_log WHERE received_at < now() - interval '30 days';`);
   await db.query(`INSERT INTO mdi.region (code, code_plain, level, name, parent_code)
     SELECT x.code, replace(x.code, '.', ''), x.level, x.name, x.parent FROM jsonb_to_recordset($1::jsonb) AS x(code text, level int, name text, parent text) ON CONFLICT (code) DO NOTHING`,
     [JSON.stringify([...PROVINCES.map(([code, name]) => ({ code, name, level: 1, parent: null })), ...REGENCIES.map(([code, name]) => ({ code, name, level: 2, parent: code.slice(0, 2) }))])]);

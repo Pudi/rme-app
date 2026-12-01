@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Download, LayoutPanelLeft, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutPanelLeft, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { TYPE, StatusPill, EsiBox, PayerPill, hm, dmy, dur, LAST_UNIT, store } from './common';
@@ -38,6 +38,22 @@ export default function Worklist() {
   useEffect(() => { if (!printing) return; const t = setTimeout(() => { window.print(); setPrinting(null); }, 200); return () => clearTimeout(t); }, [printing]);
 
   const set = p => setF(x => ({ ...x, ...p, page: p.page || 1 }));
+  const [prep, setPrep] = useState(null);
+  async function prefetch() {
+    const ids = (d?.items || []).map(r => r.encounter_id);
+    const h = { background: true, headers: { 'x-rme-prefetch': '1' } };
+    let ok = 0;
+    setPrep(`0/${ids.length}`);
+    await Promise.all(['/api/cws/catalog', '/api/cws/drugs?all=1', '/api/cws/templates?kind=RX', '/api/cws/templates?kind=SERVICE'].map(u => api(u, 'GET', undefined, { background: true }).catch(() => {})));
+    for (const id of ids) {
+      try { await api(`/api/rme/encounters/${id}`, 'GET', undefined, h); await api(`/api/cws/encounters/${id}`, 'GET', undefined, h); ok++; } catch { /* tanpa akses EHR */ }
+      setPrep(`${ok}/${ids.length}`);
+    }
+    // kerangka halaman EHR untuk service worker
+    if (ids[0]) await fetch(`/rme/ehr/${ids[0]}`).catch(() => {});
+    setPrep(null);
+    toast('Siap offline', `${ok} pasien di halaman ini tersimpan terenkripsi di perangkat (berlaku 24 jam).`);
+  }
   async function print() { try { setPrinting(await api(`/api/rme/worklist?${qs}&format=print`)); } catch (e) { toast('Gagal', e.message, 'danger'); } }
 
   // Akses langsung lewat Break Glass / tautan episode (tanpa unit)
@@ -49,6 +65,7 @@ export default function Worklist() {
   );
   if (err && !d) return <div className="wl"><p className="nc-callout warn">{err}</p><Link className="btn" href="/rme">Pilih Layanan</Link></div>;
   if (!d) return <p className="muted">Memuat worklist…</p>;
+  const offlineNote = d._offline ? <div className="offline-banner"><span><b>Mode offline</b> — worklist tersimpan per {new Date(d._cachedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}; status dapat berubah.</span></div> : null;
   const T = TYPE[d.unit.type];
   const s = d.summary;
   const pages = Math.max(1, Math.ceil(d.total / d.limit));
@@ -61,6 +78,7 @@ export default function Worklist() {
 
   return (
     <div className={`wl ${T.cls}`}>
+      {offlineNote}
       <header className="wl-head">
         <span className="wl-head-ic"><T.icon size={26} /></span>
         <div className="wl-head-t"><h2>{title} <span className="wl-unit-badge">Unit Aktif</span></h2>
@@ -68,6 +86,7 @@ export default function Worklist() {
         <div className="wl-head-act">
           <Link className="btn" href="/rme"><LayoutPanelLeft size={15} /> Ganti unit</Link>
           <button className="btn" onClick={() => load(false)}><RefreshCw size={15} /> Refresh</button>
+          <button className="btn" onClick={prefetch} disabled={!!prep || d._offline} title="Simpan data pasien di halaman ini ke perangkat (terenkripsi, 24 jam) agar EHR bisa dibuka saat offline"><CloudDownload size={15} /> {prep ? `Menyiapkan ${prep}…` : 'Siapkan offline'}</button>
           {d.unit.type === 'RI' && <Link className="btn" href={`/bed/denah?ward=${d.unit.ward_id}`}>Denah Bed</Link>}
           <button className="btn" onClick={print}><Printer size={15} /> Cetak List</button>
           <a className="btn" href={`/api/rme/worklist?${qs}&format=csv`}><Download size={15} /> Ekspor</a>

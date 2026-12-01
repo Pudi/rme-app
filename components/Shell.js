@@ -6,6 +6,7 @@ import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, 
 import { WhatsNew } from './help/HelpViews';
 import { notify, canNotify } from '@/lib/pwa-client';
 import { useToast, Badge } from './ui';
+import OfflineBar from './OfflineBar';
 import Icon from './Icon';
 import { api, fmtTime, fmtDate } from '@/lib/client';
 import { menuHref } from '@/lib/abac';
@@ -138,6 +139,13 @@ export default function Shell({ me, tree, perms, version, children }) {
     }
   }
   async function logout() {
+    // Data offline: cegah kehilangan input yang belum terkirim; hapus cache data pasien di perangkat
+    const off = await import('@/lib/offline');
+    const w = await off.wipeOnLogout();
+    if (w.blocked) {
+      if (!confirm(`${w.pending} data klinis yang diinput saat offline BELUM terkirim ke server. Keluar sekarang akan MEMBUANG data tersebut.\n\nPilih "Batal" lalu sambungkan internet agar tersinkron otomatis. Tetap keluar?`)) return;
+      await off.wipeOnLogout({ force: true });
+    }
     await api('/api/auth/logout', 'POST');
     router.replace('/login'); router.refresh();
   }
@@ -179,6 +187,7 @@ export default function Shell({ me, tree, perms, version, children }) {
                   </div>
                 )}
               </div>
+              <OfflineBar userId={me.id} />
               <button className="btn" onClick={logout}><LogOut size={17} aria-hidden="true" /> <span className="hide-sm">Keluar</span></button>
             </div>
           </div>

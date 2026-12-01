@@ -238,6 +238,10 @@ EHR per episode di `/rme/ehr/[encounterId]` (dibuka dari Worklist). Otorisasi me
 - **AI Assistant** (`lib/cws-ai.js`): bila `ANTHROPIC_API_KEY` diset memakai Claude; tanpa kunci memakai ringkasan berbasis aturan. Tidak mengirim nama/No. RM; keluaran hanya draf.
 - **Data contoh**: formularium, katalog penunjang (nilai rujukan dewasa umum) dan 3 draf clinical pathway wajib diverifikasi/disahkan instalasi & Komite Medik sebelum dipakai klinis.
 
+## Mode offline (v0.21)
+
+`lib/offline.js` (perangkat): cache GET terpilih di IndexedDB terenkripsi AES-GCM (kunci per user, non-extractable, TTL 24 jam, dihapus saat logout) dan outbox tulis klinis yang disinkron FIFO dengan header `x-idempotency-key`. Server (`lib/wl-http.js`) menyimpan respons per kunci di `offline_request_log` sehingga kiriman ulang tidak mencatat ganda. Service worker meng-cache kerangka halaman `/rme`, `/rme/worklist`, `/rme/ehr/*` (network-first). Prefetch dari Worklist diaudit sebagai `PREFETCH_OFFLINE`.
+
 ## PWA iOS & Android + notifikasi pembaruan (v0.14)
 - `app/manifest.js` → `/manifest.webmanifest` (standalone, ikon biasa & maskable, pintasan). Ikon di `public/icons` dibuat oleh `node scripts/make-icons.mjs`.
 - iOS: `appleWebApp` + `apple-touch-icon` di `app/layout.js`; area aman (notch/home indicator) saat `display-mode: standalone`.

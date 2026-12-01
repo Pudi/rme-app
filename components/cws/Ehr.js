@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Bot, FileClock, FlaskConical, HeartPulse, LayoutDashboard, LogOut, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { AlertTriangle, ArrowLeft, Bot, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { PayerPill, hm, dmy, dur } from '../rme/common';
@@ -14,7 +15,10 @@ const NAV = [
   ['sum', 'Snapshot Klinis', LayoutDashboard], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'CPPT / SOAP', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
   ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['status', 'Status Pasien', LogOut], ['log', 'Timeline & Log', FileClock],
 ];
-export default function Ehr({ id }) {
+export default function Ehr({ id: propId }) {
+  // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
+  const pathname = usePathname();
+  const id = pathname?.startsWith('/rme/ehr/') ? decodeURIComponent(pathname.split('/')[3] || propId) : propId;
   const toast = useToast();
   const [d, setD] = useState(null);
   const [error, setError] = useState(null);
@@ -22,6 +26,7 @@ export default function Ehr({ id }) {
   const [ai, setAi] = useState(false);
   const load = useCallback(() => api(`/api/cws/encounters/${id}`).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { const h = () => load(); window.addEventListener('rme-synced', h); window.addEventListener('online', h); return () => { window.removeEventListener('rme-synced', h); window.removeEventListener('online', h); }; }, [load]);
   useEffect(() => { const h = window.location.hash.slice(1); if (NAV.some(n => n[0] === h)) setTab(h); }, []);
   const go = t => { setTab(t); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   if (error) return <div className="ehr"><p className="nc-callout warn"><ShieldAlert size={16} /> {error.message}</p>
@@ -58,6 +63,7 @@ export default function Ehr({ id }) {
           {d.can.cppt && <button className="btn sm primary" onClick={() => setAi(true)}><Bot size={15} /> AI Assistant</button>}
         </div>
       </header>
+      {d._offline && <div className="offline-banner"><WifiOff size={17} /><span><b>Mode offline</b> — data tersimpan di perangkat per {new Date(d._cachedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}. Input TTV, CPPT, diagnosa, resep & order disimpan dan dikirim otomatis saat online.</span></div>}
       {d.access.via === 'break_glass' && <div className="wl-bg-banner"><ShieldAlert size={18} /><span>Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} — seluruh tindakan diaudit dan direview.</span></div>}
       {d.critical.length > 0 && <button className="ehr-crit" onClick={() => go('pen')}><AlertTriangle size={18} /> <b>Nilai kritis belum dikonfirmasi:</b> {d.critical.map(c => `${c.name} ${c.value_num ?? c.value_text ?? ''} ${c.unit || ''}`).join(' · ')}</button>}
       <div className="ehr-body">
