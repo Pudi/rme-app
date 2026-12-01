@@ -6,6 +6,7 @@ import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
+import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
@@ -524,6 +525,39 @@ try {
   await db.query(WL_SCHEMA);
   await db.query(CWS_SCHEMA);
   await db.query(ALKES_SCHEMA);
+  // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
+  await db.query(MDI_SCHEMA);
+  await db.query(`INSERT INTO mdi.region (code, code_plain, level, name, parent_code)
+    SELECT x.code, replace(x.code, '.', ''), x.level, x.name, x.parent FROM jsonb_to_recordset($1::jsonb) AS x(code text, level int, name text, parent text) ON CONFLICT (code) DO NOTHING`,
+    [JSON.stringify([...PROVINCES.map(([code, name]) => ({ code, name, level: 1, parent: null })), ...REGENCIES.map(([code, name]) => ({ code, name, level: 2, parent: code.slice(0, 2) }))])]);
+  await db.query(`INSERT INTO mdi.facility (name, kind, address, region_code, is_self, referral_target, source)
+    SELECT 'RSUD R.T. Notopuro Sidoarjo', 'RS', '', '35.15', true, false, 'RS' WHERE NOT EXISTS (SELECT 1 FROM mdi.facility WHERE is_self)`);
+  if (!(await db.query(`SELECT 1 FROM mdi.organization LIMIT 1`)).rows.length) {
+    // Hierarki awal dari master Unit: RS (root) → Instalasi (dept) → Unit (dept); ID SATUSEHAT diisi setelah registrasi Organization
+    await db.query(`INSERT INTO mdi.organization (code, name, org_type, facility_id) SELECT 'RS', name, 'prov', id FROM mdi.facility WHERE is_self`);
+    await db.query(`INSERT INTO mdi.organization (code, name, org_type, parent_id)
+      SELECT 'INST-' || upper(regexp_replace(i, '[^A-Za-z0-9]+', '-', 'g')), i, 'dept', (SELECT id FROM mdi.organization WHERE code = 'RS')
+      FROM (SELECT DISTINCT trim(instalasi) AS i FROM units WHERE trim(instalasi) <> '') t ON CONFLICT (code) DO NOTHING`);
+    await db.query(`INSERT INTO mdi.organization (code, name, org_type, parent_id, unit_id, is_active)
+      SELECT 'UNIT-' || upper(u.kode), u.nama, 'dept', COALESCE((SELECT id FROM mdi.organization o WHERE o.code = 'INST-' || upper(regexp_replace(trim(u.instalasi), '[^A-Za-z0-9]+', '-', 'g'))),
+        (SELECT id FROM mdi.organization WHERE code = 'RS')), u.id, u.is_active FROM units u ON CONFLICT (code) DO NOTHING`);
+    console.log('[migrate] Hierarki Organisasi SATUSEHAT dibangun dari master Unit.');
+  }
+  // Tenaga kesehatan dari akun PPA (setiap build: akun baru otomatis masuk; data yang sudah ada tidak ditimpa)
+  await db.query(`INSERT INTO mdi.practitioner (user_id, name, gender, profession, is_active)
+    SELECT u.id, trim(concat_ws(' ', CASE WHEN u.gelar_depan <> '' AND position(lower(u.gelar_depan) in lower(u.nama)) = 0 THEN u.gelar_depan END, u.nama, CASE WHEN u.gelar_belakang <> '' AND position(lower(u.gelar_belakang) in lower(u.nama)) = 0 THEN u.gelar_belakang END)), u.gender,
+      CASE WHEN g.kode LIKE 'DOKTER_SP%' THEN 'dokter_spesialis' WHEN g.kode IN ('DOKTER','PPDS') THEN 'dokter' WHEN g.kode LIKE 'PERAWAT%' THEN 'perawat' WHEN g.kode = 'BIDAN' THEN 'bidan'
+        WHEN g.kode = 'APOTEKER' THEN 'apoteker' WHEN g.kode = 'ASISTEN_APOTEKER' THEN 'ttk' WHEN g.kode IN ('ANALIS','MIKROBIOLOGI','TTD') THEN 'atlm'
+        WHEN g.kode IN ('RADIOGRAFER','RADIOTERAPI') THEN 'radiografer' WHEN g.kode = 'FISIKAWAN_MEDIS' THEN 'fisikawan_medis' WHEN g.kode = 'FISIO' THEN 'fisioterapis'
+        WHEN g.kode = 'AHLI_GIZI' THEN 'nutrisionis' WHEN g.kode = 'PSIKOLOG' THEN 'psikolog_klinis' WHEN g.kode = 'REFRAKSIONIS' THEN 'refraksionis'
+        WHEN g.kode = 'TERAPI_OKUPASI' THEN 'okupasi_terapis' WHEN g.kode = 'TERAPI_WICARA' THEN 'terapis_wicara' WHEN g.kode = 'ORTOTIK_PROSTETIK' THEN 'ortotis_prostetis' ELSE 'lainnya' END,
+      u.active
+    FROM users u JOIN user_groups g ON g.id = u.group_id
+    WHERE g.kode IN ('DOKTER','DOKTER_SP','DOKTER_SP_RAD','DOKTER_SP_LAB','PPDS','PERAWAT','PERAWAT_BEDAH','PERAWAT_ANESTESI','BIDAN','APOTEKER','ASISTEN_APOTEKER','ANALIS','MIKROBIOLOGI','TTD',
+      'RADIOGRAFER','RADIOTERAPI','FISIKAWAN_MEDIS','FISIO','AHLI_GIZI','PSIKOLOG','REFRAKSIONIS','TERAPI_OKUPASI','TERAPI_WICARA','ORTOTIK_PROSTETIK')
+    ON CONFLICT (user_id) DO NOTHING`);
+  // nama nakes yang belum pernah diubah manual mengikuti nama akun (gelar tidak digandakan)
+  await db.query(`UPDATE mdi.practitioner p SET name = trim(concat_ws(' ', CASE WHEN u.gelar_depan <> '' AND position(lower(u.gelar_depan) in lower(u.nama)) = 0 THEN u.gelar_depan END, u.nama, CASE WHEN u.gelar_belakang <> '' AND position(lower(u.gelar_belakang) in lower(u.nama)) = 0 THEN u.gelar_belakang END)) FROM users u WHERE p.user_id = u.id AND p.updated_by IS NULL AND p.name <> trim(concat_ws(' ', CASE WHEN u.gelar_depan <> '' AND position(lower(u.gelar_depan) in lower(u.nama)) = 0 THEN u.gelar_depan END, u.nama, CASE WHEN u.gelar_belakang <> '' AND position(lower(u.gelar_belakang) in lower(u.nama)) = 0 THEN u.gelar_belakang END))`);
   await db.query(`INSERT INTO cws.device (code, name, device_kind, risk_class, category, uom, sterile, single_use, electromedic, calibration_months, notes)
     SELECT x.code, x.name, x.kind, x.risk, x.category, x.uom, x.sterile, x.single_use, x.electromedic, x.cal, 'Data contoh — lengkapi kode KFA & Nomor Izin Edar dari SATUSEHAT'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, kind text, risk text, category text, uom text, sterile boolean, single_use boolean, electromedic boolean, cal int)
@@ -777,6 +811,22 @@ try {
     for (const [kode, w] of Object.entries(G)) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, 'master.pharmacy.alkes', true, $2 FROM user_groups WHERE kode = $1
       ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, !!w]);
     console.log('[migrate] Master Alat Kesehatan diaktifkan.');
+  }
+  // v0.20: aktivasi menu Master Data Integration (Wilayah, MSI, Organisasi, Tenaga Kesehatan) — hak awal sekali
+  const mdiActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.mdi.wilayah' AND (status = 'PLANNED' OR NOT EXISTS (SELECT 1 FROM role_menu_permissions WHERE menu_code = 'master.mdi.wilayah'))`)).rows.length > 0;
+  if (mdiActivate) {
+    for (const [code, path, label] of [['master.mdi.wilayah', '/master/wilayah', 'Master Wilayah'], ['master.mdi.msi', '/master/faskes', 'MSI (Fasilitas Kesehatan)'],
+      ['master.mdi.organization', '/master/organisasi', 'Organisasi (SATUSEHAT)'], ['master.mdi.practitioner', '/master/nakes', 'Tenaga Kesehatan (Practitioner)']]) {
+      await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2, label = $3 WHERE code = $1`, [code, path, label]);
+    }
+    const G = { INTEG_DEV: [1, 1, 1, 1], TERM_ADMIN: [1, 1, 1, 0], REKAM_MEDIS: [0, 1, 0, 0], PENDAFTARAN: [0, 0, 0, 0], AUDITOR: [0, 0, 0, 0], MANAJEMEN: [0, 0, 0, 0] };
+    const codes = ['master.mdi.wilayah', 'master.mdi.msi', 'master.mdi.organization', 'master.mdi.practitioner'];
+    for (const [kode, ws] of Object.entries(G)) for (const [i, m] of codes.entries()) {
+      if (kode === 'PENDAFTARAN' && i > 1) continue;
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!ws[i]]);
+    }
+    console.log('[migrate] Master Wilayah, MSI, Organisasi, Tenaga Kesehatan diaktifkan.');
   }
   if (cwsNew) {
     for (const [code, path, label] of [
