@@ -118,6 +118,37 @@ CREATE TABLE IF NOT EXISTS nursing_master_audit (
   from_status VARCHAR(12), to_status VARCHAR(12), reason TEXT, detail JSONB, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS nursing_audit_entity ON nursing_master_audit (entity_type, entity_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS nursing_audit_time ON nursing_master_audit (created_at DESC);
+
+-- v0.15: teks implementasi (kalimat dokumentasi tindakan) pada aktivitas SIKI
+ALTER TABLE nursing_siki_activity ADD COLUMN IF NOT EXISTS implementation_text TEXT NOT NULL DEFAULT '';
+
+-- v0.15: jejak impor paket master (sekali per paket; hash isi)
+CREATE TABLE IF NOT EXISTS nursing_import_log (
+  id BIGSERIAL PRIMARY KEY, payload_hash VARCHAR(64) NOT NULL UNIQUE, source_title TEXT NOT NULL,
+  summary JSONB NOT NULL DEFAULT '{}', applied_at TIMESTAMPTZ NOT NULL DEFAULT now());
+
+-- v0.15: CTS Builder — Template Asuhan Keperawatan (Lapisan 3 blueprint NCM).
+-- Template merujuk konsep (versi + kode) dan menyimpan pilihan indikator/aktivitas bawaan; perawat tetap dapat menyesuaikan.
+CREATE TABLE IF NOT EXISTS nursing_care_template (
+  id BIGSERIAL PRIMARY KEY,
+  code VARCHAR(30) NOT NULL,
+  name TEXT NOT NULL,
+  context VARCHAR(20) NOT NULL DEFAULT 'umum' CHECK (context IN ('umum','igd','rawat_inap','icu','maternitas','perinatologi','anak','bedah','rawat_jalan','jiwa')),
+  sdki_version_id BIGINT NOT NULL REFERENCES nursing_standard_version(id), sdki_code VARCHAR(20) NOT NULL,
+  description TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',${GOV},
+  UNIQUE (code, revision_no));
+CREATE UNIQUE INDEX IF NOT EXISTS nursing_template_one_published ON nursing_care_template (code) WHERE status = 'published';
+CREATE UNIQUE INDEX IF NOT EXISTS nursing_template_one_open ON nursing_care_template (code) WHERE status IN ('draft','review','approved');
+CREATE INDEX IF NOT EXISTS nursing_template_sdki ON nursing_care_template (sdki_version_id, sdki_code);
+CREATE INDEX IF NOT EXISTS nursing_template_search ON nursing_care_template USING gin (lower(code || ' ' || name) gin_trgm_ops);
+CREATE TABLE IF NOT EXISTS nursing_care_template_item (
+  id BIGSERIAL PRIMARY KEY, template_id BIGINT NOT NULL REFERENCES nursing_care_template(id) ON DELETE CASCADE,
+  item_kind VARCHAR(4) NOT NULL CHECK (item_kind IN ('SLKI','SIKI')),
+  target_version_id BIGINT NOT NULL REFERENCES nursing_standard_version(id), target_code VARCHAR(20) NOT NULL,
+  is_default BOOLEAN NOT NULL DEFAULT true, sequence_no INTEGER NOT NULL DEFAULT 0,
+  indicators JSONB NOT NULL DEFAULT '[]',   -- SLKI: nama indikator yang dipakai
+  activities JSONB NOT NULL DEFAULT '[]',   -- SIKI: [{activity_type, description}] yang dipakai
+  UNIQUE (template_id, item_kind, target_code));
 `;
 
 /* Klasifikasi awal SDKI (5 kategori, 14 subkategori) sebagai DRAFT belum terverifikasi —

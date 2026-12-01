@@ -21,6 +21,6 @@ export const GET = ncRoute(async (req, { user, can, editor }) => {
   return json({
     versions, sources, categories, subcategories, counts, user_id: user.id,
     can: { author: can(MENU.terms, 'write'), map: can(MENU.mapping, 'write'), review: can(MENU.review, 'write'), seeReview: can(MENU.review),
-      approve: can(MENU.approve, 'write'), publish: can(MENU.publish, 'write'), audit: can(MENU.audit), editor },
+      approve: can(MENU.approve, 'write'), publish: can(MENU.publish, 'write'), audit: can(MENU.audit), editor, cts: can(MENU.cts, 'write'), seeCts: can(MENU.cts) },
   });
 });

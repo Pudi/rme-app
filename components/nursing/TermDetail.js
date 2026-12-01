@@ -57,7 +57,7 @@ export default function TermDetail({ kind, id, meta, onClose, onEdit, onChanged 
       {kind === 'SIKI' && <section className="nc-sec"><h4>Aktivitas ({t.activities.length})</h4>
         <div className="nc-acts">{Object.entries(ACT_LABEL).map(([k, l]) => {
           const list = t.activities.filter(a => a.activity_type === k);
-          return list.length ? <div key={k} className={`nc-act a-${k}`}><h5>{l}</h5><ol>{list.map(a => <li key={a.id}>{a.description}</li>)}</ol></div> : null;
+          return list.length ? <div key={k} className={`nc-act a-${k}`}><h5>{l}</h5><ol>{list.map(a => <li key={a.id}>{a.description}{a.implementation_text && a.implementation_text.toLowerCase() !== a.description.toLowerCase() && <div className="nc-impl">Implementasi: {a.implementation_text}</div>}</li>)}</ol></div> : null;
         })}</div>{!t.activities.length && <p className="muted small">Belum ada aktivitas.</p>}</section>}
 
       <section className="nc-sec"><h4><GitCompareArrows size={15} aria-hidden="true" /> {kind === 'SDKI' ? 'Luaran & intervensi terkait' : 'Dipakai pada diagnosis'}</h4>

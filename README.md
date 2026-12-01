@@ -185,13 +185,14 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 | Clinical Mapping | Relasi SDKI–SLKI & SDKI–SIKI (many-to-many) dengan prioritas, alasan klinis, sumber/rujukan |
 | Review & Persetujuan | Antrean Review klinis & Disetujui; diff revisi; catatan/kembalikan, setujui, terbitkan |
 | Audit Master Keperawatan | Seluruh perubahan & transisi status |
-| CTS Builder | Rencana (tahap 3) |
+| CTS Builder (Template Asuhan) | Template per diagnosis & konteks unit dari mapping terbit; indikator/aktivitas bawaan; workflow sama dengan master (v0.15) |
 
 - Tabel `nursing_*` (`scripts/nursing-schema.mjs`): versi standar, sumber, kategori/subkategori, SDKI (+penyebab, gejala mayor/minor S/O, faktor risiko, kondisi klinis), SLKI (+indikator, skala), SIKI (+aktivitas), alias, mapping, audit.
 - Workflow `draft → review → approved → published → deprecated`; revisi = baris baru (`revision_no`, `supersedes_id`), entri terbit tidak pernah diubah; mapping merujuk kode per versi standar.
 - Hak: `master.nursing.terms` (penyusun), `.mapping`, `.review` (reviewer), `.review.approve` (Komite), `.review.publish` (penerbit), `.audit`. Server menolak penyusun menyetujui karyanya sendiri.
 - Role bawaan: Pengelola Terminologi Keperawatan, Reviewer Klinis Keperawatan, Komite Keperawatan (Approver). Perawat & bidan: baca konten terbit.
-- Tidak ada konten SDKI/SLKI/SIKI yang di-seed (lisensi); klasifikasi 5 kategori/14 subkategori disediakan sebagai draft belum terverifikasi.
+- **Impor master askep RS (v0.15):** `data/nursing-seed.enc` = paket terenkripsi AES-256-GCM (isi berlisensi PPNI & tanpa nama staf, aman untuk repo publik). Kunci di env sensitif Vercel `NURSING_SEED_KEY`; tanpa kunci impor dilewati. `scripts/nursing-seed.mjs` berjalan saat build: sekali per paket (`nursing_import_log`), satu transaksi, kueri massal, tidak menimpa kode yang sudah ada, status Terbit (kode tidak baku → Review klinis), audit `IMPORT`, plus template CTS awal.
+- Memperbarui paket dari ekspor SIMRS: `python3 -I scripts/tools/askep-build.py <folder-csv> payload.json` → `NURSING_SEED_KEY=… node scripts/nursing-seed-pack.mjs payload.json` → commit `data/nursing-seed.enc` (hash baru = diimpor sekali lagi; kode yang sudah ada tetap dilewati).
 
 ## Room & Ward Management (v0.12, Blueprint RWM v1.0)
 | Menu | Isi |

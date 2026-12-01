@@ -1093,3 +1093,23 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 .up-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 10px }
 @media (max-width: 760px) { .up-cols { grid-template-columns: 1fr } .up-panel ul { max-height: 260px } .modal.xl { max-width: none } }
 .modal label.up-search { display: flex; margin: 0; font-weight: 400 } .modal label.u-upload { display: inline-flex; margin: 0 }
+
+/* ===== CTS Builder (v0.15) ===== */
+.cts-ctx { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line) }
+.cts-sec { display: flex; gap: 6px; align-items: center; margin: 16px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.cts-items { display: grid; gap: 10px }
+.cts-item { border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; padding: 10px 14px; background: var(--card) }
+.cts-item.k-slki { border-left-color: #0f766e } .cts-item.k-siki { border-left-color: #7c3aed } .cts-item.off { opacity: .6 } .cts-item.stale { border-color: var(--warn); background: var(--warn-l) }
+.cts-item > header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.cts-def { margin-left: auto; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: var(--bg); color: var(--muted) } .cts-def.on { background: var(--ok-l); color: var(--ok); font-weight: 700 }
+.cts-list { margin: 6px 0 2px; padding-left: 18px; font-size: 13.5px; display: grid; gap: 2px }
+.cts-acts { display: grid; grid-template-columns: 96px 1fr; gap: 8px; margin-top: 6px; align-items: start }
+.cts-at { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: .03em; margin: 6px 0 2px }
+.at-observasi { background: #dbeafe; color: #1d4ed8 } .at-terapeutik { background: #dcfce7; color: #15803d } .at-edukasi { background: #fef3c7; color: #a16207 } .at-kolaborasi { background: #ede9fe; color: #6d28d9 }
+.cts-check { display: inline-flex !important; gap: 8px; align-items: flex-start; margin: 0 !important; font-weight: 400; cursor: pointer } .cts-check b { font-weight: 600 }
+.cts-check.small { font-size: 13.5px } .cts-detail { display: grid; gap: 4px; margin: 8px 0 2px 26px } .cts-detail > div { display: grid; gap: 4px }
+@media (max-width: 700px) { .cts-acts { grid-template-columns: 1fr } .cts-detail { margin-left: 4px } }
+.nc-impl { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-style: italic }
+details.cts-item > summary { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; cursor: pointer; list-style: none }
+details.cts-item > summary::-webkit-details-marker { display: none }
+details.cts-item > summary::before { content: '▸'; color: var(--muted); transition: transform .15s } details.cts-item[open] > summary::before { transform: rotate(90deg) }

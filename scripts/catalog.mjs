@@ -77,7 +77,7 @@ export const MENUS = [
   ['master.nursing.review.approve', 'Menyetujui (Approver)', 'PAGE', 'ACTIVE', '/nursing/review', 'ShieldCheck', NCM],
   ['master.nursing.review.publish', 'Menerbitkan / Deprecate', 'PAGE', 'ACTIVE', '/nursing/review', 'Upload', NCM],
   ['master.nursing.audit', 'Audit Master Keperawatan', 'PAGE', 'ACTIVE', '/nursing/audit', 'ScrollText', NCM],
-  ['master.nursing.cts', 'CTS Builder (Template Asuhan)', 'PAGE', 'PLANNED', null, 'Layers', NCM],
+  ['master.nursing.cts', 'CTS Builder (Template Asuhan)', 'PAGE', 'ACTIVE', '/nursing/cts', 'Layers', NCM],
   ['master.pharmacy', 'Pharmacy & Medical Device', 'GROUP', 'ACTIVE', null, 'Pill', CTS],
   ['master.pharmacy.kfa', 'Katalog KFA', 'PAGE', 'PLANNED', null, 'BookMarked', CTS],
   ['master.pharmacy.atc', 'Klasifikasi ATC', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
@@ -144,11 +144,11 @@ export const CTS_ROLES = [
     [['master.cts.*', 'R'], ['master.pharmacy.*', 'R'], ['master.services.*', 'R'], ['master.mdi.*', 'R'], ['master.iam.audit', 'R'], ['master.iam.roles', 'R'], ['master.iam.access', 'R'], ['master.iam.policies', 'R']]],
   // Tata kelola Nursing Care Management (blueprint bab 11): author ≠ reviewer ≠ approver
   ['NURS_TERM', 'Pengelola Terminologi Keperawatan', 'Menyusun entri SDKI/SLKI/SIKI & mapping sesuai sumber resmi',
-    [['master.nursing.terms', 'RW'], ['master.nursing.mapping', 'RW'], ['master.nursing.review', 'R'], ['master.nursing.audit', 'R']]],
+    [['master.nursing.terms', 'RW'], ['master.nursing.mapping', 'RW'], ['master.nursing.cts', 'RW'], ['master.nursing.review', 'R'], ['master.nursing.audit', 'R']]],
   ['NURS_REVIEWER', 'Reviewer Klinis Keperawatan', 'Menilai akurasi terminologi & relevansi mapping; mengembalikan untuk revisi',
-    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW']]],
+    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.cts', 'R'], ['master.nursing.review', 'RW']]],
   ['NURS_APPROVER', 'Komite Keperawatan (Approver)', 'Menyetujui standar & mapping sesuai mandat internal',
-    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.review', 'RW'], ['master.nursing.review.approve', 'RW'], ['master.nursing.audit', 'R']]],
+    [['master.nursing.terms', 'R'], ['master.nursing.mapping', 'R'], ['master.nursing.cts', 'R'], ['master.nursing.review', 'RW'], ['master.nursing.review.approve', 'RW'], ['master.nursing.audit', 'R']]],
   // Room & Ward Management (blueprint bab 12): akses IPSRS tanpa detail klinis
   ['IPSRS', 'Petugas IPSRS / Housekeeping', 'Cleaning, maintenance, dan penutupan bed tanpa akses detail klinis pasien',
     [['svc.bed.dashboard', 'R'], ['svc.bed.denah', 'R'], ['svc.bed.denah.ops', 'RW']]],

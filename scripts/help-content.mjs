@@ -30,6 +30,7 @@ export const RELEASES = [
   ['0.14.0', '2026-12-01', 'Aplikasi PWA untuk iOS & Android + notifikasi pembaruan', '- RME dapat **dipasang sebagai aplikasi** di Android (tombol **Pasang**) dan iPhone/iPad (Safari › **Bagikan** › **Tambahkan ke Layar Utama**): ikon sendiri, layar penuh, pintasan Worklist/Loket IGD/Bed\n- **Notifikasi pembaruan**: saat sistem diperbarui muncul banner **Pembaruan tersedia** berisi ringkasan perubahan dan tombol **Perbarui sekarang**; notifikasi juga masuk ke lonceng dan ke perangkat bila izin notifikasi diaktifkan\n- Setelah diperbarui, layar **Apa yang baru** menampilkan **semua** versi yang terlewat sejak terakhir Anda membuka aplikasi, lengkap dengan tautan panduan\n- Halaman **offline** saat tidak ada koneksi; demi keamanan data pasien **tidak disimpan** di perangkat'],
   ['0.14.1', '2026-12-01', 'Aplikasi lebih cepat', '- Respons data **2–2,5× lebih cepat** (Worklist, Pilih Layanan, Command Center Bed, notifikasi): pengecekan sesi & hak akses kini cukup satu kali ke database per permintaan\n- Halaman **Pilih Layanan** dan **Command Center Bed** memuat data sekaligus, tidak lagi per unit/satu per satu\n- Notifikasi & chat tidak diperiksa saat aplikasi tidak sedang dibuka (hemat baterai & kuota), langsung diperbarui saat dibuka kembali\n- Perbaikan: pada kunjungan pertama setelah pemasangan PWA, halaman tidak lagi termuat ulang sendiri (isian login tidak hilang)'],
   ['0.14.2', '2026-12-01', 'Master User: foto, jenis kelamin & penempatan unit baru', '- **Foto profil** pengguna: unggah dari form Ubah User (otomatis dipotong persegi & dikecilkan); tanpa foto tampil **ikon laki-laki/perempuan**\n- Kolom **Jenis kelamin**; bila kosong otomatis dibaca dari **NIP ASN** (digit ke-15: 1 = laki-laki, 2 = perempuan)\n- **Penempatan unit** kini berupa daftar **Unit Tersedia** & **Unit Terpakai** dengan pencarian: unit kerja serta poli/bangsal/IGD; poli/bangsal yang dipilih langsung menjadi unit worklist Rekam Medis'],
+  ['0.15.0', '2026-12-01', 'Master askep RS diimpor + CTS Builder (Template Asuhan)', '- **Impor langsung master asuhan keperawatan RS**: 91 SDKI (penyebab, gejala mayor/minor, faktor risiko, kondisi klinis), 81 SLKI (1.079 indikator dengan skala 1–5), 128 SIKI (1.334 aktivitas + teks implementasi), dan 309 mapping SDKI–SLKI/SIKI berstatus **Terbit**; entri dengan kode tidak baku masuk **Review klinis**\n- **CTS Builder (Template Asuhan)** aktif: susun template per diagnosis & konteks unit (Umum, IGD, ICU, Maternitas, dll.) dari mapping terbit — pilih luaran, indikator, intervensi, dan aktivitas bawaan; alur draft → review → disetujui → terbit\n- 85 template awal dibangkitkan dari mapping utama setiap diagnosis\n- Detail SIKI menampilkan teks implementasi tiap aktivitas (kalimat dokumentasi tindakan)'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -327,4 +328,20 @@ Rekam Medis/Administrator menambahkan unit untuk pengguna dengan tanggal berlaku
 **Saat ada pembaruan:** muncul banner **Pembaruan tersedia** dengan ringkasan perubahan. Simpan pekerjaan yang sedang diisi, lalu ketuk **Perbarui sekarang**. Setelah dimuat ulang, layar **Apa yang baru** menjelaskan semua perubahan sejak terakhir Anda membuka aplikasi.
 
 **Keamanan:** data pasien tidak disimpan di perangkat; tanpa koneksi hanya halaman offline yang tampil. Tetap kunci layar HP dan keluar (Keluar) setelah selesai pada perangkat bersama.`],
+  ['cts-builder', 'GUIDE', 'Asuhan Keperawatan', 'CTS Builder: menyusun Template Asuhan Keperawatan', 'master.nursing.cts', '0.15.0', '0.15.0', `Menu berada di **Master › Asuhan Keperawatan › CTS Builder (Template Asuhan)**.
+
+### Apa itu template asuhan
+Template berisi **satu diagnosis SDKI** beserta **luaran SLKI (indikator)** dan **intervensi SIKI (aktivitas)** bawaan untuk konteks unit tertentu (Umum, IGD, Rawat Inap, ICU/HCU, Maternitas, Perinatologi, Anak, Bedah, Rawat Jalan, Jiwa). Template adalah **titik awal** — perawat tetap memilih dan menyesuaikan untuk tiap pasien.
+
+### Membuat template
+1. Klik **Template baru**, cari diagnosis SDKI yang sudah **Terbit**.
+2. Sistem menampilkan luaran & intervensi dari **mapping terbit**. Mapping **Utama** otomatis tercentang.
+3. Centang luaran/intervensi yang dipakai, lalu pilih indikator dan aktivitas bawaannya. Tandai **Terpilih bawaan** bila ingin langsung terpilih saat dipakai.
+4. Pilih konteks unit, simpan sebagai **draft**, lalu **Ajukan review**.
+
+### Tata kelola
+Alur sama dengan master: Draft → Review klinis → Disetujui (Komite) → Terbit. Penyusun tidak dapat menyetujui templatenya sendiri. Template hanya dapat diterbitkan bila diagnosis dan seluruh mapping-nya terbit. Bila master berubah (luaran/intervensi tidak lagi terbit, indikator/aktivitas berubah), template diberi tanda peringatan — buat **revisi** untuk meninjau ulang.
+
+### Template awal
+85 template awal (konteks Umum) dibangkitkan dari mapping utama master askep RS dan dapat direvisi atau dinonaktifkan oleh Komite.`],
 ];

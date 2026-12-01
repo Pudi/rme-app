@@ -634,6 +634,9 @@ try {
     await db.query(`UPDATE menus SET label = 'Kiosk' WHERE code = 'svc.pendaftaran.mandiri' AND label = 'Pendaftaran Mandiri (Kiosk)'`);
     console.log('[migrate] Menu Pendaftaran Pasien dirapikan (MPI/merge/SATUSEHAT → Master Data Integration, Antrean → Kiosk).');
   }
+  // v0.15: CTS Builder (rencana) diaktifkan — hak diberikan sekali saat aktivasi
+  const ctsActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.nursing.cts' AND status = 'PLANNED'`)).rows.length > 0;
+  if (ctsActivate) await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/nursing/cts' WHERE code = 'master.nursing.cts'`);
   // v0.13: "Rekam Medis (SOAP)" (rencana) menjadi grup aktif Rekam Medis › Pilih Layanan & Worklist
   const rmeNew = !(await has('svc.rekam_medis.worklist'));
   if (rmeNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', label = 'Rekam Medis', path = NULL, doc_ref = 'Blueprint Patient Worklist Management RME v1.0' WHERE code = 'svc.rekam_medis'`);
@@ -688,6 +691,11 @@ try {
     await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.rekam_medis'`);
     await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.rekam_medis'`);
     console.log('[migrate] Menu Rekam Medis › Pilih Layanan & Worklist diaktifkan; hak lama diteruskan.');
+  }
+  if (ctsActivate) {
+    const G = { NURS_TERM: 1, NURS_REVIEWER: 0, NURS_APPROVER: 0, PERAWAT: 0, BIDAN: 0 };
+    for (const [kode, w] of Object.entries(G)) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, 'master.nursing.cts', true, $2 FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, !!w]);
+    console.log('[migrate] CTS Builder (Template Asuhan) diaktifkan.');
   }
   if (nursingNew) {
     // Perawat & bidan pelaksana: membaca terminologi & mapping yang telah terbit (sekali saat menu dibuat)
