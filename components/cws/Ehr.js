@@ -28,6 +28,7 @@ export default function Ehr({ id }) {
     {error.data?.breakGlass && <Link className="btn" href={`/rme/worklist?encounter=${id}`}>Buka Worklist untuk Emergency Break Glass</Link>}</div>;
   if (!d) return <div className="ehr"><p className="muted">Memuat rekam medis…</p></div>;
   const p = d.patient, e = d.encounter;
+  const tmp = p.temporary ? p.name.match(/^(.*?)\s+(TMP-[\w-]+)$/) : null; // Mr. X / Mr. Y + ID sementara
   const bed = d.beds.find(b => b.status === 'active');
   const dpjp = d.team.find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
   const los = e.arrival_at ? Math.max(0, Math.round((Date.now() - new Date(e.arrival_at)) / 60000)) : null;
@@ -39,11 +40,11 @@ export default function Ehr({ id }) {
     <div className="ehr">
       <header className="ehr-head">
         <Link href={`/rme/worklist?encounter=${id}`} className="icon-btn" aria-label="Kembali ke worklist"><ArrowLeft size={18} /></Link>
-        <div className={`ehr-av ${p.sex === 'P' ? 'f' : 'm'}`} aria-hidden>{p.name.split(' ').map(s => s[0]).slice(0, 2).join('')}</div>
+        <div className={`ehr-av ${p.sex === 'P' ? 'f' : 'm'}`} aria-hidden>{(tmp ? tmp[1] : p.name).replace(/\./g, '').split(' ').map(s => s[0]).slice(0, 2).join('')}</div>
         <div className="ehr-id">
-          <h2>{p.name}{p.temporary && <span className="wl-badge esi-0">Identitas sementara</span>}</h2>
+          <h2>{tmp ? tmp[1] : p.name}{p.temporary && <span className="wl-badge esi-0">Identitas sementara</span>}</h2>
           <div className="ehr-chips">
-            <span className="chip"><b>RM</b> {p.mrn || '-'}</span>
+            {tmp ? <span className="chip"><b>ID sementara</b> {tmp[2]}</span> : <span className="chip"><b>RM</b> {p.mrn || '-'}</span>}
             <span className="chip">{p.sex === 'P' ? 'Perempuan' : p.sex === 'L' ? 'Laki-laki' : '-'} · {p.age ?? '?'} th</span>
             <span className="chip"><b>{d.type === 'IGD' ? 'IGD' : d.type === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}</b> {bed ? `${bed.ward} · ${bed.room}/${bed.bed}` : e.clinic || ''}</span>
             {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}

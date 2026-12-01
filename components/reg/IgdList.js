@@ -109,7 +109,7 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
               <div className="igd-card-top">
                 <span className="igd-avatar" aria-hidden="true"><User size={20} /></span>
                 <div className="igd-who">
-                  <div className="igd-name">{temp ? 'PASIEN TIDAK DIKENAL' : r.full_name}</div>
+                  <div className="igd-name">{temp ? (g === 'm' ? 'Mr. X' : g === 'f' ? 'Mr. Y' : 'Pasien X') : r.full_name}</div>
                   <div className="igd-sub">
                     <b>{g === 'm' ? 'L' : g === 'f' ? 'P' : '?'}</b>
                     {temp ? <span className="igd-tmp">{r.temp_id}</span> : <span>{r.mrn}</span>}

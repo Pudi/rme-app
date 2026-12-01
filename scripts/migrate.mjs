@@ -522,6 +522,9 @@ try {
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
   await db.query(CWS_SCHEMA);
+  // v0.17.1: alias pasien tidak dikenal → Mr. X (laki-laki) / Mr. Y (perempuan), ID sementara tetap
+  await db.query(`UPDATE reg.patient SET full_name = CASE gender_code WHEN 'male' THEN 'Mr. X' WHEN 'female' THEN 'Mr. Y' ELSE 'Pasien X' END || substr(full_name, length('PASIEN TIDAK DIKENAL') + 1)
+    WHERE patient_status = 'temporary' AND full_name LIKE 'PASIEN TIDAK DIKENAL TMP-%'`);
   // Katalog penunjang & formularium CONTOH: hanya ditambah bila kode belum ada (perubahan Instalasi tidak ditimpa)
   await db.query(`INSERT INTO cws.service (code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort)
     SELECT x.code, x.category, x.group_name, x.name, x.loinc, x.result_type, x.unit, x.ref_low, x.ref_high, x.ref_text, x.crit_low, x.crit_high, x.specimen, x.sort

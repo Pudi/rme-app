@@ -994,8 +994,8 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 .wl-hint { background: var(--card); border: 1px dashed var(--line); border-radius: 16px; padding: 28px 20px; text-align: center; color: var(--muted); display: grid; justify-items: center; gap: 6px } .wl-hint p { margin: 0 }
 .wl-panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column }
 .wl-panel.standalone { position: static; max-height: none; max-width: 980px }
-.wl-p-h { display: flex; gap: 12px; align-items: center; padding: 16px 18px 10px } .wl-p-av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--wl-blue-l); color: var(--wl-blue); flex: none }
-.wl-p-id { flex: 1; min-width: 0 } .wl-p-id h3 { margin: 0; font-size: 20px; text-transform: uppercase; overflow-wrap: anywhere } .wl-p-id p { margin: 2px 0 0; display: flex; gap: 14px; flex-wrap: wrap; color: var(--ink) }
+.wl-p-h { display: flex; gap: 12px; align-items: center; padding: 16px 18px 10px; flex-wrap: wrap } .wl-p-av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--wl-blue-l); color: var(--wl-blue); flex: none }
+.wl-p-id { flex: 1 1 180px; min-width: 0 } .wl-p-id h3 { margin: 0; font-size: 20px; text-transform: uppercase; overflow-wrap: anywhere } .wl-p-id p { margin: 2px 0 0; display: flex; gap: 14px; flex-wrap: wrap; color: var(--ink) }
 .wl-badge { font-size: 12.5px; font-weight: 800; padding: 4px 12px; border-radius: 8px; color: #fff; background: var(--e, var(--ok)); white-space: nowrap } .wl-badge.esi-0 { background: var(--bg); color: var(--muted) } .wl-badge.b-RI, .wl-badge.b-RJ { background: var(--ok) }
 .wl-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--line); overflow-x: auto } .wl-tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 12px; font: inherit; color: var(--muted); cursor: pointer; white-space: nowrap }
 .wl-tabs button.on { color: var(--wl-blue); border-bottom-color: var(--wl-blue); font-weight: 700 }
@@ -1141,7 +1141,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 
 .ehr { display: flex; flex-direction: column; gap: 14px }
 .ehr-head { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5 }
 .ehr-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: var(--brand); flex: none } .ehr-av.f { background: #db2777 }
-.ehr-id { flex: 1; min-width: 240px } .ehr-id h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center }
+.ehr-id { flex: 1; min-width: 240px } .ehr-id h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere }
 .ehr-chips { display: flex; flex-wrap: wrap; gap: 6px } .chip { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line) } .chip b { color: var(--brand) } .chip.esi-1, .chip.esi-2 { background: var(--danger); color: #fff; border-color: var(--danger) }
 .ehr-actions { display: flex; gap: 8px; align-items: center } .ehr-actions .btn { display: inline-flex; gap: 6px; align-items: center }
 .ehr-crit { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--danger); background: var(--danger-l); color: var(--danger); cursor: pointer; font: inherit; animation: pulse 2s infinite }
@@ -1224,3 +1224,6 @@ label.svc { display: flex; gap: 8px; align-items: center; margin: 0; padding: 7p
   .ehr-split { grid-template-columns: 1fr } .ehr-card.side { position: static; max-height: none } .ch-grid { grid-template-columns: 1fr 1fr } .ttv-tiles { grid-template-columns: repeat(3, 1fr) } .form-grid.g6 { grid-template-columns: repeat(3, 1fr) } }
 @media (max-width: 700px) { .ehr-grid, .two-col, .checklist, .soap-form { grid-template-columns: 1fr } .ehr-grid .snap, .soap-form .span2 { grid-column: auto } .ch-grid { grid-template-columns: 1fr } .form-grid.g3, .form-grid.g6 { grid-template-columns: 1fr 1fr }
   .form-grid .span2, .form-grid .span3 { grid-column: span 2 } .cat-tiles { grid-template-columns: repeat(2, 1fr) } .wl-stats { grid-template-columns: 1fr 1fr } .ehr-head { position: static } .timeline li { grid-template-columns: 1fr } .ehr-actions { width: 100% } }
+
+/* Panel worklist sempit: identitas tetap satu baris penuh, tombol EHR & badge pindah ke baris berikutnya */
+@media (max-width: 560px) { .wl-p-h { position: relative; padding-right: 52px } .wl-p-h > .icon-btn { position: absolute; top: 12px; right: 12px } .wl-p-av { width: 44px; height: 44px } .wl-p-id { flex-basis: calc(100% - 60px) } .wl-p-id h3 { font-size: 17px } .wl-ehr-btn { margin-left: 0; flex: 1; justify-content: center } }
