@@ -115,8 +115,11 @@ export default function Shell({ me, tree, perms, version, children }) {
       } catch (e) { if (e.status === 401) router.replace('/login?reason=idle'); }
     };
     poll();
-    const t = setInterval(poll, 15000);
-    return () => { alive = false; clearInterval(t); };
+    // Tidak polling saat aplikasi/tab tidak terlihat (hemat baterai, kuota & beban database); langsung segarkan saat kembali dibuka
+    const t = setInterval(() => { if (!document.hidden) poll(); }, 15000);
+    const onVis = () => { if (!document.hidden) poll(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
   }, [router, toast]);
 
   useEffect(() => {

@@ -232,6 +232,8 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
+   - **Performa (v0.14.1):** sesi + user + override hak dimuat dalam 1 query (`lib/auth.js`); data hak statis (menu, kebijakan, hak per golongan) di-cache 30 dtk per instance dan dibersihkan saat API akses/menu/golongan/user mengubah data (`lib/access.js`, `lib/http.js`); layout & halaman berbagi hasil per request (`react` `cache`). Uji lokal dengan `DB_SIM_LATENCY_MS=20` meniru jeda Neon HTTP per query.
+   - **Neon paket gratis** menidurkan database setelah ±5 menit tanpa aktivitas; akses pertama setelahnya lebih lambat (bangun ±0,5–2 dtk). Hanya bisa diatur di paket berbayar (Neon › Settings › Compute › Scale to zero).
    - **Region:** server aplikasi Vercel di **sin1 (Singapura)** (`vercel.json` → `regions`), satu region dengan database Neon (**ap-southeast-1, Singapura**) agar latensi query rendah. Bila database dipindah, samakan region ini.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.
 3. Deploy. `npm run build` menjalankan migrasi aditif yang aman untuk data lama.

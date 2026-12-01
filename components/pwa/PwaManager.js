@@ -19,6 +19,7 @@ export default function PwaManager({ version, build }) {
   const deferred = useRef(null);
   const reg = useRef(null);
   const reloading = useRef(false);
+  const applying = useRef(false);
 
   const fetchInfo = useCallback(async () => {
     try { const r = await fetch('/api/version', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
@@ -54,7 +55,8 @@ export default function PwaManager({ version, build }) {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     let timer;
-    const onCtrl = () => { if (reloading.current) return; reloading.current = true; window.location.reload(); };
+    // Muat ulang HANYA bila pengguna menekan "Perbarui sekarang" (bukan saat SW pertama kali mengambil alih halaman)
+    const onCtrl = () => { if (!applying.current || reloading.current) return; reloading.current = true; window.location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', onCtrl);
     const onMsg = e => { if (e.data?.type === 'APPLY_UPDATE') apply(); };
     navigator.serviceWorker.addEventListener('message', onMsg);
@@ -87,6 +89,7 @@ export default function PwaManager({ version, build }) {
   }, [toast]);
 
   function apply() {
+    applying.current = true;
     ls.set(K.from, version);
     const w = reg.current?.waiting;
     if (w) { w.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => { if (!reloading.current) window.location.reload(); }, 4000); }
