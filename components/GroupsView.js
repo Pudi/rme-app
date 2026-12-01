@@ -31,15 +31,16 @@ export default function GroupsView() {
       </div>
       <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Golongan</th><th>Kode</th><th>User</th><th>Hak menu</th><th></th></tr></thead>
+          <thead><tr><th>Golongan</th><th>Kode</th><th>Peran SIMRS</th><th>User</th><th>Hak menu</th><th></th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={5} className="muted">Memuat…</td></tr>}
+            {rows === null && <tr><td colSpan={6} className="muted">Memuat…</td></tr>}
             {rows?.map(g => (
               <tr key={g.id}>
                 <td className="main-cell"><b>{g.nama}</b>{g.is_system && <> <Badge>Sistem</Badge></>}<div className="muted small">{g.deskripsi}</div></td>
                 <td data-label="Kode"><code>{g.kode}</code></td>
-                <td data-label="User">{g.jumlah_user}</td>
-                <td data-label="Hak menu" className="small">{g.is_system ? 'Akses penuh' : `${g.menu_baca} baca · ${g.menu_tulis} tulis`}</td>
+                <td data-label="Peran SIMRS" className="small wrap"><span className="g-simrs">{(g.simrs_roles || []).length ? g.simrs_roles.map(r => <span key={r} className="g-role">{r}</span>) : <span className="muted">–</span>}</span></td>
+                <td data-label="User"><b>{g.jumlah_user}</b>{g.belum_aktif > 0 && <div className="muted small">{g.belum_aktif} belum aktivasi</div>}</td>
+                <td data-label="Hak menu" className="small">{g.is_system ? 'Akses penuh' : g.menu_baca ? `${g.menu_baca} baca · ${g.menu_tulis} tulis` : <span className="t-warn">Belum ada hak — atur di Hak Akses Menu</span>}</td>
                 <td className="actions"><span className="row" style={{ justifyContent: 'flex-end' }}>
                   {canAccess && !g.is_system && <Link className="btn sm" href={`/master/access?group=${g.id}`}><ShieldCheck size={14} /> Atur hak akses</Link>}
                   {canWrite && <button className="btn sm" onClick={() => setEditing(g)}>Ubah</button>}

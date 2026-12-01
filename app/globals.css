@@ -1113,3 +1113,7 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 details.cts-item > summary { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; cursor: pointer; list-style: none }
 details.cts-item > summary::-webkit-details-marker { display: none }
 details.cts-item > summary::before { content: '▸'; color: var(--muted); transition: transform .15s } details.cts-item[open] > summary::before { transform: rotate(90deg) }
+/* Master User & Golongan: ID pegawai SIMRS (v0.16) */
+.u-idpill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--ok-l); color: var(--ok); font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums }
+.u-pager { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px }
+.g-simrs { display: inline-flex; flex-wrap: wrap; gap: 4px } .g-role { padding: 1px 8px; border-radius: 99px; background: var(--brand-l); color: var(--brand-d); font-size: 12px; font-weight: 600 }

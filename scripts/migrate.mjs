@@ -520,6 +520,19 @@ try {
   await db.query(RWM_SCHEMA);
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
+  // v0.16: tautan ke SIMRS (pegawai SDM & billing), gelar, unit billing per instalasi, log impor paket data
+  await db.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS sdm_pegawai_id INTEGER;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_pegawai_id INTEGER;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gelar_depan TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gelar_belakang TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS simrs_roles TEXT[] NOT NULL DEFAULT '{}';
+    CREATE UNIQUE INDEX IF NOT EXISTS users_sdm_pegawai ON users (sdm_pegawai_id) WHERE sdm_pegawai_id IS NOT NULL;
+    ALTER TABLE units ADD COLUMN IF NOT EXISTS instalasi TEXT NOT NULL DEFAULT '';
+    ALTER TABLE units ADD COLUMN IF NOT EXISTS billing_unit_id INTEGER;
+    CREATE UNIQUE INDEX IF NOT EXISTS units_billing ON units (billing_unit_id) WHERE billing_unit_id IS NOT NULL;
+    ALTER TABLE user_groups ADD COLUMN IF NOT EXISTS simrs_roles TEXT[] NOT NULL DEFAULT '{}';
+    CREATE TABLE IF NOT EXISTS seed_import_log (payload_hash VARCHAR(64) PRIMARY KEY, kind TEXT NOT NULL, summary JSONB NOT NULL DEFAULT '{}', applied_at TIMESTAMPTZ NOT NULL DEFAULT now());`);
   // v0.14.2: foto & jenis kelamin pengguna. Foto di tabel terpisah agar query sesi tetap ringan.
   await db.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS gender CHAR(1) CHECK (gender IN ('L','P'));

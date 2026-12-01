@@ -11,13 +11,14 @@ const JENIS = { PELAYANAN: 'Unit Kerja · Pelayanan', PENUNJANG: 'Unit Kerja · 
 export const GET = authed(async req => {
   const uid = Number(req.nextUrl.searchParams.get('user_id')) || null;
   const [units, care, cur, mem] = await Promise.all([
-    q('SELECT id, kode, nama, jenis FROM units WHERE is_active ORDER BY nama'),
+    q(`SELECT id, kode, nama, jenis, instalasi FROM units WHERE is_active ORDER BY (instalasi = ''), instalasi, nama`),
     allUnits(),
     uid ? q('SELECT unit_id FROM user_units WHERE user_id = $1 ORDER BY is_primary DESC', [uid]) : [],
     uid ? q(`SELECT unit_key FROM wl.user_unit_membership WHERE user_id = $1 AND status = 'active' AND (valid_to IS NULL OR valid_to >= current_date)`, [uid]) : [],
   ]);
   const options = [
-    ...units.map(u => ({ key: `u:${u.id}`, kind: 'unit', group: JENIS[u.jenis] || 'Unit Kerja', title: u.nama, sub: u.kode })),
+    ...units.map(u => (u.instalasi ? { key: `u:${u.id}`, kind: 'unit', group: u.instalasi, title: u.instalasi, sub: u.nama }
+      : { key: `u:${u.id}`, kind: 'unit', group: JENIS[u.jenis] || 'Unit Kerja', title: u.nama, sub: u.kode })),
     ...care.map(u => ({ key: `wl:${u.key}`, kind: 'care', type: u.type, group: INST[u.type], title: INST[u.type], sub: u.type === 'IGD' ? u.name : u.type === 'RJ' ? u.name.replace(/^Poli\s+/, 'Poli ') : u.name, hint: u.sub })),
   ];
   return json({ options, selected: [...cur.map(r => `u:${r.unit_id}`), ...mem.map(r => `wl:${r.unit_key}`)] });

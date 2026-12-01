@@ -14,7 +14,7 @@ export default function UnitPicker({ options, selected, onChange }) {
   const Item = ({ o, add }) => (
     <li className="up-item">
       <span className="up-ic" aria-hidden="true">{o.kind === 'unit' ? <Building2 size={15} /> : <ClipboardList size={15} />}</span>
-      <div className="up-t"><b>{o.title}</b><small>{o.sub}{o.kind === 'unit' ? ` · ${o.group.replace('Unit Kerja · ', '')}` : ''}</small></div>
+      <div className="up-t"><b>{o.title}</b><small>{o.sub}{o.kind === 'unit' && o.group.startsWith('Unit Kerja') ? ` · ${o.group.replace('Unit Kerja · ', '')}` : ''}</small></div>
       {!add && o.key === firstUnit && <span className="up-primary" title="Unit kerja utama (pertama dipilih)"><Star size={12} /> Utama</span>}
       {add ? <button type="button" className="up-btn add" onClick={() => onChange([...selected, o.key])} aria-label={`Tambahkan ${o.title} ${o.sub}`}><Send size={15} /></button>
         : <button type="button" className="up-btn del" onClick={() => onChange(selected.filter(k => k !== o.key))} aria-label={`Lepaskan ${o.title} ${o.sub}`}><Trash2 size={15} /></button>}

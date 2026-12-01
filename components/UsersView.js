@@ -19,6 +19,9 @@ export default function UsersView() {
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [groupId, setGroupId] = useState('');
+  const [act, setAct] = useState('');
+  const [page, setPage] = useState(1);
+  const PER = 50;
   const [editing, setEditing] = useState(null);
   const [acting, setActing] = useState(null);
   const [recovering, setRecovering] = useState(null);
@@ -31,6 +34,10 @@ export default function UsersView() {
 
   useEffect(() => { api('/api/groups/options').then(setGroups).catch(() => {}); api('/api/units').then(setUnits).catch(() => {}); }, []);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
+  useEffect(() => { setPage(1); }, [q, groupId, act]);
+  const filtered = (rows || []).filter(u => !act || (act === 'aktif' ? u.activated : !u.activated));
+  const pages = Math.max(1, Math.ceil(filtered.length / PER));
+  const shown = filtered.slice((page - 1) * PER, page * PER);
 
   return (
     <>
@@ -39,7 +46,8 @@ export default function UsersView() {
         <div className="row"><ReadOnlyBadge code="master.iam.users" />{canWrite && <button className="btn primary" onClick={() => setEditing({})}><Plus size={16} /> Tambah User</button>}</div>
       </div>
       <div className="toolbar">
-        <input placeholder="Cari nama / username / NIP" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" />
+        <input placeholder="Cari nama / username / NIP / ID pegawai" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" />
+        <select value={act} onChange={e => setAct(e.target.value)} aria-label="Filter aktivasi"><option value="">Semua status</option><option value="aktif">Sudah aktivasi</option><option value="belum">Belum aktivasi</option></select>
         <select value={groupId} onChange={e => setGroupId(e.target.value)} aria-label="Filter golongan">
           <option value="">Semua golongan</option>
           {groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
@@ -47,18 +55,19 @@ export default function UsersView() {
       </div>
       <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Unit</th><th>Biometrik</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
+          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Pegawai SDM</th><th>Pegawai Billing</th><th>Unit</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={7} className="muted">Memuat…</td></tr>}
-            {rows?.length === 0 && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
-            {rows?.map(u => (
+            {rows === null && <tr><td colSpan={9} className="muted">Memuat…</td></tr>}
+            {rows && !filtered.length && <tr><td colSpan={9} className="muted">Tidak ada data.</td></tr>}
+            {shown.map(u => (
               <tr key={u.id}>
                 <td className="main-cell"><div className="u-cell"><Avatar user={u} size={42} /><div><b>{u.nama}</b><div className="muted small mono">{u.nip || '—'}</div></div></div></td>
                 <td data-label="Username">{u.username}</td>
                 <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
-                <td data-label="Unit" className="small wrap"><span>{u.units.map(x => x.kode).join(', ') || '-'}</span></td>
-                <td data-label="Biometrik">{u.fingerprints ? <Badge kind="ok">{u.fingerprints} perangkat</Badge> : <Badge kind="gray">Belum</Badge>}</td>
-                <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} /></span></td>
+                <td data-label="Pegawai SDM">{u.sdm_pegawai_id ? <span className="u-idpill">{u.sdm_pegawai_id}</span> : <span className="muted">–</span>}</td>
+                <td data-label="Pegawai Billing">{u.billing_pegawai_id ? <span className="u-idpill">{u.billing_pegawai_id}</span> : <span className="muted">–</span>}</td>
+                <td data-label="Unit" className="small wrap"><span>{u.units.length ? u.units.slice(0, 2).map(x => x.nama).join(', ') + (u.units.length > 2 ? ` +${u.units.length - 2}` : '') : '-'}</span></td>
+                <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} />{u.fingerprints > 0 && <Badge kind="ok">Biometrik</Badge>}</span></td>
                 <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
                 <td className="actions">
                   {canWrite && !u.activated && u.active && <><button className="btn sm primary" onClick={() => setActivating(u)}>Aktivasi</button>{' '}</>}
@@ -71,6 +80,11 @@ export default function UsersView() {
           </tbody>
         </table>
       </div>
+      {rows && filtered.length > PER && <nav className="u-pager" aria-label="Halaman">
+        <span className="muted small">{(page - 1) * PER + 1}–{Math.min(page * PER, filtered.length)} dari {filtered.length} user</span>
+        <button className="btn sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Sebelumnya</button>
+        <span className="small">Hal. {page} / {pages}</span>
+        <button className="btn sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Berikutnya ›</button></nav>}
       {editing && <UserForm user={editing} groups={groups} units={units} onClose={() => setEditing(null)} onSaved={async (id, isNew) => { setEditing(null); const r = await load(); if (isNew) { toast('User dibuat'); const nu = r?.find(x => x.id === id); if (nu) setActivating(nu); } }} />}
       {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }}
         onRecover={() => { setRecovering(acting); setActing(null); }} onActivate={() => { setActivating(acting); setActing(null); }} />}

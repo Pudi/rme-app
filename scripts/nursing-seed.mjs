@@ -14,8 +14,8 @@ const log = (...a) => console.log('[nursing-seed]', ...a);
 const db = pool();
 if (!db) { log('DATABASE_URL belum diset, dilewati.'); process.exit(0); }
 if (!existsSync(FILE)) { log('paket tidak ada, dilewati.'); process.exit(0); }
-const key = Buffer.from(process.env.NURSING_SEED_KEY || '', 'hex');
-if (key.length !== 32) { log('NURSING_SEED_KEY belum diset, impor dilewati.'); process.exit(0); }
+const key = Buffer.from(process.env.DATA_SEED_KEY || process.env.NURSING_SEED_KEY || '', 'hex');
+if (key.length !== 32) { log('DATA_SEED_KEY belum diset, impor dilewati.'); process.exit(0); }
 
 const pkg = JSON.parse(readFileSync(FILE, 'utf8'));
 let P;

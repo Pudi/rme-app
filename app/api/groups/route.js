@@ -5,8 +5,9 @@ import { logAuth } from '@/lib/security';
 const MENU = 'master.iam.roles';
 
 export const GET = authed(async () => json(await q(`
-  SELECT g.id, g.kode, g.nama, g.deskripsi, g.is_system,
+  SELECT g.id, g.kode, g.nama, g.deskripsi, g.is_system, g.simrs_roles,
     (SELECT COUNT(*)::int FROM users u WHERE u.group_id = g.id) AS jumlah_user,
+    (SELECT COUNT(*)::int FROM users u WHERE u.group_id = g.id AND u.password_hash IS NULL) AS belum_aktif,
     (SELECT COUNT(*)::int FROM role_menu_permissions p WHERE p.group_id = g.id AND p.can_read) AS menu_baca,
     (SELECT COUNT(*)::int FROM role_menu_permissions p WHERE p.group_id = g.id AND p.can_write) AS menu_tulis
   FROM user_groups g ORDER BY g.is_system DESC, g.nama`)), MENU);

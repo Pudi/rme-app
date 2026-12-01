@@ -11,7 +11,7 @@ export const GET = authed(async req => {
   const groupId = Number(sp.get('group_id')) || null;
   const rows = await q(`${USER_SELECT}
     WHERE ($1::int IS NULL OR u.group_id = $1)
-      AND lower(u.username || ' ' || u.nama || ' ' || u.nip) LIKE $2
+      AND lower(u.username || ' ' || u.nama || ' ' || u.nip || ' ' || COALESCE(u.sdm_pegawai_id::text, '') || ' ' || COALESCE(u.billing_pegawai_id::text, '')) LIKE $2
     ORDER BY u.nama`, [groupId, search]);
   return json(rows.map(userView));
 }, 'master.iam.users');
