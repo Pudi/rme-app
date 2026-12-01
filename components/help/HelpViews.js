@@ -134,17 +134,31 @@ export function ReleasesView() {
 /* ===== "Apa yang baru" — muncul sekali saat user pertama membuka versi baru ===== */
 export function WhatsNew() {
   const [d, setD] = useState(null);
+  const [open, setOpen] = useState(0);
   useEffect(() => { api('/api/help/releases', 'GET', undefined, { background: true }).then(r => { if (r.unseen) setD(r); }).catch(() => {}); }, []);
-  const cur = useMemo(() => d?.releases.find(r => r.version === d.version), [d]);
-  if (!d || !cur) return null;
+  // Semua versi sejak terakhir dilihat (maks. 6), terbaru di atas — agar user yang melewatkan beberapa update tetap mendapat informasi lengkap
+  const list = useMemo(() => {
+    if (!d) return [];
+    const v = s => String(s || '0').split('.').map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
+    const seen = v(d.last_seen);
+    return d.releases.filter(r => v(r.version) <= v(d.version) && (!d.last_seen || v(r.version) > seen)).slice(0, d.last_seen ? 6 : 1);
+  }, [d]);
+  if (!d || !list.length) return null;
   const close = () => { api('/api/help/seen', 'POST', undefined, { background: true }).catch(() => {}); setD(null); };
   return (
     <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && close()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Apa yang baru">
-        <h3 className="row"><Sparkles size={20} /> Apa yang baru di v{cur.version}</h3>
-        <p className="muted small" style={{ marginTop: 0 }}>{cur.title}</p>
-        <Markdown text={cur.notes} />
-        <div className="row end" style={{ marginTop: 14 }}><Link className="btn" href="/help/releases" onClick={close}>Semua catatan rilis</Link><button className="btn primary" onClick={close}>Mengerti</button></div>
+      <div className="modal wide whatsnew" role="dialog" aria-modal="true" aria-label="Apa yang baru">
+        <h3 className="row"><Sparkles size={20} /> Aplikasi telah diperbarui ke v{d.version}</h3>
+        <p className="muted small" style={{ marginTop: 0 }}>{d.last_seen ? <>Terakhir Anda membuka v{d.last_seen}. {list.length > 1 ? `Ada ${list.length} pembaruan sejak itu:` : 'Perubahan pada versi ini:'}</> : 'Perubahan pada versi ini:'}</p>
+        <div className="wn-list">{list.map((r, i) => (
+          <section key={r.version} className={`wn-item${open === i ? ' open' : ''}`}>
+            <button className="wn-h" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+              <span><b>v{r.version}</b> — {r.title}</span><span className="muted small">{fmtDate(r.released_at)} <ChevronDown size={16} style={{ transform: open === i ? 'rotate(180deg)' : 'none', verticalAlign: 'middle' }} /></span></button>
+            {open === i && <div className="wn-b"><Markdown text={r.notes} />
+              {r.articles.length > 0 && <p className="small" style={{ marginBottom: 0 }}>Pelajari: {r.articles.map((a, j) => <span key={a.slug}>{j ? ', ' : ''}<Link href={a.kind === 'GUIDE' ? `/help?a=${a.slug}` : '/help/faq'} onClick={close}>{a.title}</Link></span>)}</p>}</div>}
+          </section>))}</div>
+        <p className="muted small">Jika ada menu yang terasa berbeda, buka <b>Bantuan</b> (ikon ?) untuk panduan lengkap. Tampilan ini hanya muncul sekali per pembaruan.</p>
+        <div className="row end" style={{ marginTop: 10 }}><Link className="btn" href="/help/releases" onClick={close}>Semua catatan rilis</Link><button className="btn primary" onClick={close}>Mengerti</button></div>
       </div>
     </div>
   );

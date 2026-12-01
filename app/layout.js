@@ -1,9 +1,20 @@
 import './globals.css';
 import { ToastProvider } from '@/components/ui';
+import PwaManager from '@/components/pwa/PwaManager';
+import { APP_VERSION, BUILD_ID } from '@/lib/build';
 
 export const metadata = {
   title: 'RME - Rekam Medis Elektronik',
-  description: 'Rekam Medis Elektronik: login biometrik & manajemen user',
+  description: 'Rekam Medis Elektronik RSUD R.T. Notopuro Sidoarjo',
+  applicationName: 'RME Notopuro',
+  // iOS (Safari "Tambahkan ke Layar Utama"): layar penuh, judul & ikon
+  appleWebApp: { capable: true, title: 'RME Notopuro', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [{ url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  other: { 'mobile-web-app-capable': 'yes' },
 };
 
 export const viewport = {
@@ -11,8 +22,8 @@ export const viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0e7c86' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1b21' },
+    { media: '(prefers-color-scheme: light)', color: '#1e3a8a' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 };
 
@@ -20,7 +31,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <body>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>{children}<PwaManager version={APP_VERSION} build={BUILD_ID} /></ToastProvider>
       </body>
     </html>
   );

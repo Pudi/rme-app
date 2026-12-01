@@ -723,9 +723,18 @@ try {
   ]) await db.query(`INSERT INTO cts_flag_types (code, label, description, color, sort_order) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`, [code, label, desc, color, ord]);
 
   /* ---- Bantuan: catatan rilis & sinkronisasi konten bawaan per versi ---- */
+  const hadReleases = (await db.query('SELECT count(*)::int AS n FROM app_releases')).rows[0].n > 0;
+  let newCurrent = null;
   for (const [version, date, title, notes] of RELEASES) {
-    await db.query(`INSERT INTO app_releases (version, released_at, title, notes) VALUES ($1,$2,$3,$4)
-      ON CONFLICT (version) DO UPDATE SET title = EXCLUDED.title, notes = EXCLUDED.notes`, [version, date, title, notes]);
+    const r = await db.query(`INSERT INTO app_releases (version, released_at, title, notes) VALUES ($1,$2,$3,$4)
+      ON CONFLICT (version) DO UPDATE SET title = EXCLUDED.title, notes = EXCLUDED.notes RETURNING (xmax = 0) AS inserted`, [version, date, title, notes]);
+    if (r.rows[0]?.inserted && version === APP_VERSION) newCurrent = { version, title };
+  }
+  // Notifikasi lonceng (dan notifikasi perangkat bila diizinkan) untuk semua user aktif, sekali per versi baru
+  if (newCurrent && hadReleases) {
+    const n = await db.query(`INSERT INTO notifications (user_id, level, title, message) SELECT id, 'info', $1, $2 FROM users WHERE active`,
+      [`Aplikasi diperbarui ke v${newCurrent.version}`, `${newCurrent.title}. Muat ulang/perbarui aplikasi untuk menggunakan versi terbaru; ringkasan perubahan ada di Bantuan › Catatan Rilis.`]);
+    console.log(`[migrate] Notifikasi pembaruan v${newCurrent.version} dikirim ke ${n.rowCount} user.`);
   }
   const vnum = v => String(v).split('.').map(Number).reduce((a, n) => a * 1000 + n, 0);
   let artOrder = 0, changed = 0;

@@ -222,6 +222,14 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - Hak: `svc.rekam_medis.layanan`, `.worklist` (+`.status`, `.assign`, `.breakglass`), `.review`, `.mapping`. Hak lama "Rekam Medis (SOAP)" diteruskan otomatis; PPDS baca saja.
 - Administrator sistem melihat semua unit (tetap diaudit) — kebijakan ini perlu divalidasi sesuai blueprint bab 4.
 
+## PWA iOS & Android + notifikasi pembaruan (v0.14)
+- `app/manifest.js` → `/manifest.webmanifest` (standalone, ikon biasa & maskable, pintasan). Ikon di `public/icons` dibuat oleh `node scripts/make-icons.mjs`.
+- iOS: `appleWebApp` + `apple-touch-icon` di `app/layout.js`; area aman (notch/home indicator) saat `display-mode: standalone`.
+- Service worker `/sw.js` (`app/sw.js/route.js`) dibangkitkan per build (`VERCEL_GIT_COMMIT_SHA`) → setiap deploy terdeteksi sebagai pembaruan. Cache hanya aset statis ber-hash, ikon & `/offline`; **API dan halaman tidak di-cache** (privasi data pasien).
+- `components/pwa/PwaManager.js`: registrasi SW, cek pembaruan tiap 5 menit & saat aplikasi kembali dibuka (`/api/version` publik), banner "Pembaruan tersedia" + notifikasi perangkat (bila diizinkan), "Perbarui sekarang" (skipWaiting → reload), ajakan pasang (Android `beforeinstallprompt`, petunjuk iOS), dan pesan "diperbarui" setelah reload.
+- Setiap versi baru: migrasi mengirim notifikasi lonceng ke semua user aktif (sekali per versi); "Apa yang baru" menampilkan semua versi sejak `last_seen_version` user.
+- Push saat aplikasi tertutup penuh memerlukan Web Push (kunci VAPID sebagai env di Vercel) — SW sudah menangani event `push`, server pengirim belum diaktifkan.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

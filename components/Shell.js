@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp } from 'lucide-react';
 import { WhatsNew } from './help/HelpViews';
+import { notify, canNotify } from '@/lib/pwa-client';
 import { useToast, Badge } from './ui';
 import Icon from './Icon';
 import { api, fmtTime, fmtDate } from '@/lib/client';
@@ -108,7 +109,7 @@ export default function Shell({ me, tree, perms, version, children }) {
         const fresh = r.items.filter(i => !i.is_read && i.id > lastMax.current);
         if (lastMax.current) fresh.reverse().forEach(i => {
           toast(i.title, i.message, i.level === 'danger' ? 'danger' : i.level === 'info' ? 'ok' : 'warn', 10000);
-          if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) new Notification(i.title, { body: i.message });
+          if (document.hidden) notify(i.title, i.message, { tag: `notif-${i.id}` });
         });
         lastMax.current = Math.max(lastMax.current, ...r.items.map(i => i.id), 1);
       } catch (e) { if (e.status === 401) router.replace('/login?reason=idle'); }
@@ -171,6 +172,7 @@ export default function Shell({ me, tree, perms, version, children }) {
                         <b>{i.title}</b><div className="small">{i.message}</div><div className="muted small">{fmtTime(i.created_at)}</div>
                       </div>
                     )) : <div className="notif muted">Belum ada notifikasi.</div>}
+                    <NotifPermission />
                   </div>
                 )}
               </div>
@@ -183,5 +185,19 @@ export default function Shell({ me, tree, perms, version, children }) {
         </main>
       </div>
     </MeCtx.Provider>
+  );
+}
+
+/* Izin notifikasi perangkat (Android/iOS PWA/desktop) dari menu lonceng */
+function NotifPermission() {
+  const [p, setP] = useState(null);
+  useEffect(() => { setP(canNotify() ? Notification.permission : 'unsupported'); }, []);
+  if (!p || p === 'granted') return null;
+  return (
+    <div className="notif-perm small">
+      {p === 'default' && <button className="btn sm" onClick={async e => { e.stopPropagation(); const r = await Notification.requestPermission().catch(() => 'denied'); setP(r); if (r === 'granted') notify('Notifikasi RME aktif', 'Anda akan diberi tahu saat ada pembaruan & notifikasi sistem.', { tag: 'rme-test' }); }}>Aktifkan notifikasi di perangkat ini</button>}
+      {p === 'denied' && <span className="muted">Notifikasi perangkat diblokir. Izinkan melalui pengaturan situs/aplikasi di browser.</span>}
+      {p === 'unsupported' && <span className="muted">Untuk notifikasi di iPhone/iPad, pasang aplikasi lewat Bagikan › Tambahkan ke Layar Utama (iOS 16.4+).</span>}
+    </div>
   );
 }

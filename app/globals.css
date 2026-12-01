@@ -1035,3 +1035,31 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
   .wl-tr > span:nth-child(2)::before { display: none } .wl-cards { grid-template-columns: 1fr }
   .wl-pager { justify-content: center } .wl-pager > span { width: 100%; text-align: center }
 }
+
+/* ===== PWA (v0.14) ===== */
+/* Area aman iPhone (notch/home indicator) saat berjalan sebagai aplikasi layar penuh */
+@media (display-mode: standalone) {
+  .main { padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(20px + env(safe-area-inset-bottom)); padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)) }
+  .side { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(12px + env(safe-area-inset-bottom)) }
+  body { overscroll-behavior-y: none }
+}
+@media (display-mode: standalone) and (max-width: 860px) { .main { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)) } }
+.pwa-update, .pwa-install { position: fixed; z-index: 120; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: min(640px, calc(100vw - 24px));
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(15,23,42,.22); animation: pwa-in .25s ease-out }
+.pwa-update { border-color: var(--brand); border-width: 2px }
+.pwa-install { z-index: 40 } body:has(.modal-bg) .pwa-install { display: none }
+@keyframes pwa-in { from { opacity: 0; transform: translate(-50%, 16px) } to { opacity: 1; transform: translate(-50%, 0) } }
+@media (prefers-reduced-motion: reduce) { .pwa-update, .pwa-install { animation: none } }
+.pwa-update-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand-d); flex: none }
+.pwa-update-t, .pwa-install-t { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 14px } .pwa-update-t ul { margin: 4px 0 2px; padding-left: 18px; font-size: 13px; color: var(--muted) }
+.pwa-update-t small { color: var(--muted); font-size: 12px } .pwa-install-t span { color: var(--muted); font-size: 13px } .pwa-install-t svg { vertical-align: -2px }
+.pwa-update-a { display: flex; flex-direction: column; gap: 6px; flex: none } .pwa-install img { border-radius: 10px; flex: none } .pwa-install .btn { flex: none; display: inline-flex; gap: 6px; align-items: center }
+@media (max-width: 560px) { .pwa-update { flex-wrap: wrap } .pwa-update-a { flex-direction: row; width: 100% } .pwa-update-a .btn { flex: 1 } }
+.pwa-offline { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; max-width: 460px; margin: 0 auto }
+.pwa-offline img { border-radius: 16px } .pwa-offline h1 { margin: 6px 0 0; font-size: 22px } .pwa-offline p { margin: 0 }
+.notif-perm { padding: 10px 12px; border-top: 1px solid var(--line) }
+.modal.wide { max-width: 720px }
+.wn-list { display: grid; gap: 8px; margin: 8px 0 }
+.wn-item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden } .wn-item.open { border-color: var(--brand) }
+.wn-h { width: 100%; display: flex; justify-content: space-between; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; background: var(--bg); border: 0; color: var(--ink); font: inherit; cursor: pointer }
+.wn-item.open .wn-h { background: var(--brand-l) } .wn-b { padding: 4px 14px 12px }
