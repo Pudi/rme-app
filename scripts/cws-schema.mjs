@@ -154,6 +154,15 @@ CREATE TABLE IF NOT EXISTS cws.event_log (
 CREATE INDEX IF NOT EXISTS ix_cws_event_enc ON cws.event_log (encounter_id, occurred_at DESC);
 CREATE SEQUENCE IF NOT EXISTS cws.rx_seq;
 CREATE SEQUENCE IF NOT EXISTS cws.order_seq;
+
+-- v0.18: referensi SATUSEHAT — kode pemeriksaan LOINC & jenis spesimen SNOMED CT (Specimen.type), sumber data per item
+ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS loinc_display text;
+ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS specimen_code varchar(20);
+ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS source varchar(12) NOT NULL DEFAULT 'CONTOH';
+ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+CREATE TABLE IF NOT EXISTS cws.specimen_type (
+  code varchar(20) PRIMARY KEY, system varchar(60) NOT NULL DEFAULT 'http://snomed.info/sct', display text NOT NULL, display_id text NOT NULL,
+  container varchar(60) NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, verified boolean NOT NULL DEFAULT false, sort integer NOT NULL DEFAULT 0);
 `;
 
 /* Status pasien (contoh RME RTN) → kode HL7 discharge-disposition (dipakai SATUSEHAT) & cara pulang e-Klaim INA-CBG */
@@ -292,4 +301,53 @@ export const PATHWAYS = [
     [1, 'dokter', 'Asesmen', 'Penilaian derajat keparahan (CURB-65/PSI)'], [1, 'dokter', 'Penunjang', 'Foto thorax PA, darah lengkap, kultur sputum sebelum antibiotik'],
     [1, 'dokter', 'Terapi', 'Antibiotik empiris dalam 4 jam pertama sesuai PPRA'], [1, 'perawat', 'Monitoring', 'Pemantauan NEWS2 & saturasi oksigen'],
     [3, 'dokter', 'Evaluasi', 'Evaluasi respons terapi & switch ke oral bila stabil (IV-to-oral)'], [5, 'dokter', 'Rencana pulang', 'Kriteria pulang & kontrol poli']]],
+];
+
+/* Jenis spesimen (SATUSEHAT Specimen.type memakai SNOMED CT). Kode umum — verifikasi terhadap rilis SNOMED/Playbook SATUSEHAT RS.
+   [kode SNOMED, display (EN), nama Indonesia, wadah/tabung, alias teks lama] */
+export const SPECIMENS = [
+  ['119297000', 'Blood specimen', 'Darah', 'Tabung EDTA (ungu)', ['Darah EDTA', 'Darah']],
+  ['122555007', 'Venous blood specimen', 'Darah vena', 'Tabung sesuai pemeriksaan', []],
+  ['119364003', 'Serum specimen', 'Serum', 'Tabung tutup merah/kuning (SST)', ['Serum']],
+  ['119361006', 'Plasma specimen', 'Plasma', 'Tabung sitrat/heparin', ['Darah sitrat', 'Plasma']],
+  ['122575003', 'Urine specimen', 'Urin', 'Pot urin steril', ['Urin']],
+  ['119339001', 'Stool specimen', 'Feses', 'Pot feses', ['Feses']],
+  ['119334006', 'Sputum specimen', 'Sputum / dahak', 'Pot sputum steril', ['Sputum']],
+  ['258450006', 'Cerebrospinal fluid sample', 'Cairan serebrospinal', 'Tabung steril', ['LCS']],
+  ['418564007', 'Pleural fluid specimen', 'Cairan pleura', 'Tabung steril', ['Cairan pleura']],
+  ['119376003', 'Tissue specimen', 'Jaringan', 'Pot formalin 10%', ['Jaringan']],
+  ['258500001', 'Nasopharyngeal swab', 'Swab nasofaring', 'VTM', []],
+  ['258529004', 'Throat swab', 'Swab tenggorok', 'Media transpor', []],
+];
+/* Item tambahan per instalasi mengikuti pengelompokan RME RTN (contoh; LOINC kosong = perlu mapping) */
+export const SERVICES_EXTRA = [
+  ['RAD-USGTHY', 'RAD', 'USG', 'USG Tiroid', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-USGMAM', 'RAD', 'USG', 'USG Mammae', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-USGGIN', 'RAD', 'USG', 'USG Ginekologi / Obstetri', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-XEXT', 'RAD', 'Extremitas', 'Foto Ekstremitas (sebutkan regio)', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-XVERT', 'RAD', 'Vertebrae', 'Foto Vertebra (servikal/torakal/lumbosakral)', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-XSKULL', 'RAD', 'Skull', 'Foto Kepala (Skull AP/Lateral)', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-PANO', 'RAD', 'Panoramic', 'Foto Panoramik Gigi', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-MAMMO', 'RAD', 'Mammografi', 'Mammografi Bilateral', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-IVP', 'RAD', 'Rontgen dengan Kontras', 'BNO-IVP', null, 'report', '', null, null, '', null, null, ''],
+  ['RAD-CTABD', 'RAD', 'CT Scan', 'CT Scan Abdomen dengan Kontras', null, 'report', '', null, null, '', null, null, ''],
+  ['PK-HBA1C', 'LAB_PK', 'Kimia Klinik', 'HbA1c', '4548-4', 'numeric', '%', 4, 5.6, '', null, null, 'Darah EDTA'],
+  ['PK-PT', 'LAB_PK', 'Hemostasis', 'PT (Prothrombin Time)', '5902-2', 'numeric', 'detik', 11, 13.5, '', null, null, 'Darah sitrat'],
+  ['PK-APTT', 'LAB_PK', 'Hemostasis', 'APTT', '3173-2', 'numeric', 'detik', 25, 35, '', null, null, 'Darah sitrat'],
+  ['PK-NS1', 'LAB_PK', 'Imunoserologi', 'Dengue NS1 Antigen', null, 'text', '', null, null, 'Negatif', null, null, 'Serum'],
+  ['PK-WIDAL', 'LAB_PK', 'Imunoserologi', 'Widal', null, 'text', '', null, null, 'Negatif', null, null, 'Serum'],
+  ['PK-AGD', 'LAB_PK', 'Analisa Gas Darah', 'Analisa Gas Darah Arteri', null, 'report', '', null, null, '', null, null, 'Darah'],
+  ['PA-IHK', 'LAB_PA', 'Patologi Anatomi', 'Imunohistokimia (sebutkan panel)', null, 'report', '', null, null, '', null, null, 'Jaringan'],
+  ['PA-SITCAIR', 'LAB_PA', 'Sitologi', 'Sitologi Cairan Tubuh', null, 'report', '', null, null, '', null, null, 'Cairan pleura'],
+  ['PA-FS', 'LAB_PA', 'Patologi Anatomi', 'Potong Beku (Frozen Section)', null, 'report', '', null, null, '', null, null, 'Jaringan'],
+  ['MB-KFES', 'MIKRO', 'Mikrobiologi', 'Kultur Feses + Uji Kepekaan', null, 'report', '', null, null, '', null, null, 'Feses'],
+  ['MB-KLCS', 'MIKRO', 'Mikrobiologi', 'Kultur Cairan Serebrospinal', null, 'report', '', null, null, '', null, null, 'LCS'],
+  ['MB-GRAM', 'MIKRO', 'Mikrobiologi', 'Pewarnaan Gram', null, 'report', '', null, null, '', null, null, 'Sputum'],
+  ['ENDO-SIG', 'ENDO', 'Endoskopi', 'Sigmoidoskopi', null, 'report', '', null, null, '', null, null, ''],
+  ['ENDO-ESOVAR', 'ENDO', 'Endoskopi Terapeutik', 'Ligasi Varises Esofagus (EVL)', null, 'report', '', null, null, '', null, null, ''],
+  ['HD-SLED', 'HD', 'Hemodialisis', 'SLED (Sustained Low-Efficiency Dialysis)', null, 'report', '', null, null, '', null, null, ''],
+  ['HD-CAPD', 'HD', 'Dialisis Peritoneal', 'Konsultasi/Inisiasi CAPD', null, 'report', '', null, null, '', null, null, ''],
+  ['EKG-TREAD', 'EKG', 'Kardiologi', 'Treadmill Test', null, 'report', '', null, null, '', null, null, ''],
+  ['EKG-HOLTER', 'EKG', 'Kardiologi', 'Holter Monitoring 24 Jam', null, 'report', '', null, null, '', null, null, ''],
+  ['ECHO-TEE', 'ECHO', 'Kardiologi', 'Ekokardiografi Transesofageal (TEE)', null, 'report', '', null, null, '', null, null, ''],
 ];

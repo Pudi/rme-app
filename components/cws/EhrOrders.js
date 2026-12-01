@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BarChart3, Bookmark, CheckCircle2, FlaskConical, Minus, Plus, Save, Search, Trash2, X } from 'lucide-react';
+import { Activity, AlertTriangle, BarChart3, Bookmark, Bug, CheckCircle2, ChevronLeft, Droplets, FlaskConical, HeartPulse, LogIn, Microscope, Minus, Plus, Save, ScanLine, ScanSearch, Search, TestTube, Trash2, X } from 'lucide-react';
+import { DEPTS } from '@/lib/pm';
 import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
 import { LineChart, PairBars, RankBars } from './Charts';
@@ -116,11 +117,13 @@ export function Prescriptions({ d, id, reload, toast, can }) {
 }
 
 /* ================= Penunjang ================= */
-const CAT_TILES = [['LAB_PK', 'Lab Patologi Klinik'], ['LAB_PA', 'Patologi Anatomi'], ['MIKRO', 'Mikrobiologi'], ['RAD', 'Radiologi'], ['EKG', 'EKG'], ['ECHO', 'Ekokardiografi'], ['ENDO', 'Endoskopi'], ['HD', 'Hemodialisis']];
+const PM_ICON = { LAB_PK: TestTube, RAD: ScanLine, LAB_PA: Microscope, MIKRO: Bug, ENDO: ScanSearch, HD: Droplets, KARDIO: HeartPulse, LAIN: Activity };
+const SRC = { SATUSEHAT: ['SATUSEHAT', 'ok'], RS: ['Ref. RS', ''], SIMRS: ['SIMRS', ''], CONTOH: ['Contoh', 'warn'] };
 export function Services({ d, id, reload, toast, can }) {
   const [tab, setTab] = useState(d.orders.some(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)) ? 'aktif' : d.orders.some(o => o.items.some(i => i.result)) ? 'hasil' : 'plan');
-  const [cat, setCat] = useState('LAB_PK');
-  const [items, setItems] = useState([]);
+  const [dept, setDept] = useState(null);
+  const [chip, setChip] = useState('');
+  const [term, setTerm] = useState('');
   const [sel, setSel] = useState([]);
   const [prio, setPrio] = useState('routine');
   const [ind, setInd] = useState(d.diagnoses.map(x => `${x.code} ${x.display}`).join('; '));
@@ -130,41 +133,67 @@ export function Services({ d, id, reload, toast, can }) {
   const [trend, setTrend] = useState(null);
   const [report, setReport] = useState(null);
   const [all, setAll] = useState([]);
+  const [resDept, setResDept] = useState(null);
   useEffect(() => { api('/api/cws/catalog', 'GET', undefined, { background: true }).then(setAll).catch(() => {}); }, []);
-  useEffect(() => { setItems(all.filter(s => s.category === cat)); }, [all, cat]);
   const byCode = useMemo(() => Object.fromEntries(all.map(s => [s.code, s])), [all]);
-  const groups = useMemo(() => items.reduce((a, s) => ((a[s.group_name] ||= []).push(s), a), {}), [items]);
+  const D = DEPTS.find(x => x[0] === dept);
+  const deptItems = useMemo(() => (D ? all.filter(s => D[3].includes(s.category)) : []), [all, D]);
+  const groups = useMemo(() => [...new Set(deptItems.map(s => s.group_name || 'Lainnya'))], [deptItems]);
+  const shown = useMemo(() => { const t = term.trim().toLowerCase(); return deptItems.filter(s => (!chip || (s.group_name || 'Lainnya') === chip) && (!t || `${s.name} ${s.code} ${s.loinc || ''} ${s.group_name}`.toLowerCase().includes(t))); }, [deptItems, chip, term]);
   const toggle = code => setSel(s => (s.includes(code) ? s.filter(x => x !== code) : [...s, code]));
+  const selIn = k => sel.filter(c => DEPTS.find(x => x[0] === k)?.[3].includes(byCode[c]?.category)).length;
+  const open = k => { setDept(k); setChip(''); setTerm(''); };
   async function submit(confirm_duplicate = false) {
     try {
       const r = await api(`/api/cws/encounters/${id}/orders`, 'POST', { codes: sel, priority: prio, indication: ind, idempotency_key: key(), confirm_duplicate, template_id: usedTpl });
-      toast('Order terkirim', r.orders.map(o => o.number).join(', ')); setSel([]); setUsedTpl(null); setTab('aktif'); reload();
+      toast('Order terkirim', r.orders.map(o => o.number).join(', ')); setSel([]); setUsedTpl(null); setDept(null); setTab('aktif'); reload();
     } catch (e) { if (e.code === 'CWS-DUP' && confirm(`${e.message}\n\nTetap order?`)) return submit(true); toast('Gagal', e.message, 'danger'); }
   }
   const cancel = async o => { const reason = prompt(`Batalkan ${o.number}? Alasan:`); if (!reason) return; try { await api(`/api/cws/orders/${o.id}`, 'POST', { reason }); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   const ack = async r => { if (!confirm(`Konfirmasi penerimaan nilai kritis ${r.name} (read-back) dan tindak lanjut sudah dilakukan?`)) return; try { await api(`/api/cws/results/${r.result.id}/ack`, 'POST'); toast('Nilai kritis dikonfirmasi'); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   const openTrend = async it => { try { setTrend({ it, rows: await api(`/api/cws/encounters/${id}/trend?code=${it.service_code}`) }); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   const active = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status));
-  const results = d.orders.filter(o => o.items.some(i => i.result));
+  const withRes = d.orders.filter(o => o.items.some(i => i.result));
+  const resDepts = DEPTS.filter(x => withRes.some(o => x[3].includes(o.category)));
+  const rd = resDept && resDepts.some(x => x[0] === resDept) ? resDept : resDepts[0]?.[0];
+  const results = withRes.filter(o => DEPTS.find(x => x[0] === rd)?.[3].includes(o.category));
   return (
     <div className="ehr-stack">
-      <div className="seg big" role="tablist">{[['plan', 'Order baru'], ['aktif', `Aktif (${active.length})`], ['hasil', `Hasil (${results.length})`], ['history', 'History'], ['tpl', 'Template & Grafik']].map(([k, l]) =>
+      <div className="seg big" role="tablist">{[['plan', `Plan${sel.length ? ` (${sel.length})` : ''}`], ['aktif', `Aktif (${active.length})`], ['hasil', `Hasil (${withRes.length})`], ['history', 'History'], ['tpl', 'Template & Grafik']].map(([k, l]) =>
         <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
       {tab === 'plan' && (can.order ? <div className="ehr-split">
         <section className="ehr-card">
-          <div className="cat-tiles">{CAT_TILES.map(([c, l]) => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}><FlaskConical size={18} /><span>{l}</span>{sel.filter(s => byCode[s]?.category === c).length > 0 && <em>{sel.filter(s => byCode[s]?.category === c).length}</em>}</button>)}</div>
-          {Object.entries(groups).map(([g, list]) => <fieldset key={g} className="svc-group"><legend>{g}</legend>
-            {list.map(s => <label key={s.code} className={`svc ${sel.includes(s.code) ? 'on' : ''}`}><input type="checkbox" checked={sel.includes(s.code)} onChange={() => toggle(s.code)} /><span>{s.name}</span>{s.specimen && <small className="muted">{s.specimen}</small>}</label>)}</fieldset>)}
-          {!items.length && <p className="muted">Belum ada pemeriksaan aktif pada kategori ini.</p>}
+          {!D ? <>
+            <header><h3>Permintaan Penunjang</h3><small className="muted">Pilih instalasi penunjang</small></header>
+            <div className="pm-cards">{DEPTS.map(([k, short, full, cats]) => { const Ic = PM_ICON[k]; const n = all.filter(s => cats.includes(s.category)).length; const c = selIn(k);
+              return <div key={k} className="pm-card"><span className="pm-ic"><Ic size={20} /></span>{c > 0 && <em className="pm-badge">{c}</em>}
+                <b>{short}</b><small title={full}>{full}</small><small className="muted">• RSUD R.T. Notopuro · {n} item</small>
+                <button className="btn primary sm block" disabled={!n} onClick={() => open(k)}><LogIn size={14} /> Pilih</button></div>; })}</div>
+          </> : <>
+            <header><h3><button className="icon-btn" onClick={() => setDept(null)} aria-label="Kembali ke daftar penunjang"><ChevronLeft size={18} /></button> {D[2]}</h3>
+              <div className="row"><div className="seg">{Object.entries(PRIO).map(([k, v]) => <button key={k} className={prio === k ? 'on' : ''} onClick={() => setPrio(k)}>{v}</button>)}</div></div></header>
+            <div className="pm-bar"><div className="search-box grow"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder={`Cari pemeriksaan ${D[1].toLowerCase()}… (nama, kode, LOINC)`} /></div></div>
+            <div className="pm-chips"><button className={!chip ? 'on' : ''} onClick={() => setChip('')}>Semua</button>
+              {groups.map(g => <button key={g} className={chip === g ? 'on' : ''} onClick={() => setChip(g)}>{g} <small>{deptItems.filter(s => (s.group_name || 'Lainnya') === g).length}</small></button>)}</div>
+            <p className="muted small">{groups.length} kategori tersedia · <b>{selIn(D[0])} dipilih</b></p>
+            <div className="pm-items">{shown.map(s => <label key={s.code} className={`pm-item ${sel.includes(s.code) ? 'on' : ''}`}><input type="checkbox" checked={sel.includes(s.code)} onChange={() => toggle(s.code)} />
+              <span><b>{s.name}</b><small>{s.group_name}{s.specimen_name || s.specimen ? ` · Spesimen: ${s.specimen_name || s.specimen}` : ''}</small>
+                <span className="pm-tags">{s.loinc ? <span className="pill-mini ok" title={s.loinc_display || 'Kode LOINC (SATUSEHAT)'}>LOINC {s.loinc}</span> : <span className="pill-mini" title="Belum dipetakan ke LOINC; dikirim sebagai kode lokal">Kode lokal</span>}
+                  {s.specimen_code && <span className="pill-mini" title="SNOMED CT Specimen.type">SNOMED {s.specimen_code}</span>}{SRC[s.source] && s.source !== 'RS' && <span className={`pill-mini ${SRC[s.source][1]}`}>{SRC[s.source][0]}</span>}</span></span></label>)}
+              {!shown.length && <div className="bm-empty"><FlaskConical size={32} /><p>Tidak ada item {D[1]} yang cocok.</p></div>}</div>
+          </>}
         </section>
         <aside className="ehr-card side">
           <h4>Keranjang order ({sel.length})</h4>
-          <ul className="plain">{sel.map(c => <li key={c} className="cart-li">{byCode[c]?.name}<small className="muted"> · {byCode[c]?.category}</small><button className="icon-btn" onClick={() => toggle(c)} aria-label="Hapus"><X size={12} /></button></li>)}</ul>
+          {DEPTS.filter(([k]) => selIn(k)).map(([k, short]) => <div key={k}><small className="muted"><b>{short}</b></small>
+            <ul className="plain">{sel.filter(c => DEPTS.find(x => x[0] === k)[3].includes(byCode[c]?.category)).map(c => <li key={c} className="cart-li">{byCode[c]?.name}<button className="icon-btn" onClick={() => toggle(c)} aria-label="Hapus"><X size={12} /></button></li>)}</ul></div>)}
+          {!sel.length && <p className="muted small">Belum ada item. Pilih instalasi lalu centang pemeriksaan, atau gunakan template.</p>}
           <label>Prioritas<select value={prio} onChange={e => setPrio(e.target.value)}>{Object.entries(PRIO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           <label>Indikasi klinis / diagnosa kerja (wajib)<textarea rows={3} value={ind} onChange={e => setInd(e.target.value)} /></label>
           <button className="btn primary block" disabled={!sel.length} onClick={() => submit()}>Kirim order</button>
           {sel.length > 0 && <button className="btn block" onClick={() => setSaveTpl(true)}><Save size={14} /> Simpan sebagai template</button>}
-          <p className="muted small">Order otomatis dipecah per unit (Lab, Radiologi, dll.) dan tetap berjalan meski pasien pindah unit/pulang.</p>
+          <h4>Template</h4><Templates kind="SERVICE" toast={toast} refreshKey={tplKey} onUse={t => { setSel(t.items.filter(c => byCode[c])); setUsedTpl(t.id); toast('Template dimuat', t.name); }} />
+          <p className="muted small">Order dipecah otomatis per instalasi dan tetap berjalan meski pasien pindah unit/pulang. Item ber-LOINC dikirim ke SATUSEHAT sebagai ServiceRequest terkode.</p>
         </aside>
       </div> : <p className="nc-callout">Anda tidak memiliki hak membuat order.</p>)}
       {(tab === 'aktif' || tab === 'history') && <section className="ehr-card">
@@ -177,6 +206,7 @@ export function Services({ d, id, reload, toast, can }) {
         {!(tab === 'aktif' ? active : d.orders).length && <p className="muted">Tidak ada order.</p>}
       </section>}
       {tab === 'hasil' && <section className="ehr-card">
+        {resDepts.length > 0 && <div className="pm-tabs" role="tablist">{resDepts.map(([k, short]) => <button key={k} role="tab" aria-selected={rd === k} className={rd === k ? 'on' : ''} onClick={() => setResDept(k)}>{short}</button>)}</div>}
         <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pemeriksaan</th><th>Hasil</th><th>Nilai rujukan</th><th>Flag</th><th>Status</th><th>Validasi</th><th /></tr></thead>
           <tbody>{results.map(o => [<tr key={o.id} className="grp"><td colSpan={7}><b>{o.number}</b> · {fmtTime(o.ordered_at)} · {o.requester_name}</td></tr>,
             ...o.items.filter(i => i.result).map(i => <tr key={i.id} className={i.result.critical ? 'crit' : ''}>
@@ -189,7 +219,7 @@ export function Services({ d, id, reload, toast, can }) {
               <td><div className="row nowrap">{i.result_type === 'numeric' && <button className="icon-btn" title="Grafik tren" onClick={() => openTrend(i)}><BarChart3 size={14} /></button>}
                 {i.result.critical && !i.result.critical_ack_at && i.result.status !== 'preliminary' && <button className="btn sm danger" onClick={() => ack(i)}><AlertTriangle size={13} /> Konfirmasi kritis</button>}
                 {i.result.critical_ack_at && <CheckCircle2 size={14} className="ok-txt" aria-label="Kritis dikonfirmasi" />}</div></td></tr>)])}
-          {!results.length && <tr><td colSpan={7} className="muted">Belum ada hasil.</td></tr>}</tbody></table></div>
+          {!withRes.length && <tr><td colSpan={7} className="muted">Belum ada hasil.</td></tr>}</tbody></table></div>
       </section>}
       {tab === 'tpl' && <div className="two-col">
         <section className="ehr-card"><header><h3>Template order penunjang</h3></header>

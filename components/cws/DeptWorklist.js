@@ -28,7 +28,7 @@ export default function DeptWorklist({ dept, depts }) {
   const row = open && d?.rows?.find(r => r.id === open);
   return (
     <div className="wl">
-      <div className="rg-head"><div><h2><FlaskConical size={22} /> Worklist {d?.label || 'Penunjang'}</h2><p className="muted">Order masuk dari EHR secara real-time. Hasil tervalidasi langsung tampil di EHR peminta; nilai kritis dikirim sebagai notifikasi.</p></div>
+      <div className="rg-head"><div><h2><FlaskConical size={22} /> {d?.label || 'Penunjang Medis'}</h2><p className="muted">Order masuk dari EHR secara real-time. Hasil tervalidasi langsung tampil di EHR peminta; nilai kritis dikirim sebagai notifikasi.</p></div>
         <div className="row">{depts.length > 1 && <div className="seg">{depts.map(([k, l]) => <Link key={k} href={`/penunjang?dept=${k}`} className={k === dept ? 'on' : ''}>{l}</Link>)}</div>}
           <button className="btn" onClick={load}><RefreshCw size={15} /> Perbarui</button></div></div>
       {d?.error && <p className="nc-callout warn">{d.error}</p>}
@@ -74,7 +74,7 @@ function OrderPanel({ o, dept, canWrite, onClose, onDone, toast }) {
       <p className="nc-callout small"><b>Indikasi klinis:</b> {o.clinical_indication}</p>
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pemeriksaan</th><th>Status</th><th>Hasil</th><th>Satuan</th><th>Nilai rujukan</th><th>Flag</th></tr></thead>
         <tbody>{o.items.map(i => { const v = vals[i.id]; const editable = canWrite && !['cancelled', 'validated'].includes(i.status); const pf = editable ? previewFlag(v.value, i) || i.result?.flag : i.result?.flag;
-          return [<tr key={i.id}><td><b>{i.name}</b><small className="muted block">{i.group_name}</small></td><td className="small">{IT_ST[i.status]}{i.result?.status === 'amended' && ` · koreksi v${i.result.version}`}</td>
+          return [<tr key={i.id}><td><b>{i.name}</b><small className="muted block">{i.group_name}{(i.specimen_name || i.specimen) && ` · ${i.specimen_name || i.specimen}`}{i.loinc && ` · LOINC ${i.loinc}`}</small></td><td className="small">{IT_ST[i.status]}{i.result?.status === 'amended' && ` · koreksi v${i.result.version}`}</td>
             <td>{editable && i.result_type !== 'report' ? <input value={v.value} onChange={e => set(i.id, 'value', e.target.value)} inputMode={i.result_type === 'numeric' ? 'decimal' : 'text'} aria-label={`Hasil ${i.name}`} />
               : <span className={`res ${i.result?.flag || ''}`}>{i.result?.value_num ?? i.result?.value_text ?? (i.result_type === 'report' ? '' : '-')}</span>}</td>
             <td className="small">{i.unit}</td><td className="small">{i.ref_text || (i.ref_low != null ? `${i.ref_low}–${i.ref_high}` : '-')}</td>

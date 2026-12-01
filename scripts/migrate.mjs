@@ -6,7 +6,7 @@ import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
-import { CWS_SCHEMA, SERVICES, DRUGS, PATHWAYS } from './cws-schema.mjs';
+import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -529,8 +529,13 @@ try {
   await db.query(`INSERT INTO cws.service (code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort)
     SELECT x.code, x.category, x.group_name, x.name, x.loinc, x.result_type, x.unit, x.ref_low, x.ref_high, x.ref_text, x.crit_low, x.crit_high, x.specimen, x.sort
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, category text, group_name text, name text, loinc text, result_type text, unit text, ref_low numeric, ref_high numeric, ref_text text, crit_low numeric, crit_high numeric, specimen text, sort int)
-    ON CONFLICT (code) DO NOTHING`, [JSON.stringify(SERVICES.map(([code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen], i) =>
+    ON CONFLICT (code) DO NOTHING`, [JSON.stringify([...SERVICES, ...SERVICES_EXTRA].map(([code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen], i) =>
       ({ code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort: i * 10 })))]);
+  // Jenis spesimen SNOMED CT (SATUSEHAT) + tautkan item katalog yang masih memakai teks spesimen
+  await db.query(`INSERT INTO cws.specimen_type (code, display, display_id, container, sort)
+    SELECT x.code, x.display, x.display_id, x.container, x.sort FROM jsonb_to_recordset($1::jsonb) AS x(code text, display text, display_id text, container text, sort int) ON CONFLICT (code) DO NOTHING`,
+    [JSON.stringify(SPECIMENS.map(([code, display, display_id, container], i) => ({ code, display, display_id, container, sort: i * 10 })))]);
+  for (const [code, , , , alias] of SPECIMENS) if (alias.length) await db.query(`UPDATE cws.service SET specimen_code = $1 WHERE specimen_code IS NULL AND specimen = ANY($2)`, [code, alias]);
   for (const [code, name, icd, los, desc, acts] of PATHWAYS) {
     const r = await db.query(`INSERT INTO cws.pathway (code, name, icd10_codes, target_los, description, status) VALUES ($1,$2,$3,$4,$5,'draft') ON CONFLICT (code, version) DO NOTHING RETURNING id`, [code, name, icd, los, desc]);
     if (r.rows[0]) for (const [i, [day, prof, cat, act]] of acts.entries()) await db.query(`INSERT INTO cws.pathway_activity (pathway_id, day_no, profession, category, activity, seq) VALUES ($1,$2,$3,$4,$5,$6)`, [r.rows[0].id, day, prof, cat, act, i]);
@@ -679,6 +684,19 @@ try {
   // v0.13: "Rekam Medis (SOAP)" (rencana) menjadi grup aktif Rekam Medis › Pilih Layanan & Worklist
   const rmeNew = !(await has('svc.rekam_medis.worklist'));
   if (rmeNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', label = 'Rekam Medis', path = NULL, doc_ref = 'Blueprint Patient Worklist Management RME v1.0' WHERE code = 'svc.rekam_medis'`);
+  // v0.18: Penunjang Medis jadi grup; halaman lama (Laboratorium/Radiologi/Penunjang lain) dipindah beserta hak aksesnya
+  const pmNew = !(await has('svc.penunjang_medis.lab_pk'));
+  if (pmNew && (await has('svc.lab') || await has('svc.radiologi') || await has('svc.penunjang'))) {
+    await db.query(`INSERT INTO menus (code, parent_code, label, kind, status, icon, doc_ref, sort_order, is_system)
+      VALUES ('svc.penunjang_medis', 'svc', 'Penunjang Medis', 'GROUP', 'ACTIVE', 'Microscope', 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2',
+        COALESCE((SELECT sort_order FROM menus WHERE code = 'svc.lab'), 500), true) ON CONFLICT (code) DO NOTHING`);
+    for (const [from, to, label, path, icon] of [['svc.lab', 'svc.penunjang_medis.lab_pk', 'Laboratorium Patologi Klinik', '/penunjang?dept=LAB_PK', 'TestTube'],
+      ['svc.radiologi', 'svc.penunjang_medis.rad', 'Radiologi', '/penunjang?dept=RAD', 'ScanLine'], ['svc.penunjang', 'svc.penunjang_medis.endo', 'Endoskopi', '/penunjang?dept=ENDO', 'ScanSearch']]) {
+      if (!(await has(from))) continue;
+      await db.query(`UPDATE menus SET code = $2, parent_code = 'svc.penunjang_medis', label = $3, path = $4, icon = $5, status = 'ACTIVE', kind = 'PAGE' WHERE code = $1`, [from, to, label, path, icon]);
+    }
+    await db.query(`UPDATE access_policies SET menu_scope = 'svc.penunjang_medis.lab_pk' WHERE menu_scope = 'svc.lab'`).catch(() => {});
+  }
   // v0.17: Unified Clinical Workspace — aktivasi menu rencana & hak awal sekali saat menu dibuat
   const cwsNew = !(await has('svc.rekam_medis.worklist.cppt'));
   let order = 0;
@@ -733,23 +751,36 @@ try {
     await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.rekam_medis'`);
     console.log('[migrate] Menu Rekam Medis › Pilih Layanan & Worklist diaktifkan; hak lama diteruskan.');
   }
+  if (pmNew && !cwsNew) {
+    // hak sub-menu baru mengikuti hak halaman induknya yang lama (sekali)
+    const copy = (from, to) => db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+      SELECT group_id, $2, can_read, can_write FROM role_menu_permissions WHERE menu_code = $1 ON CONFLICT (group_id, menu_code) DO NOTHING`, [from, to]);
+    for (const k of ['lab_pa', 'mikro']) await copy('svc.penunjang_medis.lab_pk', `svc.penunjang_medis.${k}`);
+    for (const k of ['hd', 'kardio', 'lain']) await copy('svc.penunjang_medis.endo', `svc.penunjang_medis.${k}`);
+    await db.query(`UPDATE menus SET sort_order = (SELECT sort_order FROM menus WHERE code = 'svc.penunjang_medis') + s.n FROM (VALUES
+      ('svc.penunjang_medis.lab_pk',1),('svc.penunjang_medis.lab_pa',2),('svc.penunjang_medis.mikro',3),('svc.penunjang_medis.rad',4),('svc.penunjang_medis.endo',5),
+      ('svc.penunjang_medis.hd',6),('svc.penunjang_medis.kardio',7),('svc.penunjang_medis.lain',8)) AS s(c, n) WHERE menus.code = s.c`);
+    console.log('[migrate] Menu Penunjang Medis dikelompokkan per instalasi; hak akses lama diteruskan.');
+  }
   if (cwsNew) {
-    for (const [code, path, label] of [['svc.lab', '/penunjang?dept=LAB', 'Laboratorium'], ['svc.radiologi', '/penunjang?dept=RAD', 'Radiologi'],
+    for (const [code, path, label] of [
       ['svc.resep', '/farmasi', 'Farmasi (Verifikasi Resep)'], ['svc.clinical_pathway', '/clinical-pathway', 'Clinical Pathway'], ['master.pharmacy.obat', '/master/formularium', null]]) {
       await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2, label = COALESCE($3, label) WHERE code = $1 AND status = 'PLANNED'`, [code, path, label]);
     }
     const W = (list, w = 1) => list.map(m => [m, w]);
     const CLIN = W(['svc.rekam_medis.worklist.cppt', 'svc.rekam_medis.worklist.order']);
+    const PM = w => ['lab_pk', 'lab_pa', 'mikro', 'rad', 'endo', 'hd', 'kardio', 'lain'].map(k => [`svc.penunjang_medis.${k}`, w]);
+    const LABW = [['svc.penunjang_medis.lab_pk', 1], ['svc.penunjang_medis.lab_pa', 1], ['svc.penunjang_medis.mikro', 1]];
     const G = {
-      DOKTER: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 0], ['svc.lab', 0], ['svc.radiologi', 0], ['svc.penunjang', 0]],
-      DOKTER_SP: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 1], ['svc.lab', 0], ['svc.radiologi', 0], ['svc.penunjang', 1]],
-      DOKTER_SP_LAB: [...CLIN, ['svc.lab', 1], ['master.services.penunjang', 1]], DOKTER_SP_RAD: [...CLIN, ['svc.radiologi', 1], ['master.services.penunjang', 1]],
+      DOKTER: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 0], ...PM(0)],
+      DOKTER_SP: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 1], ...PM(0), ['svc.penunjang_medis.endo', 1], ['svc.penunjang_medis.kardio', 1]],
+      DOKTER_SP_LAB: [...CLIN, ...LABW, ['master.services.penunjang', 1]], DOKTER_SP_RAD: [...CLIN, ['svc.penunjang_medis.rad', 1], ['master.services.penunjang', 1]],
       PPDS: W(['svc.rekam_medis.worklist.cppt', 'svc.rekam_medis.worklist.order'], 1),
-      PERAWAT: [...CLIN, ['svc.clinical_pathway', 0], ['svc.penunjang', 1]], BIDAN: [...CLIN, ['svc.clinical_pathway', 0]],
+      PERAWAT: [...CLIN, ['svc.clinical_pathway', 0], ['svc.penunjang_medis.hd', 1], ['svc.penunjang_medis.endo', 1], ['svc.penunjang_medis.kardio', 1]], BIDAN: [...CLIN, ['svc.clinical_pathway', 0]],
       PERAWAT_BEDAH: CLIN, PERAWAT_ANESTESI: CLIN, AHLI_GIZI: W(['svc.rekam_medis.worklist.cppt']), FISIO: W(['svc.rekam_medis.worklist.cppt']),
       APOTEKER: [['svc.resep', 1], ['master.pharmacy.obat', 1], ['svc.rekam_medis.worklist.cppt', 1]], ASISTEN_APOTEKER: [['svc.resep', 1], ['master.pharmacy.obat', 0]],
-      ANALIS: [['svc.lab', 1]], MIKROBIOLOGI: [['svc.lab', 1]], TTD: [['svc.lab', 1]],
-      RADIOGRAFER: [['svc.radiologi', 1]], RADIOTERAPI: [['svc.radiologi', 1]], FISIKAWAN_MEDIS: [['svc.radiologi', 1]],
+      ANALIS: LABW, MIKROBIOLOGI: [['svc.penunjang_medis.mikro', 1]], TTD: [['svc.penunjang_medis.lab_pk', 1]],
+      RADIOGRAFER: [['svc.penunjang_medis.rad', 1]], RADIOTERAPI: [['svc.penunjang_medis.rad', 1]], FISIKAWAN_MEDIS: [['svc.penunjang_medis.rad', 1]],
       REKAM_MEDIS: [['svc.clinical_pathway', 0]], MANAJEMEN: [['svc.clinical_pathway', 0]],
     };
     for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {

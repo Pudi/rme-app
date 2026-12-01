@@ -1227,3 +1227,22 @@ label.svc { display: flex; gap: 8px; align-items: center; margin: 0; padding: 7p
 
 /* Panel worklist sempit: identitas tetap satu baris penuh, tombol EHR & badge pindah ke baris berikutnya */
 @media (max-width: 560px) { .wl-p-h { position: relative; padding-right: 52px } .wl-p-h > .icon-btn { position: absolute; top: 12px; right: 12px } .wl-p-av { width: 44px; height: 44px } .wl-p-id { flex-basis: calc(100% - 60px) } .wl-p-id h3 { font-size: 17px } .wl-ehr-btn { margin-left: 0; flex: 1; justify-content: center } }
+
+/* Penunjang Medis (kartu permintaan ala RME RTN) */
+.pm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px }
+.pm-card { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 3px; background: var(--card) } .pm-card b { margin-top: 6px }
+.pm-card small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pm-card .btn { margin-top: 8px; display: inline-flex; gap: 6px; justify-content: center; align-items: center }
+.pm-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brand); color: #fff }
+.pm-badge { position: absolute; top: 10px; right: 10px; font-style: normal; background: var(--danger); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 700; padding: 0 7px }
+.pm-bar { display: flex; gap: 8px; margin-bottom: 10px }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px } .pm-chips button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink) }
+.pm-chips button small { color: var(--muted); font-weight: 500 } .pm-chips button.on { background: var(--brand); border-color: var(--brand); color: #fff } .pm-chips button.on small { color: rgba(255,255,255,.8) }
+.pm-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 62vh; overflow: auto; padding-right: 2px }
+label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 500 } label.pm-item.on { border-color: var(--brand); background: var(--brand-l) }
+.pm-item > span { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .pm-item small { color: var(--muted); font-size: 12px } .pm-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px } .pm-item input { margin-top: 3px }
+.pm-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 10px; overflow-x: auto } .pm-tabs button { border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 13.5px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap }
+.pm-tabs button.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700 }
+.pm-seg { flex-wrap: wrap; margin: 6px 0 } .pm-seg small { opacity: .7 }
+.file-btn { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 500; font-size: 15px }
+.term-pick { margin: 6px 0 10px }
+@media (max-width: 700px) { .pm-cards { grid-template-columns: 1fr 1fr } .pm-items { grid-template-columns: 1fr; max-height: none } }

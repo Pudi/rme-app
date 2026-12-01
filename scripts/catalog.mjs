@@ -50,9 +50,16 @@ export const MENUS = [
   ['svc.rekam_medis.worklist.discharge', 'Penentuan Status Pasien & Verifikasi DPJP', 'PAGE', 'ACTIVE', '/rme/worklist', 'LogOut', UCW],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
-  ['svc.lab', 'Laboratorium', 'PAGE', 'PLANNED', null, 'FlaskConical', null],
-  ['svc.radiologi', 'Radiologi', 'PAGE', 'PLANNED', null, 'Scan', null],
-  ['svc.penunjang', 'Penunjang Lain (Endoskopi, HD, EKG/Echo)', 'PAGE', 'ACTIVE', '/penunjang?dept=OTHER', 'Activity', UCW],
+  // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
+  ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],
+  ['svc.penunjang_medis.lab_pk', 'Laboratorium Patologi Klinik', 'PAGE', 'ACTIVE', '/penunjang?dept=LAB_PK', 'TestTube', UCW],
+  ['svc.penunjang_medis.lab_pa', 'Patologi Anatomi', 'PAGE', 'ACTIVE', '/penunjang?dept=LAB_PA', 'Microscope', UCW],
+  ['svc.penunjang_medis.mikro', 'Mikrobiologi', 'PAGE', 'ACTIVE', '/penunjang?dept=MIKRO', 'Bug', UCW],
+  ['svc.penunjang_medis.rad', 'Radiologi', 'PAGE', 'ACTIVE', '/penunjang?dept=RAD', 'ScanLine', UCW],
+  ['svc.penunjang_medis.endo', 'Endoskopi', 'PAGE', 'ACTIVE', '/penunjang?dept=ENDO', 'ScanSearch', UCW],
+  ['svc.penunjang_medis.hd', 'Hemodialisis', 'PAGE', 'ACTIVE', '/penunjang?dept=HD', 'Droplets', UCW],
+  ['svc.penunjang_medis.kardio', 'Kardiologi (EKG & Echo)', 'PAGE', 'ACTIVE', '/penunjang?dept=KARDIO', 'HeartPulse', UCW],
+  ['svc.penunjang_medis.lain', 'Penunjang Lain', 'PAGE', 'ACTIVE', '/penunjang?dept=LAIN', 'Activity', UCW],
   ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
   ['svc.laporan', 'Laporan & Statistik', 'PAGE', 'PLANNED', null, 'ChartColumn', null],
 
@@ -130,8 +137,8 @@ export const PUBLIC_MENUS = ['home', 'account.security'];
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {
-  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist', 'svc.rekam_medis.worklist.status', 'svc.rekam_medis.worklist.assign', 'svc.rekam_medis.worklist.breakglass'], resep: ['svc.resep'], lab: ['svc.lab'],
-  radiologi: ['svc.radiologi'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
+  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist', 'svc.rekam_medis.worklist.status', 'svc.rekam_medis.worklist.assign', 'svc.rekam_medis.worklist.breakglass'], resep: ['svc.resep'], lab: ['svc.penunjang_medis.lab_pk', 'svc.penunjang_medis.lab_pa', 'svc.penunjang_medis.mikro'],
+  radiologi: ['svc.penunjang_medis.rad'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
   master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
   akses_ppds: ['master.iam.ppds'],
 };
@@ -171,7 +178,7 @@ export const POLICIES = [
   ['Manajemen user hanya jam kerja', 'Contoh pembatasan waktu: perubahan data user di luar pukul 07.00–16.59 WIB ditolak.',
     'master.iam', 'write', [{ attr: 'env.hour', op: 'not_between', value: '7-16' }], false],
   ['Laboratorium hanya untuk unit Lab', 'Contoh pembatasan unit: menu Laboratorium hanya untuk user yang ditempatkan di unit LAB.',
-    'svc.lab', 'all', [{ attr: 'user.units', op: 'not_contains', value: 'LAB' }], false],
+    'svc.penunjang_medis.lab_pk', 'all', [{ attr: 'user.units', op: 'not_contains', value: 'LAB' }], false],
 ];
 
 /* Sistem terminologi CTS. URI kanonis mengikuti FHIR/HL7 & SATUSEHAT.

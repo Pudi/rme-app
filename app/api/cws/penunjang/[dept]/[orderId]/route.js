@@ -7,4 +7,4 @@ export const POST = wlRoute(async (req, { user, params, can }) => {
   const b = await body(req);
   if (b.action === 'cancel') return json(await C.cancelServiceOrder(user, params.orderId, b.reason, true));
   return json(await C.deptAction(user, d, params.orderId, b));
-}, [M.lab, M.rad, M.other], 'write');
+}, C.PM_MENUS, 'write');
