@@ -3,7 +3,7 @@
    - Unit billing per instalasi → master unit (penempatan unit di Master User).
    - Pegawai → akun TANPA password (belum dapat login sampai diaktivasi admin). Akun yang sudah ada ditautkan, bukan digandakan.
    - Sekali per paket (seed_import_log), satu transaksi, kueri massal. */
-import { pool } from './_db.mjs';
+import { pool, hashPassword } from './_db.mjs';
 import { openPackage } from './_seedpkg.mjs';
 
 const log = (...a) => console.log('[staff-seed]', ...a);
@@ -58,12 +58,25 @@ try {
     SELECT x.username, x.nama_tampil, g.id, NULL, true, x.sdm_id, x.billing_id, x.gelar_depan, x.gelar_belakang, ARRAY(SELECT jsonb_array_elements_text(x.roles))
     FROM jsonb_to_recordset($1::jsonb) AS x(username text, nama_tampil text, "group" text, sdm_id int, billing_id int, gelar_depan text, gelar_belakang text, roles jsonb)
     JOIN user_groups g ON g.kode = x."group" ON CONFLICT DO NOTHING RETURNING id`, [J(create)]) : [];
-  const sum = { golongan_baru: newGroups, unit_baru: un.length, akun_baru: made.length, akun_ditautkan: link.length };
+  // 4) aktivasi password default (hanya akun pegawai SIMRS yang BELUM punya password): wajib ganti saat login pertama
+  let activated = 0;
+  const act = P.activation;
+  if (act?.default_password && act.default_password.length >= 6) {
+    const days = Math.min(Math.max(Number(act.valid_days) || 7, 1), 30);
+    // satu hash untuk semua akun: password awalnya memang sama & wajib diganti; menghindari ribuan scrypt saat build
+    const r = await Q(`UPDATE users SET password_hash = $1, must_change = true, temp_password_expires = now() + make_interval(days => $2), updated_at = now()
+      WHERE password_hash IS NULL AND active AND sdm_pegawai_id = ANY($3::int[]) RETURNING id, username`, [hashPassword(act.default_password), days, P.staff.map(x => x.sdm_id)]);
+    activated = r.length;
+    if (r.length) await Q(`INSERT INTO login_log (user_id, username, method, success, event_type, status, reason)
+      SELECT x.id, x.username, 'ADMIN', true, 'ACCOUNT_ACTIVATED_DEFAULT', 'SUCCESS', $2 FROM jsonb_to_recordset($1::jsonb) AS x(id int, username text)`,
+      [J(r), `aktivasi massal password default saat impor pegawai SIMRS (berlaku ${days} hari, wajib ganti)`]);
+  }
+  const sum = { golongan_baru: newGroups, unit_baru: un.length, akun_baru: made.length, akun_ditautkan: link.length, akun_diaktivasi: activated };
   await Q(`INSERT INTO notifications (user_id, level, title, message) VALUES (NULL, 'info', 'Impor pegawai & unit SIMRS', $1)`,
-    [`${made.length} akun pegawai dibuat (belum aktif — perlu aktivasi), ${link.length} akun ditautkan, ${newGroups} golongan baru, ${un.length} unit baru. Tinjau golongan "Superadmin SIMRS" & hak golongan baru di menu Golongan/Role.`]);
+    [`${made.length} akun pegawai dibuat, ${activated} diaktivasi dengan password default (wajib ganti saat login pertama), ${link.length} akun ditautkan, ${newGroups} golongan baru, ${un.length} unit baru. Tinjau golongan "Superadmin SIMRS" & hak golongan baru di menu Golongan/Role.`]);
   await Q('INSERT INTO seed_import_log (payload_hash, kind, summary) VALUES ($1, $2, $3)', [pkg.hash, 'staff', J(sum)]);
   await Q('COMMIT');
-  log(`selesai ${Math.round((Date.now() - t0) / 100) / 10} dtk: ${made.length} akun baru, ${link.length} ditautkan, ${newGroups} golongan baru, ${un.length} unit baru`);
+  log(`selesai ${Math.round((Date.now() - t0) / 100) / 10} dtk: ${made.length} akun baru, ${activated} diaktivasi, ${link.length} ditautkan, ${newGroups} golongan baru, ${un.length} unit baru`);
 } catch (e) {
   await c.query('ROLLBACK').catch(() => {});
   console.error('[staff-seed] GAGAL, seluruh impor dibatalkan (tidak ada perubahan):', e.message);

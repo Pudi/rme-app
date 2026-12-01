@@ -1,7 +1,9 @@
 """Bersihkan ekspor SIMRS (master_pegawai_statuses + master_units) → paket JSON untuk seed RME.
-Pakai: python3 -I scripts/tools/staff-build.py <pegawai.csv> <units.csv> <out.json>"""
+Pakai: python3 -I scripts/tools/staff-build.py <pegawai.csv> <units.csv> <out.json> [password-default]
+Password default (opsional) hanya disimpan di paket TERENKRIPSI; akun baru diaktivasi & wajib ganti password saat login pertama."""
 import csv, sys, re, json, collections, unicodedata
 PEG, UNITS, OUT = sys.argv[1:4]
+DEFAULT_PW = sys.argv[4] if len(sys.argv) > 4 else ''
 rd = lambda p: list(csv.DictReader(open(p, encoding='utf-8-sig')))
 sp = lambda s: re.sub(r'\s+', ' ', (s or '').replace(' ', ' ')).strip()
 nog = lambda s: '' if sp(s).strip("'- ").strip() == '' else sp(s).strip("'").strip()
@@ -71,7 +73,8 @@ for u in rd(UNITS):
     units.append({'billing_id': int(u['id_unit_billing']), 'header_id': int(u['id_header_unit']), 'instalasi': sp(u['nama_header_unit']), 'nama': sp(u['nama_unit_billing']),
                   'jenis': 'PENUNJANG' if sp(u['nama_header_unit']) == 'Penunjang' else 'PELAYANAN'})
 payload = {'format': 'rme-staff-seed/1', 'source': {'title': 'Master pegawai & unit SIMRS RSUD R.T. Notopuro', 'exported': '2026-12-01'},
-           'groups': list(groups.values()), 'role_map': {n: v[0] for n, v in ROLE.items()}, 'staff': staff, 'units': units}
+           'groups': list(groups.values()), 'role_map': {n: v[0] for n, v in ROLE.items()}, 'staff': staff, 'units': units,
+           'activation': {'default_password': DEFAULT_PW, 'valid_days': 7} if DEFAULT_PW else None}
 open(OUT, 'w').write(json.dumps(payload, ensure_ascii=False, sort_keys=True))
 gc = collections.Counter(s['group'] for s in staff)
 print(json.dumps({'pegawai': len(staff), 'unit': len(units), 'golongan_baru': len(groups), 'per_golongan': gc.most_common()}, ensure_ascii=False))
