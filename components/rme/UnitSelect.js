@@ -25,7 +25,7 @@ export default function UnitSelect() {
         <div className="row"><button className="btn" onClick={load}><RefreshCw size={15} /> Perbarui · {hm(d.synced_at)} WIB</button></div></div>
       {d.admin && <p className="nc-callout"><Info size={16} /> Anda melihat semua unit sebagai Administrator. Seluruh akses ke data pasien tetap tercatat di audit.</p>}
       {d.breakGlass?.length > 0 && <div className="wl-bg-banner"><ShieldAlert size={18} /><span>Sesi akses darurat aktif: {d.breakGlass.map(s => <Link key={s.session_id} href={`/rme/worklist?encounter=${s.open_encounter_id}`}>{s.full_name} (s.d. {hm(s.expires_at)})</Link>)}</span></div>}
-      {!d.units.length && <section className="bm-empty"><Info size={36} /><h3>Belum ada unit kerja</h3><p>Akun Anda belum dipetakan ke unit pelayanan. Hubungi Rekam Medis / Administrator untuk pengaturan <b>Mapping Unit Pengguna</b>.</p></section>}
+      {!d.units.length && <section className="bm-empty"><Info size={36} /><h3>Belum ada unit kerja</h3><p>Akun Anda belum dipetakan ke unit pelayanan. Minta Administrator mengatur <b>Penempatan unit</b> akun Anda di <b>Manajemen User › Pengguna</b>.</p></section>}
       {groups.map(([t, list]) => {
         const T = TYPE[t];
         return (

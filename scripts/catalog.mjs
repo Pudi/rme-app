@@ -43,7 +43,6 @@ export const MENUS = [
   ['svc.rekam_medis.worklist.assign', 'Penugasan DPJP & PPA', 'PAGE', 'ACTIVE', '/rme/worklist', 'Stethoscope', PWL],
   ['svc.rekam_medis.worklist.breakglass', 'Emergency Break Glass', 'PAGE', 'ACTIVE', '/rme/worklist', 'ShieldCheck', PWL],
   ['svc.rekam_medis.review', 'Review Akses Darurat', 'PAGE', 'ACTIVE', '/rme/break-glass', 'ShieldCheck', PWL],
-  ['svc.rekam_medis.mapping', 'Mapping Unit Pengguna', 'PAGE', 'ACTIVE', '/rme/mapping', 'SlidersHorizontal', PWL],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
   ['svc.lab', 'Laboratorium', 'PAGE', 'PLANNED', null, 'FlaskConical', null],

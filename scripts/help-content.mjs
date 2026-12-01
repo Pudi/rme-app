@@ -32,6 +32,7 @@ export const RELEASES = [
   ['0.14.2', '2026-12-01', 'Master User: foto, jenis kelamin & penempatan unit baru', '- **Foto profil** pengguna: unggah dari form Ubah User (otomatis dipotong persegi & dikecilkan); tanpa foto tampil **ikon laki-laki/perempuan**\n- Kolom **Jenis kelamin**; bila kosong otomatis dibaca dari **NIP ASN** (digit ke-15: 1 = laki-laki, 2 = perempuan)\n- **Penempatan unit** kini berupa daftar **Unit Tersedia** & **Unit Terpakai** dengan pencarian: unit kerja serta poli/bangsal/IGD; poli/bangsal yang dipilih langsung menjadi unit worklist Rekam Medis'],
   ['0.15.0', '2026-12-01', 'Master askep RS diimpor + CTS Builder (Template Asuhan)', '- **Impor langsung master asuhan keperawatan RS**: 91 SDKI (penyebab, gejala mayor/minor, faktor risiko, kondisi klinis), 81 SLKI (1.079 indikator dengan skala 1–5), 128 SIKI (1.334 aktivitas + teks implementasi), dan 309 mapping SDKI–SLKI/SIKI berstatus **Terbit**; entri dengan kode tidak baku masuk **Review klinis**\n- **CTS Builder (Template Asuhan)** aktif: susun template per diagnosis & konteks unit (Umum, IGD, ICU, Maternitas, dll.) dari mapping terbit — pilih luaran, indikator, intervensi, dan aktivitas bawaan; alur draft → review → disetujui → terbit\n- 85 template awal dibangkitkan dari mapping utama setiap diagnosis\n- Detail SIKI menampilkan teks implementasi tiap aktivitas (kalimat dokumentasi tindakan)'],
   ['0.16.0', '2026-12-01', 'Impor pegawai & unit SIMRS ke Master User dan Golongan/Role', '- **1.557 pegawai** dari SIMRS masuk Master User sebagai akun **belum aktivasi** (belum dapat login sampai diaktivasi): nama lengkap dengan gelar, username otomatis, serta **ID Pegawai SDM & Billing**\n- **Golongan/Role** mengikuti peran SIMRS (Dokter Spesialis, Perawat Bedah, Perawat Anestesi, Asisten Apoteker, Ahli Gizi, Verifikator, dll.); hak awal disalin dari golongan terdekat. Peran **Superadmin SIMRS tidak otomatis menjadi Administrator RME**\n- **185 unit billing** per instalasi (Rawat Jalan, Rawat Inap, IGD, Penunjang) tersedia di **Penempatan unit**\n- Master User: kolom Pegawai SDM/Billing, filter status aktivasi, pencarian ID pegawai, dan paginasi'],
+  ['0.16.1', '2026-12-01', 'Menu Mapping Unit Pengguna digabung ke Master User', '- Menu **Rekam Medis › Mapping Unit Pengguna** dihapus; penempatan unit (termasuk poli, bangsal, IGD untuk worklist) cukup diatur di **Manajemen User › Pengguna › Penempatan unit**\n- Data mapping yang sudah ada tetap berlaku'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -301,10 +302,10 @@ Pilih bangsal, lalu klik kartu bed:
 
 ### Transfer
 Transfer diajukan dari bed asal; bed asal **tetap terisi** sampai bangsal tujuan menerima.`],
-  ['patient-worklist', 'GUIDE', 'Rekam Medis', 'Patient Worklist: Pilih Layanan, Worklist, DPJP & Break Glass', 'svc.rekam_medis.worklist', '0.13.0', '0.13.0', `Menu berada di **Pelayanan › Rekam Medis**.
+  ['patient-worklist', 'GUIDE', 'Rekam Medis', 'Patient Worklist: Pilih Layanan, Worklist, DPJP & Break Glass', 'svc.rekam_medis.worklist', '0.13.0', '0.16.1', `Menu berada di **Pelayanan › Rekam Medis**.
 
 ### 1. Pilih Layanan
-Kartu unit dikelompokkan menjadi **IGD**, **Rawat Jalan** (per poli), dan **Rawat Inap** (per bangsal). Yang tampil hanya unit sesuai **Mapping Unit Pengguna** atau Unit Kerja di data pengguna. Angka pada kartu memakai definisi yang sama dengan worklist (lihat "Definisi angka ringkasan"). Klik kartu untuk membuka worklist unit tersebut.
+Kartu unit dikelompokkan menjadi **IGD**, **Rawat Jalan** (per poli), dan **Rawat Inap** (per bangsal). Yang tampil hanya unit sesuai **Penempatan unit** akun Anda di Manajemen User › Pengguna. Angka pada kartu memakai definisi yang sama dengan worklist (lihat "Definisi angka ringkasan"). Klik kartu untuk membuka worklist unit tersebut.
 
 ### 2. Worklist
 - **IGD**: diurutkan menurut ESI tertinggi lalu waktu datang. Garis merah di kiri = melewati target waktu tunggu awal per level ESI (ESI 2: 10 mnt, ESI 3: 30 mnt, ESI 4: 60 mnt, ESI 5: 120 mnt — perlu disahkan IGD).
@@ -318,8 +319,8 @@ Klik baris pasien untuk membuka panel: **Ringkasan** (status kunjungan, penjamin
 ### 4. Emergency Break Glass
 Hanya untuk kebutuhan darurat di luar unit/tim Anda. Cari pasien → pilih episode → pilih alasan & jelaskan → durasi 15/30/60 menit → konfirmasi kata sandi. Selama sesi aktif muncul pita merah; sesi dapat diakhiri lebih awal. Semua sesi masuk **Review Akses Darurat** dan ditinjau oleh Rekam Medis/Komite (pemilik sesi tidak dapat mereview sesinya sendiri).
 
-### 5. Mapping Unit Pengguna
-Rekam Medis/Administrator menambahkan unit untuk pengguna dengan tanggal berlaku dan cakupan shift. Mapping yang diakhiri tetap tersimpan sebagai histori.`],
+### 5. Penempatan unit
+Administrator mengatur unit setiap pengguna di **Manajemen User › Pengguna › Ubah › Penempatan unit** (daftar Unit Tersedia / Unit Terpakai). Poli, bangsal, dan IGD yang dipilih menjadi unit worklist; unit yang dilepas tetap tercatat sebagai histori.`],
   ['pasang-aplikasi-pwa', 'FAQ', 'Umum', 'Bagaimana memasang RME di HP (Android/iPhone) dan mengaktifkan notifikasi pembaruan?', null, '0.14.0', '0.14.0', `**Android (Chrome/Edge):** buka RME, ketuk **Pasang** pada kartu di bawah layar (atau menu ⋮ › **Instal aplikasi**). Ikon RME Notopuro muncul di layar utama.
 
 **iPhone/iPad (iOS 16.4+):** buka RME di **Safari**, ketuk **Bagikan** (kotak dengan panah ke atas) › **Tambahkan ke Layar Utama** › **Tambah**. Buka RME dari ikon tersebut.

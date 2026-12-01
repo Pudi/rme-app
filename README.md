@@ -217,7 +217,6 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 | Pilih Layanan (`/rme`) | Kartu unit IGD / poli rawat jalan / bangsal rawat inap sesuai mapping + ringkasan status |
 | Worklist Pasien (`/rme/worklist?unit=`) | Worklist adaptif: IGD (ESI, waktu tunggu, keterlambatan), RJ (antrean & status periksa), RI (kamar/bed, kelas, DPJP, LOS, BOR); panel detail, penugasan DPJP/PPA, status, cetak & ekspor |
 | Review Akses Darurat (`/rme/break-glass`) | Sesi Break Glass, jejak aktivitas, hasil review |
-| Mapping Unit Pengguna (`/rme/mapping`) | Relasi pengguna–unit dengan masa berlaku & shift |
 
 - Unit memakai master yang ada: IGD & poli dari `reg.clinic`, bangsal dari `rwm.ward` (tanpa master unit ganda). Episode = `reg.encounter`; RI = penempatan bed aktif `rwm.assignment`.
 - Skema `wl` (`scripts/wl-schema.mjs`): `user_unit_membership`, `encounter_state` (status pelayanan + versi), `provider_assignment` (DPJP utama unik per episode via indeks unik parsial; histori `valid_from/valid_to`), `emergency_access_session`, `access_audit_log`.

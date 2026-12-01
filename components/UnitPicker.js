@@ -35,7 +35,7 @@ export default function UnitPicker({ options, selected, onChange }) {
         <Panel title="Unit Tersedia" list={free} add cls="avail" />
         <Panel title="Unit Terpakai" list={used} cls="used" />
       </div>
-      <p className="muted small"><Building2 size={12} /> Unit kerja → atribut hak akses (ABAC) · <ClipboardList size={12} /> Poli/bangsal/IGD → unit worklist Rekam Medis (Mapping Unit Pengguna).</p>
+      <p className="muted small"><Building2 size={12} /> Unit kerja → atribut hak akses (ABAC) · <ClipboardList size={12} /> Poli/bangsal/IGD → unit worklist Rekam Medis (Pilih Layanan).</p>
     </div>
   );
 }

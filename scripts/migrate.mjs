@@ -647,6 +647,13 @@ try {
     await db.query(`UPDATE menus SET label = 'Kiosk' WHERE code = 'svc.pendaftaran.mandiri' AND label = 'Pendaftaran Mandiri (Kiosk)'`);
     console.log('[migrate] Menu Pendaftaran Pasien dirapikan (MPI/merge/SATUSEHAT → Master Data Integration, Antrean → Kiosk).');
   }
+  // v0.16.1: menu Mapping Unit Pengguna dihapus — penempatan unit dikelola di Master User (data mapping tetap)
+  if (await has('svc.rekam_medis.mapping')) {
+    await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.rekam_medis.mapping'`);
+    await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.rekam_medis.mapping'`);
+    await db.query(`DELETE FROM menus WHERE code = 'svc.rekam_medis.mapping'`);
+    console.log('[migrate] Menu Mapping Unit Pengguna dihapus (dikelola di Master User).');
+  }
   // v0.15: CTS Builder (rencana) diaktifkan — hak diberikan sekali saat aktivasi
   const ctsActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.nursing.cts' AND status = 'PLANNED'`)).rows.length > 0;
   if (ctsActivate) await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/nursing/cts' WHERE code = 'master.nursing.cts'`);
@@ -694,7 +701,7 @@ try {
       PERAWAT: [['svc.rekam_medis.worklist.status', 1], ['svc.rekam_medis.worklist.assign', 1], ['svc.rekam_medis.worklist.breakglass', 1]],
       BIDAN: [['svc.rekam_medis.worklist.status', 1], ['svc.rekam_medis.worklist.assign', 1], ['svc.rekam_medis.worklist.breakglass', 1]],
       PPDS: [['svc.rekam_medis.worklist.breakglass', 1]],
-      REKAM_MEDIS: [['svc.rekam_medis.review', 1], ['svc.rekam_medis.mapping', 1]],
+      REKAM_MEDIS: [['svc.rekam_medis.review', 1]],
       AUDITOR: [['svc.rekam_medis.review', 0]], MANAJEMEN: [['svc.rekam_medis.review', 0]] };
     for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
       await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, m, !!w]);
