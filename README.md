@@ -208,6 +208,20 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - Hak: `svc.bed.dashboard`, `svc.bed.denah` (+`.ward`, `.ops`), `svc.bed.request` (+`.allocate`), `master.mdi.location`. Role baru **Petugas IPSRS / Housekeeping**. Nama pasien disamarkan bagi pengguna tanpa hak klinis.
 - Tidak ada data gedung/bed yang di-seed: inventaris wajib diverifikasi fisik lalu diinput di Master Lokasi.
 
+## Patient Worklist Rekam Medis (v0.13, Blueprint Patient Worklist v1.0)
+| Menu (Pelayanan › Rekam Medis) | Isi |
+|---|---|
+| Pilih Layanan (`/rme`) | Kartu unit IGD / poli rawat jalan / bangsal rawat inap sesuai mapping + ringkasan status |
+| Worklist Pasien (`/rme/worklist?unit=`) | Worklist adaptif: IGD (ESI, waktu tunggu, keterlambatan), RJ (antrean & status periksa), RI (kamar/bed, kelas, DPJP, LOS, BOR); panel detail, penugasan DPJP/PPA, status, cetak & ekspor |
+| Review Akses Darurat (`/rme/break-glass`) | Sesi Break Glass, jejak aktivitas, hasil review |
+| Mapping Unit Pengguna (`/rme/mapping`) | Relasi pengguna–unit dengan masa berlaku & shift |
+
+- Unit memakai master yang ada: IGD & poli dari `reg.clinic`, bangsal dari `rwm.ward` (tanpa master unit ganda). Episode = `reg.encounter`; RI = penempatan bed aktif `rwm.assignment`.
+- Skema `wl` (`scripts/wl-schema.mjs`): `user_unit_membership`, `encounter_state` (status pelayanan + versi), `provider_assignment` (DPJP utama unik per episode via indeks unik parsial; histori `valid_from/valid_to`), `emergency_access_session`, `access_audit_log`.
+- Otorisasi episode di backend (`lib/worklist.js`): mapping unit ∪ tim asuhan ∪ sesi Break Glass aktif; selain itu 403 dan dicatat. Setelah pasien IGD dialokasikan ke bangsal, akses mengikuti bangsal.
+- Hak: `svc.rekam_medis.layanan`, `.worklist` (+`.status`, `.assign`, `.breakglass`), `.review`, `.mapping`. Hak lama "Rekam Medis (SOAP)" diteruskan otomatis; PPDS baca saja.
+- Administrator sistem melihat semua unit (tetap diaudit) — kebijakan ini perlu divalidasi sesuai blueprint bab 4.
+
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.

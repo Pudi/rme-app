@@ -26,6 +26,7 @@ export const RELEASES = [
   ['0.11.3', '2026-11-30', 'Daftar Loket Admisi berbasis kartu', '- Daftar pendaftaran Loket Admisi memakai kartu pasien yang sama dengan IGD: nomor antrean, status antrean, poliklinik, penjamin, jenis kunjungan, waktu daftar & lama tunggu\n- Ringkasan per status antrean (Menunggu, Dipanggil, Dilayani, Selesai, Dilewati) sebagai filter, filter poliklinik, dan urutan nomor antrean'],
   ['0.12.0', '2026-11-30', 'Room & Ward Management (Bed Management)', '- **Command Center**: bed siap, terisi, reservasi, tidak operasional & BOR; denah gedung per lantai/bangsal; antrean IGD menurut triase ESI; permintaan bed berjalan\n- **Denah Bed**: kartu bed per kamar dengan warna status (Tersedia, Terisi, Reservasi, Cleaning, Maintenance, Ditutup) dan tampilan tabel; penempatan IGD, pasien keluar, transfer, maintenance\n- **Permintaan Bed & Clinical Matching**: hard constraint keselamatan (unit, alat, isolasi, gender) → skor kecocokan klinis & administratif → keputusan petugas; override wajib alasan\n- Reservasi 30 menit → konfirmasi bangsal → alokasi; satu bed tidak bisa direservasi dua kali bersamaan; pasien keluar membuat bed masuk Cleaning, bukan langsung tersedia\n- **Master › Lokasi & Ruangan**: gedung, lantai, bangsal, kamar, bed + generator bed & verifikasi fisik'],
   ['0.12.1', '2026-11-30', 'Lokasi & Ruangan: kode otomatis & ubah data', '- Kode dibuat otomatis: gedung **GD-01**, bangsal menurut jenis (**RI-01**, **ICU-01**, **IGD-01**), kamar menurut lantai (**201**, **202**), bed **A, B, C** — tetap boleh diganti\n- Semua tingkat dapat diubah, termasuk kodenya: gedung, lantai (nomor & nama), bangsal, kamar, dan bed\n- Kode tampil sebagai label kecil terpisah dari nama; tombol **Ubah** tersedia di setiap tingkat\n- Mengganti kode kamar ikut memperbarui label bed; kode ganda ditolak dengan pesan yang jelas'],
+  ['0.13.0', '2026-12-01', 'Patient Worklist Rekam Medis (IGD, Rawat Jalan, Rawat Inap)', '- Menu **Rekam Medis** kini aktif: **Pilih Layanan** menampilkan unit sesuai mapping Anda beserta ringkasan jumlah pasien per status\n- **Worklist Pasien** menyesuaikan jenis unit: IGD (triase ESI 1–5, waktu datang & lama tunggu, indikator lewat target), Rawat Jalan (antrean, dokter, status pemeriksaan), Rawat Inap (kamar/bed, kelas, DPJP, LOS, kapasitas & BOR)\n- Panel detail pasien: ringkasan episode, **DPJP utama, konsulen & PPA** dengan alasan dan histori, riwayat bed & kunjungan; ubah status pelayanan dengan kontrol versi\n- **Emergency Break Glass**: akses darurat dengan alasan, konfirmasi kata sandi, durasi 15/30/60 menit, seluruh aktivitas dicatat dan **wajib direview**\n- **Review Akses Darurat** & **Mapping Unit Pengguna** (masa berlaku & shift); cetak dan ekspor daftar tercatat di audit'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -295,4 +296,23 @@ Pilih bangsal, lalu klik kartu bed:
 
 ### Transfer
 Transfer diajukan dari bed asal; bed asal **tetap terisi** sampai bangsal tujuan menerima.`],
+  ['patient-worklist', 'GUIDE', 'Rekam Medis', 'Patient Worklist: Pilih Layanan, Worklist, DPJP & Break Glass', 'svc.rekam_medis.worklist', '0.13.0', '0.13.0', `Menu berada di **Pelayanan › Rekam Medis**.
+
+### 1. Pilih Layanan
+Kartu unit dikelompokkan menjadi **IGD**, **Rawat Jalan** (per poli), dan **Rawat Inap** (per bangsal). Yang tampil hanya unit sesuai **Mapping Unit Pengguna** atau Unit Kerja di data pengguna. Angka pada kartu memakai definisi yang sama dengan worklist (lihat "Definisi angka ringkasan"). Klik kartu untuk membuka worklist unit tersebut.
+
+### 2. Worklist
+- **IGD**: diurutkan menurut ESI tertinggi lalu waktu datang. Garis merah di kiri = melewati target waktu tunggu awal per level ESI (ESI 2: 10 mnt, ESI 3: 30 mnt, ESI 4: 60 mnt, ESI 5: 120 mnt — perlu disahkan IGD).
+- **Rawat Jalan**: kunjungan hari ini menurut nomor antrean; status Menunggu → Dipanggil → Diperiksa → Selesai / Rujuk / Tidak hadir.
+- **Rawat Inap**: pasien dengan bed aktif di bangsal; kamar & bed terlihat tanpa membuka detail; kapasitas, terisi, kosong & BOR di kanan atas.
+Klik kartu angka untuk memfilter. **Cetak List** dan **Ekspor** (CSV) tercatat di audit.
+
+### 3. Detail pasien
+Klik baris pasien untuk membuka panel: **Ringkasan** (status kunjungan, penjamin, DPJP/tim, lokasi/bed, catatan terkini, tombol ubah status), **Tim & DPJP** (tambah/akhiri penugasan dengan alasan; mengganti DPJP utama otomatis mengakhiri DPJP lama), dan **Riwayat** (bed, penugasan, kunjungan lain). Setiap pembukaan data pasien dicatat.
+
+### 4. Emergency Break Glass
+Hanya untuk kebutuhan darurat di luar unit/tim Anda. Cari pasien → pilih episode → pilih alasan & jelaskan → durasi 15/30/60 menit → konfirmasi kata sandi. Selama sesi aktif muncul pita merah; sesi dapat diakhiri lebih awal. Semua sesi masuk **Review Akses Darurat** dan ditinjau oleh Rekam Medis/Komite (pemilik sesi tidak dapat mereview sesinya sendiri).
+
+### 5. Mapping Unit Pengguna
+Rekam Medis/Administrator menambahkan unit untuk pengguna dengan tanggal berlaku dan cakupan shift. Mapping yang diakhiri tetap tersimpan sebagai histori.`],
 ];

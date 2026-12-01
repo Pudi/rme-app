@@ -15,6 +15,7 @@ const CP = 'Blueprint RME Clinical Pathway';
 const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 const NCM = 'Blueprint Master Nursing Care Management v1.0';
 const RWM = 'Blueprint Room & Ward Management Final v1.0';
+const PWL = 'Blueprint Patient Worklist Management RME v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -34,7 +35,15 @@ export const MENUS = [
   ['svc.bed.request.allocate', 'Reservasi & Alokasi Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ShieldCheck', RWM],
   ['svc.bed.denah.ward', 'Konfirmasi Bangsal, Transfer & Pulang', 'PAGE', 'ACTIVE', '/bed/denah', 'Hospital', RWM],
   ['svc.bed.denah.ops', 'Cleaning & Maintenance (IPSRS)', 'PAGE', 'ACTIVE', '/bed/denah', 'Settings', RWM],
-  ['svc.rekam_medis', 'Rekam Medis (SOAP)', 'PAGE', 'PLANNED', null, 'FileHeart', null],
+  ['svc.rekam_medis', 'Rekam Medis', 'GROUP', 'ACTIVE', null, 'FileHeart', PWL],
+  ['svc.rekam_medis.layanan', 'Pilih Layanan', 'PAGE', 'ACTIVE', '/rme', 'PanelsTopLeft', PWL],
+  ['svc.rekam_medis.worklist', 'Worklist Pasien', 'PAGE', 'ACTIVE', '/rme/worklist', 'Users', PWL],
+  // hak di dalam halaman worklist (tidak tampil di sidebar)
+  ['svc.rekam_medis.worklist.status', 'Ubah Status Pelayanan', 'PAGE', 'ACTIVE', '/rme/worklist', 'Activity', PWL],
+  ['svc.rekam_medis.worklist.assign', 'Penugasan DPJP & PPA', 'PAGE', 'ACTIVE', '/rme/worklist', 'Stethoscope', PWL],
+  ['svc.rekam_medis.worklist.breakglass', 'Emergency Break Glass', 'PAGE', 'ACTIVE', '/rme/worklist', 'ShieldCheck', PWL],
+  ['svc.rekam_medis.review', 'Review Akses Darurat', 'PAGE', 'ACTIVE', '/rme/break-glass', 'ShieldCheck', PWL],
+  ['svc.rekam_medis.mapping', 'Mapping Unit Pengguna', 'PAGE', 'ACTIVE', '/rme/mapping', 'SlidersHorizontal', PWL],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
   ['svc.lab', 'Laboratorium', 'PAGE', 'PLANNED', null, 'FlaskConical', null],
@@ -115,7 +124,7 @@ export const PUBLIC_MENUS = ['home', 'account.security'];
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {
-  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis'], resep: ['svc.resep'], lab: ['svc.lab'],
+  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist', 'svc.rekam_medis.worklist.status', 'svc.rekam_medis.worklist.assign', 'svc.rekam_medis.worklist.breakglass'], resep: ['svc.resep'], lab: ['svc.lab'],
   radiologi: ['svc.radiologi'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
   master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
   akses_ppds: ['master.iam.ppds'],

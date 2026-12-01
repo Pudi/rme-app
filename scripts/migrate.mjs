@@ -5,6 +5,7 @@ import { RELEASES, ARTICLES } from './help-content.mjs';
 import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
+import { WL_SCHEMA } from './wl-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -518,6 +519,7 @@ try {
   await db.query(NURSING_SCHEMA);
   await db.query(RWM_SCHEMA);
   await db.query(RWM_FUNCTIONS);
+  await db.query(WL_SCHEMA);
   // Klasifikasi SDKI awal: draft belum terverifikasi (sekali; tidak menimpa perubahan Komite)
   for (const [ci, [cc, cn, subs]] of NURSING_CLASSIFICATION.entries()) {
     const c = await db.query(`INSERT INTO nursing_category (code, name, sort_order, description) VALUES ($1,$2,$3,'Perlu verifikasi terhadap edisi SDKI resmi RS')
@@ -622,6 +624,9 @@ try {
     await db.query(`UPDATE menus SET label = 'Kiosk' WHERE code = 'svc.pendaftaran.mandiri' AND label = 'Pendaftaran Mandiri (Kiosk)'`);
     console.log('[migrate] Menu Pendaftaran Pasien dirapikan (MPI/merge/SATUSEHAT → Master Data Integration, Antrean → Kiosk).');
   }
+  // v0.13: "Rekam Medis (SOAP)" (rencana) menjadi grup aktif Rekam Medis › Pilih Layanan & Worklist
+  const rmeNew = !(await has('svc.rekam_medis.worklist'));
+  if (rmeNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', label = 'Rekam Medis', path = NULL, doc_ref = 'Blueprint Patient Worklist Management RME v1.0' WHERE code = 'svc.rekam_medis'`);
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -652,6 +657,27 @@ try {
       await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, m, !!w]);
     }
     console.log('[migrate] Menu Bed Management dibuat; hak awal diberikan ke Pendaftaran, Perawat, Bidan, Dokter.');
+  }
+  if (rmeNew) {
+    // Hak lama pada "Rekam Medis (SOAP)" diteruskan ke Pilih Layanan & Worklist (sekali saat menu dibuat)
+    for (const m of ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist']) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+        SELECT group_id, $1, can_read, can_write FROM role_menu_permissions WHERE menu_code = 'svc.rekam_medis' ON CONFLICT DO NOTHING`, [m]);
+    }
+    const G = { DOKTER: [['svc.rekam_medis.worklist.status', 1], ['svc.rekam_medis.worklist.assign', 1], ['svc.rekam_medis.worklist.breakglass', 1]],
+      PERAWAT: [['svc.rekam_medis.worklist.status', 1], ['svc.rekam_medis.worklist.assign', 1], ['svc.rekam_medis.worklist.breakglass', 1]],
+      BIDAN: [['svc.rekam_medis.worklist.status', 1], ['svc.rekam_medis.worklist.assign', 1], ['svc.rekam_medis.worklist.breakglass', 1]],
+      PPDS: [['svc.rekam_medis.worklist.breakglass', 1]],
+      REKAM_MEDIS: [['svc.rekam_medis.review', 1], ['svc.rekam_medis.mapping', 1]],
+      AUDITOR: [['svc.rekam_medis.review', 0]], MANAJEMEN: [['svc.rekam_medis.review', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1 ON CONFLICT DO NOTHING`, [kode, m, !!w]);
+    }
+    // PPDS: worklist baca saja (dokumentasi sebagai draft)
+    await db.query(`UPDATE role_menu_permissions SET can_write = false WHERE menu_code IN ('svc.rekam_medis.layanan','svc.rekam_medis.worklist') AND group_id = (SELECT id FROM user_groups WHERE kode = 'PPDS')`);
+    await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.rekam_medis'`);
+    await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.rekam_medis'`);
+    console.log('[migrate] Menu Rekam Medis › Pilih Layanan & Worklist diaktifkan; hak lama diteruskan.');
   }
   if (nursingNew) {
     // Perawat & bidan pelaksana: membaca terminologi & mapping yang telah terbit (sekali saat menu dibuat)
