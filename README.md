@@ -232,6 +232,7 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 
 ## Deploy ke Vercel + Neon
 1. Hubungkan repo ke Vercel dan tambahkan Neon (Storage). `DATABASE_URL` terisi otomatis.
+   - **Region:** server aplikasi Vercel di **sin1 (Singapura)** (`vercel.json` → `regions`), satu region dengan database Neon (**ap-southeast-1, Singapura**) agar latensi query rendah. Bila database dipindah, samakan region ini.
 2. Isi `ADMIN_PASSWORD`. Untuk OTP, isi `RESEND_API_KEY` + `MAIL_FROM` dan/atau `FONNTE_TOKEN`, serta `DECOY_SECRET`.
 3. Deploy. `npm run build` menjalankan migrasi aditif yang aman untuk data lama.
 4. Opsional, sekali saja: `npm run db:purge-face` menghapus vektor wajah sisa versi kamera lama.
