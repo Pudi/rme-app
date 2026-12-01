@@ -6,6 +6,7 @@ import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
+import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -522,6 +523,12 @@ try {
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
   await db.query(CWS_SCHEMA);
+  await db.query(ALKES_SCHEMA);
+  await db.query(`INSERT INTO cws.device (code, name, device_kind, risk_class, category, uom, sterile, single_use, electromedic, calibration_months, notes)
+    SELECT x.code, x.name, x.kind, x.risk, x.category, x.uom, x.sterile, x.single_use, x.electromedic, x.cal, 'Data contoh — lengkapi kode KFA & Nomor Izin Edar dari SATUSEHAT'
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, kind text, risk text, category text, uom text, sterile boolean, single_use boolean, electromedic boolean, cal int)
+    ON CONFLICT (code) DO NOTHING`, [JSON.stringify(ALKES_SAMPLES.map(([code, name, kind, risk, ci, uom, sterile, single_use, electromedic, cal]) =>
+      ({ code, name, kind, risk, category: ALKES_CATEGORIES[ci], uom, sterile, single_use, electromedic, cal })))]);
   // v0.17.1: alias pasien tidak dikenal → Mr. X (laki-laki) / Mr. Y (perempuan), ID sementara tetap
   await db.query(`UPDATE reg.patient SET full_name = CASE gender_code WHEN 'male' THEN 'Mr. X' WHEN 'female' THEN 'Mr. Y' ELSE 'Pasien X' END || substr(full_name, length('PASIEN TIDAK DIKENAL') + 1)
     WHERE patient_status = 'temporary' AND full_name LIKE 'PASIEN TIDAK DIKENAL TMP-%'`);
@@ -761,6 +768,15 @@ try {
       ('svc.penunjang_medis.lab_pk',1),('svc.penunjang_medis.lab_pa',2),('svc.penunjang_medis.mikro',3),('svc.penunjang_medis.rad',4),('svc.penunjang_medis.endo',5),
       ('svc.penunjang_medis.hd',6),('svc.penunjang_medis.kardio',7),('svc.penunjang_medis.lain',8)) AS s(c, n) WHERE menus.code = s.c`);
     console.log('[migrate] Menu Penunjang Medis dikelompokkan per instalasi; hak akses lama diteruskan.');
+  }
+  // v0.19: Master Alat Kesehatan aktif (rencana → aktif) — hak awal sekali saat aktivasi
+  const alkesActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.pharmacy.alkes' AND (status = 'PLANNED' OR NOT EXISTS (SELECT 1 FROM role_menu_permissions WHERE menu_code = 'master.pharmacy.alkes'))`)).rows.length > 0;
+  if (alkesActivate) {
+    await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/master/alkes', label = 'Alat Kesehatan (KFA Alkes)' WHERE code = 'master.pharmacy.alkes'`);
+    const G = { TERM_ADMIN: 1, APOTEKER: 1, ASISTEN_APOTEKER: 0, IPSRS: 1, AUDITOR: 0, TERM_CODER: 0, CLIN_REVIEWER: 0 };
+    for (const [kode, w] of Object.entries(G)) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, 'master.pharmacy.alkes', true, $2 FROM user_groups WHERE kode = $1
+      ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, !!w]);
+    console.log('[migrate] Master Alat Kesehatan diaktifkan.');
   }
   if (cwsNew) {
     for (const [code, path, label] of [

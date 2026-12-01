@@ -1246,3 +1246,10 @@ label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; pa
 .file-btn { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 500; font-size: 15px }
 .term-pick { margin: 6px 0 10px }
 @media (max-width: 700px) { .pm-cards { grid-template-columns: 1fr 1fr } .pm-items { grid-template-columns: 1fr; max-height: none } }
+
+/* Master Alat Kesehatan */
+.al-stats { grid-template-columns: repeat(6, 1fr) } .al-actions { margin-bottom: 12px } .wl-filters select { width: auto; min-width: 150px; flex: 0 1 auto }
+.risk { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #fff }
+.risk.r-A { background: #15803d } .risk.r-B { background: #2563eb } .risk.r-C { background: #c2410c } .risk.r-D { background: #b91c1c }
+@media (max-width: 1100px) { .al-stats { grid-template-columns: repeat(3, 1fr) } }
+@media (max-width: 700px) { .al-stats { grid-template-columns: 1fr 1fr } }

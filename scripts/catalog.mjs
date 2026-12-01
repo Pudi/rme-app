@@ -94,7 +94,7 @@ export const MENUS = [
   ['master.pharmacy.kfa', 'Katalog KFA', 'PAGE', 'PLANNED', null, 'BookMarked', CTS],
   ['master.pharmacy.atc', 'Klasifikasi ATC', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
   ['master.pharmacy.obat', 'Katalog Obat Lokal / Formularium', 'PAGE', 'PLANNED', null, 'Tablets', CTS],
-  ['master.pharmacy.alkes', 'Alat Kesehatan', 'PAGE', 'PLANNED', null, 'Stethoscope', CTS],
+  ['master.pharmacy.alkes', 'Alat Kesehatan (KFA Alkes)', 'PAGE', 'ACTIVE', '/master/alkes', 'Stethoscope', CTS],
 
   ['master.services', 'Healthcare Services', 'GROUP', 'ACTIVE', null, 'Hospital', CTS],
   ['master.services.units', 'Unit / Instalasi', 'PAGE', 'ACTIVE', '/master/units', 'Building2', PPDS],
