@@ -3,6 +3,7 @@ import { q, one } from '@/lib/db';
 import { otherActiveAdmins, setUserUnits } from '@/lib/admin';
 import { revokeAllSessions } from '@/lib/auth';
 import { logAuth } from '@/lib/security';
+import { syncMemberships } from '@/lib/worklist';
 
 export const PUT = authed(async (req, { user: actor, params }) => {
   const u = await one('SELECT * FROM users WHERE id = $1', [Number(params.id)]);
@@ -12,6 +13,7 @@ export const PUT = authed(async (req, { user: actor, params }) => {
     nama: String(b.nama ?? u.nama).trim(), nip: String(b.nip ?? u.nip).trim(), email: String(b.email ?? u.email).trim(),
     phone: String(b.phone ?? u.phone).trim(), group_id: Number(b.group_id ?? u.group_id),
     active: b.active === undefined ? u.active : !!b.active,
+    gender: b.gender === undefined ? u.gender : (['L', 'P'].includes(b.gender) ? b.gender : null),
   };
   if (!next.nama) return err('Nama wajib diisi.');
   if (next.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next.email)) return err('Format email tidak valid.');
@@ -23,11 +25,13 @@ export const PUT = authed(async (req, { user: actor, params }) => {
   if (!staysAdmin && (await otherActiveAdmins(u.id)) === 0) return err('Harus tersisa minimal satu admin aktif.');
   // Kontak yang berubah harus diverifikasi ulang (blueprint: OTP tidak dikirim ke kontak yang belum terverifikasi)
   const emailChanged = next.email !== u.email, phoneChanged = next.phone !== u.phone;
+  await q('UPDATE users SET gender = $2 WHERE id = $1', [u.id, next.gender]);
   await q(`UPDATE users SET nama=$1, nip=$2, email=$3, phone=$4, group_id=$5, active=$6, updated_at=now(),
     email_verified_at = CASE WHEN $8 THEN (CASE WHEN $3 <> '' THEN now() END) ELSE email_verified_at END,
     phone_verified_at = CASE WHEN $9 THEN NULL ELSE phone_verified_at END WHERE id=$7`,
     [next.nama, next.nip, next.email, next.phone, next.group_id, next.active, u.id, emailChanged, phoneChanged]);
   await setUserUnits(u.id, b.unit_ids);
+  await syncMemberships(actor, u.id, b.wl_units);
   if (!next.active) await revokeAllSessions(u.id);
   await logAuth(req, { userId: u.id, username: u.username, method: 'ADMIN', event: 'USER_UPDATE', status: 'SUCCESS',
     reason: `oleh ${actor.username}${!next.active && u.active ? ', dinonaktifkan' : ''}${emailChanged || phoneChanged ? ', kontak diubah' : ''}` });

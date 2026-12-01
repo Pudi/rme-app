@@ -520,6 +520,16 @@ try {
   await db.query(RWM_SCHEMA);
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
+  // v0.14.2: foto & jenis kelamin pengguna. Foto di tabel terpisah agar query sesi tetap ringan.
+  await db.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gender CHAR(1) CHECK (gender IN ('L','P'));
+    CREATE TABLE IF NOT EXISTS user_photos (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      mime TEXT NOT NULL, data BYTEA NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL);
+    -- NIP ASN 18 digit: digit ke-15 = jenis kelamin (1 laki-laki, 2 perempuan); hanya mengisi yang masih kosong
+    UPDATE users SET gender = CASE substr(nip, 15, 1) WHEN '1' THEN 'L' ELSE 'P' END
+      WHERE gender IS NULL AND nip ~ '^[0-9]{18}$' AND substr(nip, 15, 1) IN ('1','2');`);
   // Klasifikasi SDKI awal: draft belum terverifikasi (sekali; tidak menimpa perubahan Komite)
   for (const [ci, [cc, cn, subs]] of NURSING_CLASSIFICATION.entries()) {
     const c = await db.query(`INSERT INTO nursing_category (code, name, sort_order, description) VALUES ($1,$2,$3,'Perlu verifikasi terhadap edisi SDKI resmi RS')

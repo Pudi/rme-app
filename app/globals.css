@@ -1063,3 +1063,33 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 .wn-item { border: 1px solid var(--line); border-radius: 12px; overflow: hidden } .wn-item.open { border-color: var(--brand) }
 .wn-h { width: 100%; display: flex; justify-content: space-between; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; background: var(--bg); border: 0; color: var(--ink); font: inherit; cursor: pointer }
 .wn-item.open .wn-h { background: var(--brand-l) } .wn-b { padding: 4px 14px 12px }
+
+/* ===== Avatar pengguna (v0.14.2) ===== */
+.avatar { display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none; background: var(--bg); box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line) }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block } .avatar svg { display: block }
+.avatar.g-L { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px #93c5fd } .avatar.g-P { box-shadow: 0 0 0 2px var(--card), 0 0 0 3px #f9a8d4 }
+.u-cell { display: flex; gap: 12px; align-items: center; min-width: 0 } .u-cell b { overflow-wrap: anywhere }
+.u-photo { display: flex; gap: 16px; align-items: center; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 14px; margin-bottom: 14px; background: var(--bg) }
+.u-upload { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 500 }
+@media (max-width: 860px) { .cards td.main-cell .u-cell { gap: 10px } }
+.modal.xl { max-width: 1040px }
+/* Penempatan unit: daftar ganda (v0.14.2) */
+.up { display: grid; gap: 10px; margin-top: 4px }
+.up-search { display: flex; gap: 8px; align-items: center; border: 1.5px solid var(--ink); border-radius: 10px; padding: 0 12px; background: var(--card) }
+.up-search svg { color: var(--muted) } .up-search input { border: 0; outline: 0; box-shadow: none; padding: 10px 0; width: 100%; background: transparent }
+.up-search:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px var(--brand-l) }
+.up-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.up-panel { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--card); min-width: 0 }
+.up-panel > header { display: flex; gap: 8px; align-items: center; padding: 2px 4px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; font-size: 15px }
+.up-h-ic { color: var(--brand-d) } .up-panel.used .up-h-ic { color: var(--ok) }
+.up-count { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: var(--brand-l); color: var(--brand-d) } .up-panel.used .up-count { background: var(--ok-l); color: var(--ok) }
+.up-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 340px; overflow-y: auto; padding-right: 2px }
+.up-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.up-item:hover { border-color: var(--brand) } .up-ic { color: var(--faint); flex: none; display: grid }
+.up-t { flex: 1; min-width: 0; display: grid } .up-t b { font-size: 14px; font-weight: 600 } .up-t small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere }
+.up-btn { width: 32px; height: 32px; border-radius: 8px; border: 0; display: grid; place-items: center; color: #fff; cursor: pointer; flex: none }
+.up-btn.add { background: #2563eb } .up-btn.del { background: #dc2626 } .up-btn:hover { filter: brightness(1.1) } .up-btn:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px }
+.up-primary { display: inline-flex; gap: 3px; align-items: center; font-size: 11px; font-weight: 700; color: var(--warn); background: var(--warn-l); padding: 2px 7px; border-radius: 99px; flex: none }
+.up-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 10px }
+@media (max-width: 760px) { .up-cols { grid-template-columns: 1fr } .up-panel ul { max-height: 260px } .modal.xl { max-width: none } }
+.modal label.up-search { display: flex; margin: 0; font-weight: 400 } .modal label.u-upload { display: inline-flex; margin: 0 }

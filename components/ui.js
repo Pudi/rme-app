@@ -27,7 +27,7 @@ export function ToastProvider({ children }) {
 }
 
 /* ---------- Modal ---------- */
-export function Modal({ title, onClose, children, footer }) {
+export function Modal({ title, onClose, children, footer, wide }) {
   useEffect(() => {
     const k = e => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
@@ -35,7 +35,7 @@ export function Modal({ title, onClose, children, footer }) {
   }, [onClose]);
   return (
     <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal${wide ? ' xl' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <h3>{title}</h3>
         {children}
         {footer && <div className="row end" style={{ marginTop: 18 }}>{footer}</div>}

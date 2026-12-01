@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Camera, Plus, Trash2 } from 'lucide-react';
+import Avatar, { resizeImage } from './Avatar';
+import UnitPicker from './UnitPicker';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, UserStatus, useToast } from './ui';
 import RecoveryCaseModal from './RecoveryCaseModal';
@@ -51,7 +53,7 @@ export default function UsersView() {
             {rows?.length === 0 && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
             {rows?.map(u => (
               <tr key={u.id}>
-                <td className="main-cell"><b>{u.nama}</b><div className="muted small">{u.nip}</div></td>
+                <td className="main-cell"><div className="u-cell"><Avatar user={u} size={42} /><div><b>{u.nama}</b><div className="muted small mono">{u.nip || '—'}</div></div></div></td>
                 <td data-label="Username">{u.username}</td>
                 <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
                 <td data-label="Unit" className="small wrap"><span>{u.units.map(x => x.kode).join(', ') || '-'}</span></td>
@@ -85,28 +87,58 @@ function UserForm({ user, groups, units, onClose, onSaved }) {
   const [f, setF] = useState({
     username: user.username || '', nama: user.nama || '', nip: user.nip || '', email: user.email || '',
     phone: user.phone || '', group_id: user.group_id || choices.find(g => g.kode === 'DOKTER')?.id || choices[0]?.id || '',
-    active: user.active ?? true, contact_verified: false,
+    active: user.active ?? true, contact_verified: false, gender: user.gender_from_nip ? '' : (user.gender || ''),
   });
-  const [unitIds, setUnitIds] = useState((user.units || []).map(x => x.id));
+  const [photo, setPhoto] = useState(null);          // dataURL baru (belum diunggah)
+  const [dropPhoto, setDropPhoto] = useState(false);
+  const nipGender = /^\d{18}$/.test(f.nip) ? ({ 1: 'L', 2: 'P' })[f.nip[14]] : null;
+  const shownGender = f.gender || nipGender || null;
+  async function pick(e) {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    try { setPhoto(await resizeImage(file)); setDropPhoto(false); } catch (er) { toast('Foto ditolak', er.message, 'danger'); }
+  }
+  const [unitOpts, setUnitOpts] = useState(null);
+  const [sel, setSel] = useState([]);
+  useEffect(() => { api(`/api/users/unit-options${user.id ? `?user_id=${user.id}` : ''}`).then(r => { setUnitOpts(r.options); setSel(r.selected); }).catch(() => setUnitOpts([])); }, [user.id]);
   const [busy, setBusy] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function save() {
     setBusy(true);
-    const body = { nama: f.nama, nip: f.nip, email: f.email, phone: f.phone, group_id: Number(f.group_id), unit_ids: unitIds };
+    const body = { nama: f.nama, nip: f.nip, email: f.email, phone: f.phone, group_id: Number(f.group_id), unit_ids: sel.filter(k => k.startsWith('u:')).map(k => Number(k.slice(2))), wl_units: sel.filter(k => k.startsWith('wl:')).map(k => k.slice(3)), gender: f.gender || null };
+    const savePhoto = async id => {
+      if (photo) await api(`/api/users/${id}/photo`, 'PUT', { data: photo }).catch(e => toast('Foto gagal diunggah', e.message, 'warn'));
+      else if (dropPhoto) await api(`/api/users/${id}/photo`, 'DELETE').catch(() => {});
+    };
     try {
-      if (isNew) { const r = await api('/api/users', 'POST', { ...body, username: f.username, contact_verified: f.contact_verified }); onSaved(r.id, true); }
-      else { await api(`/api/users/${user.id}`, 'PUT', { ...body, active: f.active === true || f.active === 'true' }); toast('Tersimpan', '', 'ok', 2500); onSaved(user.id, false); }
+      if (isNew) { const r = await api('/api/users', 'POST', { ...body, username: f.username, contact_verified: f.contact_verified }); await savePhoto(r.id); onSaved(r.id, true); }
+      else { await api(`/api/users/${user.id}`, 'PUT', { ...body, active: f.active === true || f.active === 'true' }); await savePhoto(user.id); toast('Tersimpan', '', 'ok', 2500); onSaved(user.id, false); }
     } catch (e) { toast('Gagal menyimpan', e.message, 'danger'); setBusy(false); }
   }
 
   return (
-    <Modal title={isNew ? 'Tambah User' : 'Ubah User'} onClose={onClose}
+    <Modal wide title={isNew ? 'Tambah User' : 'Ubah User'} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={save} disabled={busy}>Simpan</button></>}>
+      <div className="u-photo">
+        <Avatar user={{ ...user, nama: f.nama, gender: shownGender, photo_v: dropPhoto ? null : user.photo_v }} src={photo || undefined} size={84} />
+        <div>
+          <b>Foto profil</b><div className="muted small">Otomatis dipotong persegi & dikecilkan. Tanpa foto, ikon mengikuti jenis kelamin.</div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <label className="btn sm u-upload"><Camera size={14} /> {photo || (user.photo_v && !dropPhoto) ? 'Ganti foto' : 'Unggah foto'}<input type="file" accept="image/*" onChange={pick} hidden /></label>
+            {(photo || (user.photo_v && !dropPhoto)) && <button type="button" className="btn sm" onClick={() => { setPhoto(null); setDropPhoto(!!user.photo_v); }}><Trash2 size={14} /> Hapus</button>}
+          </div>
+        </div>
+      </div>
       <div className="form-grid">
         <div><label htmlFor="f-u">Username</label><input id="f-u" value={f.username} onChange={set('username')} disabled={!isNew} autoComplete="off" /></div>
         <div><label htmlFor="f-n">Nama lengkap</label><input id="f-n" value={f.nama} onChange={set('nama')} /></div>
         <div><label htmlFor="f-nip">NIP</label><input id="f-nip" value={f.nip} onChange={set('nip')} /></div>
+        <div><label htmlFor="f-gd">Jenis kelamin</label>
+          <select id="f-gd" value={f.gender} onChange={set('gender')}>
+            <option value="">{nipGender ? `Otomatis dari NIP (${nipGender === 'L' ? 'Laki-laki' : 'Perempuan'})` : 'Belum diisi'}</option>
+            <option value="L">Laki-laki</option><option value="P">Perempuan</option>
+          </select></div>
         <div><label htmlFor="f-g">Golongan</label>
           <select id="f-g" value={f.group_id} onChange={set('group_id')} disabled={user.user_type === 'PPDS'}>
             {choices.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
@@ -120,12 +152,8 @@ function UserForm({ user, groups, units, onClose, onSaved }) {
             </select></div>
         )}
       </div>
-      <label>Penempatan unit kerja <span className="muted small">(atribut ABAC; unit pertama = unit utama)</span></label>
-      <div className="perm-grid">
-        {units.filter(x => x.is_active).map(x => (
-          <label key={x.id}><input type="checkbox" checked={unitIds.includes(x.id)} onChange={e => setUnitIds(ids => e.target.checked ? [...ids, x.id] : ids.filter(i => i !== x.id))} /> {x.nama}</label>
-        ))}
-      </div>
+      <label>Penempatan unit</label>
+      {unitOpts === null ? <p className="muted small">Memuat unit…</p> : <UnitPicker options={unitOpts} selected={sel} onChange={setSel} />}
       {isNew ? (
         <label className="row" style={{ fontWeight: 400, marginTop: 14 }}>
           <input type="checkbox" checked={f.contact_verified} onChange={set('contact_verified')} />
@@ -159,7 +187,7 @@ function UserActions({ user, onClose, onDone, onRecover, onActivate }) {
     );
   }
   return (
-    <Modal title={user.nama} onClose={onClose}>
+    <Modal title={<span className="u-cell"><Avatar user={user} size={36} /><span>{user.nama}</span></span>} onClose={onClose}>
       <div className="row col">
         <button className="btn primary" onClick={onActivate}>{user.activated ? 'Reset ke password default' : 'Aktivasi (password default)'}</button>
         <button className="btn" onClick={onRecover}>{user.activated ? 'Pemulihan via tautan/kode (Helpdesk)' : 'Aktivasi via tautan/kode (Helpdesk)'}</button>

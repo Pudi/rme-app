@@ -2,6 +2,7 @@ import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { userView, USER_SELECT } from '@/lib/auth';
 import { logAuth } from '@/lib/security';
+import { syncMemberships } from '@/lib/worklist';
 import { setUserUnits } from '@/lib/admin';
 
 export const GET = authed(async req => {
@@ -19,7 +20,7 @@ export const GET = authed(async req => {
    user membuat password sendiri. Email yang didaftarkan admin otomatis terverifikasi (kebijakan RS);
    contact_verified = nomor HP sudah dicocokkan dengan data kepegawaian. */
 export const POST = authed(async (req, { user }) => {
-  const { username = '', nama = '', nip = '', email = '', phone = '', group_id, contact_verified = false, unit_ids } = await body(req);
+  const { username = '', nama = '', nip = '', email = '', phone = '', group_id, contact_verified = false, unit_ids, gender, wl_units } = await body(req);
   if (!/^[a-zA-Z0-9._-]{3,30}$/.test(username)) return err('Username 3-30 karakter (huruf, angka, . _ -).');
   if (!String(nama).trim()) return err('Nama wajib diisi.');
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Format email tidak valid.');
@@ -34,6 +35,8 @@ export const POST = authed(async (req, { user }) => {
     [username, String(nama).trim(), String(nip).trim(), String(email).trim(), String(phone).trim(), Number(group_id), !!contact_verified]);
   if (!r) return err('Username sudah dipakai.');
   await setUserUnits(r.id, unit_ids);
+  await syncMemberships(user, r.id, wl_units);
+  if (['L', 'P'].includes(gender)) await q('UPDATE users SET gender = $2 WHERE id = $1', [r.id, gender]);
   await logAuth(req, { userId: r.id, username, method: 'ADMIN', event: 'USER_CREATE', status: 'SUCCESS', reason: `oleh ${user.username}${contact_verified ? ', kontak terverifikasi data kepegawaian' : ''}` });
   return json({ ok: true, id: r.id });
 }, 'master.iam.users');
