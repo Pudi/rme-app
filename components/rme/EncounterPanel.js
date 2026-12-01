@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BedDouble, ClipboardList, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
+import { BedDouble, ClipboardList, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, hm, dmy, dur } from './common';
@@ -44,6 +44,7 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
         <span className="wl-p-av" aria-hidden="true"><UserRound size={30} /></span>
         <div className="wl-p-id"><h3>{p.name}</h3><p>{p.mrn ? `RM ${p.mrn}` : 'Identitas sementara'} <span>{p.sex} / {p.age ?? '-'} th</span> <span>{dmy(p.birth_date)}</span></p></div>
         {badge}
+        <Link href={`/rme/ehr/${id}`} className="btn primary sm wl-ehr-btn"><FileHeart size={15} /> Buka EHR</Link>
         {onClose && <button className="icon-btn" onClick={onClose} aria-label="Tutup panel"><X size={18} /></button>}
       </header>
       <nav className="wl-tabs" role="tablist">

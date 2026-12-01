@@ -1,7 +1,8 @@
 /* Palet mengikuti blueprint (slate + blue-900) */
 :root {
   --bg: #f1f5f9; --card: #fff; --ink: #1e293b; --muted: #64748b; --faint: #94a3b8; --line: #e2e8f0;
-  --brand: #1e3a8a; --brand-d: #1e40af; --brand-l: #eff6ff; --ring: #2563eb;
+  --brand: #1d4ed8; --brand-d: #1e40af; --brand-l: #eff6ff; --ring: #2563eb;
+  --series-1: #2563eb; --series-2: #d9600f; --flag: #dc2626; --band: rgba(100,116,139,.12);
   --danger: #b91c1c; --danger-l: #fef2f2; --danger-b: #fecaca;
   --warn: #b45309; --warn-l: #fffbeb; --warn-b: #fde68a;
   --ok: #15803d; --ok-l: #f0fdf4; --ok-b: #bbf7d0;
@@ -11,13 +12,14 @@
   :root {
     --bg: #0b1220; --card: #111a2e; --ink: #e2e8f0; --muted: #94a3b8; --faint: #64748b; --line: #1e293b;
     --brand: #3b82f6; --brand-d: #60a5fa; --brand-l: #172554; --ring: #60a5fa;
+    --series-1: #3b82f6; --series-2: #e76624; --flag: #f87171; --band: rgba(148,163,184,.12);
     --danger: #f87171; --danger-l: #2a1215; --danger-b: #7f1d1d;
     --warn: #fbbf24; --warn-l: #2a1f0b; --warn-b: #78350f;
     --ok: #4ade80; --ok-l: #0c2615; --ok-b: #14532d;
   }
 }
 * { box-sizing: border-box }
-body { margin: 0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink) }
+body { margin: 0; font: 14.5px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-feature-settings: 'cv11', 'ss01'; background: var(--bg); color: var(--ink) }
 h1, h2, h3 { margin: 0 0 .5em; line-height: 1.25 }
 button, input, select, textarea { font: inherit; color: inherit }
 .muted { color: var(--muted) } .small { font-size: 13px }
@@ -1117,3 +1119,108 @@ details.cts-item > summary::before { content: '▸'; color: var(--muted); transi
 .u-idpill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--ok-l); color: var(--ok); font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums }
 .u-pager { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px }
 .g-simrs { display: inline-flex; flex-wrap: wrap; gap: 4px } .g-role { padding: 1px 8px; border-radius: 99px; background: var(--brand-l); color: var(--brand-d); font-size: 12px; font-weight: 600 }
+
+/* ===================== Unified Clinical Workspace (gaya RME RTN) ===================== */
+.pill-mini { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap }
+.pill-mini.ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .pill-mini.warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) } .pill-mini.bad { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) }
+.link { background: none; border: 0; padding: 0; color: var(--brand); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600 } .link.danger { color: var(--danger) } .link:hover { text-decoration: underline }
+label.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; margin: 6px 12px 6px 0; font-size: 13.5px }
+.ok-txt { color: var(--ok); display: inline-flex; gap: 4px; align-items: center; font-size: 13px } .bad-txt { color: var(--danger) } .warn-txt { color: var(--warn); display: block }
+.grow { flex: 1; min-width: 200px } .block { display: block } .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px } .code { font-family: ui-monospace, monospace; font-weight: 700; color: var(--brand); background: var(--brand-l); padding: 1px 6px; border-radius: 6px; font-size: 12.5px }
+.plain { list-style: none; margin: 6px 0; padding: 0 } .plain li { padding: 3px 0 }
+.search-box { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--card) } .search-box input { border: 0; outline: 0; min-height: 38px; padding: 0 } .search-box:focus-within { outline: 2px solid var(--brand) }
+.tbl { font-size: 13.5px } .tbl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: var(--bg); padding: 8px 10px; white-space: nowrap } .tbl td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top }
+.tbl.compact td { padding: 5px 6px } .tbl tr.click { cursor: pointer } .tbl tr.click:hover td { background: var(--brand-l) } .tbl tr.grp td { background: var(--bg); font-size: 12.5px } .tbl tr.crit td { background: var(--danger-l) } .tbl input, .tbl select { min-height: 34px; padding: .3em .5em }
+.form-grid.g3 { grid-template-columns: repeat(3, 1fr) } .form-grid.g6 { grid-template-columns: repeat(6, 1fr) } .form-grid .span2 { grid-column: span 2 } .form-grid .span3 { grid-column: span 3 }
+.nc-callout.danger { background: var(--danger-l); color: var(--danger) } .nc-callout.danger svg { color: var(--danger) } .nc-callout.small { font-size: 13px }
+.ha { display: inline-block; font-size: 10px; font-weight: 800; color: #fff; background: var(--danger); border-radius: 4px; padding: 0 4px; margin-right: 3px; vertical-align: 1px } .ha.nk { background: #7c3aed }
+.flag { display: inline-block; font-size: 11px; font-weight: 800; padding: 0 6px; border-radius: 5px; background: var(--warn-l); color: var(--warn); border: 1px solid var(--warn-b) } .flag.HH, .flag.LL { background: var(--danger); color: #fff; border-color: var(--danger) } .flag.A { background: var(--danger-l); color: var(--danger) }
+.res.H, .res.L, .res.A { color: var(--warn); font-weight: 700 } .res.HH, .res.LL { color: var(--danger); font-weight: 800 }
+.wl-ehr-btn { margin-left: auto; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; text-decoration: none }
+
+.ehr { display: flex; flex-direction: column; gap: 14px }
+.ehr-head { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5 }
+.ehr-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: var(--brand); flex: none } .ehr-av.f { background: #db2777 }
+.ehr-id { flex: 1; min-width: 240px } .ehr-id h2 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 8px; align-items: center }
+.ehr-chips { display: flex; flex-wrap: wrap; gap: 6px } .chip { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line) } .chip b { color: var(--brand) } .chip.esi-1, .chip.esi-2 { background: var(--danger); color: #fff; border-color: var(--danger) }
+.ehr-actions { display: flex; gap: 8px; align-items: center } .ehr-actions .btn { display: inline-flex; gap: 6px; align-items: center }
+.ehr-crit { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--danger); background: var(--danger-l); color: var(--danger); cursor: pointer; font: inherit; animation: pulse 2s infinite }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--danger-b) } }
+.ehr-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: start }
+.ehr-nav { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 92px }
+.ehr-nav button { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 8px 10px; border-radius: 9px; cursor: pointer; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink) }
+.ehr-nav button:hover { background: var(--bg) } .ehr-nav button.on { background: var(--brand); color: #fff; font-weight: 600 } .ehr-nav button span { flex: 1 }
+.ehr-nav em { font-style: normal; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 99px; background: var(--danger); color: #fff } .ehr-nav button.on em { background: #fff; color: var(--brand) }
+.ehr-nav-sec { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 10px 2px }
+.ehr-dpjp { padding: 2px 10px; display: flex; flex-direction: column; font-size: 13px } .ehr-dpjp small { color: var(--muted) }
+.ehr-main { min-width: 0 } .ehr-stack { display: flex; flex-direction: column; gap: 14px }
+.ehr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px } .ehr-grid .snap { grid-column: span 2 }
+.ehr-split { display: grid; grid-template-columns: 1fr 330px; gap: 14px; align-items: start }
+.ehr-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0 }
+.ehr-card > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap } .ehr-card h3 { margin: 0; font-size: 15.5px; display: flex; gap: 6px; align-items: center } .ehr-card h4 { margin: 10px 0 6px; font-size: 13.5px }
+.ehr-card.side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 110px); overflow: auto }
+.ehr-card.snap { background: linear-gradient(135deg, var(--brand) 0%, #2563eb 100%); color: #fff; border: 0 } .ehr-card.snap small { color: rgba(255,255,255,.8) }
+.ttv-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px }
+.ttv-tile { background: rgba(255,255,255,.14); border-radius: 12px; padding: 10px; display: flex; flex-direction: column } .ttv-tile span { font-size: 12px; opacity: .85 } .ttv-tile b { font-size: 22px; line-height: 1.2 } .ttv-tile small { font-size: 11px; opacity: .9 } .ehr-card.snap .ttv-tile.warn small, .ehr-card.snap .ttv-tile.bad small { color: inherit }
+.ttv-tile.warn { background: #fef3c7; color: #92400e } .ttv-tile.bad { background: #fee2e2; color: #991b1b }
+.snap-ews { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap } .snap-ews .muted { color: rgba(255,255,255,.88); flex: 1; min-width: 200px } .snap-ews .btn { margin-left: auto; background: #fff; color: #1d4ed8; border-color: #fff; font-weight: 600 }
+.ews { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 700; font-size: 12.5px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap }
+.ews.ews-low { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .ews.ews-lm { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) } .ews.ews-med { background: #ffedd5; color: #c2410c; border-color: #fdba74 } .ews.ews-high { background: var(--danger); color: #fff; border-color: var(--danger) }
+.prog { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden; margin: 6px 0 } .prog i { display: block; height: 100%; background: var(--brand) }
+.soap p { margin: 3px 0; white-space: pre-wrap } .soap.mini p { font-size: 13.5px }
+.soap-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px } .soap-form .span2 { grid-column: span 2 } .soap-form label b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--brand); color: #fff; margin-right: 6px; font-size: 12px }
+.cppt-list { display: flex; flex-direction: column; gap: 10px }
+.cppt { border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 10px; padding: 10px 12px } .cppt.amended { opacity: .6; border-left-color: var(--faint) }
+.cppt header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px } .cppt header time { margin-left: auto; font-size: 12px; color: var(--muted) } .cppt footer { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap }
+.pick-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 10px }
+.pick-list button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); cursor: pointer; text-align: left; font: inherit; font-size: 13.5px }
+.pick-list button:hover { background: var(--brand-l) } .pick-list button > span { flex: 1; display: flex; flex-direction: column } .pick-list button:disabled { cursor: default; opacity: .7 }
+.rx-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px } .rx-card header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .rx-card header .link { margin-left: auto }
+.qty { display: flex; align-items: center; gap: 2px } .qty input { width: 54px; text-align: center }
+.tpl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px } .tpl-list li { display: flex; gap: 4px; align-items: center }
+.tpl { flex: 1; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 10px; cursor: pointer; text-align: left; font: inherit } .tpl:hover { border-color: var(--brand); background: var(--brand-l) } .tpl span { display: flex; flex-direction: column } .tpl small { color: var(--muted); font-size: 12px }
+.seg.big { align-self: flex-start; flex-wrap: wrap } .seg a { padding: .45em .9em; text-decoration: none; color: var(--ink); font-size: 14px } .seg a.on { background: var(--brand); color: #fff; font-weight: 600 }
+.cat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px }
+.cat-tiles button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink) }
+.cat-tiles button.on { border-color: var(--brand); background: var(--brand-l); color: var(--brand) } .cat-tiles em { position: absolute; top: 6px; right: 8px; font-style: normal; background: var(--brand); color: #fff; border-radius: 99px; font-size: 11px; padding: 0 6px }
+.svc-group { border: 0; padding: 0; margin: 0 0 10px } .svc-group legend { font-weight: 700; font-size: 12.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px }
+.svc-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px }
+label.svc { display: flex; gap: 8px; align-items: center; margin: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; font-weight: 500; cursor: pointer; font-size: 13.5px } label.svc span { flex: 1 } label.svc.on { border-color: var(--brand); background: var(--brand-l) }
+.cart-li { display: flex; align-items: center; gap: 4px } .cart-li .icon-btn { margin-left: auto }
+.report { white-space: pre-wrap; font: inherit; background: var(--bg); border-radius: 10px; padding: 12px; margin: 0 }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line) } .timeline li { position: relative; padding: 6px 0 6px 12px; display: grid; grid-template-columns: 150px 1fr; gap: 8px; font-size: 13.5px }
+.timeline li::before { content: ''; position: absolute; left: -20px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); border: 2px solid var(--card) } .timeline time { color: var(--muted); font-size: 12.5px }
+.checklist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .checklist li { display: flex; gap: 6px; align-items: center; font-size: 13.5px; padding: 6px 10px; border-radius: 9px }
+.checklist li.ok { background: var(--ok-l); color: var(--ok) } .checklist li.no { background: var(--warn-l); color: var(--warn) } .checklist li span { flex: 1 }
+.dispo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 12px }
+.dispo { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; font: inherit; color: var(--ink) } .dispo small { color: var(--muted); font-size: 12px }
+.dispo:hover { border-color: var(--brand) } .dispo.on { border-color: var(--brand); background: var(--brand); color: #fff } .dispo.on small { color: rgba(255,255,255,.85) } .dispo.dark.on { background: #1e293b; border-color: #1e293b } .dispo:disabled { opacity: .6; cursor: not-allowed }
+.done-card { border-color: var(--ok-b); background: var(--ok-l) }
+.cp-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 }
+.cp-day { border: 1px solid var(--line); border-radius: 12px; padding: 10px } .cp-day.today { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-l) } .cp-day h4 { margin: 0 0 6px }
+.cp-act { padding: 4px 0; border-bottom: 1px dashed var(--line); font-size: 13px } .cp-act label.check { margin: 0; align-items: flex-start } .cp-act.done span { color: var(--muted); text-decoration: line-through } .cp-act.var { background: var(--warn-l); border-radius: 6px; padding: 4px 6px }
+.ai-bg { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 80; display: flex; justify-content: flex-end }
+.ai-drawer { width: min(480px, 100%); height: 100%; background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; animation: slidein .2s ease }
+.ai-drawer header { display: flex; justify-content: space-between; align-items: center } .ai-drawer h3 { margin: 0; display: flex; gap: 8px; align-items: center }
+@keyframes slidein { from { transform: translateX(40px); opacity: 0 } }
+.ai-out pre { white-space: pre-wrap; font: inherit; font-size: 13.5px; background: var(--bg); border-radius: 10px; padding: 12px; margin: 0 0 6px }
+.rx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px } .rx-q.cito { border-color: var(--danger); box-shadow: inset 4px 0 0 var(--danger) } .rx-q header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .rx-q header small { margin-left: auto }
+.wl-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 } .wl-stat { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--s); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center } .wl-stat b { font-size: 22px }
+.wl-filters { margin: 8px 0 12px } .row.nowrap { flex-wrap: nowrap }
+
+/* grafik */
+.ch { margin: 0; position: relative } .ch figcaption { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px } .ch-last { font-weight: 700; font-size: 15px } .ch-last small { font-weight: 500; color: var(--muted) }
+.ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px }
+.ch-plot { position: relative } .ch svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y }
+.ch-line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round } .ch-dot { fill: var(--series-1); stroke: var(--card); stroke-width: 2 } .ch-dot.flag { fill: var(--flag) }
+.ch-band { fill: var(--band) } .ch-grid line, line.ch-grid { stroke: var(--line); stroke-width: 1 } .ch-tick { fill: var(--muted); font-size: 10px } .ch-cross { stroke: var(--faint); stroke-dasharray: 3 3 }
+.ch-tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--ink); color: var(--card); border-radius: 8px; padding: 5px 9px; font-size: 12px; pointer-events: none; display: flex; flex-direction: column; white-space: nowrap; z-index: 2 }
+.ch-empty { display: flex; flex-direction: column; justify-content: center; min-height: 90px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--muted) } .ch-empty b { color: var(--ink) }
+.ch-legend { display: flex; gap: 14px; font-size: 12.5px; margin-bottom: 4px } .ch-legend span { display: inline-flex; gap: 6px; align-items: center } .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block } .sw.s1, .ch-bar.s1 { background: var(--series-1); fill: var(--series-1) } .sw.s2, .ch-bar.s2 { background: var(--series-2); fill: var(--series-2) }
+.ch-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px } .ch-rank li { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px }
+.ch-rank .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ch-rank .tr { background: var(--bg); border-radius: 4px; height: 10px; overflow: hidden } .ch-rank .tr i { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0 } .ch-rank b { text-align: right }
+
+@media (max-width: 1100px) { .ehr-body { grid-template-columns: 1fr } .ehr-nav { position: static; flex-direction: row; overflow-x: auto; flex-wrap: nowrap } .ehr-nav button { white-space: nowrap } .ehr-nav-sec, .ehr-dpjp { display: none }
+  .ehr-split { grid-template-columns: 1fr } .ehr-card.side { position: static; max-height: none } .ch-grid { grid-template-columns: 1fr 1fr } .ttv-tiles { grid-template-columns: repeat(3, 1fr) } .form-grid.g6 { grid-template-columns: repeat(3, 1fr) } }
+@media (max-width: 700px) { .ehr-grid, .two-col, .checklist, .soap-form { grid-template-columns: 1fr } .ehr-grid .snap, .soap-form .span2 { grid-column: auto } .ch-grid { grid-template-columns: 1fr } .form-grid.g3, .form-grid.g6 { grid-template-columns: 1fr 1fr }
+  .form-grid .span2, .form-grid .span3 { grid-column: span 2 } .cat-tiles { grid-template-columns: repeat(2, 1fr) } .wl-stats { grid-template-columns: 1fr 1fr } .ehr-head { position: static } .timeline li { grid-template-columns: 1fr } .ehr-actions { width: 100% } }

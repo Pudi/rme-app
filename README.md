@@ -224,6 +224,17 @@ Konten bantuan mengikuti **versi aplikasi** yang diambil dari `package.json`.
 - Hak: `svc.rekam_medis.layanan`, `.worklist` (+`.status`, `.assign`, `.breakglass`), `.review`, `.mapping`. Hak lama "Rekam Medis (SOAP)" diteruskan otomatis; PPDS baca saja.
 - Administrator sistem melihat semua unit (tetap diaudit) — kebijakan ini perlu divalidasi sesuai blueprint bab 4.
 
+## Unified Clinical Workspace (v0.17, Blueprint UCW v1.2)
+
+EHR per episode di `/rme/ehr/[encounterId]` (dibuka dari Worklist). Otorisasi memakai aturan Worklist (unit ∪ care team ∪ Break Glass); setiap aksi tercatat di `cws.event_log`.
+
+- **Skema `cws`** (`scripts/cws-schema.mjs`): `vital_sign` (NEWS2 RCP 2017, `lib/ews.js`), `clinical_note` (draft/signed/amended), `diagnosis` (ICD-10), `drug`, `prescription(_item)`, `service`, `service_order(_item)`, `result` (preliminary/final/amended, nilai kritis), `order_template`, `pathway*`, `discharge`, `ai_log`.
+- **Hak akses**: `svc.rekam_medis.worklist.cppt` (dokumentasi), `.order` (resep & penunjang), `.discharge` (status pasien, verifikasi DPJP); `svc.lab`, `svc.radiologi`, `svc.penunjang` (worklist penunjang, tulis = input/validasi hasil); `svc.resep` (farmasi); `svc.clinical_pathway`; `master.pharmacy.obat`; `master.services.penunjang`. Hak awal per golongan diberikan sekali saat menu dibuat.
+- **Status pasien** dipetakan ke HL7 `discharge-disposition` (SATUSEHAT) dan cara pulang e-Klaim (1–5). Rawat inap: menandai rencana pulang; pelepasan bed tetap di Bed Management.
+- **SATUSEHAT**: payload FHIR diantrekan ke `integ.satusehat_integration_log` (tidak dikirim dari aplikasi; worker integrasi terpisah).
+- **AI Assistant** (`lib/cws-ai.js`): bila `ANTHROPIC_API_KEY` diset memakai Claude; tanpa kunci memakai ringkasan berbasis aturan. Tidak mengirim nama/No. RM; keluaran hanya draf.
+- **Data contoh**: formularium, katalog penunjang (nilai rujukan dewasa umum) dan 3 draf clinical pathway wajib diverifikasi/disahkan instalasi & Komite Medik sebelum dipakai klinis.
+
 ## PWA iOS & Android + notifikasi pembaruan (v0.14)
 - `app/manifest.js` → `/manifest.webmanifest` (standalone, ikon biasa & maskable, pintasan). Ikon di `public/icons` dibuat oleh `node scripts/make-icons.mjs`.
 - iOS: `appleWebApp` + `apple-touch-icon` di `app/layout.js`; area aman (notch/home indicator) saat `display-mode: standalone`.

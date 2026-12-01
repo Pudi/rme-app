@@ -1,0 +1,87 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, ArrowLeft, Bot, FileClock, FlaskConical, HeartPulse, LayoutDashboard, LogOut, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { api } from '@/lib/client';
+import { useToast } from '../ui';
+import { PayerPill, hm, dmy, dur } from '../rme/common';
+import { Summary, Vitals, Cppt, Diagnoses, Timeline } from './EhrClinical';
+import { Prescriptions, Services } from './EhrOrders';
+import { Discharge, Pathways, AiDrawer } from './EhrStatus';
+
+/* Unified Clinical Workspace — EHR satu episode (tata letak mengikuti RME RTN: navigasi kiri, strip pasien, kartu snapshot) */
+const NAV = [
+  ['sum', 'Snapshot Klinis', LayoutDashboard], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'CPPT / SOAP', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
+  ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['status', 'Status Pasien', LogOut], ['log', 'Timeline & Log', FileClock],
+];
+export default function Ehr({ id }) {
+  const toast = useToast();
+  const [d, setD] = useState(null);
+  const [error, setError] = useState(null);
+  const [tab, setTab] = useState('sum');
+  const [ai, setAi] = useState(false);
+  const load = useCallback(() => api(`/api/cws/encounters/${id}`).then(x => { setD(x); setError(null); }).catch(setError), [id]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const h = window.location.hash.slice(1); if (NAV.some(n => n[0] === h)) setTab(h); }, []);
+  const go = t => { setTab(t); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (error) return <div className="ehr"><p className="nc-callout warn"><ShieldAlert size={16} /> {error.message}</p>
+    {error.data?.breakGlass && <Link className="btn" href={`/rme/worklist?encounter=${id}`}>Buka Worklist untuk Emergency Break Glass</Link>}</div>;
+  if (!d) return <div className="ehr"><p className="muted">Memuat rekam medis…</p></div>;
+  const p = d.patient, e = d.encounter;
+  const bed = d.beds.find(b => b.status === 'active');
+  const dpjp = d.team.find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
+  const los = e.arrival_at ? Math.max(0, Math.round((Date.now() - new Date(e.arrival_at)) / 60000)) : null;
+  const ctx = { d, id, reload: load, toast, go, can: d.can };
+  const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
+  const badge = { cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
+    status: d.discharge && !d.discharge.revoked_at ? '✓' : null, cp: d.pathway_suggestions.length ? 'baru' : null };
+  return (
+    <div className="ehr">
+      <header className="ehr-head">
+        <Link href={`/rme/worklist?encounter=${id}`} className="icon-btn" aria-label="Kembali ke worklist"><ArrowLeft size={18} /></Link>
+        <div className={`ehr-av ${p.sex === 'P' ? 'f' : 'm'}`} aria-hidden>{p.name.split(' ').map(s => s[0]).slice(0, 2).join('')}</div>
+        <div className="ehr-id">
+          <h2>{p.name}{p.temporary && <span className="wl-badge esi-0">Identitas sementara</span>}</h2>
+          <div className="ehr-chips">
+            <span className="chip"><b>RM</b> {p.mrn || '-'}</span>
+            <span className="chip">{p.sex === 'P' ? 'Perempuan' : p.sex === 'L' ? 'Laki-laki' : '-'} · {p.age ?? '?'} th</span>
+            <span className="chip"><b>{d.type === 'IGD' ? 'IGD' : d.type === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}</b> {bed ? `${bed.ward} · ${bed.room}/${bed.bed}` : e.clinic || ''}</span>
+            {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
+            {los != null && <span className="chip">LOS {dur(los)}</span>}
+            <PayerPill code={e.payer_code} label={e.payer} />
+            <span className="chip muted">{e.encounter_number}</span>
+          </div>
+        </div>
+        <div className="ehr-actions">
+          <button className="btn sm" onClick={load}><RefreshCw size={14} /> Muat ulang</button>
+          {d.can.cppt && <button className="btn sm primary" onClick={() => setAi(true)}><Bot size={15} /> AI Assistant</button>}
+        </div>
+      </header>
+      {d.access.via === 'break_glass' && <div className="wl-bg-banner"><ShieldAlert size={18} /><span>Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} — seluruh tindakan diaudit dan direview.</span></div>}
+      {d.critical.length > 0 && <button className="ehr-crit" onClick={() => go('pen')}><AlertTriangle size={18} /> <b>Nilai kritis belum dikonfirmasi:</b> {d.critical.map(c => `${c.name} ${c.value_num ?? c.value_text ?? ''} ${c.unit || ''}`).join(' · ')}</button>}
+      <div className="ehr-body">
+        <nav className="ehr-nav" aria-label="Bagian rekam medis">
+          <div className="ehr-nav-sec">Informasi Pasien</div>
+          {NAV.map(([k, label, Icon]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)} aria-current={tab === k ? 'page' : undefined}>
+            <Icon size={16} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}
+          <div className="ehr-nav-sec">DPJP</div>
+          <div className="ehr-dpjp">{dpjp ? <><b>{dpjp.nama}</b><small>{dpjp.group_name}</small></> : <small className="muted">Belum ditetapkan</small>}</div>
+          <div className="ehr-nav-sec">Masuk</div>
+          <div className="ehr-dpjp"><small>{dmy(e.arrival_at)} {hm(e.arrival_at)}</small></div>
+        </nav>
+        <main className="ehr-main">
+          {tab === 'sum' && <Summary {...ctx} />}
+          {tab === 'ttv' && <Vitals {...ctx} />}
+          {tab === 'cppt' && <Cppt {...ctx} openAi={() => setAi(true)} />}
+          {tab === 'dx' && <Diagnoses {...ctx} />}
+          {tab === 'rx' && <Prescriptions {...ctx} />}
+          {tab === 'pen' && <Services {...ctx} />}
+          {tab === 'cp' && <Pathways {...ctx} />}
+          {tab === 'status' && <Discharge {...ctx} />}
+          {tab === 'log' && <Timeline {...ctx} />}
+        </main>
+      </div>
+      {ai && <AiDrawer {...ctx} onClose={() => setAi(false)} />}
+    </div>
+  );
+}

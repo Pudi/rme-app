@@ -16,6 +16,7 @@ const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 const NCM = 'Blueprint Master Nursing Care Management v1.0';
 const RWM = 'Blueprint Room & Ward Management Final v1.0';
 const PWL = 'Blueprint Patient Worklist Management RME v1.0';
+const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -43,10 +44,15 @@ export const MENUS = [
   ['svc.rekam_medis.worklist.assign', 'Penugasan DPJP & PPA', 'PAGE', 'ACTIVE', '/rme/worklist', 'Stethoscope', PWL],
   ['svc.rekam_medis.worklist.breakglass', 'Emergency Break Glass', 'PAGE', 'ACTIVE', '/rme/worklist', 'ShieldCheck', PWL],
   ['svc.rekam_medis.review', 'Review Akses Darurat', 'PAGE', 'ACTIVE', '/rme/break-glass', 'ShieldCheck', PWL],
+  // UCW: izin tersembunyi di bawah Worklist (halaman EHR /rme/ehr/[id])
+  ['svc.rekam_medis.worklist.cppt', 'Dokumentasi Klinis (TTV, CPPT, Diagnosa)', 'PAGE', 'ACTIVE', '/rme/worklist', 'NotebookPen', UCW],
+  ['svc.rekam_medis.worklist.order', 'Order Resep & Penunjang', 'PAGE', 'ACTIVE', '/rme/worklist', 'ClipboardPlus', UCW],
+  ['svc.rekam_medis.worklist.discharge', 'Penentuan Status Pasien & Verifikasi DPJP', 'PAGE', 'ACTIVE', '/rme/worklist', 'LogOut', UCW],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
   ['svc.lab', 'Laboratorium', 'PAGE', 'PLANNED', null, 'FlaskConical', null],
   ['svc.radiologi', 'Radiologi', 'PAGE', 'PLANNED', null, 'Scan', null],
+  ['svc.penunjang', 'Penunjang Lain (Endoskopi, HD, EKG/Echo)', 'PAGE', 'ACTIVE', '/penunjang?dept=OTHER', 'Activity', UCW],
   ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
   ['svc.laporan', 'Laporan & Statistik', 'PAGE', 'PLANNED', null, 'ChartColumn', null],
 
@@ -85,6 +91,7 @@ export const MENUS = [
 
   ['master.services', 'Healthcare Services', 'GROUP', 'ACTIVE', null, 'Hospital', CTS],
   ['master.services.units', 'Unit / Instalasi', 'PAGE', 'ACTIVE', '/master/units', 'Building2', PPDS],
+  ['master.services.penunjang', 'Katalog Pemeriksaan Penunjang', 'PAGE', 'ACTIVE', '/master/penunjang', 'FlaskConical', UCW],
   ['master.services.layanan', 'Layanan', 'PAGE', 'PLANNED', null, 'HeartPulse', CTS],
   ['master.services.tindakan', 'Tindakan', 'PAGE', 'PLANNED', null, 'Syringe', CTS],
   ['master.services.tarif', 'Tarif', 'PAGE', 'PLANNED', null, 'Receipt', CTS],

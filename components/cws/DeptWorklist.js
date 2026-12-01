@@ -1,0 +1,96 @@
+'use client';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Search, TestTube } from 'lucide-react';
+import { api, fmtTime } from '@/lib/client';
+import { Modal, useToast } from '../ui';
+
+/* Worklist unit penunjang (Lab / Radiologi / Penunjang lain): terima order → sampel/pasien diterima → input hasil → validasi → (koreksi) */
+const OR_ST = { ordered: ['Order baru', 'st-wait'], accepted: ['Diterima', 'st-mon'], in_progress: ['Diproses', 'st-serve'], completed: ['Selesai', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
+const IT_ST = { pending: 'Menunggu', collected: 'Sampel diambil', received: 'Diterima', in_progress: 'Diproses', resulted: 'Hasil sementara', validated: 'Tervalidasi', cancelled: 'Batal' };
+const PRIO = { routine: 'Rutin', urgent: 'Urgent', stat: 'CITO' };
+const sexAge = o => `${o.gender_code === 'female' ? 'P' : o.gender_code === 'male' ? 'L' : '-'} · ${o.birth_date ? Math.floor((Date.now() - new Date(o.birth_date)) / 31557600000) : '?'} th`;
+function previewFlag(v, i) {
+  if (v === '' || v == null || Number.isNaN(Number(v)) || i.result_type !== 'numeric') return null;
+  const n = Number(v);
+  if (i.ref_low != null && n < Number(i.ref_low)) return 'L';
+  if (i.ref_high != null && n > Number(i.ref_high)) return 'H';
+  return 'N';
+}
+export default function DeptWorklist({ dept, depts }) {
+  const toast = useToast();
+  const [d, setD] = useState(null);
+  const [status, setStatus] = useState('open');
+  const [term, setTerm] = useState('');
+  const [open, setOpen] = useState(null);
+  const load = useCallback(() => api(`/api/cws/penunjang/${dept}?status=${status}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setD).catch(e => setD({ error: e.message })), [dept, status, term]);
+  useEffect(() => { load(); const t = setInterval(() => document.visibilityState === 'visible' && load(), 30000); return () => clearInterval(t); }, [load]);
+  const row = open && d?.rows?.find(r => r.id === open);
+  return (
+    <div className="wl">
+      <div className="rg-head"><div><h2><FlaskConical size={22} /> Worklist {d?.label || 'Penunjang'}</h2><p className="muted">Order masuk dari EHR secara real-time. Hasil tervalidasi langsung tampil di EHR peminta; nilai kritis dikirim sebagai notifikasi.</p></div>
+        <div className="row">{depts.length > 1 && <div className="seg">{depts.map(([k, l]) => <Link key={k} href={`/penunjang?dept=${k}`} className={k === dept ? 'on' : ''}>{l}</Link>)}</div>}
+          <button className="btn" onClick={load}><RefreshCw size={15} /> Perbarui</button></div></div>
+      {d?.error && <p className="nc-callout warn">{d.error}</p>}
+      <div className="wl-stats">{Object.entries(OR_ST).slice(0, 4).map(([k, [l, c]]) => <div key={k} className={`wl-stat ${c}`}><span>{l}</span><b>{d?.counts?.[k] || 0}</b></div>)}</div>
+      <div className="row wl-filters">
+        <div className="seg">{[['open', 'Belum selesai'], ['done', 'Selesai'], ['cancelled', 'Batal'], ['all', 'Semua (14 hari)']].map(([k, l]) => <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}</button>)}</div>
+        <div className="search-box grow"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama, No. RM, No. order…" /></div>
+      </div>
+      <div className="tbl-wrap"><table className="tbl wl-tbl"><thead><tr><th>Prioritas</th><th>No. Order</th><th>Pasien</th><th>Pemeriksaan</th><th>Peminta</th><th>Waktu order</th><th>Status</th></tr></thead>
+        <tbody>{d?.rows?.map(o => <tr key={o.id} className="click" onClick={() => setOpen(o.id)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && setOpen(o.id)}>
+          <td><span className={`pill-mini ${o.priority === 'stat' ? 'bad' : o.priority === 'urgent' ? 'warn' : ''}`}>{PRIO[o.priority]}</span></td>
+          <td><b>{o.number}</b><small className="muted block">{o.category}</small></td>
+          <td><b>{o.full_name}</b><small className="muted block">{o.mrn || '-'} · {sexAge(o)} · {o.encounter_class === 'EMER' ? 'IGD' : o.encounter_class === 'AMB' ? 'RJ' : 'RI'}</small></td>
+          <td className="small">{o.items.map(i => i.name).join(', ')}</td><td className="small">{o.requester_name}</td><td className="small">{fmtTime(o.ordered_at)}</td>
+          <td><span className={`wl-st ${OR_ST[o.status][1]}`}>{OR_ST[o.status][0]}</span>{o.items.some(i => i.result?.critical) && <AlertTriangle size={14} className="bad-txt" aria-label="Nilai kritis" />}</td></tr>)}
+          {d?.rows && !d.rows.length && <tr><td colSpan={7} className="muted">Tidak ada order.</td></tr>}
+          {!d && <tr><td colSpan={7} className="muted">Memuat…</td></tr>}</tbody></table></div>
+      {row && <OrderPanel o={row} dept={dept} canWrite={d.can_write} onClose={() => setOpen(null)} onDone={load} toast={toast} />}
+    </div>
+  );
+}
+
+function OrderPanel({ o, dept, canWrite, onClose, onDone, toast }) {
+  const [vals, setVals] = useState(() => Object.fromEntries(o.items.map(i => [i.id, { value: i.result?.value_num ?? i.result?.value_text ?? '', report_text: i.result?.report_text || '', abnormal: i.result?.flag === 'A', critical: !!i.result?.critical }])));
+  const [amend, setAmend] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const act = async (action, extra = {}) => {
+    setBusy(true);
+    try { await api(`/api/cws/penunjang/${dept}/${o.id}`, 'POST', { action, ...extra }); toast('Tersimpan', { accept: 'Order diterima', collect: 'Sampel/pasien diterima', result: 'Hasil sementara disimpan', validate: 'Hasil divalidasi & dikirim ke EHR', amend: 'Koreksi hasil tersimpan', cancel: 'Order dibatalkan' }[action]); setAmend(null); onDone(); if (['validate', 'cancel'].includes(action)) onClose(); }
+    catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); }
+  };
+  const results = () => o.items.filter(i => !['cancelled', 'validated'].includes(i.status)).map(i => ({ item_id: i.id, ...vals[i.id] }));
+  const set = (id, k, v) => setVals(x => ({ ...x, [id]: { ...x[id], [k]: v } }));
+  const closed = ['completed', 'cancelled'].includes(o.status);
+  return (
+    <Modal wide title={`${o.number} · ${o.full_name}`} onClose={onClose} footer={canWrite && !closed && <>
+      {['ordered', 'accepted'].includes(o.status) && <button className="btn danger" disabled={busy} onClick={() => { const reason = prompt('Alasan pembatalan (akan dikirim ke peminta):'); if (reason) act('cancel', { reason }); }}>Batalkan</button>}
+      {o.status === 'ordered' && <button className="btn" disabled={busy} onClick={() => act('accept')}>Terima order</button>}
+      {o.items.some(i => i.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act('collect')}><TestTube size={14} /> Sampel/pasien diterima</button>}
+      <button className="btn" disabled={busy} onClick={() => act('result', { results: results() })}>Simpan hasil sementara</button>
+      <button className="btn primary" disabled={busy} onClick={() => confirm('Validasi hasil? Hasil final akan tampil di EHR dan tidak dapat diubah kecuali lewat koreksi.') && act('validate', { results: results() })}><CheckCircle2 size={15} /> Validasi</button></>}>
+      <p className="small muted">{o.mrn || '-'} · {sexAge(o)} · {o.encounter_number} · Peminta {o.requester_name} · {fmtTime(o.ordered_at)} · <b>{PRIO[o.priority]}</b></p>
+      <p className="nc-callout small"><b>Indikasi klinis:</b> {o.clinical_indication}</p>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pemeriksaan</th><th>Status</th><th>Hasil</th><th>Satuan</th><th>Nilai rujukan</th><th>Flag</th></tr></thead>
+        <tbody>{o.items.map(i => { const v = vals[i.id]; const editable = canWrite && !['cancelled', 'validated'].includes(i.status); const pf = editable ? previewFlag(v.value, i) || i.result?.flag : i.result?.flag;
+          return [<tr key={i.id}><td><b>{i.name}</b><small className="muted block">{i.group_name}</small></td><td className="small">{IT_ST[i.status]}{i.result?.status === 'amended' && ` · koreksi v${i.result.version}`}</td>
+            <td>{editable && i.result_type !== 'report' ? <input value={v.value} onChange={e => set(i.id, 'value', e.target.value)} inputMode={i.result_type === 'numeric' ? 'decimal' : 'text'} aria-label={`Hasil ${i.name}`} />
+              : <span className={`res ${i.result?.flag || ''}`}>{i.result?.value_num ?? i.result?.value_text ?? (i.result_type === 'report' ? '' : '-')}</span>}</td>
+            <td className="small">{i.unit}</td><td className="small">{i.ref_text || (i.ref_low != null ? `${i.ref_low}–${i.ref_high}` : '-')}</td>
+            <td>{pf && pf !== 'N' && <span className={`flag ${pf}`}>{pf}</span>} {i.result?.critical && <span className="flag HH">KRITIS</span>} 
+              {!editable && i.result && ['final', 'amended'].includes(i.result.status) && canWrite && <button className="link" onClick={() => setAmend({ item_id: i.id, name: i.name, value: i.result.value_num ?? i.result.value_text ?? '', report_text: i.result.report_text || '', reason: '' })}>Koreksi</button>}</td></tr>,
+          (i.result_type === 'report' || i.result_type === 'text') && editable && <tr key={i.id + 'r'}><td colSpan={6}>
+            <label>Ekspertise / laporan {i.name}<textarea rows={4} value={v.report_text} onChange={e => set(i.id, 'report_text', e.target.value)} /></label>
+            <div className="row"><label className="check"><input type="checkbox" checked={v.abnormal} onChange={e => set(i.id, 'abnormal', e.target.checked)} /> Abnormal</label>
+              <label className="check"><input type="checkbox" checked={v.critical} onChange={e => set(i.id, 'critical', e.target.checked)} /> Temuan kritis (lapor segera)</label></div></td></tr>,
+          !editable && i.result?.report_text && <tr key={i.id + 'x'}><td colSpan={6}><pre className="report">{i.result.report_text}</pre></td></tr>];
+        })}</tbody></table></div>
+      <p className="muted small">Nilai di luar batas kritis otomatis ditandai KRITIS dan dikirim ke peminta & DPJP setelah validasi (wajib konfirmasi read-back di EHR).</p>
+      {amend && <Modal title={`Koreksi hasil ${amend.name}`} onClose={() => setAmend(null)} footer={<><button className="btn" onClick={() => setAmend(null)}>Batal</button><button className="btn primary" onClick={() => act('amend', amend)}>Simpan koreksi</button></>}>
+        <label>Nilai baru<input value={amend.value} onChange={e => setAmend(a => ({ ...a, value: e.target.value }))} /></label>
+        <label>Laporan<textarea rows={3} value={amend.report_text} onChange={e => setAmend(a => ({ ...a, report_text: e.target.value }))} /></label>
+        <label>Alasan koreksi (wajib, dikirim ke peminta)<input value={amend.reason} onChange={e => setAmend(a => ({ ...a, reason: e.target.value }))} /></label></Modal>}
+    </Modal>
+  );
+}

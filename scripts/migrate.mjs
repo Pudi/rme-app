@@ -6,6 +6,7 @@ import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
+import { CWS_SCHEMA, SERVICES, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -520,6 +521,21 @@ try {
   await db.query(RWM_SCHEMA);
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
+  await db.query(CWS_SCHEMA);
+  // Katalog penunjang & formularium CONTOH: hanya ditambah bila kode belum ada (perubahan Instalasi tidak ditimpa)
+  await db.query(`INSERT INTO cws.service (code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort)
+    SELECT x.code, x.category, x.group_name, x.name, x.loinc, x.result_type, x.unit, x.ref_low, x.ref_high, x.ref_text, x.crit_low, x.crit_high, x.specimen, x.sort
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, category text, group_name text, name text, loinc text, result_type text, unit text, ref_low numeric, ref_high numeric, ref_text text, crit_low numeric, crit_high numeric, specimen text, sort int)
+    ON CONFLICT (code) DO NOTHING`, [JSON.stringify(SERVICES.map(([code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen], i) =>
+      ({ code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort: i * 10 })))]);
+  for (const [code, name, icd, los, desc, acts] of PATHWAYS) {
+    const r = await db.query(`INSERT INTO cws.pathway (code, name, icd10_codes, target_los, description, status) VALUES ($1,$2,$3,$4,$5,'draft') ON CONFLICT (code, version) DO NOTHING RETURNING id`, [code, name, icd, los, desc]);
+    if (r.rows[0]) for (const [i, [day, prof, cat, act]] of acts.entries()) await db.query(`INSERT INTO cws.pathway_activity (pathway_id, day_no, profession, category, activity, seq) VALUES ($1,$2,$3,$4,$5,$6)`, [r.rows[0].id, day, prof, cat, act, i]);
+  }
+  await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, notes)
+    SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, x.narcotic, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, high_alert boolean, narcotic boolean)
+    ON CONFLICT (code) DO NOTHING`, [JSON.stringify(DRUGS.map(([code, name, form, strength, unit, route, high_alert, narcotic]) => ({ code, name, form, strength, unit, route, high_alert, narcotic })))]);
   // v0.16: tautan ke SIMRS (pegawai SDM & billing), gelar, unit billing per instalasi, log impor paket data
   await db.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS sdm_pegawai_id INTEGER;
@@ -660,6 +676,8 @@ try {
   // v0.13: "Rekam Medis (SOAP)" (rencana) menjadi grup aktif Rekam Medis › Pilih Layanan & Worklist
   const rmeNew = !(await has('svc.rekam_medis.worklist'));
   if (rmeNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', label = 'Rekam Medis', path = NULL, doc_ref = 'Blueprint Patient Worklist Management RME v1.0' WHERE code = 'svc.rekam_medis'`);
+  // v0.17: Unified Clinical Workspace — aktivasi menu rencana & hak awal sekali saat menu dibuat
+  const cwsNew = !(await has('svc.rekam_medis.worklist.cppt'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -711,6 +729,31 @@ try {
     await db.query(`DELETE FROM role_menu_permissions WHERE menu_code = 'svc.rekam_medis'`);
     await db.query(`DELETE FROM user_menu_overrides WHERE menu_code = 'svc.rekam_medis'`);
     console.log('[migrate] Menu Rekam Medis › Pilih Layanan & Worklist diaktifkan; hak lama diteruskan.');
+  }
+  if (cwsNew) {
+    for (const [code, path, label] of [['svc.lab', '/penunjang?dept=LAB', 'Laboratorium'], ['svc.radiologi', '/penunjang?dept=RAD', 'Radiologi'],
+      ['svc.resep', '/farmasi', 'Farmasi (Verifikasi Resep)'], ['svc.clinical_pathway', '/clinical-pathway', 'Clinical Pathway'], ['master.pharmacy.obat', '/master/formularium', null]]) {
+      await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2, label = COALESCE($3, label) WHERE code = $1 AND status = 'PLANNED'`, [code, path, label]);
+    }
+    const W = (list, w = 1) => list.map(m => [m, w]);
+    const CLIN = W(['svc.rekam_medis.worklist.cppt', 'svc.rekam_medis.worklist.order']);
+    const G = {
+      DOKTER: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 0], ['svc.lab', 0], ['svc.radiologi', 0], ['svc.penunjang', 0]],
+      DOKTER_SP: [...CLIN, ['svc.rekam_medis.worklist.discharge', 1], ['svc.clinical_pathway', 1], ['svc.lab', 0], ['svc.radiologi', 0], ['svc.penunjang', 1]],
+      DOKTER_SP_LAB: [...CLIN, ['svc.lab', 1], ['master.services.penunjang', 1]], DOKTER_SP_RAD: [...CLIN, ['svc.radiologi', 1], ['master.services.penunjang', 1]],
+      PPDS: W(['svc.rekam_medis.worklist.cppt', 'svc.rekam_medis.worklist.order'], 1),
+      PERAWAT: [...CLIN, ['svc.clinical_pathway', 0], ['svc.penunjang', 1]], BIDAN: [...CLIN, ['svc.clinical_pathway', 0]],
+      PERAWAT_BEDAH: CLIN, PERAWAT_ANESTESI: CLIN, AHLI_GIZI: W(['svc.rekam_medis.worklist.cppt']), FISIO: W(['svc.rekam_medis.worklist.cppt']),
+      APOTEKER: [['svc.resep', 1], ['master.pharmacy.obat', 1], ['svc.rekam_medis.worklist.cppt', 1]], ASISTEN_APOTEKER: [['svc.resep', 1], ['master.pharmacy.obat', 0]],
+      ANALIS: [['svc.lab', 1]], MIKROBIOLOGI: [['svc.lab', 1]], TTD: [['svc.lab', 1]],
+      RADIOGRAFER: [['svc.radiologi', 1]], RADIOTERAPI: [['svc.radiologi', 1]], FISIKAWAN_MEDIS: [['svc.radiologi', 1]],
+      REKAM_MEDIS: [['svc.clinical_pathway', 0]], MANAJEMEN: [['svc.clinical_pathway', 0]],
+    };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Unified Clinical Workspace diaktifkan (EHR, order, penunjang, farmasi, clinical pathway) dengan hak awal per profesi.');
   }
   if (ctsActivate) {
     const G = { NURS_TERM: 1, NURS_REVIEWER: 0, NURS_APPROVER: 0, PERAWAT: 0, BIDAN: 0 };
