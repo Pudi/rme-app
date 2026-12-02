@@ -107,7 +107,8 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
   const [status, setStatus] = useState({ status: t.status, status_note: '' });
   const [ending, setEnding] = useState(null);
 
-  const call = async (fn, msg) => { try { await fn(); toast(msg); onChanged(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
+  // Berhasil simpan → daftar dimuat ulang dan form otomatis tertutup; gagal → form tetap terbuka agar bisa diperbaiki
+  const call = async (fn, msg) => { try { await fn(); toast(msg); onChanged(); onClose(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   const addRotation = () => call(() => api(`/api/ppds/${t.id}/rotations`, 'POST', rot), 'Rotasi ditambahkan');
   const saveStatus = () => call(() => api(`/api/ppds/${t.id}`, 'PUT', status), 'Status diperbarui');
 
@@ -149,7 +150,7 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
       </>}
       <p className="muted small">Login PPDS hanya diizinkan bila status Aktif dan ada rotasi yang berlaku hari ini. Menangguhkan/mencabut langsung mengakhiri sesi.</p>
 
-      {ending && <EndRotation r={ending} onClose={() => setEnding(null)} onDone={() => { setEnding(null); onChanged(); }} />}
+      {ending && <EndRotation r={ending} onClose={() => setEnding(null)} onDone={() => { setEnding(null); onChanged(); onClose(); }} />}
     </Modal>
   );
 }
