@@ -4,17 +4,29 @@ import { audit } from '@/lib/cts';
 
 const RELATIONSHIPS = ['equivalent', 'source-is-broader-than-target', 'source-is-narrower-than-target', 'related-to', 'not-related-to'];
 
-// FR-007: Mapping Workbench — daftar & filter
+// FR-007: Mapping Workbench — daftar berhalaman, filter status/sistem, ringkasan per status
+const SIZE = 20;
 export const GET = authed(async req => {
   const sp = req.nextUrl.searchParams;
-  const st = sp.get('status') || '';
-  const text = `%${(sp.get('q') || '').toLowerCase()}%`;
-  return json(await q(`SELECT m.*, cu.nama AS created_by_nama, ru.nama AS reviewed_by_nama,
-      (SELECT display FROM cts_concepts x WHERE x.system_code = m.source_system AND x.code = m.source_code) AS source_display,
-      (SELECT display FROM cts_concepts x WHERE x.system_code = m.target_system AND x.code = m.target_code) AS target_display
-    FROM cts_mappings m LEFT JOIN users cu ON cu.id = m.created_by LEFT JOIN users ru ON ru.id = m.reviewed_by
-    WHERE ($1 = '' OR m.status = $1) AND lower(m.source_code || ' ' || m.target_code || ' ' || m.purpose || ' ' || m.note) LIKE $2
-    ORDER BY m.id DESC LIMIT 300`, [st, text]));
+  const st = sp.get('status') || '', sys = sp.get('system') || '';
+  const t = (sp.get('q') || '').trim().toLowerCase(), text = `%${t}%`;
+  const page = Math.max(1, Number(sp.get('page')) || 1);
+  const where = `($1 = '' OR m.status = $1) AND ($3 = '' OR m.source_system = $3 OR m.target_system = $3)
+    AND ($4 = '' OR lower(m.source_code || ' ' || m.target_code || ' ' || m.purpose || ' ' || m.note) LIKE $2
+      OR lower(coalesce(s.display, '')) LIKE $2 OR lower(coalesce(g.display, '')) LIKE $2)`;
+  const from = `cts_mappings m LEFT JOIN cts_concepts s ON s.system_code = m.source_system AND s.code = m.source_code
+    LEFT JOIN cts_concepts g ON g.system_code = m.target_system AND g.code = m.target_code`;
+  const params = [st, text, sys, t];
+  const [total, rows, counts, systems] = await Promise.all([
+    one(`SELECT COUNT(*)::int AS n FROM ${from} WHERE ${where}`, params),
+    q(`SELECT m.*, cu.nama AS created_by_nama, ru.nama AS reviewed_by_nama, s.display AS source_display, g.display AS target_display
+      FROM ${from} LEFT JOIN users cu ON cu.id = m.created_by LEFT JOIN users ru ON ru.id = m.reviewed_by
+      WHERE ${where} ORDER BY CASE m.status WHEN 'IN_REVIEW' THEN 0 WHEN 'DRAFT' THEN 1 WHEN 'REJECTED' THEN 2 ELSE 3 END, m.source_system, m.source_code, m.id
+      LIMIT ${SIZE} OFFSET ${(page - 1) * SIZE}`, params),
+    q(`SELECT status, COUNT(*)::int AS n FROM cts_mappings GROUP BY 1`),
+    q(`SELECT source_system || ' → ' || target_system AS pair, source_system, target_system, COUNT(*)::int AS n FROM cts_mappings GROUP BY 1, 2, 3 ORDER BY 4 DESC`),
+  ]);
+  return json({ rows, total: total.n, page, size: SIZE, counts, systems });
 }, 'master.cts.mapping');
 
 // Ajukan mapping baru (status DRAFT). Kedua konsep harus ada di CTS.
