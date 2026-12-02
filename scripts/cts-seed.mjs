@@ -87,8 +87,12 @@ try {
     } catch (e) { console.warn('[cts-seed] KPTL dilewati:', e.message); }
   }
   // LOINC (lampiran lab & radiologi) + SNOMED CT/Terminologi Klinis Kemkes (lampiran per use case) dari SATUSEHAT
+  // Ukuran: jumlah konsep yang berasal dari lampiran SATUSEHAT (bukan total kode, yang bisa berisi hasil import berkas Loinc.csv/RF2)
+  const satusehatCount = async only => (await db.query(only === 'LOINC'
+    ? `SELECT COUNT(*)::int AS n FROM cts_concepts WHERE system_code IN ('LOINC', 'KEMKES') AND properties ? 'domain'`
+    : `SELECT COUNT(*)::int AS n FROM cts_term_usage WHERE system_code = 'SNOMED'`)).rows[0].n;
   for (const [only, min] of [['LOINC', 1000], ['SNOMED', 200]]) {
-    if ((await count(only)) >= min) continue;
+    if ((await satusehatCount(only)) >= min) continue;
     try { console.log(`[cts-seed] SATUSEHAT ${only}:`, JSON.stringify(await loadSatusehatTerms((sql, p) => db.query(sql, p), { only }))); }
     catch (e) { console.warn(`[cts-seed] ${only} SATUSEHAT dilewati:`, e.message); }
   }

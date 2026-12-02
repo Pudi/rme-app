@@ -125,7 +125,7 @@ async function upsert(query, system, relId, list) {
     const b = list.slice(i, i + 1000);
     await query(`INSERT INTO cts_concepts (system_code, code, display, status, kind, parent_code, properties, release_id, updated_at)
       SELECT $1, c, d, 'active', k, NULL, pr::jsonb, $2, now() FROM unnest($3::text[], $4::text[], $5::text[], $6::text[]) AS t(c, d, k, pr)
-      ON CONFLICT (system_code, code) DO UPDATE SET display = EXCLUDED.display,
+      ON CONFLICT (system_code, code) DO UPDATE SET display = CASE WHEN cts_concepts.properties ? 'LOINC_NUM' OR cts_concepts.properties ? 'COMPONENT' THEN cts_concepts.display ELSE EXCLUDED.display END,
         kind = CASE WHEN cts_concepts.kind = '' THEN EXCLUDED.kind ELSE cts_concepts.kind END, properties = cts_concepts.properties || EXCLUDED.properties, release_id = EXCLUDED.release_id, updated_at = now()`,
       [system, relId, b.map(x => x.code), b.map(x => x.display.slice(0, 2000)), b.map(x => x.kind), b.map(x => JSON.stringify(x.p || {}))]);
   }

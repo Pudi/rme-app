@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { FlaskConical, ListOrdered, ScanLine } from 'lucide-react';
+import { Database, FlaskConical, ListOrdered, ScanLine } from 'lucide-react';
 import { api, fmtDate } from '@/lib/client';
 import { Badge } from '../ui';
 import { ConceptDetail } from './common';
@@ -49,6 +49,42 @@ function Tests({ group, summary }) {
   );
 }
 
+function AllCodes({ summary }) {
+  const [q, setQ] = useState(''), [src, setSrc] = useState(''), [status, setStatus] = useState('active'), [detail, setDetail] = useState(null);
+  const { d, setPage } = usePaged(API, 'all', { q, src, status });
+  return (
+    <>
+      <SearchBox value={q} onChange={setQ} placeholder="Cari kode LOINC, nama, atau komponen… (mis. 2345-7, glucose)" />
+      <div className="kp-filters">
+        <Chips items={[['', 'Semua', summary?.all], ['satusehat', 'Lampiran SATUSEHAT', summary ? summary.all - summary.imported : null], ['import', 'Import berkas', summary?.imported]]} value={src} onChange={setSrc} />
+        <select value={status} onChange={e => setStatus(e.target.value)} aria-label="Status"><option value="active">Aktif</option><option value="inactive">Tidak aktif</option><option value="">Semua status</option></select>
+      </div>
+      <div className="card tbl-wrap cards tbl-elegant">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama (Long Common Name)</th><th>Atribut LOINC</th><th>Kelas · sumber</th></tr></thead>
+          <tbody>
+            <Empty d={d} cols={4} text={summary && !summary.all ? 'Belum ada data LOINC. Muat dari Terminologi › Import & Rilis.' : 'Tidak ditemukan.'} />
+            {d?.rows.map(r => {
+              const p = r.p || {};
+              const attr = [p.component || p.COMPONENT, p.property || p.PROPERTY, p.timing || p.TIME_ASPCT, p.system || p.SYSTEM, p.scale || p.SCALE_TYP, p.method || p.METHOD_TYP].filter(x => x && x !== '-');
+              return (
+                <tr key={r.code} style={{ cursor: 'pointer' }} onClick={() => setDetail(r.code)}>
+                  <td className="main-cell"><code>{r.code}</code></td>
+                  <td data-label="Nama" className="wrap"><span><b className="lo-name">{p.namaPemeriksaan || r.display}</b>{p.namaPemeriksaan && <div className="muted small">{r.display}</div>}</span></td>
+                  <td data-label="Atribut" className="small wrap"><span>{attr.length ? attr.map((x, i) => <span key={i} className="lo-attr">{x}</span>) : '—'}</span></td>
+                  <td data-label="Kelas" className="small wrap"><span>{p.CLASS || DOM[p.domain] || r.kind || '—'}<div>{p.domain ? <span className="lo-src s">SATUSEHAT</span> : <span className="lo-src i">Import berkas</span>}
+                    {r.status !== 'active' && <span className="lo-src x">Tidak aktif</span>}</div></span></td>
+                </tr>);
+            })}
+          </tbody>
+        </table>
+      </div>
+      <Pager d={d} setPage={setPage} />
+      {detail && <ConceptDetail system="LOINC" code={detail} onClose={() => setDetail(null)} />}
+    </>
+  );
+}
+
 function Answers({ summary }) {
   const [q, setQ] = useState(''), [list, setList] = useState(''), [detail, setDetail] = useState(null);
   const { d, setPage } = usePaged(API, 'answers', { q, list });
@@ -92,8 +128,9 @@ export default function LoincHub() {
     { key: 'lab', label: 'Laboratorium', hint: 'PK, PA, mikrobiologi, parasitologi', Icon: FlaskConical, code: CODE, tone: 'a', render: () => <Tests group="lab" summary={s} /> },
     { key: 'radiologi', label: 'Radiologi & Nuklir', hint: 'XR, CT, MRI, USG, gigi, nuklir', Icon: ScanLine, code: CODE, tone: 'b', render: () => <Tests group="imaging" summary={s} /> },
     { key: 'answer', label: 'Answer List', hint: 'Nilai hasil, organisme, parasit', Icon: ListOrdered, code: CODE, tone: 'c', render: () => <Answers summary={s} /> },
+    { key: 'semua', label: 'Semua Kode LOINC', hint: 'Termasuk hasil import berkas', Icon: Database, code: CODE, tone: 'd', render: () => <AllCodes summary={s} /> },
   ];
-  const counts = s ? { lab: `${nf(s.lab)} pemeriksaan`, radiologi: `${nf(s.imaging)} pemeriksaan`, answer: `${nf(s.answers)} jawaban` } : {};
+  const counts = s ? { lab: `${nf(s.lab)} pemeriksaan`, radiologi: `${nf(s.imaging)} pemeriksaan`, answer: `${nf(s.answers)} jawaban`, semua: `${nf(s.all)} kode` } : {};
   return (
     <>
       <TabHub title="LOINC" tabs={tabs} counts={counts} />
