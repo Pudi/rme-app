@@ -11,7 +11,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'RME Notopuro', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    icon: [{ url: '/icons/icon-animated.svg', type: 'image/svg+xml' }, { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
   },
   other: { 'mobile-web-app-capable': 'yes' },

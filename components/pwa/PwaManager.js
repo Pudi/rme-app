@@ -122,7 +122,7 @@ export default function PwaManager({ version, build }) {
         </div>)}
       {!update && install && (
         <div className="pwa-install" role="dialog" aria-label="Pasang aplikasi">
-          <img src="/icons/icon-192.png" alt="" width={44} height={44} />
+          <img src="/icons/icon-animated.svg" alt="" width={44} height={44} />
           <div className="pwa-install-t"><b>Pasang RME Notopuro</b>
             {install === 'android' ? <span>Buka lebih cepat dari layar utama, tampilan layar penuh, dan notifikasi pembaruan.</span>
               : <span>Di Safari: ketuk <Share size={14} aria-label="Bagikan" /> <b>Bagikan</b>, lalu <SquarePlus size={14} aria-hidden="true" /> <b>Tambahkan ke Layar Utama</b>.</span>}</div>
