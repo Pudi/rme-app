@@ -201,3 +201,19 @@ export const CTS_PATHS = [
   ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/browse/KPTL'],
   ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
 ];
+
+/* Golongan profesi standar yang dikenali fitur klinis (worklist DPJP, order, nakes SATUSEHAT, hak awal).
+   Dibuat otomatis bila belum ada, hak menu disalin dari golongan dasar. [kode, nama, deskripsi, kode dasar] */
+export const STANDARD_GROUPS = [
+  ['DOKTER_SP', 'Dokter Spesialis', 'Dokter spesialis (DPJP)', 'DOKTER'],
+  ['DOKTER_SP_RAD', 'Dokter Spesialis Radiologi', 'Dokter spesialis radiologi', 'DOKTER'],
+  ['DOKTER_SP_LAB', 'Dokter Spesialis Patologi/Laboratorium', 'Dokter spesialis laboratorium', 'DOKTER'],
+  ['PERAWAT_BEDAH', 'Perawat Bedah', 'Perawat kamar operasi / bedah', 'PERAWAT'],
+  ['PERAWAT_ANESTESI', 'Perawat Anestesi', 'Perawat / penata anestesi', 'PERAWAT'],
+  ['ASISTEN_APOTEKER', 'Asisten Apoteker / TTK', 'Tenaga teknis kefarmasian', 'APOTEKER'],
+  ['AHLI_GIZI', 'Ahli Gizi / Dietisien', 'Nutrisionis / dietisien', 'FISIO'],
+  ['MIKROBIOLOGI', 'Mikrobiologi Klinik', 'Laboratorium mikrobiologi', 'ANALIS'],
+  ['TTD', 'Teknolog Transfusi Darah', 'Bank darah / transfusi', 'ANALIS'],
+  ['RADIOTERAPI', 'Radioterapis', 'Radioterapi', 'RADIOGRAFER'],
+  ['FISIKAWAN_MEDIS', 'Fisikawan Medis', 'Fisika medis', 'RADIOGRAFER'],
+];

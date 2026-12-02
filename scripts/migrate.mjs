@@ -1,6 +1,6 @@
 // Membuat tabel & data awal (idempoten). Dijalankan otomatis saat `npm run build`.
 import { pool, hashPassword } from './_db.mjs';
-import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS } from './catalog.mjs';
+import { MENUS, PUBLIC_MENUS, LEGACY, CTS_ROLES, POLICIES, CTS_SYSTEMS, CTS_PATHS, STANDARD_GROUPS } from './catalog.mjs';
 import { RELEASES, ARTICLES } from './help-content.mjs';
 import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
@@ -818,6 +818,15 @@ try {
     for (const [kode, w] of Object.entries(G)) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, 'master.pharmacy.alkes', true, $2 FROM user_groups WHERE kode = $1
       ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, !!w]);
     console.log('[migrate] Master Alat Kesehatan diaktifkan.');
+  }
+  // v0.24.3: golongan profesi standar (mis. Dokter Spesialis) tersedia walau impor pegawai belum dijalankan; hak disalin dari golongan dasar
+  for (const [kode, nama, desk, base] of STANDARD_GROUPS) {
+    const r = await db.query(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]') ON CONFLICT (kode) DO NOTHING RETURNING id`, [kode, nama, desk]);
+    if (r.rows[0]) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+        SELECT $1, p.menu_code, p.can_read, p.can_write FROM role_menu_permissions p JOIN user_groups g ON g.id = p.group_id WHERE g.kode = $2 ON CONFLICT DO NOTHING`, [r.rows[0].id, base]);
+      console.log(`[migrate] Golongan ${nama} dibuat (hak dari ${base}).`);
+    }
   }
   // v0.20: aktivasi menu Master Data Integration (Wilayah, MSI, Organisasi, Tenaga Kesehatan) — hak awal sekali
   const mdiActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.mdi.wilayah' AND (status = 'PLANNED' OR NOT EXISTS (SELECT 1 FROM role_menu_permissions WHERE menu_code = 'master.mdi.wilayah'))`)).rows.length > 0;

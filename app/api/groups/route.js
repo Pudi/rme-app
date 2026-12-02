@@ -20,7 +20,10 @@ export const POST = authed(async (req, { user }) => {
   if (!String(nama).trim()) return err('Nama golongan wajib diisi.');
   const r = await one(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]')
     ON CONFLICT (kode) DO NOTHING RETURNING id`, [k, String(nama).trim(), String(deskripsi)]);
-  if (!r) return err('Kode golongan sudah dipakai.');
+  if (!r) {
+    const ex = await one(`SELECT nama FROM user_groups WHERE kode = $1`, [k]);
+    return err(`Kode ${k} sudah dipakai golongan "${ex?.nama || k}". Gunakan kode lain${/^DOKTER/.test(k) ? ' (Dokter Spesialis: DOKTER_SP)' : ''}.`, 409, { code: 'GRP-DUP' });
+  }
   if (copy_from) {
     await q(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write, updated_by)
       SELECT $1, menu_code, can_read, can_write, $3 FROM role_menu_permissions WHERE group_id = $2`, [r.id, Number(copy_from), user.id]);
