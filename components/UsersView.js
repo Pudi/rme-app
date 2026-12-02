@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AtSign, Camera, ChevronLeft, ChevronRight, Clock3, Fingerprint, KeyRound, Lock, Mail, MoreHorizontal, Pencil, Phone, Search, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
-import Avatar, { resizeImage } from './Avatar';
+import { AtSign, ChevronLeft, ChevronRight, Clock3, Fingerprint, KeyRound, Lock, Mail, MoreHorizontal, Pencil, Phone, Search, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import Avatar, { PhotoDrop, PhotoPicker } from './Avatar';
 import UnitPicker from './UnitPicker';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from './ui';
@@ -159,11 +159,8 @@ function UserForm({ user, groups, units, onClose, onSaved }) {
   const [dropPhoto, setDropPhoto] = useState(false);
   const nipGender = /^\d{18}$/.test(f.nip) ? ({ 1: 'L', 2: 'P' })[f.nip[14]] : null;
   const shownGender = f.gender || nipGender || null;
-  async function pick(e) {
-    const file = e.target.files?.[0]; e.target.value = '';
-    if (!file) return;
-    try { setPhoto(await resizeImage(file)); setDropPhoto(false); } catch (er) { toast('Foto ditolak', er.message, 'danger'); }
-  }
+  const pick = d => { setPhoto(d); setDropPhoto(false); };
+  const photoErr = m => toast('Foto ditolak', m, 'danger');
   const [unitOpts, setUnitOpts] = useState(null);
   const [sel, setSel] = useState([]);
   useEffect(() => { api(`/api/users/unit-options${user.id ? `?user_id=${user.id}` : ''}`).then(r => { setUnitOpts(r.options); setSel(r.selected); }).catch(() => setUnitOpts([])); }, [user.id]);
@@ -186,16 +183,17 @@ function UserForm({ user, groups, units, onClose, onSaved }) {
   return (
     <Modal wide title={isNew ? 'Tambah User' : 'Ubah User'} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={save} disabled={busy}>Simpan</button></>}>
-      <div className="u-photo">
+      <PhotoDrop onPick={pick} onError={photoErr}>
         <Avatar user={{ ...user, nama: f.nama, gender: shownGender, photo_v: dropPhoto ? null : user.photo_v }} src={photo || undefined} size={84} />
-        <div>
-          <b>Foto profil</b><div className="muted small">Otomatis dipotong persegi & dikecilkan. Tanpa foto, ikon mengikuti jenis kelamin.</div>
-          <div className="row" style={{ marginTop: 8 }}>
-            <label className="btn sm u-upload"><Camera size={14} /> {photo || (user.photo_v && !dropPhoto) ? 'Ganti foto' : 'Unggah foto'}<input type="file" accept="image/*" onChange={pick} hidden /></label>
+        <div className="u-photo-body">
+          <b>Foto profil</b>
+          <div className="muted small">{photo ? 'Foto baru siap — tersimpan saat klik Simpan.' : 'Pilih dari galeri, ambil dengan kamera, seret ke sini, atau tempel (Ctrl+V). Otomatis dipotong persegi.'}</div>
+          <div className="row" style={{ marginTop: 8, gap: 6 }}>
+            <PhotoPicker onPick={pick} onError={photoErr} />
             {(photo || (user.photo_v && !dropPhoto)) && <button type="button" className="btn sm" onClick={() => { setPhoto(null); setDropPhoto(!!user.photo_v); }}><Trash2 size={14} /> Hapus</button>}
           </div>
         </div>
-      </div>
+      </PhotoDrop>
       <div className="form-grid">
         <div><label htmlFor="f-u">Username</label><input id="f-u" value={f.username} onChange={set('username')} disabled={!isNew} autoComplete="off" /></div>
         <div><label htmlFor="f-n">Nama lengkap</label><input id="f-n" value={f.nama} onChange={set('nama')} /></div>

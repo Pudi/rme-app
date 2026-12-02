@@ -2291,3 +2291,15 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .um-org, .um-st { grid-column: 1 / -1; padding-left: 54px } .um-seen { display: flex; grid-column: 1 / -1; padding-left: 54px }
   .um-sel { width: 100% } .um-sel select { flex: 1; min-width: 0 }
 }
+/* Pemilih foto profil (v0.41.4) */
+.u-photo { transition: border-color .15s, background .15s }
+.u-photo.over { border-color: var(--ring); background: var(--brand-l) }
+.u-photo-body { min-width: 0; flex: 1 }
+.u-pick { display: inline-flex; gap: 6px; flex-wrap: wrap }
+.u-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden }
+.u-cam { position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,.72); display: grid; place-items: center; padding: 16px }
+.u-cam-box { background: var(--card, #fff); border-radius: 16px; padding: 14px; width: min(520px, 100%); display: grid; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.35) }
+.u-cam-view { position: relative; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #000 }
+.u-cam-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1) }
+.u-cam-ring { position: absolute; left: 50%; top: 42%; width: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px dashed rgba(255,255,255,.75); border-radius: 50% }
+@media (max-width: 560px) { .u-photo { flex-direction: column; text-align: center } .u-photo .row { justify-content: center } }
