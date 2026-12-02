@@ -3,7 +3,7 @@ import { q, one } from '@/lib/db';
 import { audit } from '@/lib/cts';
 import { clinicalForCode } from '@/lib/clinical';
 
-const MENU = 'master.cts.clinical_dx';
+const MENU = 'master.cts.icd10.clinical_dx';
 
 /* Tambah/ubah kode ICD-10 dalam kelompok diagnosa klinis: { code, include_descendants, is_primary } */
 export const POST = authed(async (req, { user, params }) => {

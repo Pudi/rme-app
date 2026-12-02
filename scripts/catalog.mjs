@@ -72,9 +72,10 @@ export const MENUS = [
   ['master.cts.search.systems', 'Sistem & Versi (tab di Terminologi)', 'PAGE', 'ACTIVE', '/cts/search?tab=sistem', 'Library', CTS],
   ['master.cts.search.imports', 'Import & Rilis (tab di Terminologi)', 'PAGE', 'ACTIVE', '/cts/search?tab=import', 'Upload', CTS],
   ['master.cts.snomed', 'SNOMED CT', 'PAGE', 'PLANNED', null, 'Network', CTS],
-  ['master.cts.icd10', 'ICD-10 (Diagnosis)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
-  ['master.cts.clinical_dx', 'Diagnosa Klinis', 'PAGE', 'ACTIVE', '/cts/clinical-dx', 'Stethoscope', null],
-  ['master.cts.icd9cm', 'ICD-9-CM (Prosedur)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
+  ['master.cts.icd10', 'ICD & Diagnosa Klinis', 'PAGE', 'ACTIVE', '/cts/icd', 'ListTree', CTS],
+  // v0.27: ICD-9-CM dan Diagnosa Klinis menjadi tab di halaman ICD & Diagnosa Klinis (hak akses tetap terpisah)
+  ['master.cts.icd10.icd9cm', 'ICD-9-CM (tab di ICD & Diagnosa Klinis)', 'PAGE', 'ACTIVE', '/cts/icd?tab=icd9', 'ListTree', CTS],
+  ['master.cts.icd10.clinical_dx', 'Diagnosa Klinis (tab di ICD & Diagnosa Klinis)', 'PAGE', 'ACTIVE', '/cts/icd?tab=diagnosa', 'Stethoscope', null],
   ['master.cts.loinc', 'LOINC', 'PAGE', 'PLANNED', null, 'TestTube', CTS],
   ['master.cts.ucum', 'UCUM (Satuan)', 'PAGE', 'PLANNED', null, 'Ruler', CTS],
   ['master.cts.kptl', 'KPTL', 'PAGE', 'PLANNED', null, 'ListChecks', CTS],
@@ -187,7 +188,7 @@ export const POLICIES = [
 export const CTS_SYSTEMS = [
   ['SNOMED', 'SNOMED CT', 'http://snomed.info/sct', 'TERVERIFIKASI', 'SNOMED International', 'Wajib lisensi Affiliate/Member (MLDS)', 'Klinis', 'master.cts.snomed', 'Terminologi klinis: temuan, kondisi, prosedur, konsep klinis (format RF2).'],
   ['ICD10', 'ICD-10', 'http://hl7.org/fhir/sid/icd-10', 'TERVERIFIKASI', 'World Health Organization', 'Hak cipta WHO; edisi nasional mengikuti ketetapan Kemenkes', 'Diagnosis', 'master.cts.icd10', 'Klasifikasi penyakit dan kondisi kesehatan.'],
-  ['ICD9CM', 'ICD-9-CM (Prosedur)', 'http://hl7.org/fhir/sid/icd-9-cm', 'TERVERIFIKASI', 'NCHS/CMS', 'Domain publik (CMS); versi mengikuti ketetapan nasional', 'Prosedur', 'master.cts.icd9cm', 'Klasifikasi prosedur/tindakan (volume 3).'],
+  ['ICD9CM', 'ICD-9-CM (Prosedur)', 'http://hl7.org/fhir/sid/icd-9-cm', 'TERVERIFIKASI', 'NCHS/CMS', 'Domain publik (CMS); versi mengikuti ketetapan nasional', 'Prosedur', 'master.cts.icd10.icd9cm', 'Klasifikasi prosedur/tindakan (volume 3).'],
   ['LOINC', 'LOINC', 'http://loinc.org', 'TERVERIFIKASI', 'Regenstrief Institute', 'Lisensi LOINC (gratis, wajib akun & persetujuan)', 'Laboratorium & observasi', 'master.cts.loinc', 'Identifikasi pemeriksaan, observasi, dan panel (6 sumbu).'],
   ['UCUM', 'UCUM', 'http://unitsofmeasure.org', 'TERVERIFIKASI', 'Regenstrief Institute / NLM ucum-lhc', 'UCUM Terms of Use', 'Satuan', 'master.cts.ucum', 'Representasi satuan pengukuran terstandar.'],
   ['KPTL', 'KPTL', 'http://terminology.kemkes.go.id/CodeSystem/kptl', 'PERLU_VERIFIKASI', 'Kementerian Kesehatan RI', 'Sesuai ketentuan Kemenkes', 'Pembiayaan/tindakan', 'master.cts.kptl', 'Terminologi tindakan dalam konteks nasional.'],
@@ -198,7 +199,7 @@ export const CTS_PATHS = [
   ['master.cts.dashboard', '/cts'], ['master.cts.search', '/cts/search'],
   ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
   ['master.cts.audit', '/cts/audit'],
-  ['master.cts.snomed', '/cts/browse/SNOMED'], ['master.cts.icd10', '/cts/browse/ICD10'], ['master.cts.icd9cm', '/cts/browse/ICD9CM'],
+  ['master.cts.snomed', '/cts/browse/SNOMED'], ['master.cts.icd10', '/cts/icd'],
   ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/browse/KPTL'],
   ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
 ];

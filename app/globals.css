@@ -1659,3 +1659,13 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .tbl-elegant tbody tr { box-shadow: 0 6px 18px -14px rgba(15, 23, 42, .35); border-radius: 14px; transition: transform .2s var(--ease-pop) }
   .tbl-elegant tbody tr:active { transform: scale(.99) }
 }
+/* v0.27 ICD & Diagnosa Klinis dalam TabHub */
+.th-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -4px 0 12px; font-size: 12.5px; color: var(--muted) }
+.th-meta code { font-size: 12px; padding: 2px 8px; border-radius: 7px; background: color-mix(in srgb, var(--brand) 8%, transparent); color: var(--brand); overflow-wrap: anywhere }
+.th-meta span + span::before { content: '·'; margin-right: 12px; opacity: .6 }
+.tree-card { border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -18px rgba(15, 23, 42, .25) }
+.tree-card .tree-row { border-radius: 10px; transition: background-color .18s }
+.tree-card .tree-row:hover { background: color-mix(in srgb, var(--brand) 6%, transparent) }
+.tree-card .tree-row code { padding: 1px 7px; border-radius: 7px; background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); font-weight: 600 }
+.dxk-embedded .crumb-line { display: none }
+.dxk-embedded .dxk-card { border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -18px rgba(15, 23, 42, .25) }

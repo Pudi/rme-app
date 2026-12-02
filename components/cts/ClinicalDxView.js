@@ -11,11 +11,11 @@ import { useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import { ConceptDetail, FlagChips, flagShort, useFlagTypes } from './common';
 
-const CODE = 'master.cts.clinical_dx';
+const CODE = 'master.cts.icd10.clinical_dx';
 const SIZE = 10;
 
 /* Grouping ICD-10 ke Diagnosa Klinis: daftar, panel tambah/ubah, dan penjelasan alur. */
-export default function ClinicalDxView() {
+export default function ClinicalDxView({ embedded = false }) {
   const toast = useToast();
   const params = useSearchParams();
   const { write } = useCan(CODE);
@@ -47,17 +47,17 @@ export default function ClinicalDxView() {
   const rows = data?.rows || [];
   const from = data?.total ? (data.page - 1) * data.size + 1 : 0;
   return (
-    <div className="dxk">
-      <nav className="crumb-line" aria-label="Lokasi"><span>Terminologi</span><span>/</span><span>Diagnosa Klinis</span><span>/</span><b>Grouping ICD-10</b></nav>
+    <div className={`dxk${embedded ? ' dxk-embedded' : ''}`}>
+      {!embedded && <nav className="crumb-line" aria-label="Lokasi"><span>Terminologi</span><span>/</span><span>Diagnosa Klinis</span><span>/</span><b>Grouping ICD-10</b></nav>}
       <div className="dxk-card">
-        <header className="dxk-head">
+        {!embedded && <header className="dxk-head">
           <span className="dxk-icon" aria-hidden="true"><ClipboardList size={26} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2>Grouping ICD-10 ke Diagnosa Klinis</h2>
             <p>Mengelompokkan satu Diagnosa Klinis ke lebih dari satu kode ICD-10, serta penandaan kategori (kronis/penyakit khusus).</p>
           </div>
           <ReadOnlyBadge code={CODE} />
-        </header>
+        </header>}
 
         <div className="dxk-toolbar">
           <div className="dxk-search">

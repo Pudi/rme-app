@@ -14,4 +14,4 @@ export const GET = authed(async req => {
   const rows = await searchConcepts({ q: sp.get('q') || '', system: 'ICD10', status: 'active', limit: 12 });
   const f = await effectiveFlags('ICD10', rows.map(r => r.code));
   return json(rows.map(r => ({ code: r.code, display: r.display, kind: r.kind, matched_synonym: r.matched_synonym, flags: f[r.code] || [] })));
-}, 'master.cts.clinical_dx');
+}, 'master.cts.icd10.clinical_dx');

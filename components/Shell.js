@@ -11,7 +11,7 @@ import Icon from './Icon';
 import { api, fmtTime, fmtDate } from '@/lib/client';
 import { menuHref } from '@/lib/abac';
 
-const MeCtx = createContext(null);
+export const MeCtx = createContext(null);
 export const useMe = () => useContext(MeCtx)?.me;
 /* Hak akses di browser (hanya untuk tampilan; server tetap memeriksa ulang setiap permintaan) */
 export function useCan(code) {

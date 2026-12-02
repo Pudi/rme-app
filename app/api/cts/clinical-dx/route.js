@@ -3,7 +3,7 @@ import { q } from '@/lib/db';
 import { audit } from '@/lib/cts';
 import { clinicalFlags, saveClinical } from '@/lib/clinical';
 
-const MENU = 'master.cts.clinical_dx';
+const MENU = 'master.cts.icd10.clinical_dx';
 
 /* Daftar diagnosa klinis + kode ICD-10 terhubung + kategori (langsung ∪ dari ICD-10).
    Filter: q, flag, status. Halaman: page (mulai 1), size (maks 100). */

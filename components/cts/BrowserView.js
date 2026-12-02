@@ -9,7 +9,7 @@ import Notice from '../Notice';
 import { ConceptDetail, FlagChips, STATUS_KIND, useFlagTypes } from './common';
 
 /* Penjelajah satu sistem terminologi — layar "ICD Hierarchy", "ICD-9-CM Hierarchy", "KFA Catalog", dll. */
-export default function BrowserView({ system }) {
+export default function BrowserView({ system, embedded = false }) {
   const [info, setInfo] = useState(null);
   const [q, setQ] = useState('');
   const [found, setFound] = useState(null);
@@ -33,12 +33,17 @@ export default function BrowserView({ system }) {
   const s = info.system;
   return (
     <>
+      {embedded ? (
+        <div className="th-meta"><code>{s.canonical_uri}</code>{s.uri_status === 'PERLU_VERIFIKASI' && <Badge kind="warn">URI perlu verifikasi</Badge>}<span>{s.publisher}</span>
+          {info.stats.release && <span>Rilis {info.stats.release.version}{info.stats.release.effective_date ? ` · ${fmtDate(info.stats.release.effective_date)}` : ''}</span>}</div>
+      ) : (
       <div className="top">
         <div><h2 style={{ margin: 0 }}>{s.name}</h2>
           <div className="muted small"><code>{s.canonical_uri}</code> {s.uri_status === 'PERLU_VERIFIKASI' && <Badge kind="warn">URI perlu verifikasi</Badge>} · {s.publisher}</div></div>
         <div className="small" style={{ textAlign: 'right' }}><b>{info.stats.concepts.toLocaleString('id-ID')}</b> konsep
           {info.stats.release && <div className="muted">Rilis {info.stats.release.version}{info.stats.release.effective_date ? ` · ${fmtDate(info.stats.release.effective_date)}` : ''}</div>}</div>
       </div>
+      )}
       {info.stats.concepts === 0 ? (
         <div className="card">
           <Notice type="info" title="Belum ada data" message={`${s.description} Data belum dimuat. Lisensi: ${s.license_ref || '-'}.`} />
@@ -53,7 +58,7 @@ export default function BrowserView({ system }) {
             {flagTypes.map(t => <button key={t.code} role="tab" aria-selected={flag === t.code} className={flag === t.code ? 'on' : ''} onClick={() => setFlag(t.code)}>{t.label} ({t.jumlah})</button>)}
           </div>
         )}
-        <div className="card">
+        <div className={`card${embedded ? ' tree-card' : ''}`}>
           {flag && flagged ? (flagged.length ? <ul className="tree">{flagged.map(c => (
             <li key={c.code} className="tree-row"><span className="tog" /><button className="lbl" onClick={() => setDetail(c.code)}><code>{c.code}</code> {c.display}</button>
               {c.include_descendants && c.children > 0 && <span className="muted small">+ turunan</span>}<span className="muted small">{c.set_by_nama}</span></li>))}</ul>

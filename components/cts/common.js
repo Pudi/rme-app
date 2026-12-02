@@ -99,7 +99,7 @@ function IcdCategories({ d, onChange }) {
   const toast = useToast();
   const types = useFlagTypes();
   const { write: canFlag } = useCan('master.cts.icd10');
-  const { read: canDx, write: canDxWrite } = useCan('master.cts.clinical_dx');
+  const { read: canDx, write: canDxWrite } = useCan('master.cts.icd10.clinical_dx');
   const [init, setInit] = useState(false);
   const c = d.concept;
   const direct = f => d.flags.find(x => x.flag === f && !x.inherited);
@@ -129,7 +129,7 @@ function IcdCategories({ d, onChange }) {
       {canDx && <>
         <h4>Diagnosa klinis ({d.clinical.length})</h4>
         {d.clinical.length ? <ul className="concept-list">{d.clinical.map(x => (
-          <li key={x.id}><Link href={`/cts/clinical-dx?id=${x.id}`}><code>{x.kode}</code> {x.nama}</Link>{x.inherited && <span className="muted small"> · lewat {x.via}</span>}{x.status !== 'ACTIVE' && <> <Badge kind="gray">nonaktif</Badge></>}</li>))}</ul>
+          <li key={x.id}><Link href={`/cts/icd?tab=diagnosa&id=${x.id}`}><code>{x.kode}</code> {x.nama}</Link>{x.inherited && <span className="muted small"> · lewat {x.via}</span>}{x.status !== 'ACTIVE' && <> <Badge kind="gray">nonaktif</Badge></>}</li>))}</ul>
           : <p className="muted small">Belum dikelompokkan ke diagnosa klinis.</p>}
         {canDxWrite && <button className="btn sm primary" style={{ marginTop: 8 }} onClick={() => setInit(true)}>+ Inisialisasi sebagai diagnosa klinis</button>}
       </>}

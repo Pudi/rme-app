@@ -740,6 +740,19 @@ try {
     await db.query(`UPDATE menus SET label = 'Terminologi', icon = 'LibraryBig' WHERE code = 'master.cts.search' AND label = 'Terminology Search'`);
     console.log(`[migrate] Menu ${from} → tab di Terminologi (${to}).`);
   }
+  /* v0.27: ICD-10, ICD-9-CM, dan Diagnosa Klinis digabung jadi satu halaman "ICD & Diagnosa Klinis" (tab) di /cts/icd.
+     Kode lama dipindah ke bawah master.cts.icd10 (hak role & override per user ikut lewat FK ON UPDATE CASCADE). Idempoten. */
+  for (const [from, to, label, path, icon] of [
+    ['master.cts.icd9cm', 'master.cts.icd10.icd9cm', 'ICD-9-CM (tab di ICD & Diagnosa Klinis)', '/cts/icd?tab=icd9', 'ListTree'],
+    ['master.cts.clinical_dx', 'master.cts.icd10.clinical_dx', 'Diagnosa Klinis (tab di ICD & Diagnosa Klinis)', '/cts/icd?tab=diagnosa', 'Stethoscope']]) {
+    if (!(await has(from)) || await has(to)) continue;
+    await db.query(`UPDATE menus SET code = $2, parent_code = 'master.cts.icd10', label = $3, path = $4, icon = $5, status = 'ACTIVE', kind = 'PAGE' WHERE code = $1`, [from, to, label, path, icon]);
+    await db.query('UPDATE access_policies SET menu_scope = $2 WHERE menu_scope = $1', [from, to]).catch(() => {});
+    await db.query('UPDATE cts_systems SET menu_code = $2 WHERE menu_code = $1', [from, to]).catch(() => {});
+    console.log(`[migrate] Menu ${from} → tab di ICD & Diagnosa Klinis (${to}).`);
+  }
+  await db.query(`UPDATE menus SET label = 'ICD & Diagnosa Klinis' WHERE code = 'master.cts.icd10' AND label = 'ICD-10 (Diagnosis)'`);
+  await db.query(`UPDATE menus SET path = '/cts/icd', status = 'ACTIVE' WHERE code = 'master.cts.icd10' AND (path IS NULL OR path = '/cts/browse/ICD10')`);
   // v0.15: CTS Builder (rencana) diaktifkan — hak diberikan sekali saat aktivasi
   const ctsActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.nursing.cts' AND status = 'PLANNED'`)).rows.length > 0;
   if (ctsActivate) await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/nursing/cts' WHERE code = 'master.nursing.cts'`);

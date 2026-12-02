@@ -3,7 +3,7 @@ import { q, one } from '@/lib/db';
 import { audit } from '@/lib/cts';
 import { clinicalFlags, effectiveFlags, saveClinical } from '@/lib/clinical';
 
-const MENU = 'master.cts.clinical_dx';
+const MENU = 'master.cts.icd10.clinical_dx';
 
 // Detail: kode ICD anggota (display, flag, jumlah turunan yang ikut) + kategori turunan
 export const GET = authed(async (req, { params }) => {

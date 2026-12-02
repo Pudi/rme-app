@@ -1,6 +1,7 @@
-import { Suspense } from 'react';
-import { requirePage } from '@/lib/guard';
-import ClinicalDxView from '@/components/cts/ClinicalDxView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Diagnosa Klinis - RME NOTOPURO' };
-export default async function Page() { await requirePage('master.cts.clinical_dx'); return <Suspense><ClinicalDxView /></Suspense>; }
+// Digabung ke halaman ICD & Diagnosa Klinis (v0.27); ?id= tetap dibawa untuk membuka panel diagnosa
+export default async function Page({ searchParams }) {
+  const id = (await searchParams)?.id;
+  redirect(`/cts/icd?tab=diagnosa${id ? `&id=${encodeURIComponent(id)}` : ''}`);
+}
