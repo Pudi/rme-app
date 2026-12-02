@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BookMarked, ChevronLeft, ChevronRight, FileUp, GitCompareArrows, HeartPulse, Layers, Plus, Search, Stethoscope, Target } from 'lucide-react';
+import { BookMarked, ChevronLeft, Database, ChevronRight, FileUp, GitCompareArrows, HeartPulse, Layers, Plus, Search, Stethoscope, Target } from 'lucide-react';
 import { api } from '@/lib/client';
 import { ReadOnlyBadge } from '../Shell';
 import { InfoTip } from '../ui';
@@ -10,6 +10,7 @@ import TermDetail from './TermDetail';
 import TermEditor from './TermEditor';
 import { ClassificationTab, StandardsTab } from './SetupTabs';
 import ImportDialog from './ImportDialog';
+import SimrsImportDialog from './SimrsImportDialog';
 
 const TABS = [['SDKI', 'SDKI', Stethoscope], ['SLKI', 'SLKI', Target], ['SIKI', 'SIKI', HeartPulse], ['class', 'Klasifikasi', Layers], ['std', 'Versi & Sumber', BookMarked]];
 const SIZE = 20;
@@ -24,6 +25,7 @@ export default function NursingView() {
   const [open, setOpen] = useState(params.get('id') ? { kind: tab, id: Number(params.get('id')) } : null);
   const [edit, setEdit] = useState(null);
   const [imp, setImp] = useState(false);
+  const [simrs, setSimrs] = useState(false);
   const [tick, setTick] = useState(0);
   const refresh = () => { setTick(t => t + 1); reloadMeta(); };
 
@@ -43,6 +45,7 @@ export default function NursingView() {
         </div>
         <div className="row nc-hero-act"><ReadOnlyBadge code="master.nursing.terms" />
           {can.author && <button className="btn" onClick={() => setImp(true)} disabled={noVersions}><FileUp size={16} /> Impor</button>}
+          {can.author && <button className="btn" onClick={() => setSimrs(true)}><Database size={16} /> Impor paket SIMRS</button>}
           {can.author && isTerm && <button className="btn primary" onClick={() => setEdit({ kind: tab })} disabled={!meta.versions.some(v => v.terminology === tab && v.status !== 'retired')}><Plus size={16} /> Tambah {KIND[tab].label}</button>}
         </div>
       </header>
@@ -62,7 +65,7 @@ export default function NursingView() {
         {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={16} aria-hidden="true" /> {l}</button>)}
       </nav>
 
-      {noVersions && isTerm && <Onboarding can={can} onGo={() => setTab('std')} />}
+      {noVersions && isTerm && <Onboarding can={can} onGo={() => setTab('std')} onSimrs={() => setSimrs(true)} />}
       {isTerm && !noVersions && <TermList key={tab} kind={tab} meta={meta} tick={tick} onOpen={id => setOpen({ kind: tab, id })} />}
       {tab === 'class' && <ClassificationTab meta={meta} onChange={refresh} />}
       {tab === 'std' && <StandardsTab meta={meta} onChange={refresh} />}
@@ -70,12 +73,13 @@ export default function NursingView() {
       {open && <TermDetail kind={open.kind} id={open.id} meta={meta} onClose={() => setOpen(null)}
         onEdit={t => { setOpen(null); setEdit({ kind: open.kind, term: t }); }} onChanged={(id) => { refresh(); if (id) setOpen({ kind: open.kind, id }); }} />}
       {edit && <TermEditor kind={edit.kind} term={edit.term} meta={meta} onClose={() => setEdit(null)} onSaved={id => { setEdit(null); refresh(); setOpen({ kind: edit.kind, id }); }} />}
+      {simrs && <SimrsImportDialog onClose={() => setSimrs(false)} onDone={refresh} />}
       {imp && <ImportDialog meta={meta} defaultKind={isTerm ? tab : 'SDKI'} onClose={() => setImp(false)} onDone={refresh} />}
     </div>
   );
 }
 
-function Onboarding({ can, onGo }) {
+function Onboarding({ can, onGo, onSimrs }) {
   return (
     <section className="nc-onboard">
       <h3>Mulai menyusun repository <InfoTip>Isi SDKI, SLKI, dan SIKI tidak disertakan aplikasi — impor dari sumber resmi yang sah dan berizin, lalu sahkan melalui Komite Keperawatan.</InfoTip></h3>
@@ -85,7 +89,7 @@ function Onboarding({ can, onGo }) {
         <li><b>Tambah atau impor entri</b><span>Entri masuk sebagai Draft → Review klinis → Disetujui → Terbit.</span></li>
         <li><b>Hubungkan di Clinical Mapping</b><span>Relasi diagnosis–luaran–intervensi dengan alasan klinis & referensi.</span></li>
       </ol>
-      {can.author ? <button className="btn primary" onClick={onGo}>Buka Versi & Sumber</button> : <p className="muted small">Hubungi pengelola terminologi keperawatan untuk menyiapkan repository.</p>}
+      {can.author ? <div className="row" style={{ gap: 8 }}><button className="btn primary" onClick={onSimrs}><Database size={16} /> Impor paket SIMRS (5 berkas CSV)</button><button className="btn" onClick={onGo}>Buka Versi & Sumber</button></div> : <p className="muted small">Hubungi pengelola terminologi keperawatan untuk menyiapkan repository.</p>}
     </section>
   );
 }

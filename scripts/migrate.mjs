@@ -571,6 +571,8 @@ try {
     [JSON.stringify([...PROVINCES.map(([code, name]) => ({ code, name, level: 1, parent: null })), ...REGENCIES.map(([code, name]) => ({ code, name, level: 2, parent: code.slice(0, 2) }))])]);
   await db.query(`INSERT INTO mdi.facility (name, kind, address, region_code, is_self, referral_target, source)
     SELECT 'RSUD R.T. Notopuro Sidoarjo', 'RS', '', '35.15', true, false, 'RS' WHERE NOT EXISTS (SELECT 1 FROM mdi.facility WHERE is_self)`);
+  // kolom instalasi dipakai di bawah; pada database baru kolom ini belum ada (ditambahkan juga di blok v0.16)
+  await db.query(`ALTER TABLE units ADD COLUMN IF NOT EXISTS instalasi TEXT NOT NULL DEFAULT ''`);
   if (!(await db.query(`SELECT 1 FROM mdi.organization LIMIT 1`)).rows.length) {
     // Hierarki awal dari master Unit: RS (root) → Instalasi (dept) → Unit (dept); ID SATUSEHAT diisi setelah registrasi Organization
     await db.query(`INSERT INTO mdi.organization (code, name, org_type, facility_id) SELECT 'RS', name, 'prov', id FROM mdi.facility WHERE is_self`);
@@ -582,6 +584,10 @@ try {
         (SELECT id FROM mdi.organization WHERE code = 'RS')), u.id, u.is_active FROM units u ON CONFLICT (code) DO NOTHING`);
     console.log('[migrate] Hierarki Organisasi SATUSEHAT dibangun dari master Unit.');
   }
+  // kolom users dipakai di bawah; pada database baru belum ada (ditambahkan juga di blok v0.16)
+  await db.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS gelar_depan TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gelar_belakang TEXT NOT NULL DEFAULT '';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gender CHAR(1) CHECK (gender IN ('L','P'))`);
   // Tenaga kesehatan dari akun PPA (setiap build: akun baru otomatis masuk; data yang sudah ada tidak ditimpa)
   await db.query(`INSERT INTO mdi.practitioner (user_id, name, gender, profession, is_active)
     SELECT u.id, trim(concat_ws(' ', CASE WHEN u.gelar_depan <> '' AND position(lower(u.gelar_depan) in lower(u.nama)) = 0 THEN u.gelar_depan END, u.nama, CASE WHEN u.gelar_belakang <> '' AND position(lower(u.gelar_belakang) in lower(u.nama)) = 0 THEN u.gelar_belakang END)), u.gender,
