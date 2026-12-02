@@ -41,8 +41,13 @@ export default function IgdView() {
     try {
       const r = await api(`/api/reg/patients?q=${f.nik}`);
       if (r.candidates.length) { setResult(r); return; }
-    } catch { /* lanjut sebagai pasien baru */ }
-    setResult({ mode: 'exact', candidates: [] });
+      // NIK tidak ditemukan → kandidat nama + tanggal lahir sama (NIK mungkin salah baca / belum tercatat); form pasien baru tetap terisi
+      if (f.full_name?.length >= 3 && f.birth_date) {
+        const n = await api(`/api/reg/patients?q=${encodeURIComponent(f.full_name)}&birth=${f.birth_date}`);
+        if (n.candidates.length) { setResult({ ...n, hint: `NIK ${f.nik} tidak ditemukan, tetapi ada pasien dengan nama & tanggal lahir sama. Cocokkan NIK pada KTP sebelum memilih.` }); }
+        else setResult({ mode: 'exact', candidates: [] });
+      } else setResult({ mode: 'exact', candidates: [] });
+    } catch { setResult({ mode: 'exact', candidates: [] }); }
     setNewP({ nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, birth_place: f.birth_place, address: f.address, city: f.city });
   }
   async function create(extra = {}) {
@@ -97,6 +102,7 @@ export default function IgdView() {
             <div className="row" style={{ marginBottom: 8 }}><button className="btn rg-go" onClick={() => setScan(true)}><Camera size={18} /> Scan KTP</button><span className="muted small">atau cari NIK / No. RM / nama:</span></div>
             <PatientSearch autoFocus onResult={setResult} />
             {result && <div className="rg-results">
+              {result.hint && <p className="rg-warn">{result.hint}</p>}
               {result.candidates.map(p => <PatientCard key={p.patient_id} p={p} compact actions={<button className="btn primary" onClick={() => setPatient(p)}>Pilih</button>} />)}
               {!result.candidates.length && <p className="muted">Tidak ditemukan di data pasien. Daftarkan sebagai pasien baru dengan data minimal, atau gunakan <b>Pasien Tidak Dikenal</b> bila identitas belum pasti.</p>}
               {write && <button className="btn" onClick={() => setNewP({ nik: '', full_name: '', birth_date: '', gender_code: '' })}><UserPlus size={16} /> Pasien baru (identitas diketahui)</button>}

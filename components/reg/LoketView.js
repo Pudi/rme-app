@@ -21,6 +21,7 @@ export default function LoketView() {
   const [method, setMethod] = useState('search');
   const [scan, setScan] = useState(false);
   const [viaKtp, setViaKtp] = useState(false);
+  const [scanned, setScanned] = useState(null); // data KTP terakhir (untuk daftar baru bila kandidat bukan orang yang sama)
   const [result, setResult] = useState(null);
   const [patient, setPatient] = useState(null);     // pasien lama terpilih
   const [newP, setNewP] = useState(null);           // data pasien baru (form)
@@ -36,7 +37,7 @@ export default function LoketView() {
   useEffect(() => { if (master && !visit.service_date) setVisit(v => ({ ...v, service_date: master.today })); }, [master, visit.service_date]);
   const step = done ? 3 : (patient || newP) ? (visit.clinic_code ? 2 : 1) : 0;
 
-  function reset() { setViaKtp(false); setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); }
+  function reset() { setViaKtp(false); setScanned(null); setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); }
   function choose(p) { setPatient(p); setNewP(null); setConflict(null); setFlags({}); setVisit(v => ({ ...v, identity_verified: p.verification_status === 'verified' })); }
   // Hasil OCR KTP: cari NIK di MPI lokal; ada → pilih pasien lama, tidak ada → form pasien baru terisi
   async function onKtp(f) {
@@ -44,8 +45,16 @@ export default function LoketView() {
     try {
       const r = await api(`/api/reg/patients?q=${f.nik}`);
       if (r.candidates.length) { setResult({ ...r, q: f.nik }); toast('NIK ditemukan di MPI', 'Pasien lama — periksa lalu pilih.'); return; }
+      // NIK tidak ditemukan (salah baca 1 digit / NIK belum tercatat) → cari kandidat nama + tanggal lahir yang sama
+      if (f.full_name?.length >= 3 && f.birth_date) {
+        const n = await api(`/api/reg/patients?q=${encodeURIComponent(f.full_name)}&birth=${f.birth_date}`);
+        if (n.candidates.length) {
+          setResult({ ...n, q: f.nik, hint: `NIK ${f.nik} tidak ditemukan. Ditemukan pasien dengan nama & tanggal lahir yang sama — cocokkan NIK pada KTP (mungkin salah baca, atau NIK pasien lama belum tercatat). Bila bukan orang yang sama, daftarkan sebagai pasien baru.` });
+          setScanned(f); toast('Kandidat pasien ditemukan', 'Berdasarkan nama & tanggal lahir — konfirmasi identitas.', 'warn'); return;
+        }
+      }
     } catch { /* lanjut sebagai pasien baru */ }
-    setResult(null); setPatient(null); setErrors({});
+    setResult(null); setPatient(null); setErrors({}); setScanned(null);
     setNewP({ nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, birth_place: f.birth_place, address: f.address, city: f.city });
     toast('Data KTP terbaca', 'NIK belum terdaftar — lengkapi data pasien baru.');
   }
@@ -98,10 +107,10 @@ export default function LoketView() {
             <PatientSearch autoFocus onResult={(r, qv) => { setResult({ ...r, q: qv }); }} />
             {result && <div className="rg-results">
               <h3>Hasil Pencarian {result.mode === 'candidates' && <span className="muted small">— kandidat berdasarkan nama, konfirmasi identitas sebelum memilih</span>}</h3>
-              {result.hint && <p className="muted">{result.hint}</p>}
+              {result.hint && <p className={scanned ? 'rg-warn' : 'muted'}>{result.hint}</p>}
               {result.candidates.map(p => <PatientCard key={p.patient_id} p={p} actions={<button className="btn primary" onClick={() => choose(p)}>Pilih</button>} />)}
               {!result.candidates.length && !result.hint && <p className="muted">Tidak ditemukan pada MPI lokal.</p>}
-              {write && <button className="btn" onClick={() => startNew(result.q)}><UserPlus size={16} /> Daftarkan sebagai pasien baru</button>}
+              {write && <button className="btn" onClick={() => { if (scanned) { const f = scanned; setScanned(null); setResult(null); setNewP({ nik: f.nik, full_name: f.full_name, birth_date: f.birth_date, gender_code: f.gender_code, birth_place: f.birth_place, address: f.address, city: f.city }); } else startNew(result.q); }}><UserPlus size={16} /> Daftarkan sebagai pasien baru</button>}
             </div>}
             {!result && write && <button className="btn-ghost rg-link" onClick={() => startNew('')}><UserPlus size={16} /> Pasien baru (belum pernah berobat)</button>}
           </>}

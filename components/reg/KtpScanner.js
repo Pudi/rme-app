@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Camera, CheckCircle2, ImageUp, RefreshCw, ScanLine, SwitchCamera } from 'lucide-react';
-import { parseKtp, LOW_CONF } from '@/lib/ktp-parse';
+import { LOW_CONF } from '@/lib/ktp-parse';
+import { scanKtp } from '@/lib/ktp-ocr';
 import { parseNik, GENDER_LABEL } from '@/lib/nik';
 import { Modal } from '../ui';
 
@@ -28,37 +29,12 @@ async function getWorker(onProgress) {
 
 const CARD = 85.6 / 54; // rasio kartu ID-1 (KTP)
 
-/* Potong area kartu dari sumber (video/gambar) → kanvas skala abu-abu dengan kontras ditingkatkan */
-function prepare(src, sw, sh, frame) {
-  const fx = frame ? frame.x * sw : 0; const fy = frame ? frame.y * sh : 0;
-  const fw = frame ? frame.w * sw : sw; const fh = frame ? frame.h * sh : sh;
-  const preview = document.createElement('canvas');
-  preview.width = Math.round(fw); preview.height = Math.round(fh);
-  preview.getContext('2d').drawImage(src, fx, fy, fw, fh, 0, 0, preview.width, preview.height);
-  // OCR: bagian teks (kiri ±72%, foto di kanan dibuang), lebar 2000px
-  const tw = fw * 0.72;
-  const W = 2000; const H = Math.round(W * fh / tw);
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(src, fx, fy, tw, fh, 0, 0, W, H);
-  const img = g.getImageData(0, 0, W, H); const d = img.data;
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 0.45 + d[i + 1] * 0.4 + d[i + 2] * 0.15) | 0; d[i] = y; hist[y]++; }
-  const total = W * H; let lo = 0; let hi = 255; let acc = 0;
-  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > total * 0.02) { lo = v; break; } }
-  acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > total * 0.02) { hi = v; break; } }
-  const k = 255 / Math.max(1, hi - lo);
-  for (let i = 0; i < d.length; i += 4) { const y = Math.max(0, Math.min(255, (d[i] - lo) * k)); d[i] = d[i + 1] = d[i + 2] = y; }
-  g.putImageData(img, 0, 0);
-  return { ocr: c, preview: preview.toDataURL('image/jpeg', 0.85) };
-}
-
-function linesOf(data) {
-  const out = [];
-  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) out.push({ text: l.text, confidence: Math.round(l.confidence) });
-  if (!out.length && data.text) return data.text.split('\n').map(t => ({ text: t, confidence: Math.round(data.confidence || 60) }));
-  return out;
+/* Pratinjau (JPEG kecil) dari area yang dipindai — hanya ditampilkan, tidak diunggah/disimpan */
+function previewOf(src, r) {
+  const c = document.createElement('canvas'); const k = Math.min(1, 900 / r.w);
+  c.width = Math.round(r.w * k); c.height = Math.round(r.h * k);
+  c.getContext('2d').drawImage(src, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
 }
 
 const CAM_ERR = {
@@ -75,6 +51,7 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
   const video = useRef(null);
   const stream = useRef(null);
   const fileRef = useRef(null);
+  const frameRef = useRef(null);
   const [phase, setPhase] = useState('camera'); // camera | ocr | result
   const [camErr, setCamErr] = useState('');
   const [camReady, setCamReady] = useState(false);
@@ -92,7 +69,10 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
     if (!window.isSecureContext) return setCamErr('Kamera hanya dapat dipakai pada koneksi aman (HTTPS).');
     if (!navigator.mediaDevices?.getUserMedia) return setCamErr('Browser ini tidak mendukung akses kamera. Gunakan "Unggah foto KTP".');
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 2560 }, height: { ideal: 1440 } } : { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+      // fokus otomatis kontinu bila didukung (kamera HP sering terkunci fokus jauh)
+      const track = s.getVideoTracks()[0]; const caps = track?.getCapabilities?.() || {};
+      if (caps.focusMode?.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
       stream.current = s;
       if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); }
       const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
@@ -101,14 +81,15 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
   }, [stop]);
   useEffect(() => { start(); getWorker(() => {}).catch(() => {}); return stop; }, [start, stop]);
 
-  async function runOcr(src, w, h, frame) {
-    const { ocr, preview } = prepare(src, w, h, frame);
-    setShot(preview); setPhase('ocr'); setProgress({ status: 'Menyiapkan OCR…', p: 0 });
+  async function runOcr(src, cardRect, textRect, isUpload) {
+    setShot(previewOf(src, cardRect)); setPhase('ocr'); setProgress({ status: 'Menyiapkan OCR…', p: 0 });
     stop();
     try {
-      const worker = await getWorker(m => setProgress({ status: m.status === 'recognizing text' ? 'Membaca teks KTP…' : 'Memuat mesin OCR (sekali per sesi)…', p: m.progress || 0 }));
-      const { data } = await worker.recognize(ocr, {}, { blocks: true, text: true });
-      const r = parseKtp(linesOf(data));
+      const stage = { text: 'Membaca teks KTP…', i: 1, n: 4 };
+      const worker = await getWorker(m => setProgress(m.status === 'recognizing text'
+        ? { status: stage.text, p: ((stage.i - 1) + (m.progress || 0)) / stage.n } : { status: 'Memuat mesin OCR (sekali per sesi)…', p: m.progress || 0 }));
+      const r = await scanKtp(worker, src, textRect, { isUpload, onStage: (text, i, n) => Object.assign(stage, { text, i, n }) });
+      try { if (localStorage.getItem('ktp-debug') === '1') window.__ktp = { passes: r.passes, rows: r.rows?.map(x => x.text), fields: r.fields }; } catch { /* abaikan */ }
       setRes(r); setForm({ ...r.fields }); setChecked(false); setPhase('result');
     } catch (e) {
       setPhase('camera'); setCamErr(`OCR gagal dijalankan: ${e.message || e}. Coba lagi atau ketik data manual.`); start(devices[devIdx]?.deviceId);
@@ -116,17 +97,26 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
   }
   function capture() {
     const v = video.current; if (!v?.videoWidth) return;
-    // bingkai panduan: lebar 88% tampilan, rasio KTP, di tengah
     const vw = v.videoWidth; const vh = v.videoHeight;
-    let w = 0.88; let h = (w * vw / CARD) / vh;
-    if (h > 0.9) { h = 0.9; w = (h * vh * CARD) / vw; }
-    runOcr(v, vw, vh, { x: (1 - w) / 2, y: (1 - h) / 2, w, h });
+    // Petakan bingkai panduan (yang dilihat petugas) ke koordinat piksel video — pratinjau memakai object-fit: cover
+    const box = v.getBoundingClientRect(); const fr = frameRef.current?.getBoundingClientRect();
+    let card;
+    if (fr && box.width) {
+      const sc = Math.max(box.width / vw, box.height / vh); const ox = (box.width - vw * sc) / 2; const oy = (box.height - vh * sc) / 2;
+      card = { x: (fr.left - box.left - ox) / sc, y: (fr.top - box.top - oy) / sc, w: fr.width / sc, h: fr.height / sc };
+    } else { const w = vw * 0.88; card = { x: (vw - w) / 2, y: (vh - w / CARD) / 2, w, h: w / CARD }; }
+    // longgarkan 6% (KTP jarang pas bingkai), jepit ke batas video; area teks = 78% kiri kartu (foto di kanan dibuang)
+    const mx = card.w * 0.06, my = card.h * 0.06;
+    const x0 = Math.max(0, card.x - mx), y0 = Math.max(0, card.y - my), x1 = Math.min(vw, card.x + card.w + mx), y1 = Math.min(vh, card.y + card.h + my);
+    const cardRect = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    const frozen = document.createElement('canvas'); frozen.width = vw; frozen.height = vh; frozen.getContext('2d').drawImage(v, 0, 0);
+    runOcr(frozen, cardRect, { ...cardRect, w: Math.min(cardRect.w, (card.x + card.w * 0.78) - x0) }, false);
   }
   function onFile(e) {
     const f = e.target.files?.[0]; e.target.value = '';
     if (!f) return;
     const img = new Image();
-    img.onload = () => { URL.revokeObjectURL(img.src); runOcr(img, img.naturalWidth, img.naturalHeight, null); };
+    img.onload = () => { URL.revokeObjectURL(img.src); const r = { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight }; runOcr(img, r, r, true); };
     img.onerror = () => setCamErr('Berkas bukan gambar yang dapat dibaca.');
     img.src = URL.createObjectURL(f);
   }
@@ -145,7 +135,7 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
       <div className="ktp-cam" hidden={phase !== 'camera'}>
         <video ref={video} playsInline muted autoPlay aria-label="Pratinjau kamera" />
-        {camReady && <div className="ktp-frame" aria-hidden="true"><span>Posisikan KTP di dalam bingkai</span></div>}
+        {camReady && <div ref={frameRef} className="ktp-frame" aria-hidden="true"><span>Posisikan KTP di dalam bingkai</span></div>}
         {!camReady && !camErr && <div className="ktp-cam-msg">Membuka kamera…</div>}
         {camErr && <div className="ktp-cam-msg err" role="alert"><AlertTriangle size={20} aria-hidden="true" /> {camErr}</div>}
       </div>
