@@ -119,7 +119,7 @@ export default function Shell({ me, tree, perms, version, children }) {
           if (document.hidden) notify(i.title, i.message, { tag: `notif-${i.id}` });
         });
         lastMax.current = Math.max(lastMax.current, ...r.items.map(i => i.id), 1);
-      } catch (e) { if (e.status === 401) router.replace('/login?reason=idle'); }
+      } catch (e) { if (e.status === 401 && e.code !== 'AUTH-008') router.replace('/login?reason=idle'); } // AUTH-008 ditangani api() → /login?reason=replaced
     };
     poll();
     // Tidak polling saat aplikasi/tab tidak terlihat (hemat baterai, kuota & beban database); langsung segarkan saat kembali dibuka

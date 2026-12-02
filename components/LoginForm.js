@@ -43,6 +43,13 @@ export default function LoginForm() {
   useEffect(() => {
     const reason = params.get('reason');
     if (reason === 'idle') setNotice(AUTH.SESSION_IDLE);
+    if (reason === 'replaced') {
+      let info = {};
+      try { info = JSON.parse(sessionStorage.getItem('rme.replaced') || '{}'); } catch {}
+      const device = params.get('device') || info.device;
+      const at = info.at ? new Date(info.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : null;
+      setNotice({ ...AUTH.SESSION_REPLACED, message: `Akun Anda baru saja masuk di ${device || 'perangkat lain'}${at ? ` pada ${at}` : ''}, sehingga sesi di perangkat ini diakhiri otomatis (kebijakan 1 akun 1 perangkat). Jika bukan Anda, masuk kembali lalu segera ganti password, atau hubungi Helpdesk IT.` });
+    }
     if (reason === 'reset') setNotice({ type: 'success', title: 'Password tersimpan', message: 'Silakan masuk dengan password baru Anda.', code: 'REC-000' });
   }, [params]);
 

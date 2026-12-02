@@ -21,11 +21,13 @@ Modul autentikasi RSUD R.T. Notopuro Sidoarjo. Mengikuti dokumen:
   | `AUTH-003` | Akun nonaktif |
   | `AUTH-004` | Penugasan PPDS tidak aktif |
   | `AUTH-005` | Sesi berakhir |
+  | `AUTH-008` | Akun masuk di perangkat lain (1 akun 1 perangkat) |
   | `AUTH-010`–`012` | Masalah biometrik |
 
   Pesan untuk "akun tidak ada" sama persis dengan "password salah".
 - **Jeda progresif** setelah 5 kali gagal: 5, 15, 30, lalu 60 menit. Pembatasan dihitung per identitas yang dicoba, sehingga tidak membocorkan apakah akun ada. Ada juga batas 20 percobaan per IP per menit.
 - **Sesi:** cookie HttpOnly, Secure, dan SameSite. IP dan user agent dicatat. Sesi berakhir setelah 30 menit tidak aktif, dan logout mencabut sesi.
+- **1 akun 1 perangkat:** login baru mencabut sesi aktif lain milik user yang sama (`revoke_reason = REPLACED`). Perangkat lama menerima `401 AUTH-008` pada polling berikutnya (≤15 detik), keluar otomatis, dan menampilkan pemberitahuan. Pemilik akun mendapat notifikasi keamanan, dan kejadian dicatat sebagai `SESSION_REPLACED`.
 - **Perangkat:** satu user bisa mendaftarkan beberapa perangkat. Waktu terakhir dipakai ikut dicatat, dan pencabutan perangkat wajib autentikasi ulang.
 - **Audit trail:** peristiwa, metode, status (SUCCESS/FAILED/BLOCKED), kode kegagalan, IP, dan user agent. Password, OTP, dan data biometrik tidak pernah dicatat.
 
