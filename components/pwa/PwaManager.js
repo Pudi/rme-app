@@ -14,6 +14,15 @@ const firstLines = s => String(s || '').split('\n').map(l => l.replace(/^[-*]\s*
 export default function PwaManager({ version, build }) {
   const toast = useToast();
   const [update, setUpdate] = useState(null);      // { version, title, notes }
+  const [applyingUi, setApplyingUi] = useState(false);
+  const [left, setLeft] = useState(0);              // hitung mundur tutup otomatis kartu pembaruan
+  const UPDATE_SECS = 12;
+  useEffect(() => {
+    if (!update || applyingUi) return;
+    setLeft(UPDATE_SECS);
+    const t = setInterval(() => setLeft(s => { if (s <= 1) { clearInterval(t); setUpdate(null); return 0; } return s - 1; }), 1000);
+    return () => clearInterval(t);
+  }, [update, applyingUi]);
   const [install, setInstall] = useState(null);    // 'android' | 'ios'
   const [notifAsk, setNotifAsk] = useState(false);
   const deferred = useRef(null);
@@ -47,7 +56,7 @@ export default function PwaManager({ version, build }) {
   // 1) Pesan setelah pembaruan diterapkan
   useEffect(() => {
     const from = ls.get(K.from);
-    if (from && from !== version) toast(`Aplikasi diperbarui ke v${version}`, `Sebelumnya v${from}. Ringkasan perubahan ditampilkan setelah Anda masuk — lihat juga Bantuan › Catatan Rilis.`, 'ok', 9000);
+    if (from && from !== version) toast(`Aplikasi diperbarui ke v${version}`, `Sebelumnya v${from}. Lihat Bantuan › Catatan Rilis.`, 'ok', 4000);
     if (from) ls.del(K.from);
   }, [version, toast]);
 
@@ -92,7 +101,8 @@ export default function PwaManager({ version, build }) {
     applying.current = true;
     ls.set(K.from, version);
     const w = reg.current?.waiting;
-    if (w) { w.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => { if (!reloading.current) window.location.reload(); }, 4000); }
+    setApplyingUi(true);
+    if (w) { w.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => { if (!reloading.current) window.location.reload(); }, 1200); }
     else window.location.reload();
   }
   async function doInstall() {
@@ -118,7 +128,9 @@ export default function PwaManager({ version, build }) {
             {update.notes.length > 0 && <ul>{update.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
             <small>Simpan pekerjaan yang sedang diisi sebelum memperbarui.</small>
           </div>
-          <div className="pwa-update-a"><button className="btn primary" onClick={apply}>Perbarui sekarang</button><button className="btn" onClick={() => setUpdate(null)}>Nanti</button></div>
+          <div className="pwa-update-a"><button className="btn primary" onClick={apply} disabled={applyingUi}>{applyingUi ? 'Memperbarui…' : 'Perbarui sekarang'}</button>
+            {!applyingUi && <button className="btn" onClick={() => setUpdate(null)}>Nanti <span className="pwa-count">{left}s</span></button>}</div>
+          {!applyingUi && <i className="pwa-timer" aria-hidden="true" style={{ animationDuration: `${UPDATE_SECS}s` }} key={update.version || 'u'} />}
         </div>)}
       {!update && install && (
         <div className="pwa-install" role="dialog" aria-label="Pasang aplikasi">

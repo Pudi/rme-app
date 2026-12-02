@@ -2,16 +2,17 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Building2, ChevronRight, CloudDownload, CloudUpload, Download, Hospital, Map as MapIcon, Network, Plus, RefreshCw, Search, Upload, UserRound } from 'lucide-react';
 import { api, fmtDate, fmtTime } from '@/lib/client';
-import { Modal, useToast } from '../ui';
+import { InfoTip, Modal, useToast } from '../ui';
 import { parseCsv, toCsv, download } from '../cws/csv';
 
 /* Master Data Integration — Wilayah, MSI (Fasilitas Kesehatan), Organisasi, Tenaga Kesehatan sesuai aturan SATUSEHAT Kemenkes */
 const LEVEL = { 1: 'Provinsi', 2: 'Kabupaten/Kota', 3: 'Kecamatan', 4: 'Kelurahan/Desa' };
 function Integ({ s }) {
   if (!s) return null;
-  return <p className={`nc-callout small ${s.credentialed ? '' : 'warn'}`}>{s.credentialed ? <CloudDownload size={15} /> : <AlertTriangle size={15} />}
-    <span>{s.credentialed ? <>Terhubung ke SATUSEHAT <b>{s.env}</b>{s.orgId ? <> · Organization ID RS <code>{s.orgId}</code></> : ' · SATUSEHAT_ORG_ID belum diset'}.</>
-      : <>Kredensial SATUSEHAT (<b>{s.env}</b>) belum diset di server — sinkron langsung nonaktif; data tetap bisa dikelola & diimpor CSV.<span className="hide-m"> Atur <code>SATUSEHAT_CLIENT_ID</code>, <code>SATUSEHAT_CLIENT_SECRET</code>, <code>SATUSEHAT_ORG_ID</code> di environment server (bukan di repositori).</span></>}</span></p>;
+  return <div className="integ-pill-row"><span className={`integ-pill ${s.credentialed ? 'ok' : 'warn'}`}>{s.credentialed ? <CloudDownload size={14} /> : <AlertTriangle size={14} />}
+    {s.credentialed ? <>SATUSEHAT terhubung · <b>{s.env}</b></> : <>SATUSEHAT belum terhubung · <b>{s.env}</b></>}
+    <InfoTip>{s.credentialed ? <>Terhubung ke SATUSEHAT <b>{s.env}</b>{s.orgId ? <> · Organization ID RS <code>{s.orgId}</code></> : ' · SATUSEHAT_ORG_ID belum diset'}.</>
+      : <>Kredensial SATUSEHAT belum diset di server — sinkron langsung nonaktif; data tetap bisa dikelola & diimpor CSV. Atur <code>SATUSEHAT_CLIENT_ID</code>, <code>SATUSEHAT_CLIENT_SECRET</code>, <code>SATUSEHAT_ORG_ID</code> di environment server (bukan di repositori).</>}</InfoTip></span></div>;
 }
 function ImportModal({ title, imp, setImp, onRun, columns, sources }) {
   return <Modal wide title={title} onClose={() => setImp(null)} footer={<><button className="btn" onClick={() => setImp(null)}>Batal</button><button className="btn primary" disabled={!imp.rows.length} onClick={onRun}>Impor {imp.rows.length} baris</button></>}>

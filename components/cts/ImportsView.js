@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { FORMATS, parseFile, sha256File } from '@/lib/cts-parsers';
-import { Badge, useToast } from '../ui';
+import { Badge, InfoTip, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import Notice from '../Notice';
 import { useSystems } from './common';
@@ -31,15 +31,15 @@ export default function ImportsView({ embedded = false }) {
     <>
       {!embedded && <div className="top"><div><h2 style={{ margin: 0 }}>Import & Versi Rilis</h2><div className="muted small">Memuat rilis terminologi resmi dengan validasi struktur, checksum, versi, dan jejak audit.</div></div><ReadOnlyBadge code="master.cts.search.imports" /></div>}
       <section className="card" style={{ marginBottom: 14 }}>
-        <h3 className="row"><Download size={18} /> Sumber resmi siap muat</h3>
-        <p className="muted small">Diambil langsung oleh server dari sumber resmi/terbuka, diverifikasi checksum, lalu dicatat sebagai rilis baru.</p>
+        <h3 className="row"><Download size={18} /> Sumber resmi siap muat <InfoTip>Diambil langsung oleh server dari sumber resmi/terbuka, diverifikasi checksum, lalu dicatat sebagai rilis baru.</InfoTip></h3>
         {d?.builtin.map(b => (
-          <div key={b.key} className="row between" style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
-            <div><b>{b.system}</b> — {b.label}</div>
+          <div key={b.key} className="im-src">
+            <span className="im-sys">{b.system}</span>
+            <span className="im-lbl">{b.label.replace(/^[^—]*—\s*/, '')}
+              {b.system === 'ICD10' && <InfoTip label="Catatan ICD-10"><b>Edisi WHO 2019.</b> Edisi resmi nasional untuk koding klaim (Kemenkes/INA-CBG) perlu divalidasi tim Rekam Medis/casemix. Bila RS memiliki berkas edisi nasional, muat lewat import berkas (CSV) agar menjadi rilis aktif.</InfoTip>}</span>
             {write && <button className="btn primary sm" disabled={!!running} onClick={() => builtin(b.key)}>{running === b.key ? 'Memuat…' : 'Muat / perbarui'}</button>}
           </div>
         ))}
-        <div style={{ marginTop: 10 }}><Notice type="warning" title="ICD-10 edisi WHO 2019" message="Edisi resmi nasional untuk koding klaim (Kemenkes/INA-CBG) perlu divalidasi tim Rekam Medis/casemix. Bila RS memiliki berkas edisi nasional, muat lewat import berkas (CSV) agar menjadi rilis aktif." /></div>
       </section>
       {write && <FileImport systems={systems} onDone={load} />}
       <h3 style={{ marginTop: 18 }}>Riwayat import</h3>
@@ -100,8 +100,7 @@ function FileImport({ systems, onDone }) {
 
   return (
     <section className="card">
-      <h3 className="row"><Upload size={18} /> Import berkas rilis resmi</h3>
-      <p className="muted small">Berkas dibaca bertahap di browser lalu dikirim per batch (2.000 baris), sehingga rilis besar dapat dimuat. Pastikan RS memiliki lisensi sah untuk berkas tersebut.</p>
+      <h3 className="row"><Upload size={18} /> Import berkas rilis resmi <InfoTip>Berkas dibaca bertahap di browser lalu dikirim per batch (2.000 baris), sehingga rilis besar dapat dimuat. Pastikan RS memiliki lisensi sah untuk berkas tersebut.</InfoTip></h3>
       <div className="form-grid">
         <div><label htmlFor="is">Sistem</label><select id="is" value={f.system} onChange={e => setSystem(e.target.value)}>{systems.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></div>
         <div><label htmlFor="if">Format berkas</label><select id="if" value={f.format} onChange={e => setF({ ...f, format: e.target.value })}>{formats.map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></div>

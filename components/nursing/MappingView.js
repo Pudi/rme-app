@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { GitCompareArrows, Info, Plus, Search, Stethoscope } from 'lucide-react';
 import { api, fmtDate } from '@/lib/client';
-import { Modal, useToast } from '../ui';
+import { InfoTip, Modal, useToast } from '../ui';
 import { ReadOnlyBadge } from '../Shell';
 import { Code, EXPECT_LABEL, KIND, PRIORITY, Panel, StatusBadge, Stepper, Timeline, TYPE_LABEL, WorkflowActions, useNcMeta } from './common';
 
@@ -35,10 +35,9 @@ export default function MappingView() {
     <div className="nc">
       <header className="nc-hero">
         <div className="nc-hero-ico" aria-hidden="true"><GitCompareArrows size={28} /></div>
-        <div style={{ flex: 1 }}><h2>Clinical Mapping Engine</h2><p>Pemetaan tervalidasi antara diagnosis SDKI, luaran SLKI, dan intervensi SIKI.</p></div>
+        <div style={{ flex: 1 }}><h2>Clinical Mapping Engine <InfoTip>Pemetaan tervalidasi antara diagnosis SDKI, luaran SLKI, dan intervensi SIKI. Mapping adalah <b>rekomendasi terstruktur</b>, bukan instruksi wajib — perawat tetap memilih diagnosis, luaran, dan intervensi berdasarkan pengkajian. Hanya mapping <b>Terbit</b> yang dapat dipakai template asuhan.</InfoTip></h2></div>
         <ReadOnlyBadge code="master.nursing.mapping" />
       </header>
-      <div className="nc-callout"><Info size={16} aria-hidden="true" /> <span>Mapping adalah <b>rekomendasi terstruktur</b>, bukan instruksi wajib. Perawat tetap memilih diagnosis, luaran, dan intervensi berdasarkan pengkajian. Hanya mapping <b>Terbit</b> yang dapat dipakai template asuhan.</span></div>
 
       <div className="nc-map">
         <aside className="nc-map-left">

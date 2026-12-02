@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, ClipboardList, Info, Layers, Plus, Search, Target } from 'lucide-react';
 import { api, fmtDate } from '@/lib/client';
-import { useToast } from '../ui';
+import { InfoTip, useToast } from '../ui';
 import { ReadOnlyBadge } from '../Shell';
 import { ACT_LABEL, Code, EXPECT_LABEL, PRIORITY, Panel, StatusBadge, Stepper, Timeline, WorkflowActions, useNcMeta } from './common';
 
@@ -34,11 +34,10 @@ export default function CtsBuilderView() {
     <div className="nc">
       <header className="nc-hero">
         <div className="nc-hero-ico" aria-hidden="true"><Layers size={28} /></div>
-        <div style={{ flex: 1 }}><h2>CTS Builder — Template Asuhan</h2><p>Susun template asuhan keperawatan per diagnosis dan konteks unit dari mapping yang sudah terbit.</p></div>
+        <div style={{ flex: 1 }}><h2>CTS Builder — Template Asuhan <InfoTip>Susun template asuhan keperawatan per diagnosis dan konteks unit dari mapping yang sudah terbit. Template adalah <b>titik awal</b>, bukan instruksi wajib: perawat tetap memilih dan menyesuaikan luaran, indikator, intervensi, dan aktivitas sesuai kondisi pasien. Hanya template <b>Terbit</b> yang dapat dipakai di pelayanan.</InfoTip></h2></div>
         <ReadOnlyBadge code="master.nursing.cts" />
         {can.cts && <button className="btn primary" onClick={() => setEdit({})}><Plus size={16} /> Template baru</button>}
       </header>
-      <div className="nc-callout"><Info size={16} aria-hidden="true" /> <span>Template adalah <b>titik awal</b>, bukan instruksi wajib: perawat tetap memilih dan menyesuaikan luaran, indikator, intervensi, dan aktivitas sesuai kondisi pasien. Hanya template <b>Terbit</b> yang dapat dipakai di pelayanan.</span></div>
 
       <div className="nc-map">
         <aside className="nc-map-left">
@@ -96,7 +95,7 @@ function TemplateDetail({ t, can, userId, onEdit, onDone }) {
           <summary><Code kind="SIKI">{i.target_code}</Code><b>{i.name || '(tidak lagi terbit)'}</b><span className="muted small">{i.activities.length} aktivitas</span><span className={`cts-def${i.is_default ? ' on' : ''}`}>{i.is_default ? 'Terpilih bawaan' : 'Opsional'}</span></summary>
           {ACT_ORDER.map(type => { const a = i.activities.filter(x => x.activity_type === type); return a.length ? <div key={type} className="cts-acts"><span className={`cts-at at-${type}`}>{ACT_LABEL[type]}</span><ul className="cts-list">{a.map(x => <li key={x.description}>{x.description}</li>)}</ul></div> : null; })}
         </details>))}</div>
-      <p className="muted small">{t.source_title ? `Sumber: ${t.source_title} · ` : ''}{t.published_at ? `Terbit ${fmtDate(t.published_at)}` : `Diperbarui ${fmtDate(t.updated_at)}`}{t.updated_by_nama ? ` · ${t.updated_by_nama}` : ''}</p>
+      <p className="muted small">{t.published_at ? `Terbit ${fmtDate(t.published_at)}` : `Diperbarui ${fmtDate(t.updated_at)}`}{t.updated_by_nama ? ` · ${t.updated_by_nama}` : ''}{t.source_title && <> <InfoTip label="Sumber">Sumber: {t.source_title}</InfoTip></>}</p>
       <h4 className="cts-sec">Riwayat</h4>
       <Timeline events={t.events} />
     </>

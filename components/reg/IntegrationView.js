@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Play, RefreshCw, RotateCcw } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
-import { Badge, useToast } from '../ui';
+import { Badge, InfoTip, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import Notice from '../Notice';
 import { SS_KIND, SS_LABEL } from './common';
@@ -31,9 +31,8 @@ export default function IntegrationView() {
       <div className="rg-head"><div><h2>Integrasi SATUSEHAT</h2><p className="muted">Outbox transaksional: pendaftaran lokal tetap berjalan saat SATUSEHAT tidak tersedia; job dikirim ulang otomatis dengan backoff.</p></div>
         <div className="row"><ReadOnlyBadge code={CODE} /><button className="btn" onClick={load}><RefreshCw size={16} /> Muat ulang</button>
           {write && <button className="btn primary" disabled={busy} onClick={processNow}><Play size={16} /> Proses sekarang</button>}</div></div>
-      {d && !d.config.configured && <Notice type="warn" title="Kredensial SATUSEHAT belum dikonfigurasi"
-        message="Job tetap tersimpan berstatus Menunggu. Setelah Client ID, Client Secret, dan Organization ID (env SATUSEHAT_*) diisi di server, klik Proses sekarang. Nomor IHS hanya diisi dari respons MPI SATUSEHAT." />}
-      {d?.config.configured && <p className="muted small">Lingkungan: <b>{d.config.env}</b></p>}
+      {d && <div className="integ-pill-row"><span className={`integ-pill ${d.config.configured ? 'ok' : 'warn'}`}>{d.config.configured ? <>SATUSEHAT terhubung · <b>{d.config.env}</b></> : <>Kredensial SATUSEHAT belum dikonfigurasi</>}
+        <InfoTip>{d.config.configured ? <>Lingkungan <b>{d.config.env}</b>. Job dikirim berurutan dengan retry otomatis.</> : <>Job tetap tersimpan berstatus Menunggu. Setelah Client ID, Client Secret, dan Organization ID (env <code>SATUSEHAT_*</code>) diisi di server, klik <b>Proses sekarang</b>. Nomor IHS hanya diisi dari respons MPI SATUSEHAT.</>}</InfoTip></span></div>}
       {d && <div className="rg-stats">
         <button className={`rg-stat${!status ? ' on' : ''}`} onClick={() => setStatus('')}>Semua <b>{Object.values(d.counts).reduce((a, b) => a + b, 0)}</b></button>
         {Object.keys(SS_LABEL).map(k => <button key={k} className={`rg-stat${status === k ? ' on' : ''}`} onClick={() => setStatus(k)}><Badge kind={SS_KIND[k]}>{SS_LABEL[k]}</Badge> <b>{d.counts[k] || 0}</b></button>)}

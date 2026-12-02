@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { BookMarked, ChevronLeft, ChevronRight, FileUp, GitCompareArrows, HeartPulse, Layers, Plus, Search, Stethoscope, Target } from 'lucide-react';
 import { api } from '@/lib/client';
 import { ReadOnlyBadge } from '../Shell';
+import { InfoTip } from '../ui';
 import { Code, KIND, StatusBadge, TYPE_LABEL, EXPECT_LABEL, countOf, useNcMeta } from './common';
 import TermDetail from './TermDetail';
 import TermEditor from './TermEditor';
@@ -77,8 +78,7 @@ export default function NursingView() {
 function Onboarding({ can, onGo }) {
   return (
     <section className="nc-onboard">
-      <h3>Mulai menyusun repository</h3>
-      <p className="muted">Isi SDKI, SLKI, dan SIKI tidak disertakan aplikasi — impor dari sumber resmi yang sah dan berizin, lalu sahkan melalui Komite Keperawatan.</p>
+      <h3>Mulai menyusun repository <InfoTip>Isi SDKI, SLKI, dan SIKI tidak disertakan aplikasi — impor dari sumber resmi yang sah dan berizin, lalu sahkan melalui Komite Keperawatan.</InfoTip></h3>
       <ol>
         <li><b>Daftarkan sumber referensi</b><span>Judul buku/pedoman, penerbit, edisi, dan catatan izin penggunaan.</span></li>
         <li><b>Tetapkan versi standar</b><span>Edisi SDKI, SLKI, SIKI yang menjadi acuan resmi RS, lalu aktifkan.</span></li>

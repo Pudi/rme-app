@@ -169,7 +169,7 @@ export default function Shell({ me, tree, perms, version, children }) {
           <div className="app-version"><span>RME v{version}</span><Link href="/help/releases">Catatan rilis</Link></div>
         </aside>
         {drawer && <div className="drawer-bg" onClick={() => setDrawer(false)} />}
-        <main className="main">
+        <main className="main" data-area={/^\/(cts|master|nursing|users|groups|ppds|recovery|log)(\/|$)/.test(pathname || '') ? 'master' : undefined}>
           <div className="top">
             <div className="row" style={{ minWidth: 0, flexWrap: 'nowrap' }}>
               <button className="btn icon drawer-btn hb hb-menu" onClick={() => setDrawer(true)} aria-label="Buka menu"><MenuIcon size={19} /></button>
