@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Fingerprint, ScanFace, LockKeyhole, User, Eye, EyeOff, ShieldCheck, Hospital, Loader2, Info } from 'lucide-react';
+import { Fingerprint, ScanFace, LockKeyhole, User, Eye, EyeOff, ShieldCheck, Loader2, Info, ArrowRight } from 'lucide-react';
+import BrandLoader from './BrandLoader';
 import { api, failedLoginSignal, passkeyLogin, passkeySupport } from '@/lib/client';
 import { AUTH } from '@/lib/codes';
 import Notice from './Notice';
@@ -10,9 +11,9 @@ import Notice from './Notice';
 export function AuthBrand({ title = 'Selamat Datang', subtitle = 'Silakan masuk ke akun Anda' }) {
   return (
     <div className="auth-brand">
-      <div className="auth-logo"><Hospital size={36} aria-hidden="true" /></div>
+      <div className="auth-logo"><img src="/brand/logo-rsud.png" alt="Logo RSUD R.T. Notopuro Sidoarjo" width="84" height="84" /></div>
       <h1>RME NOTOPURO</h1>
-      <div className="sub">Electronic Medical Record System</div>
+      <div className="sub">RSUD R.T. Notopuro Sidoarjo</div>
       <h2>{title}</h2>
       <p>{subtitle}</p>
     </div>
@@ -35,6 +36,7 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(null); // null | 'password' | 'passkey'
   const [notice, setNotice] = useState(null);
   const [bio, setBio] = useState({ supported: true, platform: true });
+  const [entering, setEntering] = useState(false);
   const pwRef = useRef(null);
 
   useEffect(() => { passkeySupport().then(setBio); }, []);
@@ -50,6 +52,7 @@ export default function LoginForm() {
   }
   function success(res) {
     setNotice({ type: 'success', title: res.title, message: res.message, code: res.code });
+    setEntering(true);
     setTimeout(() => { router.replace(res.redirect || '/dashboard'); router.refresh(); }, 600);
   }
 
@@ -84,6 +87,7 @@ export default function LoginForm() {
 
   return (
     <main className="auth-wrap">
+      {entering && <BrandLoader text="Menyiapkan ruang kerja.." />}
       <section className="auth-card" aria-labelledby="judul-login">
         <AuthBrand />
         <form onSubmit={handleLogin} className="auth-form" noValidate>
@@ -117,7 +121,7 @@ export default function LoginForm() {
           </div>
 
           <button type="submit" className="btn-main" disabled={busy || !username.trim() || !password}>
-            {loading === 'password' ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Memproses...</> : 'MASUK'}
+            {loading === 'password' ? <><Loader2 size={18} className="spin" aria-hidden="true" /> Memproses...</> : <>Masuk <ArrowRight size={18} aria-hidden="true" /></>}
           </button>
         </form>
 

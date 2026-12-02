@@ -154,7 +154,7 @@ export default function Shell({ me, tree, perms, version, children }) {
     <MeCtx.Provider value={ctx}>
       <div className="app">
         <aside className={`side ${drawer ? 'open' : ''}`} aria-label="Navigasi">
-          <div className="logo"><i><Hospital size={20} aria-hidden="true" /></i><div><b>RME NOTOPURO</b><div className="muted small">RSUD R.T. Notopuro</div></div>
+          <div className="logo"><i className="logo-img"><img src="/brand/logo-rsud-128.png" alt="" width="30" height="30" /></i><div><b>RME NOTOPURO</b><div className="muted small">RSUD R.T. Notopuro</div></div>
             <button className="btn icon drawer-close" onClick={() => setDrawer(false)} aria-label="Tutup menu"><X size={18} /></button></div>
           <nav aria-label="Menu utama" onClick={e => { if (e.target.closest('a')) setDrawer(false); }}>
             {tree.map(n => <NavNode key={n.code} node={n} pathname={pathname} depth={0} open={open} toggle={toggle} />)}

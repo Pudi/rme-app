@@ -1306,3 +1306,73 @@ label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; pa
 .offline-banner { display: flex; gap: 8px; align-items: center; padding: 9px 14px; border-radius: 12px; background: #334155; color: #fff; font-size: 13.5px; margin-bottom: 10px }
 .spin { animation: spin 1s linear infinite } @keyframes spin { to { transform: rotate(360deg) } }
 @media (max-width: 700px) { .offline-chip span { display: none } .offline-chip { padding: 0 10px } }
+
+/* ===== Branding RSUD R.T. Notopuro: login elegan & animasi memuat ===== */
+.logo i.logo-img { background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 8px -2px rgba(15,23,42,.15) } .logo i.logo-img img { display: block }
+.auth-wrap {
+  --bg: rgba(255,255,255,.06); --card: rgba(255,255,255,.04); --ink: #f1f5f9; --muted: #a7c4c0; --faint: #7fa39e; --line: rgba(255,255,255,.14);
+  --brand: #22c58b; --brand-d: #16a974; --brand-l: rgba(34,197,139,.14); --ring: #34d399;
+  --danger: #fca5a5; --danger-l: rgba(239,68,68,.14); --danger-b: rgba(248,113,113,.45); --warn: #fcd34d; --warn-l: rgba(245,158,11,.14); --warn-b: rgba(251,191,36,.4);
+  --ok: #6ee7b7; --ok-l: rgba(16,185,129,.14); --ok-b: rgba(52,211,153,.4);
+  position: relative; overflow: hidden; color: var(--ink);
+  background: radial-gradient(1100px 600px at 10% -10%, #0e6b4f 0%, transparent 60%), radial-gradient(900px 600px at 110% 110%, #0b3f7a 0%, transparent 60%), linear-gradient(160deg, #052e25 0%, #06231f 45%, #071a2b 100%);
+}
+.auth-wrap::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%) }
+.auth-wrap::after { content: ''; position: absolute; width: 420px; height: 420px; border-radius: 50%; left: 50%; top: 8%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(circle, rgba(242,169,0,.16), transparent 65%); filter: blur(10px); animation: glow 7s ease-in-out infinite alternate }
+@keyframes glow { to { transform: translateX(-50%) translateY(30px) scale(1.12); opacity: .7 } }
+.auth-card { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(10,45,40,.78), rgba(7,26,38,.82)); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(52,211,153,.28); border-radius: 28px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); animation: cardIn .55s cubic-bezier(.2,.8,.2,1) both }
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.98) } }
+.auth-card::before, .auth-card::after { content: ''; position: absolute; width: 22px; height: 22px; border: 2px solid rgba(110,231,183,.55); pointer-events: none }
+.auth-card::before { top: 16px; left: 16px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0 }
+.auth-card::after { bottom: 16px; right: 16px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0 }
+.auth-logo { width: 132px; height: 104px; padding: 10px; background: #fff; border-radius: 26px; margin-bottom: 18px; position: relative;
+  box-shadow: 0 0 0 6px rgba(52,211,153,.14), 0 18px 40px -12px rgba(0,0,0,.6); animation: logoIn .7s .1s cubic-bezier(.2,.8,.2,1) both }
+.auth-logo img { width: 84px; height: 84px; object-fit: contain }
+.auth-logo::after { content: ''; position: absolute; inset: -6px; border-radius: 32px; border: 1px solid rgba(110,231,183,.35); animation: pulseRing 2.8s ease-out infinite }
+@keyframes logoIn { from { opacity: 0; transform: scale(.85) } }
+@keyframes pulseRing { 0% { opacity: .8; transform: scale(1) } 100% { opacity: 0; transform: scale(1.12) } }
+.auth-brand h1 { color: #fff; font-size: 24px; letter-spacing: .04em; background: linear-gradient(90deg, #fff, #c9f7e4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent }
+.auth-brand .sub { color: var(--muted) } .auth-brand h2 { color: #fff } .auth-brand p { color: #b9d3cf }
+.auth-wrap .field input, .auth-wrap input, .auth-wrap select, .auth-wrap textarea { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: #f8fafc }
+.auth-wrap input::placeholder { color: #86a8a3 } .auth-wrap .field > svg { color: #6ee7b7 } .auth-wrap .field .eye { color: #9fc3be } .auth-wrap .field .eye:hover { background: rgba(255,255,255,.08); color: #fff }
+.auth-wrap .field input:focus { background: rgba(255,255,255,.09); border-color: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.18) }
+.auth-wrap input:-webkit-autofill { -webkit-text-fill-color: #f8fafc; -webkit-box-shadow: 0 0 0 1000px #0d3a33 inset; caret-color: #fff }
+.btn-main { position: relative; overflow: hidden; border-radius: 14px; min-height: 52px; letter-spacing: .03em; font-size: 15.5px;
+  background: linear-gradient(110deg, #0f9f6e 0%, #18b97f 35%, #1576b8 75%, #1d4f9e 100%); background-size: 180% 100%; background-position: 0% 50%;
+  box-shadow: 0 12px 28px -12px rgba(21,185,127,.65), inset 0 1px 0 rgba(255,255,255,.25); transition: background-position .5s ease, transform .12s, box-shadow .2s }
+.btn-main:hover:not(:disabled) { background: linear-gradient(110deg, #0f9f6e 0%, #18b97f 35%, #1576b8 75%, #1d4f9e 100%); background-size: 180% 100%; background-position: 100% 50%; box-shadow: 0 16px 34px -12px rgba(29,79,158,.7), inset 0 1px 0 rgba(255,255,255,.25) }
+.btn-main:active:not(:disabled) { transform: translateY(1px) scale(.995) }
+.btn-main::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: sheen 3.2s ease-in-out infinite }
+.btn-main:disabled { opacity: 1; filter: saturate(.35) brightness(.75); box-shadow: none } .btn-main:disabled::after { animation: none }
+@keyframes sheen { 0%, 55% { left: -60% } 100% { left: 130% } }
+.btn-main svg { transition: transform .2s } .btn-main:hover:not(:disabled) svg { transform: translateX(3px) }
+.auth-wrap .btn-ghost { color: #5eead4 } .auth-wrap .divider { color: #7fa39e } .auth-wrap .divider::before, .auth-wrap .divider::after { background: rgba(255,255,255,.12) }
+.auth-wrap .bio-btn { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.14); color: #6ee7b7 } .auth-wrap .bio-btn:hover:not(:disabled) { background: rgba(52,211,153,.12); border-color: #34d399 }
+.auth-wrap .auth-note { background: rgba(255,255,255,.05); color: #b9d3cf } .auth-wrap .auth-note svg { color: #fcd34d } .auth-wrap .auth-foot { border-top-color: rgba(255,255,255,.1); color: #86a8a3 }
+.auth-wrap .btn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #f1f5f9 } .auth-wrap .btn.primary { background: linear-gradient(110deg, #0f9f6e, #1576b8); border: 0 }
+.auth-wrap .channel { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.14) } .auth-wrap .code-box { background: rgba(255,255,255,.05) }
+/* loader */
+.brand-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 16px; animation: blIn .35s ease both }
+.brand-loader.overlay { position: fixed; inset: 0; z-index: 200; background: radial-gradient(700px 480px at 50% 40%, rgba(16,122,88,.9), rgba(5,40,33,.96) 70%), #052e25; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
+.brand-loader.overlay::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .35; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 34px 34px }
+.brand-loader > * { position: relative }
+@keyframes blIn { from { opacity: 0 } }
+.bl-orb { position: relative; width: 176px; height: 176px; display: grid; place-items: center }
+.bl-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 1.6s linear infinite }
+.bl-track { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 1.5; stroke-dasharray: 2 6 }
+.bl-arc { fill: none; stroke: #6ee7b7; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 85 340; transform-origin: 60px 60px; transform: rotate(-20deg); filter: drop-shadow(0 0 4px rgba(110,231,183,.8)) }
+.bl-dot { fill: #d1fae5; filter: drop-shadow(0 0 6px #6ee7b7) }
+.bl-tile { width: 116px; height: 116px; border-radius: 30px; background: #fff; display: grid; place-items: center; box-shadow: 0 20px 44px -14px rgba(0,0,0,.55), 0 0 0 8px rgba(255,255,255,.06); animation: breathe 2.2s ease-in-out infinite }
+.bl-tile img { width: 72px; height: 72px; object-fit: contain }
+@keyframes breathe { 50% { transform: scale(1.04) } }
+.bl-text { color: #fff; font-size: 16px; letter-spacing: .02em }
+.brand-loader:not(.overlay) .bl-text { color: var(--ink) } .brand-loader:not(.overlay) .bl-track { stroke: var(--line) } .brand-loader:not(.overlay) .bl-arc { stroke: var(--brand) }
+.bl-bar { width: 220px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; position: relative }
+.bl-bar i { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 99px; background: linear-gradient(90deg, transparent, #6ee7b7, #a7f3d0, transparent); animation: blBar 1.3s ease-in-out infinite }
+@keyframes blBar { from { left: -40% } to { left: 100% } }
+@media (prefers-reduced-motion: reduce) { .bl-ring, .bl-tile, .bl-bar i, .btn-main::after, .auth-wrap::after, .auth-logo::after { animation: none } }
+@media (max-width: 480px) { .auth-wrap { place-items: center; padding: 16px } .auth-card { min-height: 0; border-radius: 26px; padding: 30px 22px 22px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7) } }
