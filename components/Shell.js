@@ -172,16 +172,16 @@ export default function Shell({ me, tree, perms, version, children }) {
         <main className="main">
           <div className="top">
             <div className="row" style={{ minWidth: 0, flexWrap: 'nowrap' }}>
-              <button className="btn icon drawer-btn" onClick={() => setDrawer(true)} aria-label="Buka menu"><MenuIcon size={19} /></button>
+              <button className="btn icon drawer-btn hb hb-menu" onClick={() => setDrawer(true)} aria-label="Buka menu"><MenuIcon size={19} /></button>
               <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{me.nama}</b> <Badge>{me.group_nama}</Badge></div>
             </div>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
-              <Link className="btn icon" href="/help" aria-label="Panduan, FAQ & catatan rilis" title="Panduan & FAQ"><CircleHelp size={19} /></Link>
-              <Link className="btn icon" href="/chat" aria-label={`Chat, ${chatUnread} pesan belum dibaca`} title="Chat" style={{ position: 'relative' }}>
-                <MessageCircle size={19} />{chatUnread > 0 && <span className="hdr-badge">{chatUnread}</span>}</Link>
+              <Link className="btn icon hb hb-help" href="/help" aria-label="Panduan, FAQ & catatan rilis" title="Panduan & FAQ"><CircleHelp size={19} /></Link>
+              <Link className={`btn icon hb hb-chat ${chatUnread > 0 ? 'has-new' : ''}`} href="/chat" aria-label={`Chat, ${chatUnread} pesan belum dibaca`} title="Chat" style={{ position: 'relative' }}>
+                <MessageCircle size={19} />{chatUnread > 0 && <span className="hdr-badge hb-badge">{chatUnread > 99 ? '99+' : chatUnread}</span>}</Link>
               <div className="bell">
-                <button className="btn icon" onClick={toggleBell} aria-label={`Notifikasi, ${notifs.unread} belum dibaca`}>
-                  <Bell size={19} />{notifs.unread > 0 && <span className="n">{notifs.unread}</span>}
+                <button className={`btn icon hb hb-bell ${notifs.unread > 0 ? 'has-new' : ''} ${bellOpen ? 'on' : ''}`} onClick={toggleBell} aria-label={`Notifikasi, ${notifs.unread} belum dibaca`} title="Notifikasi">
+                  <Bell size={19} />{notifs.unread > 0 && <span className="n hb-badge">{notifs.unread > 99 ? '99+' : notifs.unread}</span>}
                 </button>
                 {bellOpen && (
                   <div className="card dropdown">
@@ -195,7 +195,7 @@ export default function Shell({ me, tree, perms, version, children }) {
                 )}
               </div>
               <OfflineBar userId={me.id} />
-              <button className="btn" onClick={logout}><LogOut size={17} aria-hidden="true" /> <span className="hide-sm">Keluar</span></button>
+              <button className="btn hb hb-out" onClick={logout} title="Keluar"><LogOut size={18} aria-hidden="true" /> <span className="hide-sm">Keluar</span></button>
             </div>
           </div>
           <PpdsBanner ppds={me.ppds} />

@@ -1715,3 +1715,39 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .uc-sym { display: inline-block; min-width: 34px; padding: 3px 10px; border-radius: 9px; text-align: center; font-weight: 700; font-size: 14px;
   background: linear-gradient(135deg, color-mix(in srgb, #1d4ed8 8%, transparent), color-mix(in srgb, #22c58b 10%, transparent)); color: var(--ink) }
 .uc-sym sup, .uc-sym sub { font-size: .7em }
+
+/* v0.32 Ikon header: tile gradasi berwarna per fungsi + animasi halus */
+.top .hb { --c1: #2563eb; --c2: #06b6d4; position: relative; height: 42px; min-width: 42px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c1) 18%, var(--line));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 9%, var(--card)), color-mix(in srgb, var(--c2) 6%, var(--card)));
+  color: var(--c1); box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 14px -10px color-mix(in srgb, var(--c1) 55%, transparent);
+  transition: transform .25s var(--ease-pop), box-shadow .25s, background .3s, color .2s, border-color .25s }
+.top .hb svg { transition: transform .35s var(--ease-pop) }
+.top .hb-menu { --c1: #1d4ed8; --c2: #3b82f6 }
+.top .hb-help { --c1: #7c3aed; --c2: #c026d3 }
+.top .hb-chat { --c1: #0d9488; --c2: #22c55e }
+.top .hb-bell { --c1: #d97706; --c2: #f43f5e }
+.top .hb-out { --c1: #e11d48; --c2: #f97316; padding: 0 14px; gap: 6px; font-weight: 600 }
+.top .hb:not(:disabled):hover, .top .hb.on { color: #fff; border-color: transparent; transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 22px -10px var(--c1) }
+.top .hb:not(:disabled):active { transform: scale(.94) }
+.top .hb-menu:hover svg { transform: scaleX(1.15) }
+.top .hb-help:hover svg { transform: rotate(-14deg) scale(1.12) }
+.top .hb-chat:hover svg { transform: translateY(-1px) rotate(-8deg) scale(1.12) }
+.top .hb-bell:hover svg { animation: hbRing .8s ease }
+.top .hb-out:hover svg { transform: translateX(3px) }
+/* Ada yang baru: lonceng berayun berkala, chat berdenyut */
+.top .hb-bell.has-new:not(:hover) svg { transform-origin: 50% 8%; animation: hbRing 1s ease 0s 1, hbRingIdle 6s ease 2s infinite }
+.top .hb-chat.has-new::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--c1); opacity: 0; animation: hbPulse 2.4s ease-out infinite; pointer-events: none }
+@keyframes hbRing { 0%, 100% { transform: rotate(0) } 15% { transform: rotate(16deg) } 30% { transform: rotate(-14deg) } 45% { transform: rotate(10deg) } 60% { transform: rotate(-6deg) } 75% { transform: rotate(3deg) } }
+@keyframes hbRingIdle { 0%, 12%, 100% { transform: rotate(0) } 2% { transform: rotate(14deg) } 4% { transform: rotate(-12deg) } 6% { transform: rotate(8deg) } 8% { transform: rotate(-4deg) } }
+@keyframes hbPulse { 0% { opacity: .55; transform: scale(1) } 100% { opacity: 0; transform: scale(1.35) } }
+/* Lencana jumlah: pil gradasi dengan cincin */
+.top .hb-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: linear-gradient(135deg, #ef4444, #db2777); box-shadow: 0 0 0 2px var(--card), 0 4px 10px -3px rgba(219, 39, 119, .6);
+  animation: hbBadge .5s var(--ease-pop) }
+@keyframes hbBadge { from { transform: scale(0) } }
+@media (max-width: 800px) {
+  .top .hb { height: 40px; min-width: 40px; border-radius: 13px }
+  .top .hb-out { padding: 0; width: 40px }
+}
+@media (prefers-reduced-motion: reduce) { .top .hb, .top .hb svg, .top .hb-badge, .top .hb::before { animation: none !important; transition: none !important } }
