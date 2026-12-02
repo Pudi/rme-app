@@ -42,4 +42,4 @@ export const POST = authed(async (req, { user, params }) => {
     return json({ ok: true });
   }
   return err('Langkah tidak dikenal.', 404);
-}, { menu: 'master.cts.imports', action: 'write' });
+}, { menu: 'master.cts.search.imports', action: 'write' });

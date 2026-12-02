@@ -53,6 +53,7 @@ export const RELEASES = [
   ['0.25.0', '2026-12-02', 'Kebijakan login: 1 akun 1 perangkat', '- Satu akun hanya bisa **aktif di satu perangkat**. Login di perangkat baru otomatis mengakhiri sesi di perangkat lama\n- Perangkat lama **keluar otomatis** dalam ±15 detik saat aplikasi terbuka. Muncul pemberitahuan berisi perangkat pengganti dan waktunya, juga notifikasi sistem bila izin notifikasi diberikan\n- Pemilik akun menerima **notifikasi keamanan** di lonceng. Jika bukan Anda, segera ganti password\n- Data pasien ter-cache di perangkat lama dihapus. Input offline yang belum terkirim tetap disimpan dan dikirim setelah login lagi\n- Kejadian tercatat di log login sebagai `SESSION_REPLACED` (kode `AUTH-008`)'],
   ['0.25.1', '2026-12-02', 'Perbaikan rotasi PPDS dengan supervisor dokter spesialis', '- Rotasi PPDS kini bisa disimpan dengan **dokter spesialis** sebagai supervisor. Sebelumnya ditolak dengan pesan "akun belum aktif" walaupun akunnya aktif\n- Pesan gagal lebih jelas: membedakan akun supervisor yang **belum aktif** dari user yang **bukan dokter**'],
   ['0.25.2', '2026-12-02', 'Form Kelola PPDS tertutup otomatis', '- Form **Kelola PPDS** otomatis tertutup setelah berhasil **Tambah rotasi**, **Simpan status**, atau **Akhiri/Cabut rotasi**, dan daftar peserta langsung diperbarui\n- Bila gagal, form tetap terbuka agar isian bisa diperbaiki'],
+  ['0.26.0', '2026-12-02', 'Terminologi: Pencarian, Sistem & Versi, dan Import & Rilis jadi satu halaman', '- Menu **Terminology Search**, **Sistem & Versi Terminologi**, dan **Import & Versi Rilis** digabung menjadi satu menu **Terminologi** dengan tiga tab\n- Tab berupa kartu dengan ikon gradasi beranimasi dan ringkasan jumlah konsep serta sistem yang sudah terisi. Di HP, ketiga tab tampil sejajar\n- Tabel lebih rapi: header lengket, baris lebih lega, efek hover, dan kode tampil sebagai label\n- Hak akses tiap tab tetap mengikuti hak lama dan ikut dipindahkan. Tab yang tidak boleh diakses disembunyikan\n- Tautan lama tetap berfungsi dan diarahkan otomatis ke tab yang sesuai'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -131,7 +132,7 @@ Golongan Administrator Sistem selalu memiliki akses penuh.`],
 3. Ubah status menjadi **Aktif**, lalu **Aktivasi** akun.
 
 PPDS hanya dapat login bila status Aktif **dan** ada rotasi yang berlaku hari ini. Menangguhkan atau mencabut status langsung mengakhiri sesi. Akun DPJP tidak boleh dipinjamkan.`],
-  ['cts-pencarian', 'GUIDE', 'Clinical Terminology', 'Mencari dan membaca terminologi', 'master.cts.search', '0.6.0', '0.6.0', `**Terminology Search**: ketik kode (mis. \`E11.9\`), istilah (mis. *pneumonia*), atau sinonim. Filter per sistem dan status.
+  ['cts-pencarian', 'GUIDE', 'Clinical Terminology', 'Mencari dan membaca terminologi', 'master.cts.search', '0.6.0', '0.6.0', `**Terminologi › Pencarian**: ketik kode (mis. \`E11.9\`), istilah (mis. *pneumonia*), atau sinonim. Filter per sistem dan status.
 
 Tekan baris hasil untuk membuka **detail konsep**:
 - rantai induk (hierarki) dan turunan,
@@ -139,7 +140,7 @@ Tekan baris hasil untuk membuka **detail konsep**:
 - mapping ke sistem lain.
 
 Setiap sistem juga punya halaman penjelajah pohon, misalnya **ICD-10 (Diagnosis)**.`],
-  ['cts-import', 'GUIDE', 'Clinical Terminology', 'Memuat rilis terminologi', 'master.cts.imports', '0.6.0', '0.6.0', `## Sumber resmi siap muat
+  ['cts-import', 'GUIDE', 'Clinical Terminology', 'Memuat rilis terminologi', 'master.cts.search.imports', '0.6.0', '0.6.0', `## Sumber resmi siap muat
 UCUM (NLM) dan ICD-10 WHO 2019 dimuat dengan tombol **Muat / perbarui**. Checksum diverifikasi otomatis.
 
 ## Berkas berlisensi
@@ -290,8 +291,8 @@ Entri terbit tidak diubah langsung. Klik **Buat revisi** → ubah draft → ajuk
   ['faq-mode-baca', 'FAQ', 'Hak akses', 'Kenapa ada label "Mode baca saja"?', null, '0.4.0', '0.4.0', 'Anda hanya memiliki hak **Read** pada menu tersebut. Untuk mengubah data, minta administrator memberi hak **Write** di Hak Akses Menu.'],
   ['faq-menu-tidak-ada', 'FAQ', 'Hak akses', 'Menu yang saya butuhkan tidak muncul?', null, '0.4.0', '0.4.0', 'Menu hanya tampil bila Anda memiliki hak baca. Ajukan permintaan akses ke administrator atau lewat **Tanya Helpdesk IT**.'],
   ['faq-ppds-akun-dpjp', 'FAQ', 'PPDS', 'Bolehkah PPDS memakai akun DPJP?', null, '0.3.0', '0.3.0', 'Tidak. Setiap PPDS wajib memakai akun pribadi. Dokumentasi PPDS tercatat atas nama PPDS dan berstatus draft hingga direview supervisor.'],
-  ['faq-icd10-edisi', 'FAQ', 'Clinical Terminology', 'ICD-10 yang tersedia edisi berapa?', 'master.cts.icd10', '0.6.0', '0.6.0', 'Saat ini edisi **WHO 2019**. Untuk koding klaim, ikuti edisi nasional yang ditetapkan Kemenkes; tim Rekam Medis dapat memuat edisi nasional melalui Import & Versi Rilis.'],
-  ['faq-snomed-kosong', 'FAQ', 'Clinical Terminology', 'Kenapa SNOMED CT dan LOINC masih kosong?', 'master.cts.search', '0.6.0', '0.6.0', 'Keduanya memerlukan lisensi/akun resmi. Setelah RS memperoleh berkas rilis, Terminology Administrator memuatnya lewat **Import & Versi Rilis**.'],
+  ['faq-icd10-edisi', 'FAQ', 'Clinical Terminology', 'ICD-10 yang tersedia edisi berapa?', 'master.cts.icd10', '0.6.0', '0.6.0', 'Saat ini edisi **WHO 2019**. Untuk koding klaim, ikuti edisi nasional yang ditetapkan Kemenkes; tim Rekam Medis dapat memuat edisi nasional melalui **Terminologi › Import & Rilis**.'],
+  ['faq-snomed-kosong', 'FAQ', 'Clinical Terminology', 'Kenapa SNOMED CT dan LOINC masih kosong?', 'master.cts.search', '0.6.0', '0.6.0', 'Keduanya memerlukan lisensi/akun resmi. Setelah RS memperoleh berkas rilis, Terminology Administrator memuatnya lewat **Terminologi › Import & Rilis**.'],
   ['faq-chat-pasien', 'FAQ', 'Bantuan', 'Bolehkah mengirim data pasien lewat Chat?', null, '0.7.0', '0.7.0', 'Tidak. Chat untuk koordinasi kerja dan bantuan teknis. Jangan mengirim identitas pasien, hasil pemeriksaan, atau password.'],
   ['faq-kategori-dx-klinis', 'FAQ', 'Terminologi Klinis', 'Kenapa kategori Kronis tercentang tetapi tidak bisa dihapus?', 'master.cts.clinical_dx', '0.8.0', '0.9.0', 'Kategori itu berasal **otomatis dari kode ICD-10** anggotanya (keterangan *otomatis dari ICD-10 …*). Untuk menghapusnya, lepaskan kode tersebut dari kelompok atau hapus tandanya di detail kode ICD-10. Kategori yang Anda centang sendiri di panel dapat dihapus kapan saja.'],
   ['faq-kiosk-pasien-baru', 'FAQ', 'Pendaftaran Pasien', 'Pasien baru dari kiosk berstatus "Menunggu verifikasi loket" — apa yang harus dilakukan?', 'svc.pendaftaran.loket', '0.10.0', '0.10.0', 'Cari pasien di Loket Admisi, cocokkan dengan KTP asli, lalu ubah data bila perlu dan centang **Identitas diverifikasi dengan dokumen asli**. Pendaftaran berikutnya untuk pasien tersebut akan berstatus terverifikasi.'],

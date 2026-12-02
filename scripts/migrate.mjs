@@ -729,6 +729,17 @@ try {
     await db.query(`DELETE FROM menus WHERE code = 'svc.rekam_medis.mapping'`);
     console.log('[migrate] Menu Mapping Unit Pengguna dihapus (dikelola di Master User).');
   }
+  /* v0.26: Terminology Search, Sistem & Versi, Import & Versi Rilis digabung jadi satu halaman "Terminologi" (tab).
+     Kode lama dipindah ke bawah master.cts.search (FK ON UPDATE CASCADE membawa hak role & override per user). Idempoten. */
+  for (const [from, to, label, path, icon] of [
+    ['master.cts.systems', 'master.cts.search.systems', 'Sistem & Versi (tab di Terminologi)', '/cts/search?tab=sistem', 'Library'],
+    ['master.cts.imports', 'master.cts.search.imports', 'Import & Rilis (tab di Terminologi)', '/cts/search?tab=import', 'Upload']]) {
+    if (!(await has(from)) || await has(to)) continue;
+    await db.query(`UPDATE menus SET code = $2, parent_code = 'master.cts.search', label = $3, path = $4, icon = $5, status = 'ACTIVE', kind = 'PAGE' WHERE code = $1`, [from, to, label, path, icon]);
+    await db.query('UPDATE access_policies SET menu_scope = $2 WHERE menu_scope = $1', [from, to]).catch(() => {});
+    await db.query(`UPDATE menus SET label = 'Terminologi', icon = 'LibraryBig' WHERE code = 'master.cts.search' AND label = 'Terminology Search'`);
+    console.log(`[migrate] Menu ${from} → tab di Terminologi (${to}).`);
+  }
   // v0.15: CTS Builder (rencana) diaktifkan — hak diberikan sekali saat aktivasi
   const ctsActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.nursing.cts' AND status = 'PLANNED'`)).rows.length > 0;
   if (ctsActivate) await db.query(`UPDATE menus SET status = 'ACTIVE', path = '/nursing/cts' WHERE code = 'master.nursing.cts'`);

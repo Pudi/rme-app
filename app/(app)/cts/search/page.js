@@ -1,9 +1,14 @@
+import { Suspense } from 'react';
 import { requirePage } from '@/lib/guard';
-import SearchView from '@/components/cts/SearchView';
+import { can } from '@/lib/access';
+import { redirect } from 'next/navigation';
+import TerminologyHub from '@/components/cts/TerminologyHub';
 
-export const metadata = { title: 'Terminology Search - RME NOTOPURO' };
+export const metadata = { title: 'Terminologi - RME NOTOPURO' };
 
+// Satu halaman untuk Pencarian, Sistem & Versi, dan Import & Rilis (tab); boleh dibuka bila punya hak salah satunya
 export default async function Page() {
-  await requirePage('master.cts.search');
-  return <SearchView />;
+  const { access } = await requirePage();
+  if (!['master.cts.search', 'master.cts.search.systems', 'master.cts.search.imports'].some(c => can(access, c, 'read'))) redirect('/dashboard?denied=master.cts.search');
+  return <Suspense><TerminologyHub /></Suspense>;
 }

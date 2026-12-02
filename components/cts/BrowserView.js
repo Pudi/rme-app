@@ -14,7 +14,7 @@ export default function BrowserView({ system }) {
   const [q, setQ] = useState('');
   const [found, setFound] = useState(null);
   const [detail, setDetail] = useState(null);
-  const { read: canImport } = useCan('master.cts.imports');
+  const { read: canImport } = useCan('master.cts.search.imports');
   const flagTypes = useFlagTypes();
   const [flag, setFlag] = useState('');
   const [flagged, setFlagged] = useState(null);
@@ -42,7 +42,7 @@ export default function BrowserView({ system }) {
       {info.stats.concepts === 0 ? (
         <div className="card">
           <Notice type="info" title="Belum ada data" message={`${s.description} Data belum dimuat. Lisensi: ${s.license_ref || '-'}.`} />
-          {canImport && <Link href="/cts/imports" className="btn primary" style={{ marginTop: 12 }}><Upload size={16} /> Buka Import & Versi Rilis</Link>}
+          {canImport && <Link href="/cts/search?tab=import" className="btn primary" style={{ marginTop: 12 }}><Upload size={16} /> Buka Import & Rilis</Link>}
         </div>
       ) : (<>
         <div className="field" style={{ marginBottom: 12 }}><Search size={18} aria-hidden="true" />

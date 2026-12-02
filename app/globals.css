@@ -1603,3 +1603,59 @@ input[type=checkbox], input[type=radio] { accent-color: #2563eb }
 }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center }
 @media (max-width: 700px) { .top > div:first-child > .muted.small, .top > div:first-child > p.muted { display: none } .top > div:first-child { min-width: 0 } .top > div:first-child h2 { font-size: 20px } }
+
+/* ===== v0.26 Terminologi: tab ikon beranimasi + grid tabel elegan ===== */
+.term-hub .top { align-items: center }
+.th-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px }
+.th-tab { --c1: #2563eb; --c2: #06b6d4; position: relative; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; overflow: hidden;
+  transition: transform .25s var(--ease-pop), box-shadow .25s, border-color .25s }
+.th-tab.tone-b { --c1: #7c3aed; --c2: #ec4899 } .th-tab.tone-c { --c1: #059669; --c2: #22c55e }
+.th-tab::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, var(--c1), var(--c2)); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-pop) }
+.th-tab:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--c1) 60%, transparent); border-color: color-mix(in srgb, var(--c1) 35%, var(--line)) }
+.th-tab.on { border-color: color-mix(in srgb, var(--c1) 55%, var(--line)); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--c1) 70%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 7%, var(--card)), var(--card) 60%) }
+.th-tab.on::after { transform: scaleX(1) }
+.th-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 6px 14px -6px var(--c1); transition: transform .35s var(--ease-pop) }
+.th-tab:hover .th-ic { transform: rotate(-8deg) scale(1.08) }
+.th-tab.on .th-ic { animation: th-pop .5s var(--ease-pop) }
+.th-tab:not(.on) .th-ic { filter: saturate(.55); opacity: .85 }
+.th-txt { display: flex; flex-direction: column; min-width: 0 }
+.th-txt b { font-size: 14.5px; font-weight: 700 } .th-txt small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.th-panel { animation: th-in .35s ease backwards }
+@keyframes th-pop { 0% { transform: scale(.8) rotate(-12deg) } 60% { transform: scale(1.12) rotate(4deg) } 100% { transform: none } }
+@keyframes th-in { from { opacity: 0; transform: translateY(8px) } }
+@media (prefers-reduced-motion: reduce) { .th-tab, .th-ic, .th-panel, .th-tab::after { animation: none !important; transition: none !important } }
+
+/* Grid tabel elegan: header lembut & lengket, baris lega, hover halus, kode sebagai pil */
+.tbl-elegant { padding: 0; overflow: auto; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -18px rgba(15, 23, 42, .25) }
+.tbl-elegant table { border-collapse: separate; border-spacing: 0; width: 100% }
+.tbl-elegant thead th { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--brand) 5%, var(--card)); color: var(--muted);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left }
+.tbl-elegant tbody td { padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); vertical-align: top; font-size: 13.5px }
+.tbl-elegant tbody tr:last-child td { border-bottom: 0 }
+.tbl-elegant tbody tr { transition: background-color .18s }
+.tbl-elegant tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 1.5%, transparent) }
+.tbl-elegant tbody tr:hover td { background: color-mix(in srgb, var(--brand) 6%, var(--card)) }
+.tbl-elegant tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--brand) }
+.tbl-elegant td code { font-size: 12.5px; padding: 2px 8px; border-radius: 7px; background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); font-weight: 600 }
+.tbl-elegant td.wrap code { background: none; color: inherit; padding: 0; font-weight: 500; word-break: normal; overflow-wrap: anywhere }
+.tbl-elegant td.muted[colspan] { text-align: center; padding: 28px 14px }
+.term-hub h3 { margin: 20px 0 10px; font-size: 15px }
+@media (max-width: 800px) {
+  .th-tabs { gap: 8px; margin-bottom: 14px }
+  .th-tab { flex-direction: column; justify-content: center; gap: 6px; padding: 10px 4px 12px; border-radius: 14px; text-align: center }
+  .th-tab::after { left: 22%; right: 22% }
+  .th-txt b { font-size: 12.5px; line-height: 1.2 }
+  .th-ic { width: 34px; height: 34px; border-radius: 11px } .th-ic svg { width: 17px; height: 17px }
+  .th-txt small { display: none }
+  .tbl-elegant { border: 0; box-shadow: none; overflow: visible; background: none }
+  .tbl-elegant tbody tr:nth-child(even) td, .tbl-elegant tbody tr:hover td { background: none }
+  .tbl-elegant tbody tr:hover td:first-child { box-shadow: none }
+  .tbl-elegant tbody td { padding: 4px 0; border-bottom: 0 }
+  .tbl-elegant tbody td.main-cell { padding-bottom: 6px; border-bottom: 1px solid var(--line) }
+  .tbl-elegant tbody tr { box-shadow: 0 6px 18px -14px rgba(15, 23, 42, .35); border-radius: 14px; transition: transform .2s var(--ease-pop) }
+  .tbl-elegant tbody tr:active { transform: scale(.99) }
+}

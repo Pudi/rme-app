@@ -1,9 +1,4 @@
-import { requirePage } from '@/lib/guard';
-import SystemsView from '@/components/cts/SystemsView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Sistem & Versi Terminologi - RME NOTOPURO' };
-
-export default async function Page() {
-  await requirePage('master.cts.systems');
-  return <SystemsView />;
-}
+// Digabung ke halaman Terminologi (v0.26)
+export default function Page() { redirect('/cts/search?tab=sistem'); }

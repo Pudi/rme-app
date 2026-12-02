@@ -11,4 +11,4 @@ export const POST = authed(async (req, { user, params }) => {
   await q(`UPDATE cts_releases SET status = 'ACTIVE', activated_at = now() WHERE id = $1`, [r.id]);
   await audit(user.id, 'RELEASE_ACTIVATE', 'release', r.id, `${r.system_code} ${r.version}`);
   return json({ ok: true });
-}, { menu: 'master.cts.systems', action: 'write' });
+}, { menu: 'master.cts.search.systems', action: 'write' });

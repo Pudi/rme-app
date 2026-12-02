@@ -6,7 +6,7 @@ import { Badge } from '../ui';
 import { ConceptDetail, STATUS_KIND, useSystems } from './common';
 
 // Terminology Search (FR-004): kolom pencarian, filter sistem & status
-export default function SearchView() {
+export default function SearchView({ embedded = false }) {
   const systems = useSystems();
   const [q, setQ] = useState('');
   const [system, setSystem] = useState('');
@@ -20,14 +20,14 @@ export default function SearchView() {
   }, [q, system, status]);
   return (
     <>
-      <div className="top"><div><h2 style={{ margin: 0 }}>Terminology Search</h2><div className="muted small">Cari kode, istilah, atau sinonim lintas sistem terminologi.</div></div></div>
+      {!embedded && <div className="top"><div><h2 style={{ margin: 0 }}>Terminology Search</h2><div className="muted small">Cari kode, istilah, atau sinonim lintas sistem terminologi.</div></div></div>}
       <div className="field" style={{ marginBottom: 10 }}><Search size={18} aria-hidden="true" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="mis. hypertension, E11.9, mg/dL" aria-label="Cari terminologi" autoFocus /></div>
       <div className="toolbar">
         <select value={system} onChange={e => setSystem(e.target.value)} aria-label="Sistem"><option value="">Semua sistem</option>{systems.filter(s => s.concepts).map(s => <option key={s.code} value={s.code}>{s.name} ({s.concepts.toLocaleString('id-ID')})</option>)}</select>
         <select value={status} onChange={e => setStatus(e.target.value)} aria-label="Status"><option value="active">Aktif</option><option value="inactive">Tidak aktif</option><option value="">Semua status</option></select>
       </div>
-      <div className="card tbl-wrap cards">
+      <div className="card tbl-wrap cards tbl-elegant">
         <table>
           <thead><tr><th>Kode</th><th>Display</th><th>Sistem</th><th>Jenis</th><th>Status</th></tr></thead>
           <tbody>

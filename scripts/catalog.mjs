@@ -67,9 +67,10 @@ export const MENUS = [
 
   ['master.cts', 'Clinical Terminology', 'GROUP', 'ACTIVE', null, 'BookOpenText', CTS],
   ['master.cts.dashboard', 'Dashboard CTS', 'PAGE', 'PLANNED', null, 'Gauge', CTS],
-  ['master.cts.search', 'Terminology Search', 'PAGE', 'PLANNED', null, 'Search', CTS],
-  ['master.cts.systems', 'Sistem & Versi Terminologi', 'PAGE', 'PLANNED', null, 'Library', CTS],
-  ['master.cts.imports', 'Import & Versi Rilis', 'PAGE', 'PLANNED', null, 'Upload', CTS],
+  ['master.cts.search', 'Terminologi', 'PAGE', 'PLANNED', null, 'LibraryBig', CTS],
+  // v0.26: Sistem & Versi dan Import & Rilis menjadi tab di halaman Terminologi (hak akses tetap terpisah)
+  ['master.cts.search.systems', 'Sistem & Versi (tab di Terminologi)', 'PAGE', 'ACTIVE', '/cts/search?tab=sistem', 'Library', CTS],
+  ['master.cts.search.imports', 'Import & Rilis (tab di Terminologi)', 'PAGE', 'ACTIVE', '/cts/search?tab=import', 'Upload', CTS],
   ['master.cts.snomed', 'SNOMED CT', 'PAGE', 'PLANNED', null, 'Network', CTS],
   ['master.cts.icd10', 'ICD-10 (Diagnosis)', 'PAGE', 'PLANNED', null, 'ListTree', CTS],
   ['master.cts.clinical_dx', 'Diagnosa Klinis', 'PAGE', 'ACTIVE', '/cts/clinical-dx', 'Stethoscope', null],
@@ -194,8 +195,8 @@ export const CTS_SYSTEMS = [
   ['ATC', 'ATC', 'http://www.whocc.no/atc', 'TERVERIFIKASI', 'WHO Collaborating Centre for Drug Statistics', 'Hak cipta WHOCC', 'Farmasi', 'master.pharmacy.atc', 'Klasifikasi obat Anatomical Therapeutic Chemical.'],
 ];
 export const CTS_PATHS = [
-  ['master.cts.dashboard', '/cts'], ['master.cts.search', '/cts/search'], ['master.cts.systems', '/cts/systems'],
-  ['master.cts.imports', '/cts/imports'], ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
+  ['master.cts.dashboard', '/cts'], ['master.cts.search', '/cts/search'],
+  ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
   ['master.cts.audit', '/cts/audit'],
   ['master.cts.snomed', '/cts/browse/SNOMED'], ['master.cts.icd10', '/cts/browse/ICD10'], ['master.cts.icd9cm', '/cts/browse/ICD9CM'],
   ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/browse/KPTL'],

@@ -7,9 +7,9 @@ import { useCan, ReadOnlyBadge } from '../Shell';
 const REL = { ACTIVE: 'ok', INACTIVE: 'gray', IMPORTING: 'warn', FAILED: 'bad' };
 
 // Sistem & Versi Terminologi (FR-001/002): URI kanonis, penerbit, lisensi, rilis & aktivasi versi
-export default function SystemsView() {
+export default function SystemsView({ embedded = false }) {
   const toast = useToast();
-  const { write } = useCan('master.cts.systems');
+  const { write } = useCan('master.cts.search.systems');
   const [d, setD] = useState(null);
   const [edit, setEdit] = useState(null);
   const load = useCallback(() => api('/api/cts/systems').then(setD).catch(e => toast('Gagal memuat', e.message, 'danger')), [toast]);
@@ -21,8 +21,8 @@ export default function SystemsView() {
   if (!d) return <p className="muted">Memuat…</p>;
   return (
     <>
-      <div className="top"><div><h2 style={{ margin: 0 }}>Sistem & Versi Terminologi</h2><div className="muted small">Registri sistem kode, URI kanonis FHIR/SATUSEHAT, penerbit, lisensi, dan riwayat rilis.</div></div><ReadOnlyBadge code="master.cts.systems" /></div>
-      <div className="card tbl-wrap cards" style={{ marginBottom: 18 }}>
+      {!embedded && <div className="top"><div><h2 style={{ margin: 0 }}>Sistem & Versi Terminologi</h2><div className="muted small">Registri sistem kode, URI kanonis FHIR/SATUSEHAT, penerbit, lisensi, dan riwayat rilis.</div></div><ReadOnlyBadge code="master.cts.search.systems" /></div>}
+      <div className="card tbl-wrap cards tbl-elegant" style={{ marginBottom: 18 }}>
         <table>
           <thead><tr><th>Sistem</th><th>URI kanonis</th><th>Penerbit</th><th>Lisensi</th><th>Konsep</th><th></th></tr></thead>
           <tbody>{d.systems.map(s => (
@@ -37,7 +37,7 @@ export default function SystemsView() {
         </table>
       </div>
       <h3>Riwayat rilis</h3>
-      <div className="card tbl-wrap cards">
+      <div className="card tbl-wrap cards tbl-elegant">
         <table>
           <thead><tr><th>Sistem / versi</th><th>Status</th><th>Konsep</th><th>Sumber & checksum</th><th>Diimpor</th><th></th></tr></thead>
           <tbody>

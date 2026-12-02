@@ -1,9 +1,4 @@
-import { requirePage } from '@/lib/guard';
-import ImportsView from '@/components/cts/ImportsView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Import & Versi Rilis - RME NOTOPURO' };
-
-export default async function Page() {
-  await requirePage('master.cts.imports');
-  return <ImportsView />;
-}
+// Digabung ke halaman Terminologi (v0.26)
+export default function Page() { redirect('/cts/search?tab=import'); }

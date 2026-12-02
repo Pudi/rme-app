@@ -14,4 +14,4 @@ export const PUT = authed(async (req, { user, params }) => {
     [s.code, uri, st, String(b.publisher ?? s.publisher), String(b.license_ref ?? s.license_ref), String(b.description ?? s.description)]);
   await audit(user.id, 'SYSTEM_UPDATE', 'system', s.code, `URI ${uri} (${st})`);
   return json({ ok: true });
-}, 'master.cts.systems');
+}, 'master.cts.search.systems');

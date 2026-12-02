@@ -1,7 +1,7 @@
 'use client';
 import {
   LayoutDashboard, ClipboardList, FileHeart, Route, Pill, FlaskConical, Scan, Wallet, ChartColumn, BookOpenText, Gauge,
-  Search, Library, Upload, Network, ListTree, TestTube, Ruler, ListChecks, GitCompareArrows, Boxes, Activity, BookMarked,
+  Search, Library, LibraryBig, Upload, Network, ListTree, TestTube, Ruler, ListChecks, GitCompareArrows, Boxes, Activity, BookMarked,
   Tablets, Stethoscope, Hospital, Building2, HeartPulse, Syringe, Receipt, Waypoints, IdCard, UserRound, MapPin, Map, Cable,
   Users, Layers, ShieldCheck, SlidersHorizontal, PanelsTopLeft, GraduationCap, LifeBuoy, ScrollText, Circle, Folder, Database,
   Settings, FileText, Bed, Ambulance, Baby, Microscope, Bone, Brain, Eye, HandHeart, Calendar, Clipboard, Package, Truck,
@@ -12,7 +12,7 @@ import {
 // Ikon yang boleh dipilih untuk menu (nama disimpan di database)
 export const ICONS = {
   LayoutDashboard, ClipboardList, FileHeart, Route, Pill, FlaskConical, Scan, Wallet, ChartColumn, BookOpenText, Gauge,
-  Search, Library, Upload, Network, ListTree, TestTube, Ruler, ListChecks, GitCompareArrows, Boxes, Activity, BookMarked,
+  Search, Library, LibraryBig, Upload, Network, ListTree, TestTube, Ruler, ListChecks, GitCompareArrows, Boxes, Activity, BookMarked,
   Tablets, Stethoscope, Hospital, Building2, HeartPulse, Syringe, Receipt, Waypoints, IdCard, UserRound, MapPin, Map, Cable,
   Users, Layers, ShieldCheck, SlidersHorizontal, PanelsTopLeft, GraduationCap, LifeBuoy, ScrollText, Circle, Folder, Database,
   Settings, FileText, Bed, Ambulance, Baby, Microscope, Bone, Brain, Eye, HandHeart, Calendar, Clipboard, Package, Truck,

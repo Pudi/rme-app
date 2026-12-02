@@ -11,9 +11,9 @@ import { useSystems } from './common';
 const JOB = { DONE: 'ok', RUNNING: 'warn', FAILED: 'bad' };
 
 /* Import & Versi Rilis (FR-002/003): sumber resmi bawaan + import berkas resmi bertahap */
-export default function ImportsView() {
+export default function ImportsView({ embedded = false }) {
   const toast = useToast();
-  const { write } = useCan('master.cts.imports');
+  const { write } = useCan('master.cts.search.imports');
   const systems = useSystems();
   const [d, setD] = useState(null);
   const [running, setRunning] = useState('');
@@ -29,7 +29,7 @@ export default function ImportsView() {
 
   return (
     <>
-      <div className="top"><div><h2 style={{ margin: 0 }}>Import & Versi Rilis</h2><div className="muted small">Memuat rilis terminologi resmi dengan validasi struktur, checksum, versi, dan jejak audit.</div></div><ReadOnlyBadge code="master.cts.imports" /></div>
+      {!embedded && <div className="top"><div><h2 style={{ margin: 0 }}>Import & Versi Rilis</h2><div className="muted small">Memuat rilis terminologi resmi dengan validasi struktur, checksum, versi, dan jejak audit.</div></div><ReadOnlyBadge code="master.cts.search.imports" /></div>}
       <section className="card" style={{ marginBottom: 14 }}>
         <h3 className="row"><Download size={18} /> Sumber resmi siap muat</h3>
         <p className="muted small">Diambil langsung oleh server dari sumber resmi/terbuka, diverifikasi checksum, lalu dicatat sebagai rilis baru.</p>
@@ -43,7 +43,7 @@ export default function ImportsView() {
       </section>
       {write && <FileImport systems={systems} onDone={load} />}
       <h3 style={{ marginTop: 18 }}>Riwayat import</h3>
-      <div className="card tbl-wrap cards">
+      <div className="card tbl-wrap cards tbl-elegant">
         <table>
           <thead><tr><th>Sistem / versi</th><th>Format</th><th>Status</th><th>Baris</th><th>Sumber</th><th>Waktu</th></tr></thead>
           <tbody>

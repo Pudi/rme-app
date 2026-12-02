@@ -11,7 +11,7 @@ export const GET = authed(async () => json({
   builtin: Object.entries(BUILTIN_SOURCES).map(([key, s]) => ({ key, system: s.system, label: s.label })),
   jobs: await q(`SELECT j.*, r.version, u.nama AS oleh FROM cts_import_jobs j LEFT JOIN cts_releases r ON r.id = j.release_id
     LEFT JOIN users u ON u.id = j.created_by ORDER BY j.id DESC LIMIT 50`),
-}), 'master.cts.imports');
+}), 'master.cts.search.imports');
 
 /* FR-003: buat pekerjaan import.
    - { builtin: 'ucum-nlm' | 'icd10-who-2019' } → server mengambil & memuat sumber resmi
@@ -32,4 +32,4 @@ export const POST = authed(async (req, { user }) => {
   // Format rilis penuh (snapshot): sinonim lama sistem ini dibersihkan sekali sebelum batch masuk
   if (['snomed-description', 'loinc-csv'].includes(b.format)) await q('DELETE FROM cts_designations WHERE system_code = $1', [s.code]);
   return json({ ok: true, jobId: job.id, releaseId: release.id });
-}, 'master.cts.imports');
+}, 'master.cts.search.imports');
