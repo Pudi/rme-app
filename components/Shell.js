@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp } from 'lucide-react';
+import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { WhatsNew } from './help/HelpViews';
 import { notify, canNotify } from '@/lib/pwa-client';
 import { useToast, Badge } from './ui';
@@ -45,11 +45,11 @@ function containsPath(node, pathname) {
   return node.children.some(c => containsPath(c, pathname));
 }
 
-function NavNode({ node, pathname, depth, open, toggle }) {
+function NavNode({ node, pathname, depth, open, toggle, onExpand }) {
   if (node.kind === 'SECTION') {
     return (<>
       <div className="sec">{node.label}</div>
-      {node.children.map(c => <NavNode key={c.code} node={c} pathname={pathname} depth={0} open={open} toggle={toggle} />)}
+      {node.children.map(c => <NavNode key={c.code} node={c} pathname={pathname} depth={0} open={open} toggle={toggle} onExpand={onExpand} />)}
     </>);
   }
   if (node.kind === 'GROUP') {
@@ -57,18 +57,18 @@ function NavNode({ node, pathname, depth, open, toggle }) {
     return (
       <div className="nav-group">
         <button type="button" className={`nav-item group ${containsPath(node, pathname) ? 'in' : ''}`} style={{ paddingLeft: 10 + depth * 14 }}
-          aria-expanded={isOpen} onClick={() => toggle(node.code, !isOpen)}>
+          aria-expanded={isOpen} title={node.label} onClick={() => { if (onExpand?.()) { toggle(node.code, true); return; } toggle(node.code, !isOpen); }}>
           <Icon name={node.icon || 'Folder'} /> <span>{node.label}</span>
           <ChevronRight size={15} className="chev" style={{ transform: isOpen ? 'rotate(90deg)' : 'none' }} aria-hidden="true" />
         </button>
-        {isOpen && node.children.map(c => <NavNode key={c.code} node={c} pathname={pathname} depth={depth + 1} open={open} toggle={toggle} />)}
+        {isOpen && node.children.map(c => <NavNode key={c.code} node={c} pathname={pathname} depth={depth + 1} open={open} toggle={toggle} onExpand={onExpand} />)}
       </div>
     );
   }
   const href = menuHref(node);
   const active = pathname === href;
   return (
-    <Link href={href} className={`nav-item ${active ? 'on' : ''}`} style={{ paddingLeft: 10 + depth * 14 }} aria-current={active ? 'page' : undefined}>
+    <Link href={href} className={`nav-item ${active ? 'on' : ''}`} style={{ paddingLeft: 10 + depth * 14 }} aria-current={active ? 'page' : undefined} title={node.label}>
       <Icon name={node.icon} /> <span>{node.label}</span>
       {node.status === 'PLANNED' && <i className="plan-dot" title="Dalam pengembangan" aria-label="dalam pengembangan" />}
     </Link>
@@ -83,6 +83,12 @@ export default function Shell({ me, tree, perms, version, children }) {
   const [chatUnread, setChatUnread] = useState(0);
   const [bellOpen, setBellOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // Sidebar ciut (desktop/PWA lebar): hanya ikon; pilihan tersimpan di perangkat. Ctrl+B untuk ciut/lebarkan.
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => { try { setCollapsed(localStorage.getItem('rme.sideCollapsed') === '1'); } catch { /* abaikan */ } }, []);
+  const setSide = v => { setCollapsed(v); try { localStorage.setItem('rme.sideCollapsed', v ? '1' : '0'); } catch { /* abaikan */ } };
+  useEffect(() => { const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setCollapsed(c => { const v = !c; try { localStorage.setItem('rme.sideCollapsed', v ? '1' : '0'); } catch { /* */ } return v; }); } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
+  const expandIfCollapsed = () => { if (collapsed && window.innerWidth > 800) { setSide(false); return true; } return false; };
   const [open, setOpen] = useState({});
   const lastMax = useRef(0);
   const ctx = useMemo(() => ({ me, perms }), [me, perms]);
@@ -152,12 +158,13 @@ export default function Shell({ me, tree, perms, version, children }) {
 
   return (
     <MeCtx.Provider value={ctx}>
-      <div className="app">
+      <div className={`app${collapsed ? ' side-collapsed' : ''}`}>
         <aside className={`side ${drawer ? 'open' : ''}`} aria-label="Navigasi">
           <div className="logo"><i className="logo-img"><img src="/brand/logo-rsud-128.png" alt="" width="30" height="30" /></i><div><b>RME NOTOPURO</b><div className="muted small">RSUD R.T. Notopuro</div></div>
-            <button className="btn icon drawer-close" onClick={() => setDrawer(false)} aria-label="Tutup menu"><X size={18} /></button></div>
+            <button className="btn icon drawer-close" onClick={() => setDrawer(false)} aria-label="Tutup menu"><X size={18} /></button>
+            <button className="side-toggle" onClick={() => setSide(!collapsed)} aria-label={collapsed ? 'Lebarkan menu' : 'Ciutkan menu'} title={`${collapsed ? 'Lebarkan' : 'Ciutkan'} menu (Ctrl+B)`}>{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}</button></div>
           <nav aria-label="Menu utama" onClick={e => { if (e.target.closest('a')) setDrawer(false); }}>
-            {tree.map(n => <NavNode key={n.code} node={n} pathname={pathname} depth={0} open={open} toggle={toggle} />)}
+            {tree.map(n => <NavNode key={n.code} node={n} pathname={pathname} depth={0} open={open} toggle={toggle} onExpand={expandIfCollapsed} />)}
           </nav>
           <div className="app-version"><span>RME v{version}</span><Link href="/help/releases">Catatan rilis</Link></div>
         </aside>

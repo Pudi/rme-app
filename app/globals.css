@@ -1560,3 +1560,33 @@ input[type=checkbox], input[type=radio] { accent-color: #2563eb }
 @media (max-width: 1280px) { .chat { grid-template-columns: 300px 1fr } .chat-people { display: none } .online-btn { display: inline-flex !important } }
 @media (max-width: 900px) { .chat { grid-template-columns: 1fr } }
 @media (prefers-reduced-motion: reduce) { .pres-dot.on { animation: none } }
+
+/* Sidebar ciut (desktop & PWA lebar) */
+.app { transition: grid-template-columns .25s ease }
+.side-toggle { display: none; margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; place-items: center; transition: background .2s, color .2s, transform .2s var(--ease-pop) }
+.side-toggle:hover { background: var(--grad-primary); color: #fff; border-color: transparent; transform: scale(1.06) }
+@media (min-width: 801px) {
+  .side-toggle { display: grid }
+  .app.side-collapsed { grid-template-columns: 76px 1fr }
+  .app.side-collapsed > .side { padding: 14px 8px; overflow-x: hidden }
+  .app.side-collapsed > .side .logo { flex-direction: column; gap: 8px; margin-bottom: 10px }
+  .app.side-collapsed > .side .logo > div, .app.side-collapsed > .side .sec, .app.side-collapsed > .side .nav-item span, .app.side-collapsed > .side .nav-item .chev,
+  .app.side-collapsed > .side .plan-dot, .app.side-collapsed > .side .tag-plan, .app.side-collapsed > .side .app-version { display: none }
+  .app.side-collapsed > .side .side-toggle { margin: 0 }
+  .app.side-collapsed > .side .nav-item { justify-content: center; padding: 10px 0 !important; min-height: 42px }
+  .app.side-collapsed > .side .nav-item svg { width: 20px; height: 20px }
+  .app.side-collapsed > .side .nav-group > .nav-item.in { background: var(--grad-soft) }
+  .app.side-collapsed > .side nav > .sec + * { margin-top: 6px }
+}
+/* Master User: tabel mengikuti lebar layar, nama lebih ringkas */
+.users-tbl table { width: 100% }
+.users-tbl td, .users-tbl th { white-space: normal; vertical-align: middle }
+.users-tbl td.main-cell { min-width: 180px; max-width: 280px }
+.users-tbl .u-name { font-size: 13.5px; font-weight: 650; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.users-tbl .u-cell { gap: 10px } .users-tbl .u-cell .mono { font-size: 11px }
+.users-tbl td[data-label="Username"] { font-size: 13px; color: var(--muted) }
+.users-tbl td[data-label="Unit"] { max-width: 240px; font-size: 12.5px }
+.users-tbl td[data-label="Status"] span { display: flex; flex-wrap: wrap; gap: 4px }
+.users-tbl td[data-label="Login terakhir"] { white-space: nowrap; font-size: 12.5px }
+.users-tbl td.actions { white-space: nowrap; width: 1% }
+@media (max-width: 1180px) and (min-width: 801px) { .users-tbl th:nth-child(6), .users-tbl td[data-label="Login terakhir"] { display: none } }

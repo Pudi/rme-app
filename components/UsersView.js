@@ -53,19 +53,17 @@ export default function UsersView() {
           {groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
         </select>
       </div>
-      <div className="card tbl-wrap cards">
+      <div className="card tbl-wrap cards users-tbl">
         <table>
-          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Pegawai SDM</th><th>Pegawai Billing</th><th>Unit</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
+          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Unit</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
           <tbody>
-            {rows === null && <tr><td colSpan={9} className="muted">Memuat…</td></tr>}
-            {rows && !filtered.length && <tr><td colSpan={9} className="muted">Tidak ada data.</td></tr>}
+            {rows === null && <tr><td colSpan={7} className="muted">Memuat…</td></tr>}
+            {rows && !filtered.length && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
             {shown.map(u => (
               <tr key={u.id}>
-                <td className="main-cell"><div className="u-cell"><Avatar user={u} size={42} /><div><b>{u.nama}</b><div className="muted small mono">{u.nip || '—'}</div></div></div></td>
+                <td className="main-cell"><div className="u-cell"><Avatar user={u} size={36} /><div><b className="u-name">{u.nama}</b><div className="muted small mono">{u.nip || '—'}</div></div></div></td>
                 <td data-label="Username">{u.username}</td>
                 <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
-                <td data-label="Pegawai SDM">{u.sdm_pegawai_id ? <span className="u-idpill">{u.sdm_pegawai_id}</span> : <span className="muted">–</span>}</td>
-                <td data-label="Pegawai Billing">{u.billing_pegawai_id ? <span className="u-idpill">{u.billing_pegawai_id}</span> : <span className="muted">–</span>}</td>
                 <td data-label="Unit" className="small wrap"><span>{u.units.length ? u.units.slice(0, 2).map(x => x.nama).join(', ') + (u.units.length > 2 ? ` +${u.units.length - 2}` : '') : '-'}</span></td>
                 <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} />{u.fingerprints > 0 && <Badge kind="ok">Biometrik</Badge>}</span></td>
                 <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
