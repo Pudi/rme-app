@@ -56,7 +56,7 @@ export function Stepper({ status }) {
   const idx = status === 'deprecated' ? 4 : steps.indexOf(status);
   return (
     <ol className="nc-stepper" aria-label="Alur tata kelola">
-      {steps.map((s, i) => <li key={s} className={i < idx ? 'done' : i === idx ? 'on' : ''} aria-current={i === idx ? 'step' : undefined}><span>{i + 1}</span>{ST[s][1]}</li>)}
+      {steps.map((s, i) => <li key={s} className={i < idx ? 'done' : i === idx ? 'on' : ''} aria-current={i === idx ? 'step' : undefined}><span>{i < idx ? '✓' : i + 1}</span>{ST[s][1]}</li>)}
       {status === 'deprecated' && <li className="on dep"><span>×</span>Tidak berlaku</li>}
     </ol>
   );

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BookMarked, ChevronLeft, Database, ChevronRight, FileUp, GitCompareArrows, HeartPulse, Layers, Plus, Search, Stethoscope, Target } from 'lucide-react';
+import { BookMarked, ChevronDown, ChevronLeft, Database, SlidersHorizontal, ChevronRight, FileUp, GitCompareArrows, HeartPulse, Layers, Plus, Search, Stethoscope, Target } from 'lucide-react';
 import { api } from '@/lib/client';
 import { ReadOnlyBadge } from '../Shell';
 import { InfoTip } from '../ui';
@@ -26,6 +26,7 @@ export default function NursingView() {
   const [edit, setEdit] = useState(null);
   const [imp, setImp] = useState(false);
   const [simrs, setSimrs] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [tick, setTick] = useState(0);
   const refresh = () => { setTick(t => t + 1); reloadMeta(); };
 
@@ -37,32 +38,36 @@ export default function NursingView() {
 
   return (
     <div className="nc">
-      <header className="nc-hero">
-        <div className="nc-hero-ico" aria-hidden="true"><HeartPulse size={28} /></div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2>Master Keperawatan</h2>
-          <p>Repository terminologi SDKI · SLKI · SIKI</p>
+      <div className="top nc-top">
+        <h2 style={{ margin: 0 }}>Master Keperawatan <InfoTip>Repository terminologi asuhan keperawatan SDKI (diagnosis) · SLKI (luaran) · SIKI (intervensi) dengan tata kelola Draft → Review klinis → Disetujui → Terbit.</InfoTip></h2>
+        <div className="row nc-top-act"><ReadOnlyBadge code="master.nursing.terms" />
+          {can.author && <div className="nc-menu">
+            <button className="btn" onClick={() => setMenu(v => !v)} aria-expanded={menu}><FileUp size={16} /> Impor <ChevronDown size={14} /></button>
+            {menu && <div className="nc-menu-pop" onMouseLeave={() => setMenu(false)}>
+              <button onClick={() => { setMenu(false); setSimrs(true); }}><Database size={16} /><span><b>Paket SIMRS</b><small>5 berkas CSV master askep</small></span></button>
+              <button disabled={noVersions} onClick={() => { setMenu(false); setImp(true); }}><FileUp size={16} /><span><b>Berkas entri</b><small>CSV per SDKI/SLKI/SIKI (draft)</small></span></button>
+            </div>}
+          </div>}
+          {can.author && isTerm && <button className="btn primary" onClick={() => setEdit({ kind: tab })} disabled={!meta.versions.some(v => v.terminology === tab && v.status !== 'retired')}><Plus size={16} /> <span className="hide-sm">Tambah </span>{KIND[tab].label}</button>}
         </div>
-        <div className="row nc-hero-act"><ReadOnlyBadge code="master.nursing.terms" />
-          {can.author && <button className="btn" onClick={() => setImp(true)} disabled={noVersions}><FileUp size={16} /> Impor</button>}
-          {can.author && <button className="btn" onClick={() => setSimrs(true)}><Database size={16} /> Impor paket SIMRS</button>}
-          {can.author && isTerm && <button className="btn primary" onClick={() => setEdit({ kind: tab })} disabled={!meta.versions.some(v => v.terminology === tab && v.status !== 'retired')}><Plus size={16} /> Tambah {KIND[tab].label}</button>}
-        </div>
-      </header>
-
-      <div className="nc-stats">
-        {['SDKI', 'SLKI', 'SIKI'].map(k => (
-          <button key={k} className={`nc-stat ${KIND[k].cls}${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
-            <span className="nc-stat-k">{k}</span><b>{countOf(meta, k, 'published')}</b><span className="muted small">terbit</span>
-            {can.editor && <span className="nc-stat-sub">{countOf(meta, k, 'draft')} draft · {countOf(meta, k, 'review') + countOf(meta, k, 'approved')} proses</span>}
-            <span className="nc-stat-v small">{activeV(k)?.label || 'Belum ada versi aktif'}</span>
-          </button>))}
-        <a className="nc-stat k-map" href="/nursing/mapping"><span className="nc-stat-k"><GitCompareArrows size={14} /> Mapping</span><b>{countOf(meta, 'MAPPING', 'published')}</b><span className="muted small">terbit</span>
-          {can.editor && <span className="nc-stat-sub">{countOf(meta, 'MAPPING', 'draft')} draft · {countOf(meta, 'MAPPING', 'review') + countOf(meta, 'MAPPING', 'approved')} proses</span>}<span className="nc-stat-v small">Clinical Mapping Engine →</span></a>
       </div>
 
-      <nav className="nc-tabs" role="tablist" aria-label="Jenis master">
-        {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={16} aria-hidden="true" /> {l}</button>)}
+      <div className="th-tabs nc-ktabs" role="tablist" aria-label="Terminologi keperawatan">
+        {[['SDKI', 'Diagnosis', Stethoscope, 'a'], ['SLKI', 'Luaran', Target, 'c'], ['SIKI', 'Intervensi', HeartPulse, 'b']].map(([k, sub, Icon, tone]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={`th-tab tone-${tone}${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
+            <span className="th-ic" aria-hidden="true"><Icon size={20} /></span>
+            <span className="th-txt"><b>{k} <span className="nc-n">{countOf(meta, k, 'published')}</span></b>
+              <small>{sub}{can.editor ? ` · ${countOf(meta, k, 'draft')} draft · ${countOf(meta, k, 'review') + countOf(meta, k, 'approved')} proses` : ''}</small>
+              {activeV(k) && <em className="th-tag">{activeV(k).label}</em>}</span>
+          </button>))}
+        <a className="th-tab tone-d" href="/nursing/mapping">
+          <span className="th-ic" aria-hidden="true"><GitCompareArrows size={20} /></span>
+          <span className="th-txt"><b>Mapping <span className="nc-n">{countOf(meta, 'MAPPING', 'published')}</span></b>
+            <small>Clinical Mapping →{can.editor ? ` · ${countOf(meta, 'MAPPING', 'review') + countOf(meta, 'MAPPING', 'approved')} proses` : ''}</small></span>
+        </a>
+      </div>
+      <nav className="nc-subtabs" aria-label="Pengaturan">
+        {[['class', 'Klasifikasi', Layers], ['std', 'Versi & Sumber', BookMarked]].map(([k, l, I]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(tab === k ? 'SDKI' : k)}><I size={15} aria-hidden="true" /> {l}</button>)}
       </nav>
 
       {noVersions && isTerm && <Onboarding can={can} onGo={() => setTab('std')} onSimrs={() => setSimrs(true)} />}
@@ -107,6 +112,10 @@ function TermList({ kind, meta, tick, onOpen }) {
   const set = patch => setF(x => ({ ...x, ...patch }));
   const subs = meta.subcategories.filter(s => !f.category_id || String(s.category_id) === f.category_id);
   const pages = d ? Math.max(1, Math.ceil(d.total / SIZE)) : 1;
+  const [more, setMore] = useState(false);
+  const nAdv = ['category_id', 'subcategory_id', 'status', 'version_id'].filter(k => f[k]).length;
+  // Kelompokkan SDKI per kategori › subkategori (urutan kode SDKI mengikuti subkategori)
+  const groupOf = t => (kind === 'SDKI' ? [t.category_name, t.subcategory_name].filter(Boolean).join(' › ') || 'Tanpa kategori' : null);
 
   return (
     <section className="nc-list-wrap">
@@ -114,19 +123,24 @@ function TermList({ kind, meta, tick, onOpen }) {
         <input value={f.q} onChange={e => set({ q: e.target.value })} placeholder={`Cari kode, nama, atau sinonim ${kind}…`} aria-label={`Cari ${kind}`} /></div>
       <div className="nc-filters">
         {kind === 'SDKI' && <div className="nc-chipset" role="group" aria-label="Jenis diagnosis">
-          {[['', 'Semua jenis'], ...Object.entries(TYPE_LABEL)].map(([k, l]) => <button key={k} className={f.type === k ? 'on' : ''} aria-pressed={f.type === k} onClick={() => set({ type: k })}>{l}</button>)}</div>}
+          {[['', 'Semua'], ...Object.entries(TYPE_LABEL)].map(([k, l]) => <button key={k} className={f.type === k ? 'on' : ''} aria-pressed={f.type === k} onClick={() => set({ type: k })}>{l}</button>)}</div>}
         {kind === 'SLKI' && <div className="nc-chipset" role="group" aria-label="Ekspektasi">
-          {[['', 'Semua ekspektasi'], ...Object.entries(EXPECT_LABEL)].map(([k, l]) => <button key={k} className={f.expectation === k ? 'on' : ''} aria-pressed={f.expectation === k} onClick={() => set({ expectation: k })}>{l}</button>)}</div>}
-        {kind === 'SDKI' && <select value={f.category_id} onChange={e => set({ category_id: e.target.value, subcategory_id: '' })} aria-label="Kategori"><option value="">Semua kategori</option>{meta.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
-        {kind === 'SDKI' && <select value={f.subcategory_id} onChange={e => set({ subcategory_id: e.target.value })} aria-label="Subkategori"><option value="">Semua subkategori</option>{subs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
-        {meta.can.editor && <select value={f.status} onChange={e => set({ status: e.target.value })} aria-label="Status"><option value="">Status terkini</option><option value="draft">Draft</option><option value="review">Review klinis</option><option value="approved">Disetujui</option><option value="published">Terbit</option><option value="deprecated">Tidak berlaku</option></select>}
-        <select value={f.version_id} onChange={e => set({ version_id: e.target.value })} aria-label="Versi standar"><option value="">Semua versi</option>{meta.versions.filter(v => v.terminology === kind).map(v => <option key={v.id} value={v.id}>{v.label}{v.status === 'active' ? ' (aktif)' : ''}</option>)}</select>
+          {[['', 'Semua'], ...Object.entries(EXPECT_LABEL)].map(([k, l]) => <button key={k} className={f.expectation === k ? 'on' : ''} aria-pressed={f.expectation === k} onClick={() => set({ expectation: k })}>{l}</button>)}</div>}
+        <button className={`btn nc-fbtn${more ? ' on' : ''}`} onClick={() => setMore(v => !v)} aria-expanded={more}><SlidersHorizontal size={15} /> Filter{nAdv ? <span className="nc-fcount">{nAdv}</span> : null}</button>
+        {nAdv > 0 && <button className="btn-ghost small" onClick={() => set({ category_id: '', subcategory_id: '', status: '', version_id: '' })}>Reset</button>}
       </div>
+      {more && <div className="nc-fpanel">
+        {kind === 'SDKI' && <label>Kategori<select value={f.category_id} onChange={e => set({ category_id: e.target.value, subcategory_id: '' })}><option value="">Semua kategori</option>{meta.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+        {kind === 'SDKI' && <label>Subkategori<select value={f.subcategory_id} onChange={e => set({ subcategory_id: e.target.value })}><option value="">Semua subkategori</option>{subs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+        {meta.can.editor && <label>Status<select value={f.status} onChange={e => set({ status: e.target.value })}><option value="">Status terkini</option><option value="draft">Draft</option><option value="review">Review klinis</option><option value="approved">Disetujui</option><option value="published">Terbit</option><option value="deprecated">Tidak berlaku</option></select></label>}
+        <label>Versi standar<select value={f.version_id} onChange={e => set({ version_id: e.target.value })}><option value="">Semua versi</option>{meta.versions.filter(v => v.terminology === kind).map(v => <option key={v.id} value={v.id}>{v.label}{v.status === 'active' ? ' (aktif)' : ''}</option>)}</select></label>
+      </div>}
 
-      <div className="nc-count muted small">{d ? `${d.total} ${KIND[kind].long.toLowerCase()}` : 'Memuat…'}</div>
+      <div className="nc-count muted small">{d ? `${d.total.toLocaleString('id-ID')} ${KIND[kind].long.toLowerCase()}${d.total > SIZE ? ` · halaman ${page} dari ${pages}` : ''}` : 'Memuat…'}</div>
       <ul className="nc-list">
         {d && !d.rows.length && <li className="nc-empty">Tidak ada entri yang cocok.{meta.can.author ? ' Tambah entri baru atau impor dari berkas.' : ''}</li>}
-        {d?.rows.map(t => (
+        {d?.rows.map((t, i) => [
+          groupOf(t) && (i === 0 || groupOf(t) !== groupOf(d.rows[i - 1])) && <li key={`g${t.id}`} className="nc-group" aria-hidden="true"><span>{groupOf(t)}</span></li>,
           <li key={t.id}>
             <button className={`nc-item ${KIND[kind].cls}`} onClick={() => onOpen(t.id)}>
               <div className="nc-item-main">
@@ -144,7 +158,7 @@ function TermList({ kind, meta, tick, onOpen }) {
               </div>
               <div className="nc-item-side"><StatusBadge status={t.status} />{t.status !== 'published' && t.has_published_other && <span className="muted small">versi terbit tersedia</span>}</div>
             </button>
-          </li>))}
+          </li>])}
       </ul>
       {d && d.total > SIZE && <nav className="pager" aria-label="Halaman" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
         <button disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
