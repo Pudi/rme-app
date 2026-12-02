@@ -25,26 +25,28 @@ function Units({ summary, property, setProperty }) {
           {summary?.properties.map(p => <option key={p.property} value={p.property}>{p.property} ({p.n})</option>)}
         </select>
       </div>
-      <div className="card tbl-wrap cards tbl-elegant">
-        <table>
-          <thead><tr><th>Kode UCUM</th><th>Nama satuan</th><th>Simbol</th><th>Besaran · LOINC property</th><th>Kelas</th></tr></thead>
-          <tbody>
-            <Empty d={d} cols={5} />
-            {d?.rows.map(r => {
-              const p = r.p || {};
-              return (
-                <tr key={r.code} style={{ cursor: 'pointer' }} onClick={() => setDetail(r.code)}>
-                  <td className="main-cell"><code>{r.code}</code> {r.kind === 'base-unit' && <span className="kp-kind">Satuan dasar</span>}</td>
-                  <td data-label="Nama" className="wrap"><span><b className="lo-name">{r.display}</b>{p.guidance && <div className="muted small">{p.guidance}</div>}
-                    {r.lab > 0 && <div><Badge kind="ok">{r.lab} pemeriksaan lab</Badge></div>}</span></td>
-                  <td data-label="Simbol"><span className="uc-sym" dangerouslySetInnerHTML={{ __html: (p.printSymbol || r.code).replace(/<(?!\/?(sup|sub|i)>)[^>]*>/g, '') }} /></td>
-                  <td data-label="Besaran" className="small wrap"><span>{p.property || '—'}{p.loincProperty && <div><span className="lo-attr">{p.loincProperty.replace(/;\s*etc\.?/i, '').trim()}</span></div>}</span></td>
-                  <td data-label="Kelas" className="small"><span>{p.class || '—'}</span>{p.isMetric && <div><span className="lo-attr">metrik</span></div>}
-                    {p.category && p.category !== 'Clinical' && <div><Badge kind="gray">{CAT[p.category] || p.category}</Badge></div>}</td>
-                </tr>);
-            })}
-          </tbody>
-        </table>
+      <div className="uc-grid">
+        {!d && <p className="muted">Memuat…</p>}
+        {d?.rows.length === 0 && <div className="card muted" style={{ textAlign: 'center', padding: 28, gridColumn: '1 / -1' }}>Tidak ditemukan.</div>}
+        {d?.rows.map(r => {
+          const p = r.p || {};
+          const lp = (p.loincProperty || '').replace(/;\s*etc\.?/i, '').trim();
+          return (
+            <button key={r.code} className={`uc-card c-${p.category || 'x'}`} onClick={() => setDetail(r.code)}>
+              <div className="uc-top"><code>{r.code}</code>
+                <span className="uc-sym" dangerouslySetInnerHTML={{ __html: (p.printSymbol || r.code).replace(/<(?!\/?(sup|sub|i)>)[^>]*>/g, '') }} /></div>
+              <b className="uc-name">{r.display}</b>
+              {p.guidance && <span className="uc-guide">{p.guidance}</span>}
+              <span className="uc-tags">
+                {p.property && <span className="uc-tag prop">{p.property}</span>}
+                {lp && <span className="uc-tag">{lp}</span>}
+                {r.kind === 'base-unit' && <span className="uc-tag base">Satuan dasar</span>}
+                {p.isMetric && <span className="uc-tag">metrik</span>}
+                {p.category && p.category !== 'Clinical' && <span className="uc-tag gray">{CAT[p.category] || p.category}</span>}
+                {r.lab > 0 && <span className="uc-tag lab">{r.lab} pemeriksaan lab</span>}
+              </span>
+            </button>);
+        })}
       </div>
       <Pager d={d} setPage={setPage} />
       {detail && <ConceptDetail system="UCUM" code={detail} onClose={() => setDetail(null)} />}
