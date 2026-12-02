@@ -5,7 +5,7 @@ import { MeCtx, ReadOnlyBadge } from '../Shell';
 
 /* Halaman bertab dengan kartu ikon gradasi beranimasi (dipakai Terminologi, ICD & Diagnosa Klinis).
    tabs: [{ key, label, hint, Icon, code (menu hak akses), tone: a|b|c, render: () => JSX }]. Tab tanpa hak baca disembunyikan. */
-export default function TabHub({ title, tabs: all, counts = {}, tags = {} }) {
+export default function TabHub({ title, tabs: all, counts = {}, tags = {}, extra = null }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -16,7 +16,7 @@ export default function TabHub({ title, tabs: all, counts = {}, tags = {} }) {
   if (!tab) return <p className="muted">Anda tidak memiliki akses ke fitur ini.</p>;
   return (
     <div className="term-hub">
-      <div className="top"><h2 style={{ margin: 0 }}>{title}</h2><ReadOnlyBadge code={tab.code} /></div>
+      <div className="top"><h2 style={{ margin: 0 }}>{title}</h2><div className="row" style={{ gap: 8 }}>{extra}<ReadOnlyBadge code={tab.code} /></div></div>
       <div className="th-tabs" role="tablist" aria-label={title} style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map(({ key, label, hint, Icon, tone }) => (
           <button key={key} role="tab" type="button" aria-selected={tab.key === key} className={`th-tab tone-${tone} ${tab.key === key ? 'on' : ''}`} onClick={() => go(key)}>

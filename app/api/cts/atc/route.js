@@ -15,7 +15,8 @@ export const GET = authed(async req => {
       one(`SELECT version, activated_at FROM cts_releases WHERE system_code = 'ATC' AND status = 'ACTIVE' ORDER BY id DESC LIMIT 1`),
       one(`SELECT COUNT(*)::int AS n FROM cts_concepts WHERE system_code = 'KFA' AND coalesce(properties->>'atc', '') <> ''`),
     ]);
-    return json({ levels: Object.fromEntries(lv.map(x => [x.kind, x.n])), total: lv.reduce((a, x) => a + x.n, 0), release: rel, kfaLinked: kfa.n });
+    const demo = (await one(`SELECT COUNT(*)::int AS n FROM cts_concepts WHERE system_code = 'ATC' AND properties->>'contoh' = 'true'`)).n;
+    return json({ levels: Object.fromEntries(lv.map(x => [x.kind, x.n])), total: lv.reduce((a, x) => a + x.n, 0), release: rel, kfaLinked: kfa.n, demo });
   }
   const level = sp.get('level') || '';
   const where = `c.system_code = 'ATC' AND ($1 = '' OR lower(c.code) LIKE $1 || '%' OR lower(c.display) LIKE $2) AND ($3 = '' OR c.kind = $3)`;

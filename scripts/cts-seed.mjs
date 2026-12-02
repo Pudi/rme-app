@@ -8,6 +8,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { pool } from './_db.mjs';
 import { loadKptlSatusehat } from './kptl-source.mjs';
 import { loadSatusehatTerms } from './satusehat-terms.mjs';
+import { loadDemo } from './demo-farmasi.mjs';
 
 const db = pool();
 if (!db) { console.warn('[cts-seed] DATABASE_URL belum diset, dilewati.'); process.exit(0); }
@@ -95,6 +96,12 @@ try {
     if ((await satusehatCount(only)) >= min) continue;
     try { console.log(`[cts-seed] SATUSEHAT ${only}:`, JSON.stringify(await loadSatusehatTerms((sql, p) => db.query(sql, p), { only }))); }
     catch (e) { console.warn(`[cts-seed] ${only} SATUSEHAT dilewati:`, e.message); }
+  }
+  // Data contoh KFA/ATC untuk uji coba, hanya bila menu masih kosong (dihapus otomatis saat data resmi masuk)
+  for (const sys of ['ATC', 'KFA']) {
+    if (await count(sys)) continue;
+    try { console.log(`[cts-seed] ${sys}: ${await loadDemo((sql, p) => db.query(sql, p), sys)} konsep DATA CONTOH dimuat.`); }
+    catch (e) { console.warn(`[cts-seed] Data contoh ${sys} dilewati:`, e.message); }
   }
   console.log('[cts-seed] Selesai.');
 } finally { await db.end(); }

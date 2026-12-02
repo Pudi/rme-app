@@ -6,6 +6,7 @@ import { api } from '@/lib/client';
 import { InfoTip } from '../ui';
 import { ConceptDetail } from './common';
 import TabHub from './TabHub';
+import { DemoActions, DemoPill } from './DemoBar';
 import BrowserView from './BrowserView';
 import { Chips, Empty, Pager, SearchBox, nf, usePaged } from './hubkit';
 
@@ -71,12 +72,14 @@ function Structure() {
   );
 }
 
-function ImportTab() {
+function ImportTab({ s, onChange }) {
   const template = () => {
     const blob = new Blob(['atc_code,atc_name,ddd,uom,adm_r,note\n'], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'template-atc-who.csv'; a.click();
   };
   return (
+    <div className="kfa-sync">
+    <DemoActions system="ATC" n={s?.demo} total={(s?.total || 0) - (s?.demo || 0)} onChange={onChange} />
     <section className="card kfa-sync-one">
       <h3 className="row"><Upload size={18} /> Import indeks resmi WHO ATC/DDD <InfoTip>Gunakan indeks ATC/DDD resmi dari WHOCC (whocc.no / atcddd.fhi.no) edisi terbaru, atau daftar ATC resmi yang dipakai BPOM/KFA. Kolom wajib <code>atc_code</code> dan <code>atc_name</code>; DDD opsional. Induk tiap kode dibentuk otomatis dari panjang kode (1·3·4·5·7 karakter).</InfoTip></h3>
       <ol className="kfa-steps">
@@ -89,18 +92,20 @@ function ImportTab() {
         <Link className="btn primary" href="/cts/search?tab=import"><Upload size={16} /> Buka Import & Rilis</Link>
       </div>
     </section>
+    </div>
   );
 }
 
 export default function AtcHub() {
   const [s, setS] = useState(null);
-  useEffect(() => { api(`${API}?view=summary`).then(setS).catch(() => {}); }, []);
+  const load = () => api(`${API}?view=summary`).then(setS).catch(() => {});
+  useEffect(() => { load(); }, []);
   const tabs = [
     { key: 'hierarki', label: 'Hierarki ATC', hint: '5 level WHO', Icon: ListTree, code: CODE, tone: 'a', render: () => <BrowserView system="ATC" embedded /> },
     { key: 'cari', label: 'Cari', hint: 'Kode, zat, DDD', Icon: Search, code: CODE, tone: 'b', render: () => <Find s={s} /> },
     { key: 'struktur', label: 'Struktur Level', hint: 'Anatomi → zat kimia', Icon: Layers, code: CODE, tone: 'c', render: () => <Structure /> },
-    { key: 'import', label: 'Import', hint: 'Indeks WHO ATC/DDD', Icon: Upload, code: CODE, tone: 'd', render: () => <ImportTab /> },
+    { key: 'import', label: 'Import', hint: 'Indeks WHO ATC/DDD', Icon: Upload, code: CODE, tone: 'd', render: () => <ImportTab s={s} onChange={load} /> },
   ];
-  const tags = s ? { hierarki: s.total ? `${nf(s.total)} kode` : 'Belum dimuat', cari: s.kfaLinked ? `${nf(s.kfaLinked)} produk KFA` : null, import: s.release?.version || null } : {};
-  return <TabHub title="Klasifikasi ATC" tabs={tabs} tags={tags} />;
+  const tags = s ? { hierarki: s.total ? `${nf(s.total)} kode` : 'Belum dimuat', cari: s.kfaLinked ? `${nf(s.kfaLinked)} produk KFA` : null, import: s.demo ? 'Data contoh' : s.release?.version || null } : {};
+  return <TabHub title="Klasifikasi ATC" tabs={tabs} tags={tags} extra={<DemoPill n={s?.demo} />} />;
 }

@@ -7,6 +7,7 @@ import { Badge, InfoTip, useToast } from '../ui';
 import { useCan } from '../Shell';
 import { ConceptDetail } from './common';
 import TabHub from './TabHub';
+import { DemoActions, DemoPill } from './DemoBar';
 import { Chips, Empty, Pager, SearchBox, nf, usePaged } from './hubkit';
 
 /* KFA SATUSEHAT (produk farmasi): Produk KFA · Cari di SATUSEHAT · Struktur Kode · Sinkron & Import */
@@ -155,6 +156,7 @@ function SyncImport({ s, onDone }) {
             {prog && !prog.end && <button className="btn" onClick={() => { stop.current = true; }}>Hentikan</button>}</div>}
         </>}
       </section>
+      <DemoActions system="KFA" n={s?.demo} total={(s?.total || 0) - (s?.demo || 0)} onChange={onDone} />
       <section className="card">
         <h3 className="row"><Upload size={18} /> Import berkas KFA <InfoTip>Gunakan berkas ekspor resmi KFA dari SATUSEHAT/Kemenkes. Kolom wajib: <code>kfa_code</code>, <code>name</code>; opsional: dosage_form, atc, nie, manufacturer, parent. Level BZA/POV/POA ditentukan otomatis dari kode.</InfoTip></h3>
         <div className="row" style={{ gap: 8 }}>
@@ -176,6 +178,6 @@ export default function KfaHub() {
     { key: 'struktur', label: 'Struktur Kode', hint: 'Hierarki resmi KFA', Icon: Layers, code: CODE, tone: 'c', render: () => <Structure /> },
     { key: 'sinkron', label: 'Sinkron & Import', hint: 'API SATUSEHAT atau berkas', Icon: RefreshCw, code: CODE, tone: 'd', render: () => <SyncImport s={s} onDone={load} /> },
   ];
-  const tags = s ? { produk: `${nf(s.total)} produk`, cari: s.credentialed ? `SATUSEHAT ${s.env}` : 'Belum terhubung', sinkron: s.release ? s.release.version.replace(/^SATUSEHAT /, '') : null } : {};
-  return <TabHub title="Kamus Farmasi & Alkes (KFA)" tabs={tabs} tags={tags} />;
+  const tags = s ? { produk: `${nf(s.total)} produk`, cari: s.credentialed ? `SATUSEHAT ${s.env}` : 'Belum terhubung', sinkron: s.release && !s.demo ? s.release.version.replace(/^SATUSEHAT /, '') : s.demo ? 'Data contoh' : null } : {};
+  return <TabHub title="Kamus Farmasi & Alkes (KFA)" tabs={tabs} tags={tags} extra={<DemoPill n={s?.demo} />} />;
 }

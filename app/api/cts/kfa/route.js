@@ -1,5 +1,6 @@
 import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
+import { clearDemo, DEMO_VERSION } from '../../../../scripts/demo-farmasi.mjs';
 import { kfaSearch, ssCredentialed, ssConfig } from '@/lib/satusehat';
 
 /* KFA (Kamus Farmasi & Alat Kesehatan) SATUSEHAT — produk farmasi.
@@ -38,7 +39,8 @@ export const GET = authed(async req => {
       q(`SELECT kind, COUNT(*)::int AS n FROM cts_concepts WHERE system_code = 'KFA' GROUP BY 1`),
       one(`SELECT version, activated_at, concept_count FROM cts_releases WHERE system_code = 'KFA' AND status IN ('ACTIVE', 'IMPORTING') ORDER BY id DESC LIMIT 1`),
     ]);
-    return json({ levels: Object.fromEntries(lv.map(x => [x.kind || 'lain', x.n])), total: lv.reduce((a, x) => a + x.n, 0), release: rel, credentialed: ssCredentialed(), env: ssConfig().env });
+    const demo = (await one(`SELECT COUNT(*)::int AS n FROM cts_concepts WHERE system_code = 'KFA' AND properties->>'contoh' = 'true'`)).n;
+    return json({ levels: Object.fromEntries(lv.map(x => [x.kind || 'lain', x.n])), total: lv.reduce((a, x) => a + x.n, 0), release: rel, demo, demoVersion: DEMO_VERSION, credentialed: ssCredentialed(), env: ssConfig().env });
   }
   if (view === 'list') {
     const level = sp.get('level') || '';
@@ -73,6 +75,7 @@ export const POST = authed(async (req, { user }) => {
   if (b.action === 'sync') {
     if (!ssCredentialed()) return err('Kredensial SATUSEHAT belum diset di server (SATUSEHAT_CLIENT_ID, SATUSEHAT_CLIENT_SECRET).', 409);
     const start = Math.max(1, Number(b.page) || 1);
+    if (start === 1) await clearDemo((sql, p) => q(sql, p).then(rows => ({ rows })), 'KFA');
     let rel = start === 1 ? null : await one(`SELECT id FROM cts_releases WHERE system_code = 'KFA' AND status = 'IMPORTING' ORDER BY id DESC LIMIT 1`);
     if (!rel) rel = await one(`INSERT INTO cts_releases (system_code, version, source, status, imported_by) VALUES ('KFA', $1, 'API KFA SATUSEHAT (kfa-v2/products/all, farmasi)', 'IMPORTING', $2) RETURNING id`,
       [`SATUSEHAT ${ssConfig().env} ${new Date().toISOString().slice(0, 10)}`, user.id]);

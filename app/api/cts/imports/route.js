@@ -1,3 +1,4 @@
+import { clearDemo } from '../../../../scripts/demo-farmasi.mjs';
 import { authed, body, json, err } from '@/lib/http';
 import { q } from '@/lib/db';
 import { getSystem, startRelease } from '@/lib/cts';
@@ -29,6 +30,8 @@ export const POST = authed(async (req, { user }) => {
   if (!String(b.version || '').trim()) return err('Versi rilis wajib diisi (mis. 20250131, 2.78).');
   const { release, job } = await startRelease({ system: s.code, version: String(b.version).trim().slice(0, 60),
     source: `upload:${String(b.filename || '').slice(0, 200)}`, format: b.format, effectiveDate: /^\d{4}-\d{2}-\d{2}$/.test(b.effective_date || '') ? b.effective_date : null, userId: user.id });
+  // Data contoh (dummy) KFA/ATC dibersihkan begitu data resmi mulai dimuat
+  if (['KFA', 'ATC'].includes(s.code)) await clearDemo((sql, p) => q(sql, p).then(rows => ({ rows })), s.code);
   // Format rilis penuh (snapshot): sinonim lama sistem ini dibersihkan sekali sebelum batch masuk
   if (['snomed-description', 'loinc-csv'].includes(b.format)) await q('DELETE FROM cts_designations WHERE system_code = $1', [s.code]);
   return json({ ok: true, jobId: job.id, releaseId: release.id });
