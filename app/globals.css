@@ -1973,3 +1973,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 @media (max-width: 800px) { .db-cols { grid-template-columns: 1fr } .db-sys { grid-template-columns: 1fr } }
 .lo-src { display: inline-block; margin: 4px 4px 0 0; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700 }
 .lo-src.s { background: color-mix(in srgb, #16a34a 12%, transparent); color: #15803d } .lo-src.i { background: color-mix(in srgb, #2563eb 10%, transparent); color: #1d4ed8 } .lo-src.x { background: color-mix(in srgb, #94a3b8 20%, transparent); color: #475569 }
+/* v0.36.2 Kartu di HP: sel berisi teks saja memakai kolom label yang sama (sebelumnya 42% lebar kartu) */
+@media (max-width: 800px) {
+  .tbl.cardify td:not(:has(*)):not(:empty), .cards td:not(:has(*)):not(:empty) { grid-template-columns: 96px minmax(0, 1fr) !important; justify-items: start }
+  .tbl.cardify td, .cards td { justify-items: start }
+  .tbl.cardify td > *, .cards td > * { justify-self: start !important; margin-left: 0 !important }
+}
+@media (max-width: 800px) { .tbl.cardify td, .cards td { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 } .tbl.cardify tr, .cards tr { overflow: hidden } }
