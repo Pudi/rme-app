@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { BookMarked, LayoutGrid, Network } from 'lucide-react';
 import { api } from '@/lib/client';
-import Notice from '../Notice';
 import { ConceptDetail } from './common';
 import TabHub from './TabHub';
 import { Empty, Pager, SearchBox, nf, usePaged } from './hubkit';
@@ -90,9 +89,6 @@ export default function SnomedHub() {
   return (
     <>
       <TabHub title="SNOMED CT" tabs={tabs} counts={counts} />
-      {s && !s.fullRelease && <div className="kp-source"><Notice type="info" title="Subset SNOMED CT SATUSEHAT"
-        message="Daftar ini adalah kode SNOMED CT yang ditetapkan pada Lampiran Terminologi SATUSEHAT per use case. Rilis SNOMED CT lengkap memerlukan Affiliate License (SNOMED International/MLDS); setelah RS memperoleh berkas RF2, muat lewat Terminologi › Import & Rilis." /></div>}
-      {s && <p className="kp-source muted small">Sumber: satusehat.kemkes.go.id › Terminologi › Lampiran Terminologi · CodeSystem <code>http://snomed.info/sct</code> dan <code>http://terminology.kemkes.go.id/CodeSystem/clinical-term</code></p>}
     </>
   );
 }

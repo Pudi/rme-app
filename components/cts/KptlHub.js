@@ -141,7 +141,6 @@ export default function KptlHub() {
   return (
     <>
       <TabHub title="KPTL" tabs={tabs} counts={counts} />
-      {s?.release && <p className="kp-source muted small">Sumber: dokumentasi resmi SATUSEHAT Kemenkes · Daftar KPTL {s.release.version.replace('SATUSEHAT ', '')} · dimuat {fmtDate(s.release.activated_at)} · CodeSystem <code>http://terminology.kemkes.go.id/CodeSystem/kptl</code></p>}
       {s && !s.release && <p className="kp-source muted small">Data KPTL belum dimuat. Muat dari <b>Terminologi › Import & Rilis</b> (sumber resmi SATUSEHAT).</p>}
     </>
   );

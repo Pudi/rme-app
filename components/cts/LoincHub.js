@@ -97,9 +97,6 @@ export default function LoincHub() {
   return (
     <>
       <TabHub title="LOINC" tabs={tabs} counts={counts} />
-      {s?.release && <p className="kp-source muted small">Sumber: Lampiran Terminologi LOINC SATUSEHAT Kemenkes (laboratorium, radiologi, kedokteran nuklir) · dimuat {fmtDate(s.release.activated_at)} ·
-        {' '}{nf(s.loinc)} kode LOINC <code>http://loinc.org</code> + {nf(s.lokal)} kode lokal <code>http://terminology.kemkes.go.id/CodeSystem/clinical-term</code>.
-        {' '}LOINC © Regenstrief Institute, Inc.</p>}
       {s && !s.release && <p className="kp-source muted small">Data LOINC belum dimuat. Muat dari <b>Terminologi › Import & Rilis</b> (sumber resmi SATUSEHAT).</p>}
     </>
   );

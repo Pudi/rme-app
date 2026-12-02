@@ -65,7 +65,7 @@ function Lab({ summary }) {
         <table>
           <thead><tr><th>Satuan di lampiran</th><th aria-label="menjadi" /><th>Kode UCUM untuk SATUSEHAT</th><th>Dipakai</th><th>Status</th></tr></thead>
           <tbody>
-            <Empty d={d} cols={5} />
+            <Empty d={d} cols={5} text={l && !l.total ? 'Data pemeriksaan lab LOINC belum dimuat. Buka Terminologi › Import & Rilis, lalu klik "Muat / perbarui" pada LOINC SATUSEHAT.' : 'Tidak ditemukan.'} />
             {d?.rows.map(r => (
               <tr key={r.satuan}>
                 <td className="main-cell"><code className={r.status === 'valid' ? '' : 'kp-old'} style={r.status === 'valid' ? undefined : { textDecoration: 'none' }}>{r.satuan}</code>
@@ -123,8 +123,6 @@ export default function UcumHub() {
   return (
     <>
       <TabHub title="UCUM (Satuan)" tabs={tabs} counts={counts} />
-      {s?.release && <p className="kp-source muted small">Sumber: definisi resmi UCUM dari NLM (@lhncbc/ucum-lhc) · rilis {s.release.version} · dimuat {fmtDate(s.release.activated_at)} · CodeSystem <code>http://unitsofmeasure.org</code>.
-        {' '}SATUSEHAT mewajibkan <code>valueQuantity.system = http://unitsofmeasure.org</code> dengan kode UCUM yang valid (peka huruf besar/kecil).</p>}
     </>
   );
 }
