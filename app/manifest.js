@@ -15,15 +15,15 @@ export default function manifest() {
     theme_color: '#1e3a8a',
     categories: ['medical', 'health', 'productivity'],
     icons: [
-      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-      { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icons/icon-192.png?v=28', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-512.png?v=28', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icons/icon-maskable-192.png?v=28', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: '/icons/icon-maskable-512.png?v=28', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Worklist Pasien', url: '/rme/worklist', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-      { name: 'Loket IGD', url: '/pendaftaran/igd', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-      { name: 'Bed Management', url: '/bed', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      { name: 'Worklist Pasien', url: '/rme/worklist', icons: [{ src: '/icons/icon-192.png?v=28', sizes: '192x192' }] },
+      { name: 'Loket IGD', url: '/pendaftaran/igd', icons: [{ src: '/icons/icon-192.png?v=28', sizes: '192x192' }] },
+      { name: 'Bed Management', url: '/bed', icons: [{ src: '/icons/icon-192.png?v=28', sizes: '192x192' }] },
     ],
   };
 }

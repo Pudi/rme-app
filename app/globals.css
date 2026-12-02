@@ -1669,3 +1669,13 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .tree-card .tree-row code { padding: 1px 7px; border-radius: 7px; background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); font-weight: 600 }
 .dxk-embedded .crumb-line { display: none }
 .dxk-embedded .dxk-card { border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -18px rgba(15, 23, 42, .25) }
+
+/* v0.28 Maskot: kartu loader berbingkai gradasi yang berputar warna, maskot melayang & melambai */
+.bl-tile { position: relative; isolation: isolate }
+.bl-tile::before { content: ''; position: absolute; inset: -4px; border-radius: 34px; z-index: -1;
+  background: linear-gradient(120deg, #1d4ed8, #0ea5a4, #22c58b, #a3e635, #0ea5a4, #1d4ed8); background-size: 300% 300%; animation: mascotGrad 3.2s ease-in-out infinite }
+.bl-tile::after { content: ''; position: absolute; inset: 0; border-radius: 30px; z-index: -1; background: radial-gradient(circle at 50% 40%, #fff 0 55%, #e9faf4) }
+.bl-tile img { width: auto; height: 96px; animation: mascotFloat 2.4s ease-in-out infinite; transform-origin: 50% 90%; filter: drop-shadow(0 6px 6px rgba(15, 118, 110, .25)) }
+@keyframes mascotGrad { 0%, 100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+@keyframes mascotFloat { 0%, 100% { transform: translateY(2px) rotate(-3deg) } 50% { transform: translateY(-6px) rotate(3deg) } }
+@media (prefers-reduced-motion: reduce) { .bl-tile::before, .bl-tile img { animation: none } }
