@@ -2188,3 +2188,62 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .doc-sign { display: flex; justify-content: space-between; margin-top: auto; padding-top: 14mm } .doc-sign div { display: flex; flex-direction: column; gap: 14mm; text-align: center; min-width: 50mm }
 .doc-foot { border-top: 1px solid #ccc; padding-top: 4px; color: #555; font-size: 10px }
 @media print { .doc { border: 0; width: auto; min-height: auto } @page { size: auto } }
+/* Audit Login (al-*) */
+.al { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0 }
+.al-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap }
+.al-head h2 { margin: 0 0 2px } .al-head p { margin: 0; display: flex; gap: 6px; align-items: center }
+.al-head-act { display: flex; gap: 8px; align-items: center }
+.al-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+.al-k { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .15s; animation: alIn .35s ease both; animation-delay: calc(var(--i) * 40ms) }
+.al-k:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,23,42,.06) } .al-k:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.al-k::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--c) }
+.al-k.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset }
+.al-k-ico { grid-row: span 3; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--cl); color: var(--c) }
+.al-k b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink) } .al-k span:not(.al-k-ico) { font-weight: 600; font-size: 13px } .al-k small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.al-k.k-all { --c: var(--brand); --cl: var(--brand-l) } .al-k.k-ok { --c: var(--ok); --cl: var(--ok-l) } .al-k.k-bad { --c: var(--danger); --cl: var(--danger-l) }
+.al-k.k-warn { --c: var(--warn); --cl: var(--warn-l) } .al-k.k-acc { --c: #7c3aed; --cl: #f5f3ff }
+@media (prefers-color-scheme: dark) { .al-k.k-acc { --c: #a78bfa; --cl: #2e1065 } }
+@keyframes alIn { from { opacity: 0; transform: translateY(4px) } }
+.al-watch { border: 1px solid var(--warn-b); background: linear-gradient(180deg, var(--warn-l), var(--card) 70%); border-radius: var(--radius); padding: 12px 14px }
+.al-watch-h { display: flex; gap: 8px; align-items: center; color: var(--warn); margin-bottom: 8px } .al-watch-h b { color: var(--ink) }
+.al-watch-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px }
+.al-watch h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.al-watch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+.al-watch li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px }
+.al-watch li button:hover, .al-watch li button:focus-visible { background: var(--card); box-shadow: 0 0 0 1px var(--line) }
+.al-w-txt { display: flex; flex-direction: column; min-width: 0; flex: 1 } .al-w-txt b, .al-w-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .al-w-txt small { color: var(--muted); font-size: 11.5px }
+.al-watch em { font-style: normal; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: var(--band); font-variant-numeric: tabular-nums } .al-watch em.hi { background: var(--danger-l); color: var(--danger) }
+.al-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px } .al-tools .kp-search { margin: 0 }
+.al-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between } .al-filters select { width: auto; min-width: 200px }
+.al-feed { padding: 6px 0 } .al-empty { display: grid; justify-items: center; gap: 4px; padding: 40px 16px; color: var(--muted) } .al-empty b { color: var(--ink) }
+.al-day h3 { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 10px 16px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--card); border-bottom: 1px solid var(--line) }
+.al-day h3 small { text-transform: none; letter-spacing: 0; font-weight: 500 }
+.al-day ol { list-style: none; margin: 0; padding: 4px 8px 8px; position: relative }
+.al-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; padding: 10px 8px; border-radius: 12px; position: relative }
+.al-row:hover { background: var(--bg) }
+.al-row:not(:last-child)::before { content: ''; position: absolute; left: 24px; top: 44px; bottom: -10px; width: 2px; background: var(--line) }
+.al-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cl); color: var(--c); box-shadow: 0 0 0 3px var(--card); position: relative; z-index: 1 }
+.al-row.s-ok { --c: var(--ok); --cl: var(--ok-l) } .al-row.s-bad { --c: var(--danger); --cl: var(--danger-l) } .al-row.s-warn { --c: var(--warn); --cl: var(--warn-l) } .al-row.s-gray { --c: var(--muted); --cl: var(--band) }
+.al-main { min-width: 0; display: grid; gap: 3px }
+.al-l1 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .al-l1 > b { font-size: 14px }
+.al-st { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--cl); color: var(--c) }
+.al-st.s-ok { --c: var(--ok); --cl: var(--ok-l) } .al-st.s-bad { --c: var(--danger); --cl: var(--danger-l) } .al-st.s-warn { --c: var(--warn); --cl: var(--warn-l) } .al-st.s-gray { --c: var(--muted); --cl: var(--band) }
+.al-code { font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted) }
+.al-l2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px }
+.al-who { display: inline-flex; gap: 6px; align-items: center; min-width: 0 } .al-who .muted { font-size: 12px }
+.al-av { width: 22px; height: 22px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; background: var(--brand-l); color: var(--brand) }
+.al-av.sm { width: 30px; height: 30px; font-size: 11px } .al-av.ip { background: var(--band); color: var(--muted) }
+.al-tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--band); color: var(--muted) }
+.al-reason { margin: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere }
+.al-l3 { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--faint) } .al-l3 span { display: inline-flex; gap: 4px; align-items: center }
+.al-time { text-align: right; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; color: var(--ink) } .al-time small { font-weight: 500; font-size: 11px; color: var(--muted) }
+.al-note { display: flex; gap: 6px; align-items: center; margin: 4px 16px 10px }
+@media (max-width: 1100px) { .al-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 640px) {
+  .al-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } .al-k.k-acc { grid-column: span 2 }
+  .al-head-act { width: 100%; min-width: 0; justify-content: space-between } .al-head-act .seg { flex: 1; min-width: 0; overflow-x: auto } .al-head-act .seg button { flex: 1 0 auto; padding-inline: .7em }
+  .al-filters select { width: 100%; min-width: 0 } .al-filters { min-width: 0 } .al-filters .seg { overflow-x: auto; max-width: 100%; min-width: 0 } .al-filters .seg button { flex: none }
+  .al-row { grid-template-columns: 30px 1fr; gap: 10px } .al-ico { width: 30px; height: 30px } .al-row:not(:last-child)::before { left: 22px; top: 40px }
+  .al-time { grid-column: 2; grid-row: 1; justify-self: end; flex-direction: row; gap: 6px; align-items: baseline; font-size: 12px }
+  .al-main { grid-column: 1 / -1; grid-row: 2; padding-left: 40px }
+}
