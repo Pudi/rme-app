@@ -1,14 +1,26 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import { Camera, Plus, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AtSign, Camera, ChevronLeft, ChevronRight, Clock3, Fingerprint, KeyRound, Lock, Mail, MoreHorizontal, Pencil, Phone, Search, ShieldCheck, Trash2, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 import Avatar, { resizeImage } from './Avatar';
 import UnitPicker from './UnitPicker';
 import { api, fmtTime } from '@/lib/client';
-import { Badge, Modal, UserStatus, useToast } from './ui';
+import { Modal, useToast } from './ui';
+import { nf } from './cts/hubkit';
 import RecoveryCaseModal from './RecoveryCaseModal';
 import ActivateDefaultModal from './ActivateDefaultModal';
 import { useCan, ReadOnlyBadge } from './Shell';
 import Link from 'next/link';
+
+const STATUS_F = [['', 'Semua'], ['aktif', 'Aktif'], ['belum', 'Belum aktivasi'], ['kunci', 'Terkunci'], ['nonaktif', 'Nonaktif']];
+const SORTS = [['nama', 'Nama A–Z'], ['login', 'Login terbaru'], ['baru', 'Terbaru dibuat']];
+const statusOf = u => (!u.active ? 'nonaktif' : u.locked ? 'kunci' : !u.activated ? 'belum' : 'aktif');
+const hue = s => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+function lastSeen(s) {
+  if (!s) return ['Belum pernah login', 'never'];
+  const d = (Date.now() - new Date(s)) / 864e5;
+  const t = d < 1 / 24 ? `${Math.max(1, Math.round(d * 1440))} mnt lalu` : d < 1 ? `${Math.round(d * 24)} jam lalu` : d < 30 ? `${Math.round(d)} hari lalu` : fmtTime(s);
+  return [t, d <= 7 ? 'recent' : d <= 30 ? 'mid' : 'old'];
+}
 
 export default function UsersView() {
   const toast = useToast();
@@ -20,8 +32,9 @@ export default function UsersView() {
   const [q, setQ] = useState('');
   const [groupId, setGroupId] = useState('');
   const [act, setAct] = useState('');
+  const [sort, setSort] = useState('nama');
   const [page, setPage] = useState(1);
-  const PER = 50;
+  const PER = 40;
   const [editing, setEditing] = useState(null);
   const [acting, setActing] = useState(null);
   const [recovering, setRecovering] = useState(null);
@@ -34,61 +47,102 @@ export default function UsersView() {
 
   useEffect(() => { api('/api/groups/options').then(setGroups).catch(() => {}); api('/api/units').then(setUnits).catch(() => {}); }, []);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
-  useEffect(() => { setPage(1); }, [q, groupId, act]);
-  const filtered = (rows || []).filter(u => !act || (act === 'aktif' ? u.activated : !u.activated));
+  useEffect(() => { setPage(1); }, [q, groupId, act, sort]);
+  const stats = useMemo(() => {
+    const c = { all: 0, aktif: 0, belum: 0, kunci: 0, nonaktif: 0, bio: 0, week: 0 };
+    for (const u of rows || []) { c.all++; c[statusOf(u)]++; if (u.fingerprints > 0) c.bio++; if (u.last_login && Date.now() - new Date(u.last_login) < 7 * 864e5) c.week++; }
+    return c;
+  }, [rows]);
+  const filtered = useMemo(() => {
+    const x = (rows || []).filter(u => !act || statusOf(u) === act);
+    if (sort === 'login') x.sort((a, b) => (b.last_login ? new Date(b.last_login) : 0) - (a.last_login ? new Date(a.last_login) : 0));
+    if (sort === 'baru') x.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return x;
+  }, [rows, act, sort]);
   const pages = Math.max(1, Math.ceil(filtered.length / PER));
   const shown = filtered.slice((page - 1) * PER, page * PER);
+  const pct = n => (stats.all ? Math.round(n / stats.all * 100) : 0);
 
   return (
-    <>
-      <div className="top">
-        <div><h2 style={{ margin: 0 }}>Master User</h2><div className="muted small">Akun pegawai per golongan. Akun PPDS dikelola di menu Akses PPDS.</div></div>
-        <div className="row"><ReadOnlyBadge code="master.iam.users" />{canWrite && <button className="btn primary" onClick={() => setEditing({})}><Plus size={16} /> Tambah User</button>}</div>
+    <div className="um">
+      <header className="um-head">
+        <div><h2>Master User</h2><p className="muted small">Akun pegawai per golongan & unit. Akun PPDS dikelola di menu Akses PPDS.</p></div>
+        <div className="row"><ReadOnlyBadge code="master.iam.users" />{canWrite && <button className="btn primary" onClick={() => setEditing({})}><UserPlus size={16} /> Tambah User</button>}</div>
+      </header>
+
+      <section className="um-kpi" aria-label="Ringkasan akun">
+        {[['', Users, 'Total akun', stats.all, `${nf(stats.week)} login 7 hari terakhir`, 'all'],
+          ['aktif', UserCheck, 'Aktif', stats.aktif, `${pct(stats.aktif)}% sudah aktivasi`, 'ok'],
+          ['belum', KeyRound, 'Belum aktivasi', stats.belum, 'perlu password awal', 'warn'],
+          ['kunci', Lock, 'Terkunci', stats.kunci, 'pembatasan login aktif', 'bad'],
+          ['nonaktif', UserX, 'Nonaktif', stats.nonaktif, `${nf(stats.bio)} akun berbiometrik`, 'gray']].map(([k, I, l, v, sub, tone], i) => (
+          <button key={l} type="button" className={`um-k t-${tone}${act === k ? ' on' : ''}`} style={{ '--i': i }} onClick={() => setAct(act === k ? '' : k)} aria-pressed={act === k}>
+            <span className="um-k-ico"><I size={18} aria-hidden="true" /></span><b>{rows ? nf(v) : '…'}</b><span>{l}</span><small>{sub}</small>
+          </button>))}
+      </section>
+
+      <div className="um-tools">
+        <div className="field kp-search"><Search size={18} aria-hidden="true" /><input placeholder="Cari nama, username, NIP, atau ID pegawai…" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" /></div>
+        <div className="um-filters">
+          <div className="seg" role="tablist" aria-label="Status">{STATUS_F.map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={act === k} className={act === k ? 'on' : ''} onClick={() => setAct(k)}>{l}<em> {nf(k ? stats[k] : stats.all)}</em></button>))}</div>
+          <div className="um-sel">
+            <select value={groupId} onChange={e => setGroupId(e.target.value)} aria-label="Filter golongan"><option value="">Semua golongan</option>{groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}</select>
+            <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Urutkan">{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </div>
+        </div>
       </div>
-      <div className="toolbar">
-        <input placeholder="Cari nama / username / NIP / ID pegawai" value={q} onChange={e => setQ(e.target.value)} aria-label="Cari user" />
-        <select value={act} onChange={e => setAct(e.target.value)} aria-label="Filter aktivasi"><option value="">Semua status</option><option value="aktif">Sudah aktivasi</option><option value="belum">Belum aktivasi</option></select>
-        <select value={groupId} onChange={e => setGroupId(e.target.value)} aria-label="Filter golongan">
-          <option value="">Semua golongan</option>
-          {groups.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}
-        </select>
-      </div>
-      <div className="card tbl-wrap cards users-tbl">
-        <table>
-          <thead><tr><th>Nama</th><th>Username</th><th>Golongan</th><th>Unit</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead>
-          <tbody>
-            {rows === null && <tr><td colSpan={7} className="muted">Memuat…</td></tr>}
-            {rows && !filtered.length && <tr><td colSpan={7} className="muted">Tidak ada data.</td></tr>}
-            {shown.map(u => (
-              <tr key={u.id}>
-                <td className="main-cell"><div className="u-cell"><Avatar user={u} size={36} /><div><b className="u-name">{u.nama}</b><div className="muted small mono">{u.nip || '—'}</div></div></div></td>
-                <td data-label="Username">{u.username}</td>
-                <td data-label="Golongan"><Badge>{u.group_nama}</Badge></td>
-                <td data-label="Unit" className="small wrap"><span>{u.units.length ? u.units.slice(0, 2).map(x => x.nama).join(', ') + (u.units.length > 2 ? ` +${u.units.length - 2}` : '') : '-'}</span></td>
-                <td data-label="Status"><span>{!u.activated && <Badge kind="warn">Belum aktivasi</Badge>}<UserStatus u={u} />{u.fingerprints > 0 && <Badge kind="ok">Biometrik</Badge>}</span></td>
-                <td data-label="Login terakhir" className="small">{fmtTime(u.last_login)}</td>
-                <td className="actions">
-                  {canWrite && !u.activated && u.active && <><button className="btn sm primary" onClick={() => setActivating(u)}>Aktivasi</button>{' '}</>}
-                  {canWrite && <><button className="btn sm" onClick={() => setEditing(u)}>Ubah</button>{' '}
-                  <button className="btn sm" onClick={() => setActing(u)}>Aksi ▾</button></>}
-                  {canAccess && <>{' '}<Link className="btn sm" href={`/master/access?user=${u.id}`}>Hak</Link></>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {rows && filtered.length > PER && <nav className="u-pager" aria-label="Halaman">
-        <span className="muted small">{(page - 1) * PER + 1}–{Math.min(page * PER, filtered.length)} dari {filtered.length} user</span>
-        <button className="btn sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>‹ Sebelumnya</button>
-        <span className="small">Hal. {page} / {pages}</span>
-        <button className="btn sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Berikutnya ›</button></nav>}
+
+      <section className="um-list card" aria-live="polite">
+        <div className="um-row um-th" aria-hidden="true"><span>Pengguna</span><span>Golongan & unit</span><span>Status</span><span>Login terakhir</span><span /></div>
+        {rows === null && <p className="muted um-empty">Memuat…</p>}
+        {rows && !filtered.length && <div className="um-empty"><Users size={30} aria-hidden="true" /><b>Tidak ada user</b><span className="muted small">Ubah kata kunci atau filter.</span></div>}
+        {shown.map((u, i) => {
+          const st = statusOf(u); const [seen, seenK] = lastSeen(u.last_login);
+          return (
+            <article key={u.id} className={`um-row s-${st}`} style={{ '--i': Math.min(i, 12) }}>
+              <div className="um-who">
+                <span className="um-av"><Avatar user={u} size={42} /><i className={`um-dot d-${st}`} aria-hidden="true" /></span>
+                <div className="um-id">
+                  <b title={u.nama}>{u.nama}</b>
+                  <span className="muted small"><AtSign size={11} aria-hidden="true" />{u.username}{u.nip && <> · <span className="mono">{u.nip}</span></>}</span>
+                  <span className="um-contact">
+                    {u.email && <span className={u.email_verified ? 'v' : ''} title={u.email_verified ? 'Email terverifikasi' : 'Email belum terverifikasi'}><Mail size={11} aria-hidden="true" />{u.email_verified ? '✓' : ''}</span>}
+                    {u.phone && <span className={u.phone_verified ? 'v' : ''} title={u.phone_verified ? 'No. HP terverifikasi' : 'No. HP belum terverifikasi'}><Phone size={11} aria-hidden="true" />{u.phone_verified ? '✓' : ''}</span>}
+                    {u.fingerprints > 0 && <span className="v" title={`${u.fingerprints} perangkat biometrik`}><Fingerprint size={11} aria-hidden="true" />{u.fingerprints}</span>}
+                  </span>
+                </div>
+              </div>
+              <div className="um-org">
+                <span className="um-grp" style={{ '--h': hue(u.group_kode || u.group_nama) }}>{u.group_nama}</span>
+                <span className="um-units">{u.units.length ? <>{u.units.slice(0, 2).map(x => <span key={x.id ?? x.nama} title={x.nama}>{x.nama}</span>)}{u.units.length > 2 && <span className="more" title={u.units.slice(2).map(x => x.nama).join(', ')}>+{u.units.length - 2}</span>}</> : <span className="muted small">Belum ada unit</span>}</span>
+              </div>
+              <div className="um-st">
+                <span className={`um-pill p-${st}`}>{{ aktif: 'Aktif', belum: 'Belum aktivasi', kunci: 'Terkunci', nonaktif: 'Nonaktif' }[st]}</span>
+                {u.must_change && u.activated && <span className="um-pill p-info">Wajib ganti password</span>}
+              </div>
+              <div className={`um-seen k-${seenK}`}><Clock3 size={13} aria-hidden="true" /> {seen}</div>
+              <div className="um-act">
+                {canWrite && !u.activated && u.active && <button className="btn sm primary" onClick={() => setActivating(u)}><KeyRound size={14} /> Aktivasi</button>}
+                {canWrite && <button className="icon-btn" onClick={() => setEditing(u)} aria-label={`Ubah ${u.nama}`} title="Ubah data"><Pencil size={16} /></button>}
+                {canAccess && <Link className="icon-btn" href={`/master/access?user=${u.id}`} aria-label={`Hak akses ${u.nama}`} title="Hak akses"><ShieldCheck size={16} /></Link>}
+                {canWrite && <button className="icon-btn" onClick={() => setActing(u)} aria-label={`Aksi lain ${u.nama}`} title="Aksi lain"><MoreHorizontal size={16} /></button>}
+              </div>
+            </article>);
+        })}
+      </section>
+      {rows && filtered.length > PER && <nav className="kp-pager" aria-label="Halaman">
+        <span className="muted small">{nf((page - 1) * PER + 1)}–{nf(Math.min(page * PER, filtered.length))} dari {nf(filtered.length)} user</span>
+        <div className="row" style={{ gap: 6 }}>
+          <button className="icon-btn" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Sebelumnya"><ChevronLeft size={16} /></button>
+          <b className="small">{page} / {pages}</b>
+          <button className="icon-btn" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Berikutnya"><ChevronRight size={16} /></button></div></nav>}
       {editing && <UserForm user={editing} groups={groups} units={units} onClose={() => setEditing(null)} onSaved={async (id, isNew) => { setEditing(null); const r = await load(); if (isNew) { toast('User dibuat'); const nu = r?.find(x => x.id === id); if (nu) setActivating(nu); } }} />}
       {acting && <UserActions user={acting} onClose={() => setActing(null)} onDone={() => { setActing(null); load(); }}
         onRecover={() => { setRecovering(acting); setActing(null); }} onActivate={() => { setActivating(acting); setActing(null); }} />}
       {activating && <ActivateDefaultModal user={activating} onClose={() => setActivating(null)} onDone={load} />}
       {recovering && <RecoveryCaseModal user={recovering} onClose={() => setRecovering(null)} onDone={load} />}
-    </>
+    </div>
   );
 }
 

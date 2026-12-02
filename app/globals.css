@@ -2247,3 +2247,47 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .al-time { grid-column: 2; grid-row: 1; justify-self: end; flex-direction: row; gap: 6px; align-items: baseline; font-size: 12px }
   .al-main { grid-column: 1 / -1; grid-row: 2; padding-left: 40px }
 }
+/* Master User (um-*) */
+.um { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+.um-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap } .um-head h2 { margin: 0 0 2px } .um-head p { margin: 0 }
+.um-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
+.um-k { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; animation: alIn .35s ease both; animation-delay: calc(var(--i) * 40ms) }
+.um-k:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15,23,42,.06) } .um-k:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.um-k::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--c) } .um-k.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset }
+.um-k-ico { grid-row: span 3; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--cl); color: var(--c) }
+.um-k b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums } .um-k span:not(.um-k-ico) { font-weight: 600; font-size: 13px } .um-k small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.um-k.t-all { --c: var(--brand); --cl: var(--brand-l) } .um-k.t-ok { --c: var(--ok); --cl: var(--ok-l) } .um-k.t-warn { --c: var(--warn); --cl: var(--warn-l) } .um-k.t-bad { --c: var(--danger); --cl: var(--danger-l) } .um-k.t-gray { --c: var(--muted); --cl: var(--band) }
+.um-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px } .um-tools .kp-search { margin: 0 }
+.um-filters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; min-width: 0 }
+.um-filters .seg { max-width: 100%; overflow-x: auto; min-width: 0 } .um-filters .seg button { flex: none } .um-filters .seg em { font-style: normal; opacity: .7; font-size: 12px }
+.um-sel { display: flex; gap: 8px } .um-sel select { width: auto; min-width: 170px }
+.um-list { padding: 4px 0; overflow: hidden }
+.um-row { display: grid; grid-template-columns: minmax(240px, 2.2fr) minmax(200px, 2fr) 150px 140px 200px; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); animation: alIn .3s ease both; animation-delay: calc(var(--i) * 15ms) }
+.um-row:last-child { border-bottom: 0 } article.um-row:hover { background: var(--bg) }
+.um-th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; padding-block: 10px; animation: none }
+.um-row.s-nonaktif .um-who { opacity: .6 }
+.um-who { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.um-av { position: relative; flex: none; line-height: 0 }
+.um-dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--card); background: var(--faint) }
+.um-dot.d-aktif { background: var(--ok) } .um-dot.d-belum { background: var(--warn) } .um-dot.d-kunci { background: var(--danger) }
+.um-id { display: grid; gap: 1px; min-width: 0 } .um-id > b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.um-id > span { display: flex; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.um-contact { display: flex; gap: 6px; margin-top: 2px } .um-contact span { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--faint); padding: 1px 5px; border-radius: 6px; background: var(--band) } .um-contact span.v { color: var(--ok); background: var(--ok-l) }
+.um-org { display: grid; gap: 5px; justify-items: start; min-width: 0 }
+.um-grp { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: hsl(var(--h) 80% 95%); color: hsl(var(--h) 55% 32%); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (prefers-color-scheme: dark) { .um-grp { background: hsl(var(--h) 45% 18%); color: hsl(var(--h) 70% 78%) } }
+.um-units { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0 } .um-units span:not(.muted) { font-size: 11.5px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--line); max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .um-units .more { font-weight: 700; color: var(--muted) }
+.um-st { display: flex; flex-wrap: wrap; gap: 4px }
+.um-pill { font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px } .um-pill.p-aktif { background: var(--ok-l); color: var(--ok) } .um-pill.p-belum { background: var(--warn-l); color: var(--warn) }
+.um-pill.p-kunci { background: var(--danger-l); color: var(--danger) } .um-pill.p-nonaktif { background: var(--band); color: var(--muted) } .um-pill.p-info { background: var(--brand-l); color: var(--brand); font-weight: 600 }
+.um-seen { display: flex; gap: 5px; align-items: center; font-size: 12.5px; color: var(--muted) } .um-seen.k-recent { color: var(--ink) } .um-seen.k-recent svg { color: var(--ok) } .um-seen.k-never { color: var(--faint); font-style: italic }
+.um-act { display: flex; gap: 4px; justify-content: flex-end; align-items: center } .um-act .btn { white-space: nowrap }
+.um-empty { display: grid; justify-items: center; gap: 4px; padding: 40px 16px; color: var(--muted) } .um-empty b { color: var(--ink) }
+@media (max-width: 1180px) { .um-row { grid-template-columns: minmax(220px, 2fr) minmax(180px, 2fr) 130px 200px } .um-seen, .um-th span:nth-child(4) { display: none } .um-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 760px) {
+  .um-th { display: none } .um-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } .um-k:first-child { grid-column: span 2 }
+  .um-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 12px }
+  .um-who { grid-column: 1 } .um-act { grid-column: 2; grid-row: 1; align-self: start }
+  .um-org, .um-st { grid-column: 1 / -1; padding-left: 54px } .um-seen { display: flex; grid-column: 1 / -1; padding-left: 54px }
+  .um-sel { width: 100% } .um-sel select { flex: 1; min-width: 0 }
+}
