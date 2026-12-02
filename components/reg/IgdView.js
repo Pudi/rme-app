@@ -5,7 +5,8 @@ import { api } from '@/lib/client';
 import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import KtpScanner from './KtpScanner';
-import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
+import { PrintSetupButton, printWithNotice } from './AdmissionTools';
+import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, useRegMaster } from './common';
 import IgdList, { ESI } from './IgdList';
 
 const CODE = 'svc.pendaftaran.igd';
@@ -70,7 +71,7 @@ export default function IgdView() {
     <div className="rg rg-igd">
       <div className="rg-head">
         <div><h2>Pendaftaran IGD</h2><p className="muted">Triase dan tindakan tidak boleh tertunda — data administratif dapat dilengkapi kemudian.</p></div>
-        <div className="row"><span className="rg-emergency"><Siren size={16} aria-hidden="true" /> Mode Darurat</span><ReadOnlyBadge code={CODE} />{(done || patient) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pasien berikutnya</button>}</div>
+        <div className="row"><span className="rg-emergency"><Siren size={16} aria-hidden="true" /> Mode Darurat</span><PrintSetupButton /><ReadOnlyBadge code={CODE} />{(done || patient) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pasien berikutnya</button>}</div>
       </div>
       <Steps steps={STEPS} current={step} />
 
@@ -87,7 +88,7 @@ export default function IgdView() {
                 <dt>SATUSEHAT</dt><dd><Badge kind={SS_KIND[done.detail.ss_status] || 'gray'}>{SS_LABEL[done.detail.ss_status] || 'Pending'}</Badge> <span className="muted small">tidak memblokir pelayanan</span></dd>
               </dl>
             </div>
-            <div className="row"><button className="btn rg-go" onClick={() => openPrint('gelang', done.registration_id)}><Printer size={18} /> Cetak Gelang</button><button className="btn primary" onClick={reset}>Pasien berikutnya</button></div>
+            <div className="row"><button className="btn rg-go" onClick={() => printWithNotice(toast, 'gelang', done.registration_id)}><Printer size={18} /> Cetak Gelang</button><button className="btn primary" onClick={reset}>Pasien berikutnya</button></div>
           </div>
         </section>
       ) : <>

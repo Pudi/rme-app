@@ -1,17 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Camera, CheckCircle2, Pencil, Printer, RotateCcw, UserPlus } from 'lucide-react';
+import { Ambulance, Camera, CalendarClock, CheckCircle2, FileCheck2, Link2, Pencil, Printer, RotateCcw, Tag, UserPlus, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { parseNik } from '@/lib/nik';
 import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import KtpScanner from './KtpScanner';
 import IgdList from './IgdList';
+import { GuardPanel, LINE_LABEL, PrintSetupButton, SepDialog, SkdpDialog, SwitchIgdDialog, ackMissing, printWithNotice, useGuard } from './AdmissionTools';
 import { ConflictDialog, DeviceNotice, IdentifyMethods, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
 
 const CODE = 'svc.pendaftaran.loket';
 const STEPS = ['Identifikasi Pasien', 'Data Pasien', 'Kunjungan', 'Selesai'];
-const EMPTY_VISIT = { visit_type: 'outpatient', clinic_code: '', payer_code: 'UMUM', referral_number: '', service_date: '', notes: '', identity_verified: false };
+const EMPTY_VISIT = { visit_type: 'outpatient', service_line: 'reguler', clinic_code: '', payer_code: 'UMUM', referral_number: '', referral_date: '', skdp_number: '', link_type: '', parent_registration_id: '', parent_label: '', service_date: '', notes: '', identity_verified: false };
 
 /* Loket Admisi (petugas): identifikasi → data pasien → kunjungan → simpan & cetak bukti */
 export default function LoketView() {
@@ -33,11 +34,16 @@ export default function LoketView() {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(null);
   const [tick, setTick] = useState(0);
+  const [ack, setAck] = useState({});
+  const guardBody = { channel: 'admission_desk', patient_id: patient?.patient_id || null, bpjs: newP?.bpjs || null, clinic_code: visit.clinic_code, payer_code: visit.payer_code, service_date: visit.service_date,
+    visit_type: visit.visit_type, referral_number: visit.referral_number, referral_date: visit.referral_date, skdp_number: visit.skdp_number,
+    link_type: visit.link_type || null, parent_registration_id: visit.parent_registration_id || null, online: true };
+  const [guard, guardBusy, setGuard] = useGuard(guardBody, !!(patient || newP) && !!visit.clinic_code && !done);
 
   useEffect(() => { if (master && !visit.service_date) setVisit(v => ({ ...v, service_date: master.today })); }, [master, visit.service_date]);
   const step = done ? 3 : (patient || newP) ? (visit.clinic_code ? 2 : 1) : 0;
 
-  function reset() { setViaKtp(false); setScanned(null); setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); }
+  function reset() { setViaKtp(false); setScanned(null); setResult(null); setPatient(null); setNewP(null); setEditing(null); setErrors({}); setVisit({ ...EMPTY_VISIT, service_date: master?.today || '' }); setFlags({}); setDone(null); setConflict(null); setAck({}); setGuard(null); }
   function choose(p) { setPatient(p); setNewP(null); setConflict(null); setFlags({}); setVisit(v => ({ ...v, identity_verified: p.verification_status === 'verified' })); }
   // Hasil OCR KTP: cari NIK di MPI lokal; ada → pilih pasien lama, tidak ada → form pasien baru terisi
   async function onKtp(f) {
@@ -68,13 +74,15 @@ export default function LoketView() {
     const f = { ...flags, ...extra };
     setFlags(f); setSaving(true); setErrors({});
     try {
-      const body = { channel: 'admission_desk', ...visit, identity_method: viaKtp ? 'ktp_scan' : patient ? (result?.type === 'MRN' ? 'mrn' : result?.type === 'NIK' ? 'nik' : 'manual') : (newP?.nik ? 'nik' : 'manual'), ...f,
+      const { parent_label: _pl, ...v } = visit;
+      const body = { channel: 'admission_desk', ...v, link_type: v.link_type || null, parent_registration_id: v.parent_registration_id || null, guard_ack: ack, identity_method: viaKtp ? 'ktp_scan' : patient ? (result?.type === 'MRN' ? 'mrn' : result?.type === 'NIK' ? 'nik' : 'manual') : (newP?.nik ? 'nik' : 'manual'), ...f,
         ...(patient ? { patient_id: patient.patient_id } : { patient: newP }) };
       const r = await api('/api/reg/register', 'POST', body);
       setConflict(null); setDone(r); setTick(t => t + 1);
       toast('Pendaftaran tersimpan', `${r.registration_number} · Antrean ${r.queue_number || '-'}`);
     } catch (e) {
-      if (e.status === 409) setConflict({ code: e.code, message: e.message, data: e.data });
+      if (e.code === 'JKN_BLOCK' || e.code === 'JKN_ACK') { if (e.data?.guard) setGuard(e.data.guard); toast(e.code === 'JKN_BLOCK' ? 'Diblokir proteksi klaim' : 'Perlu konfirmasi', e.message, e.code === 'JKN_BLOCK' ? 'danger' : 'warn'); }
+      else if (e.status === 409) setConflict({ code: e.code, message: e.message, data: e.data });
       else { if (e.data?.fields) setErrors(e.data.fields); toast('Belum bisa disimpan', e.message, 'danger'); }
     }
     setSaving(false);
@@ -86,16 +94,19 @@ export default function LoketView() {
 
   if (!master) return <p className="muted">Memuat…</p>;
   const payer = master.payers.find(p => p.code === visit.payer_code);
-  const outpatientClinics = master.clinics.filter(c => c.service_type === 'outpatient');
+  const jkn = payer?.payer_group === 'jkn';
+  const outpatientClinics = master.clinics.filter(c => c.service_type === 'outpatient' && (c.service_line || 'reguler') === visit.service_line);
+  const hasExec = master.clinics.some(c => c.service_line === 'eksekutif');
+  const blocked = guard?.blocked; const pendingAck = ackMissing(guard, ack).length;
   return (
     <div className="rg rg-loket">
       <div className="rg-head">
         <div><h2>Pendaftaran Pasien</h2><p className="muted">Loket Admisi · identifikasi, verifikasi, dan registrasi kunjungan.</p></div>
-        <div className="row"><ReadOnlyBadge code={CODE} />{(patient || newP || done) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pendaftaran baru</button>}</div>
+        <div className="row"><PrintSetupButton /><ReadOnlyBadge code={CODE} />{(patient || newP || done) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pendaftaran baru</button>}</div>
       </div>
       <Steps steps={STEPS} current={step} />
 
-      {done ? <Done r={done} onNew={reset} /> : <>
+      {done ? <Done r={done} onNew={reset} master={master} /> : <>
         <section className="rg-card">
           <IdentifyMethods value={method} onChange={setMethod} devices={master.devices} />
           {method === 'bio' && <DeviceNotice kind="bio" />}
@@ -136,7 +147,11 @@ export default function LoketView() {
 
         {(patient || newP) && (
           <section className="rg-card">
-            <h3>Kunjungan</h3>
+            <div className="row between"><h3>Kunjungan</h3>
+              {hasExec && <div className="seg ag-line" role="tablist" aria-label="Lini layanan">{[['reguler', 'Rawat Jalan Spesialis'], ['eksekutif', 'Rawat Jalan Eksekutif']].map(([k, l]) =>
+                <button key={k} type="button" role="tab" aria-selected={visit.service_line === k} className={`${visit.service_line === k ? 'on' : ''} l-${k}`} onClick={() => setVisit({ ...visit, service_line: k, clinic_code: '' })}>{l}</button>)}</div>}</div>
+            {visit.link_type === 'internal_referral' && <p className="ag-link"><Link2 size={15} /> Rujukan internal dari <b>{visit.parent_label}</b> — satu episode, tanpa SEP baru.
+              <button type="button" className="icon-btn" aria-label="Batalkan rujukan internal" onClick={() => setVisit({ ...visit, link_type: '', parent_registration_id: '', parent_label: '' })}><X size={14} /></button></p>}
             <div className="rg-form">
               <div className="rg-field"><label htmlFor="v-jenis">Jenis kunjungan</label>
                 <select id="v-jenis" value={visit.visit_type} onChange={e => setVisit({ ...visit, visit_type: e.target.value })}><option value="outpatient">Rawat Jalan</option><option value="control">Kontrol</option></select></div>
@@ -146,15 +161,25 @@ export default function LoketView() {
                 <select id="v-penjamin" value={visit.payer_code} onChange={e => setVisit({ ...visit, payer_code: e.target.value })}>{master.payers.map(p => <option key={p.code} value={p.code}>{p.name}</option>)}</select></div>
               <div className="rg-field"><label htmlFor="v-tgl">Tanggal</label>
                 <input id="v-tgl" type="date" min={master.today} value={visit.service_date} onChange={e => setVisit({ ...visit, service_date: e.target.value })} /></div>
-              {payer?.needs_referral && <div className="rg-field"><label htmlFor="v-rujuk">No. rujukan {visit.visit_type === 'outpatient' && <i className="req">*</i>}</label>
-                <input id="v-rujuk" value={visit.referral_number} onChange={e => setVisit({ ...visit, referral_number: e.target.value })} /></div>}
+              {payer?.needs_referral && visit.link_type !== 'internal_referral' && <>
+                <div className="rg-field"><label htmlFor="v-rujuk">No. rujukan FKTP {visit.visit_type === 'outpatient' && !visit.skdp_number && <i className="req">*</i>}</label>
+                  <input id="v-rujuk" value={visit.referral_number} onChange={e => setVisit({ ...visit, referral_number: e.target.value })} /></div>
+                {jkn && <div className="rg-field"><label htmlFor="v-rujuk-tgl">Tgl. rujukan</label>
+                  <input id="v-rujuk-tgl" type="date" max={visit.service_date || master.today} value={visit.referral_date} onChange={e => setVisit({ ...visit, referral_date: e.target.value })} /></div>}
+                {jkn && <div className="rg-field"><label htmlFor="v-skdp">No. SKDP / surat kontrol</label>
+                  <input id="v-skdp" value={visit.skdp_number} onChange={e => setVisit({ ...visit, skdp_number: e.target.value.toUpperCase() })} placeholder="untuk kontrol lanjutan" /></div>}
+              </>}
               <div className="rg-field wide"><label htmlFor="v-cat">Catatan</label><input id="v-cat" value={visit.notes} onChange={e => setVisit({ ...visit, notes: e.target.value })} /></div>
             </div>
+            {visit.clinic_code && <GuardPanel g={guard} busy={guardBusy} ack={ack} setAck={setAck}
+              onUseParent={p => { setVisit({ ...visit, link_type: 'internal_referral', parent_registration_id: p.registration_id, parent_label: `${p.registration_number} · ${p.clinic_name}` }); setAck({}); }}
+              onUseLetter={l => setVisit({ ...visit, skdp_number: l.letter_number })} />}
             <label className="rg-check"><input type="checkbox" checked={visit.identity_verified} onChange={e => setVisit({ ...visit, identity_verified: e.target.checked })} /> Identitas telah diverifikasi dengan dokumen asli (KTP/KK/kartu)</label>
             <div className="rg-actions">
               <button className="btn" onClick={reset}>Batal</button>
-              <button className="btn rg-go" disabled={!write || saving || !visit.clinic_code} onClick={() => save()}><Printer size={18} /> {saving ? 'Menyimpan…' : 'Simpan & Cetak Bukti'}</button>
+              <button className="btn rg-go" disabled={!write || saving || !visit.clinic_code || blocked || pendingAck > 0} onClick={() => save()}><Printer size={18} /> {saving ? 'Menyimpan…' : 'Simpan & Cetak Bukti'}</button>
             </div>
+            {(blocked || pendingAck > 0) && <p className="muted small ag-hint">{blocked ? 'Pendaftaran diblokir proteksi klaim — ikuti jalur yang disarankan pada panel di atas.' : `${pendingAck} pemeriksaan perlu dikonfirmasi sebelum menyimpan.`}</p>}
             {!write && <p className="muted small">Anda hanya memiliki akses baca.</p>}
           </section>)}
       </>}
@@ -167,9 +192,13 @@ export default function LoketView() {
   );
 }
 
-function Done({ r, onNew }) {
-  useEffect(() => { openPrint('bukti', r.registration_id); }, [r.registration_id]);
-  const d = r.detail;
+function Done({ r, onNew, master }) {
+  const toast = useToast();
+  useEffect(() => { printWithNotice(toast, 'bukti', r.registration_id); }, [r.registration_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [d, setD] = useState(r.detail);
+  const [dlg, setDlg] = useState(null);
+  const reload = () => api(`/api/reg/registrations/${r.registration_id}`).then(setD).catch(() => {});
+  const jkn = d.payer_group === 'jkn';
   return (
     <section className="rg-card rg-done">
       <CheckCircle2 size={40} className="ok-ico" aria-hidden="true" />
@@ -182,11 +211,24 @@ function Done({ r, onNew }) {
             <dt>No. RM</dt><dd>{r.mrn}{r.new_patient && <Badge kind="ok">baru</Badge>}</dd>
             <dt>Registrasi</dt><dd className="mono">{r.registration_number}</dd>
             <dt>Kunjungan</dt><dd className="mono">{r.encounter_number}</dd>
-            <dt>Tanggal</dt><dd>{r.service_date} · {d.payer_name}</dd>
+            <dt>Tanggal</dt><dd>{r.service_date} · {d.payer_name} · {LINE_LABEL[d.service_line] || ''}</dd>
+            {d.parent_number && <><dt>Episode</dt><dd><Link2 size={13} /> rujukan internal dari {d.parent_number}</dd></>}
+            {jkn && <><dt>SEP</dt><dd>{d.sep_number ? <span className="mono">{d.sep_number}</span> : d.link_type === 'internal_referral' ? <span className="muted">memakai SEP induk</span> : <Badge kind="warn">belum</Badge>}</dd></>}
             <dt>SATUSEHAT</dt><dd><Badge kind={SS_KIND[d.ss_status] || 'gray'}>{SS_LABEL[d.ss_status] || 'Menunggu'}</Badge> <span className="muted small">diproses di latar belakang</span></dd>
           </dl>
         </div>
-        <div className="row"><button className="btn" onClick={() => openPrint('bukti', r.registration_id)}><Printer size={16} /> Cetak ulang bukti</button><button className="btn primary" onClick={onNew}>Pendaftaran berikutnya</button></div>
+        {r.guard?.length > 0 && <ul className="ag-mini">{r.guard.map(c => <li key={c.code} className={`ag-${c.level}`}>{c.title}</li>)}</ul>}
+        <div className="row wrap">
+          {jkn && !d.sep_number && d.link_type !== 'internal_referral' && <button className="btn primary" onClick={() => setDlg('sep')}><FileCheck2 size={16} /> Buat / catat SEP</button>}
+          {jkn && <button className="btn" onClick={() => openPrint('sep', r.registration_id)}><Printer size={16} /> Cetak SEP</button>}
+          <button className="btn" onClick={() => printWithNotice(toast, 'gelang', r.registration_id)}><Tag size={16} /> Cetak gelang</button>
+          <button className="btn" onClick={() => setDlg('skdp')}><CalendarClock size={16} /> Surat kontrol</button>
+          <button className="btn" onClick={() => openPrint('bukti', r.registration_id)}><Printer size={16} /> Cetak ulang bukti</button>
+          <button className="btn danger-ghost" onClick={() => setDlg('igd')}><Ambulance size={16} /> Alih ke IGD</button>
+          <button className="btn primary" onClick={onNew}>Pendaftaran berikutnya</button></div>
+        {dlg === 'sep' && <SepDialog reg={{ ...d, full_name: d.patient.full_name }} vclaim={master.vclaim} onClose={() => setDlg(null)} onDone={reload} />}
+        {dlg === 'skdp' && <SkdpDialog reg={d} master={master} onClose={() => setDlg(null)} />}
+        {dlg === 'igd' && <SwitchIgdDialog reg={d} master={master} onClose={() => setDlg(null)} onDone={reload} />}
       </div>
     </section>
   );

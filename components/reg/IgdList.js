@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Clock3, MoreVertical, Printer, RefreshCw, Search, User, XCircle } from 'lucide-react';
+import { Ambulance, CalendarClock, Clock3, FileCheck2, Link2, MoreVertical, Printer, RefreshCw, Search, Tag, User, XCircle } from 'lucide-react';
 import { api } from '@/lib/client';
 import { ageOf } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
-import { SS_LABEL, openPrint } from './common';
+import { SS_LABEL, openPrint, useRegMaster } from './common';
+import { LINE_LABEL, SepDialog, SkdpDialog, SwitchIgdDialog, printWithNotice } from './AdmissionTools';
 
 /* Triase Emergency Severity Index (ESI) — label & warna konsisten di seluruh IGD */
 export const ESI = {
@@ -25,7 +26,7 @@ const when = s => {
   return `${d.toLocaleDateString('id-ID', { ...o, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${d.toLocaleTimeString('id-ID', { ...o, hour: '2-digit', minute: '2-digit' })}`;
 };
 const ago = s => { const m = Math.max(0, Math.round((Date.now() - new Date(s)) / 60000)); return m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.floor(m / 60)} j ${m % 60} mnt lalu` : ''; };
-const payerKind = c => (c === 'BPJS' ? 'bpjs' : c === 'UMUM' ? 'umum' : 'lain');
+const payerKind = (c, g) => (g === 'jkn' || c === 'BPJS' ? 'bpjs' : c === 'UMUM' ? 'umum' : 'lain');
 // Status antrean (mode loket) — ringkasan & label
 const QS = { waiting: 'Menunggu', called: 'Dipanggil', serving: 'Dilayani', done: 'Selesai', skipped: 'Dilewati' };
 const VISIT = { outpatient: 'Rawat Jalan', control: 'Kontrol', emergency: 'IGD', inpatient: 'Rawat Inap', other: 'Lainnya' };
@@ -46,6 +47,8 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
   const [cancel, setCancel] = useState(null);
   const [reason, setReason] = useState('');
   const [menu, setMenu] = useState(null);
+  const [dlg, setDlg] = useState(null); // { kind: 'sep'|'skdp'|'igd', r }
+  const master = useRegMaster();
   const load = useCallback(() => api(`/api/reg/registrations?channel=${igd ? 'igd_desk' : 'admission_desk'}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [igd]);
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load, tick]);
   useEffect(() => { if (!menu) return; const h = () => setMenu(null); document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, [menu]);
@@ -120,7 +123,12 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                 <div className="igd-more">
                   <button className="icon-btn" aria-label={`Aksi ${r.encounter_number}`} onClick={e => { e.stopPropagation(); setMenu(menu === r.registration_id ? null : r.registration_id); }}><MoreVertical size={18} /></button>
                   {menu === r.registration_id && <ul role="menu" onClick={e => e.stopPropagation()}>
-                    <li><button role="menuitem" onClick={() => { setMenu(null); openPrint(igd ? 'gelang' : 'bukti', r.registration_id); }}><Printer size={15} /> {igd ? 'Cetak gelang' : 'Cetak bukti pendaftaran'}</button></li>
+                    <li><button role="menuitem" onClick={() => { setMenu(null); printWithNotice(toast, 'gelang', r.registration_id); }}><Tag size={15} /> Cetak gelang</button></li>
+                    {!igd && <li><button role="menuitem" onClick={() => { setMenu(null); openPrint('bukti', r.registration_id); }}><Printer size={15} /> Cetak bukti pendaftaran</button></li>}
+                    {r.payer_group === 'jkn' && !cancelled && r.link_type !== 'internal_referral' && !r.sep_number && canWrite && <li><button role="menuitem" onClick={() => { setMenu(null); setDlg({ kind: 'sep', r }); }}><FileCheck2 size={15} /> Buat / catat SEP</button></li>}
+                    {r.payer_group === 'jkn' && <li><button role="menuitem" onClick={() => { setMenu(null); openPrint('sep', r.registration_id); }}><Printer size={15} /> Cetak SEP</button></li>}
+                    {!cancelled && canWrite && <li><button role="menuitem" onClick={() => { setMenu(null); setDlg({ kind: 'skdp', r }); }}><CalendarClock size={15} /> {igd ? 'Surat kontrol / SPRI' : 'Surat kontrol (SKDP)'}</button></li>}
+                    {!igd && !cancelled && !r.end_reason && canWrite && <li><button role="menuitem" onClick={() => { setMenu(null); setDlg({ kind: 'igd', r }); }}><Ambulance size={15} /> Alih ke IGD (MRS)</button></li>}
                     {igd && canWrite && !cancelled && <li><button role="menuitem" onClick={() => { setMenu(null); setTriage(r); }}>Ubah triase</button></li>}
                     {canWrite && !cancelled && <li><button role="menuitem" className="danger" onClick={() => { setMenu(null); setCancel(r); }}><XCircle size={15} /> Batalkan kunjungan</button></li>}
                   </ul>}
@@ -132,7 +140,13 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                     {!cancelled && <span className={`q-st qs-${r.queue_status || 'waiting'}`}>{QS[r.queue_status] || 'Menunggu'}</span>}
                     <span className="q-poli">{r.clinic_name}</span></>}
                 {cancelled && <span className="igd-badge cancel">Dibatalkan</span>}
-                <span className={`igd-payer p-${payerKind(r.payer_code)}`}>{r.payer_name || 'Penjamin belum diisi'}</span>
+                {!igd && r.service_line === 'eksekutif' && <span className="ag-chip l-eksekutif">{LINE_LABEL.eksekutif}</span>}
+                <span className={`igd-payer p-${payerKind(r.payer_code, r.payer_group)}`}>{r.payer_name || 'Penjamin belum diisi'}</span>
+                {r.payer_group === 'jkn' && !cancelled && (r.sep_number ? <span className="ag-chip ok" title={r.sep_number}>SEP ✓</span>
+                  : r.link_type === 'internal_referral' ? <span className="ag-chip">SEP induk</span> : <span className="ag-chip warn">SEP belum</span>)}
+                {r.link_type === 'internal_referral' && <span className="ag-chip" title={r.parent_clinic}><Link2 size={12} /> rujuk internal · {r.parent_number}</span>}
+                {r.link_type === 'switch_igd' && <span className="ag-chip warn" title={r.parent_clinic}><Ambulance size={12} /> alih dari {r.parent_clinic}</span>}
+                {r.end_reason === 'alih_igd' && <span className="ag-chip bad"><Ambulance size={12} /> dialihkan ke IGD{r.switched_to ? ` · ${r.switched_to}` : ''}</span>}
               </div>
               <div className="igd-meta">
                 {igd ? <><span>{r.arrival_source || 'Asal kedatangan -'}</span><span className="mono">{r.encounter_number}</span></>
@@ -150,6 +164,9 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
           <button key={k} className={`esi-opt esi-${k}${triage.triage_level === k ? ' cur' : ''}`} onClick={() => setLevel(k)}>
             <b>ESI {k}</b><span>{ESI[k].label}</span><small>{ESI[k].hint}</small></button>))}</div>
       </Modal>}
+      {dlg?.kind === 'sep' && master && <SepDialog reg={dlg.r} vclaim={master.vclaim} onClose={() => setDlg(null)} onDone={load} />}
+      {dlg?.kind === 'skdp' && master && <SkdpDialog reg={dlg.r} master={master} onClose={() => setDlg(null)} />}
+      {dlg?.kind === 'igd' && master && <SwitchIgdDialog reg={dlg.r} master={master} onClose={() => setDlg(null)} onDone={load} />}
       {cancel && <Modal title={`Batalkan ${cancel.encounter_number}?`} onClose={() => setCancel(null)}
         footer={<><button className="btn" onClick={() => setCancel(null)}>Kembali</button><button className="btn danger" disabled={reason.trim().length < 5} onClick={doCancel}>Batalkan kunjungan</button></>}>
         <p>Registrasi, kunjungan, dan job SATUSEHAT yang belum terkirim akan berstatus batal (tidak dihapus).</p>

@@ -680,6 +680,61 @@ try {
   for (const [i, [code, name, ref]] of PAYERS.entries()) {
     await db.query(`INSERT INTO reg.payer (code, name, needs_referral, sort_order) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING`, [code, name, ref, i * 10]);
   }
+  /* v0.41: admisi cerdas — lini layanan (spesialis/eksekutif), kelompok penjamin, SEP/SKDP, tautan episode (alih IGD, rujuk internal),
+     proteksi klaim JKN (1 episode RJ BPJS per hari dijaga indeks unik), surat kontrol, perangkat cetak per workstation. Semua aditif. */
+  await db.query(`
+    ALTER TABLE reg.clinic ADD COLUMN IF NOT EXISTS service_line varchar(12) NOT NULL DEFAULT 'reguler';
+    ALTER TABLE reg.clinic ADD COLUMN IF NOT EXISTS bpjs_poli_code varchar(10);
+    UPDATE reg.clinic SET service_line = 'igd' WHERE service_type = 'emergency' AND service_line = 'reguler';
+    ALTER TABLE reg.payer ADD COLUMN IF NOT EXISTS payer_group varchar(12) NOT NULL DEFAULT 'umum';
+    UPDATE reg.payer SET payer_group = 'jkn' WHERE code = 'BPJS' AND payer_group = 'umum';
+    UPDATE reg.payer SET payer_group = 'kso' WHERE code = 'PERUSAHAAN' AND payer_group = 'umum';
+    UPDATE reg.payer SET payer_group = 'asuransi' WHERE code = 'ASURANSI' AND payer_group = 'umum';
+    INSERT INTO reg.payer (code, name, needs_referral, sort_order, payer_group) VALUES ('KSO', 'KSO / Kerja Sama Operasional', false, 25, 'kso') ON CONFLICT (code) DO NOTHING;
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS service_line varchar(12);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS episode_guard varchar(10);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS referral_date date;
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS skdp_number varchar(40);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS bpjs_class varchar(4);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS sep_number varchar(30);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS sep_status varchar(12);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS sep_at timestamptz;
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS sep_by integer REFERENCES users(id) ON DELETE SET NULL;
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS parent_registration_id uuid REFERENCES reg.registration(registration_id);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS link_type varchar(20);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS ended_at timestamptz;
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS end_reason varchar(30);
+    ALTER TABLE reg.registration ADD COLUMN IF NOT EXISTS guard_ack jsonb;
+    CREATE INDEX IF NOT EXISTS ix_reg_parent ON reg.registration (parent_registration_id) WHERE parent_registration_id IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_reg_sep ON reg.registration (sep_number) WHERE sep_number IS NOT NULL;
+    -- kunci akhir (tahan transaksi paralel): satu episode rawat jalan BPJS per pasien per hari; baris lama bernilai NULL sehingga tidak terdampak
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_reg_jkn_rj_day ON reg.registration (patient_id, service_date) WHERE episode_guard = 'jkn_rj' AND registration_status <> 'cancelled';
+    CREATE TABLE IF NOT EXISTS reg.control_letter (
+      letter_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), letter_number varchar(40) NOT NULL UNIQUE,
+      patient_id uuid NOT NULL REFERENCES reg.patient(patient_id), source_registration_id uuid REFERENCES reg.registration(registration_id),
+      kind varchar(8) NOT NULL DEFAULT 'kontrol' CHECK (kind IN ('kontrol','spri')),
+      control_date date NOT NULL, clinic_code varchar(50) NOT NULL, practitioner_name varchar(160), diagnosis text, reason text,
+      bpjs_number varchar(40), status varchar(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active','used','cancelled')),
+      used_registration_id uuid REFERENCES reg.registration(registration_id),
+      created_by integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS ix_ctl_patient ON reg.control_letter (patient_id, control_date);
+    CREATE TABLE IF NOT EXISTS reg.claim_guard_log (
+      id bigserial PRIMARY KEY, registration_id uuid, patient_id uuid, context varchar(20) NOT NULL,
+      checks jsonb NOT NULL DEFAULT '[]', acknowledged jsonb, outcome varchar(12) NOT NULL,
+      actor_id integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS ix_guard_time ON reg.claim_guard_log (created_at DESC);
+    CREATE TABLE IF NOT EXISTS reg.print_device (
+      device_id serial PRIMARY KEY, workstation varchar(40) NOT NULL,
+      purpose varchar(12) NOT NULL CHECK (purpose IN ('gelang_l','gelang_p','gelang_anak','bukti','sep','skdp')),
+      printer_name varchar(120) NOT NULL, method varchar(8) NOT NULL DEFAULT 'qz' CHECK (method IN ('qz','browser')),
+      format varchar(6) NOT NULL DEFAULT 'zpl' CHECK (format IN ('zpl','html')), is_active boolean NOT NULL DEFAULT true,
+      updated_by integer REFERENCES users(id) ON DELETE SET NULL, updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE (workstation, purpose));`);
+  // Poli eksekutif: cermin poli spesialis (kode EKS-xxx, antrean Xx); dapat dinonaktifkan per poli
+  for (const [i, [code, name, prefix, , type]] of CLINICS.entries()) {
+    if (type !== 'outpatient') continue;
+    await db.query(`INSERT INTO reg.clinic (code, name, queue_prefix, location_code, service_type, sort_order, service_line) VALUES ($1,$2,$3,'RJE','outpatient',$4,'eksekutif') ON CONFLICT (code) DO NOTHING`,
+      [`EKS-${code}`, `Eksekutif ${name}`, `X${prefix}`, 500 + i * 10]);
+  }
 
   for (const [kode, nama] of UNITS) {
     await db.query('INSERT INTO units (kode, nama) VALUES ($1, $2) ON CONFLICT (kode) DO NOTHING', [kode, nama]);

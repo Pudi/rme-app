@@ -1,15 +1,20 @@
 import { regRoute, json, err } from '@/lib/reg-http';
 import { q, tx } from '@/lib/db';
 import { registrationDetail, audit } from '@/lib/registration';
+import { createControlLetter, lettersOf, recordSep, switchToIgd } from '@/lib/admission';
 
 export const GET = regRoute(async (req, { params }) => {
   const r = await registrationDetail(params.id);
-  return r ? json(r) : err('Registrasi tidak ditemukan.', 404);
+  return r ? json({ ...r, letters: await lettersOf(r.registration_id) }) : err('Registrasi tidak ditemukan.', 404);
 });
 
 // Batalkan registrasi (bukan hapus): status cancelled, encounter cancelled, antrean dibatalkan
 export const POST = regRoute(async (req, { user, params }) => {
-  const { action, reason, level } = await req.json();
+  const body = await req.json();
+  const { action, reason, level } = body;
+  if (action === 'switch_igd') return json({ ok: true, ...(await switchToIgd(params.id, body, user)) });
+  if (action === 'sep') return json({ ok: true, ...(await recordSep(params.id, body, user)) });
+  if (action === 'skdp') return json({ ok: true, ...(await createControlLetter(params.id, body, user)) });
   if (action === 'triage') {
     // Triase IGD (ESI 1–5): hanya kunjungan IGD aktif
     const lv = Number(level);

@@ -2141,3 +2141,50 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 @media (max-width: 900px) { .rr-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } .rr-kpi-btn { grid-column: 1 / -1 } .rr-ward { grid-template-columns: 1fr } }
 .rr-ward label.rr-wh { display: flex; flex-direction: row; font-weight: 400; color: var(--ink); margin: 0; font-size: 14px }
 .rr-ward .rr-wbeds label { display: inline-flex; flex-direction: row; margin: 0 10px 0 0; font-weight: 500; font-size: 12px }
+/* v0.41 admisi cerdas: proteksi klaim JKN, lini layanan, SEP/SKDP, router cetak gelang */
+.ag-panel { margin: 12px 0 4px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card) }
+.ag-panel.s-block { border-color: var(--danger-b); background: var(--danger-l) } .ag-panel.s-warn { border-color: var(--warn-b); background: var(--warn-l) } .ag-panel.s-ok { border-color: var(--ok-b) }
+.ag-panel header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px } .ag-panel header .ag-sum { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600 }
+.ag-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.ag-panel li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; font-size: 13px; padding: 6px 8px; border-radius: 8px; background: var(--card) }
+.ag-panel li > svg { margin-top: 2px } .ag-panel li p { margin: 2px 0 0; color: var(--muted); line-height: 1.4 } .ag-panel li .btn { margin-top: 6px }
+.ag-panel li.ag-block > svg { color: var(--danger) } .ag-panel li.ag-warn > svg { color: var(--warn) } .ag-panel li.ag-info > svg { color: var(--brand) } .ag-panel li.ag-ok > svg { color: var(--ok) }
+.ag-panel li.ag-ok { padding-block: 3px } .ag-panel li.ag-ok p { display: none }
+.ag-panel .ag-reason { margin-top: 6px; width: 100% } .ag-panel label.ag-ack { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-weight: 600 }
+.ag-hint { margin-top: 6px; text-align: right }
+.ag-line button.l-eksekutif.on { background: #7c3aed; border-color: #7c3aed; color: #fff }
+.ag-link { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--brand-l); font-size: 13px; margin: 8px 0 } .ag-link .icon-btn { margin-left: auto }
+.ag-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--band); color: var(--muted) }
+.ag-chip.ok { background: var(--ok-l); color: var(--ok) } .ag-chip.warn { background: var(--warn-l); color: var(--warn) } .ag-chip.bad { background: var(--danger-l); color: var(--danger) }
+.ag-chip.l-eksekutif { background: #ede9fe; color: #6d28d9 }
+@media (prefers-color-scheme: dark) { .ag-chip.l-eksekutif { background: #2e1065; color: #c4b5fd } }
+.ag-mini { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px } .ag-mini li { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--band) }
+.ag-mini li.ag-warn { background: var(--warn-l); color: var(--warn) } .ag-mini li.ag-info { background: var(--brand-l); color: var(--brand) }
+.ag-form { display: grid; gap: 10px } .modal .ag-form label { display: grid; gap: 4px; font-weight: 600; font-size: 13px }
+.ag-quick { display: flex; gap: 6px; margin-top: -4px }
+.ag-flow { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: f; display: grid; gap: 8px }
+.ag-flow li { counter-increment: f; display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; font-size: 13px }
+.ag-flow li::before { content: counter(f); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-l); color: var(--brand); display: grid; place-items: center; font-weight: 800 }
+.ag-flow li span { color: var(--muted) }
+.ag-esi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 4px } .ag-esi .esi-opt { padding: 6px 4px; text-align: center } .ag-esi small { display: block; font-size: 10px }
+.ag-map { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 13px } .ag-map th { text-align: left; font-size: 12px; color: var(--muted); padding: 4px }
+.ag-map td { padding: 4px; vertical-align: middle } .ag-map td small { display: block; color: var(--muted); font-size: 11px } .ag-map input, .ag-map select { width: 100% }
+.ag-map tr.p-gelang_l td:first-child { border-left: 4px solid #2563eb; padding-left: 8px } .ag-map tr.p-gelang_p td:first-child { border-left: 4px solid #ec4899; padding-left: 8px }
+.ag-map tr.p-gelang_anak td:first-child { border-left: 4px solid #eab308; padding-left: 8px }
+@media (max-width: 560px) { .ag-map thead { display: none } .ag-map tr { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line) } .ag-esi { grid-template-columns: repeat(3, 1fr) } }
+.btn.danger-ghost { color: var(--danger); border-color: var(--danger-b) }
+.spin { animation: agspin 1s linear infinite } @keyframes agspin { to { transform: rotate(360deg) } }
+/* cetak: gelang berwarna + petunjuk printer, SEP & SKDP (A5) */
+.band.band-l { border: 2px solid #2563eb; background: #dbeafe } .band.band-p { border: 2px solid #ec4899; background: #fce7f3 }
+.print-bar .pb-target { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: #f1f5f9 }
+.print-bar.pb-biru .pb-target { background: #dbeafe; color: #1e3a8a } .print-bar.pb-pink .pb-target { background: #fce7f3; color: #9d174d }
+.print-bar .pb-target i { width: 12px; height: 12px; border-radius: 50%; background: currentColor }
+.doc { width: 148mm; min-height: 190mm; padding: 10mm 12mm; border: 1px solid #ccc; background: #fff; color: #111; font-size: 12px; display: flex; flex-direction: column; gap: 8px }
+.doc-kop { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 6px } .doc-kop div { display: flex; flex-direction: column } .doc-kop small { color: #555 }
+.doc-kop h1 { font-size: 14px; margin: 0; text-align: right; letter-spacing: .04em }
+.doc-kv { display: grid; gap: 3px; margin: 4px 0 } .doc-kv > div { display: grid; grid-template-columns: 32mm 1fr; gap: 6px } .doc-kv dt { color: #444 } .doc-kv dd { margin: 0; font-weight: 600 }
+.doc-no { display: flex; justify-content: space-between; align-items: center } .doc-no div:first-child { display: flex; flex-direction: column } .doc-no b { font-size: 16px; font-family: ui-monospace, monospace }
+.doc-plan { border: 1.5px solid #111; border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px } .doc-plan b { font-size: 15px }
+.doc-sign { display: flex; justify-content: space-between; margin-top: auto; padding-top: 14mm } .doc-sign div { display: flex; flex-direction: column; gap: 14mm; text-align: center; min-width: 50mm }
+.doc-foot { border-top: 1px solid #ccc; padding-top: 4px; color: #555; font-size: 10px }
+@media print { .doc { border: 0; width: auto; min-height: auto } @page { size: auto } }
