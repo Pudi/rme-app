@@ -1,3 +1,4 @@
+import { SUPERVISOR_GROUPS } from '@/lib/ppds-groups';
 import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { logAuth, notify } from '@/lib/security';
@@ -11,9 +12,11 @@ export const POST = authed(async (req, { user, params }) => {
   const { unit_id, supervisor_user_id, start_date, end_date } = await body(req);
   if (!isDate(start_date) || !isDate(end_date) || end_date < start_date) return err('Periode rotasi tidak valid.');
   if (!(await one('SELECT 1 FROM units WHERE id = $1 AND is_active', [Number(unit_id)]))) return err('Unit tidak valid.');
-  const sv = await one(`SELECT u.id, u.nama FROM users u JOIN user_groups g ON g.id = u.group_id
-    WHERE u.id = $1 AND u.active AND u.user_type = 'STAFF' AND g.kode = 'DOKTER'`, [Number(supervisor_user_id)]);
-  if (!sv) return err('Supervisor harus dokter dengan akun aktif.');
+  const sv = await one(`SELECT u.id, u.nama, u.active, u.user_type, g.kode, g.nama AS golongan FROM users u LEFT JOIN user_groups g ON g.id = u.group_id
+    WHERE u.id = $1`, [Number(supervisor_user_id)]);
+  if (!sv) return err('Pilih supervisor dari daftar.');
+  if (!SUPERVISOR_GROUPS.includes(sv.kode) || sv.user_type !== 'STAFF') return err(`${sv.nama} (${sv.golongan || 'tanpa golongan'}) bukan dokter, sehingga tidak bisa menjadi supervisor PPDS.`);
+  if (!sv.active) return err(`Akun ${sv.nama} belum aktif. Aktifkan akunnya di Master User terlebih dahulu.`);
   const overlap = await one(`SELECT 1 FROM rotations WHERE user_id = $1 AND status = 'ACTIVE'
     AND daterange(start_date, end_date, '[]') && daterange($2::date, $3::date, '[]')`, [t.user_id, start_date, end_date]);
   if (overlap) return err('Periode tumpang tindih dengan rotasi aktif lain.');
