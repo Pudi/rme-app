@@ -262,7 +262,6 @@ function UserActions({ user, onClose, onDone, onRecover, onActivate }) {
         {user.phone && !user.phone_verified && <button className="btn" onClick={() => setVerify('phone')}>Tandai nomor HP terverifikasi</button>}
         {user.fingerprints > 0 && <button className="btn" onClick={() => confirm('Cabut semua perangkat biometrik user ini (mis. perangkat hilang)?') && run('/revoke-passkeys', undefined, 'Semua perangkat dicabut')}>Cabut semua perangkat biometrik</button>}
         <button className="btn danger" onClick={() => confirm(`Hapus user ${user.username}? Tindakan ini permanen. Pertimbangkan menonaktifkan saja.`) && run('', undefined, 'User dihapus', 'DELETE')}>Hapus user</button>
-        <button className="btn" onClick={onClose}>Tutup</button>
       </div>
     </Modal>
   );
