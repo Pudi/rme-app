@@ -5,7 +5,7 @@ import { MeCtx, ReadOnlyBadge } from '../Shell';
 
 /* Halaman bertab dengan kartu ikon gradasi beranimasi (dipakai Terminologi, ICD & Diagnosa Klinis).
    tabs: [{ key, label, hint, Icon, code (menu hak akses), tone: a|b|c, render: () => JSX }]. Tab tanpa hak baca disembunyikan. */
-export default function TabHub({ title, tabs: all, counts = {} }) {
+export default function TabHub({ title, tabs: all, counts = {}, tags = {} }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -21,7 +21,7 @@ export default function TabHub({ title, tabs: all, counts = {} }) {
         {tabs.map(({ key, label, hint, Icon, tone }) => (
           <button key={key} role="tab" type="button" aria-selected={tab.key === key} className={`th-tab tone-${tone} ${tab.key === key ? 'on' : ''}`} onClick={() => go(key)}>
             <span className="th-ic" aria-hidden="true"><Icon size={20} /></span>
-            <span className="th-txt"><b>{label}</b><small>{counts[key] || hint}</small></span>
+            <span className="th-txt"><b>{label}</b><small>{counts[key] || hint}</small>{tags[key] && <em className="th-tag">{tags[key]}</em>}</span>
           </button>
         ))}
       </div>

@@ -33,10 +33,7 @@ export default function BrowserView({ system, embedded = false }) {
   const s = info.system;
   return (
     <>
-      {embedded ? (
-        <div className="th-meta"><code>{s.canonical_uri}</code>{s.uri_status === 'PERLU_VERIFIKASI' && <Badge kind="warn">URI perlu verifikasi</Badge>}<span>{s.publisher}</span>
-          {info.stats.release && <span>Rilis {info.stats.release.version}{info.stats.release.effective_date ? ` · ${fmtDate(info.stats.release.effective_date)}` : ''}</span>}</div>
-      ) : (
+      {!embedded && (
       <div className="top">
         <div><h2 style={{ margin: 0 }}>{s.name}</h2>
           <div className="muted small"><code>{s.canonical_uri}</code> {s.uri_status === 'PERLU_VERIFIKASI' && <Badge kind="warn">URI perlu verifikasi</Badge>} · {s.publisher}</div></div>
@@ -53,7 +50,7 @@ export default function BrowserView({ system, embedded = false }) {
         <div className="field" style={{ marginBottom: 12 }}><Search size={18} aria-hidden="true" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={`Cari kode atau istilah di ${s.name}`} aria-label="Cari" /></div>
         {system === 'ICD10' && flagTypes.length > 0 && (
-          <div className="seg" role="tablist" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
+          <div className={`seg${embedded ? ' tr-filter' : ''}`} role="tablist" style={{ marginBottom: 10, flexWrap: embedded ? undefined : 'wrap' }}>
             <button role="tab" aria-selected={!flag} className={!flag ? 'on' : ''} onClick={() => setFlag('')}>Semua</button>
             {flagTypes.map(t => <button key={t.code} role="tab" aria-selected={flag === t.code} className={flag === t.code ? 'on' : ''} onClick={() => setFlag(t.code)}>{t.label} ({t.jumlah})</button>)}
           </div>
@@ -74,10 +71,10 @@ export default function BrowserView({ system, embedded = false }) {
   );
 }
 
-function Tree({ system, items, onOpen }) {
-  return <ul className="tree">{items.map(c => <Node key={c.code} system={system} c={c} onOpen={onOpen} />)}</ul>;
+function Tree({ system, items, onOpen, depth = 0 }) {
+  return <ul className={`tree d${Math.min(depth, 3)}`}>{items.map((c, i) => <Node key={c.code} system={system} c={c} onOpen={onOpen} depth={depth} i={i} />)}</ul>;
 }
-function Node({ system, c, onOpen }) {
+function Node({ system, c, onOpen, depth = 0, i = 0 }) {
   const [open, setOpen] = useState(false);
   const [kids, setKids] = useState(null);
   async function toggle() {
@@ -85,15 +82,15 @@ function Node({ system, c, onOpen }) {
     setOpen(o => !o);
   }
   return (
-    <li>
-      <div className="tree-row">
+    <li style={depth === 0 ? { animationDelay: `${Math.min(i, 20) * 25}ms` } : undefined} className={open ? 'open' : ''}>
+      <div className={`tree-row r${Math.min(depth, 3)}`}>
         {c.children ? <button className="tog" onClick={toggle} aria-expanded={open} aria-label={`${open ? 'Tutup' : 'Buka'} ${c.code}`}>{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button> : <span className="tog" />}
         <button className="lbl" onClick={() => onOpen(c.code)}><code>{c.code}</code> {c.display}</button>
         <FlagChips flags={(c.flags || []).filter(f => !f.inherited)} />
-        {c.children > 0 && <span className="muted small">{c.children}</span>}
+        {c.children > 0 && <span className="tr-count" title={`${c.children} turunan`}>{c.children}</span>}
         {c.status !== 'active' && <Badge kind={STATUS_KIND[c.status] || 'gray'}>{c.status}</Badge>}
       </div>
-      {open && kids && <Tree system={system} items={kids} onOpen={onOpen} />}
+      {open && kids && <Tree system={system} items={kids} onOpen={onOpen} depth={depth + 1} />}
     </li>
   );
 }

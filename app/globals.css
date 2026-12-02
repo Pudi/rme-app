@@ -1826,3 +1826,45 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .uc-tag.base { background: color-mix(in srgb, #2563eb 10%, transparent); color: #1d4ed8 } .uc-tag.lab { background: color-mix(in srgb, #16a34a 12%, transparent); color: #15803d; font-weight: 600 }
 .uc-tag.gray { background: color-mix(in srgb, #94a3b8 18%, transparent) }
 @media (max-width: 800px) { .uc-grid { grid-template-columns: 1fr; gap: 10px } .uc-card { padding: 12px 14px } }
+/* v0.35 Lencana rilis di tab + pohon ICD elegan */
+.th-tag { display: inline-flex; align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 99px; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+  color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 3px 8px -4px var(--c1); white-space: nowrap }
+.th-tab:not(.on) .th-tag { filter: saturate(.6); opacity: .85 }
+@media (max-width: 800px) { .th-tag { align-self: center; font-size: 10px; margin-top: 3px } }
+
+.tree-card { padding: 8px; background: transparent; border: 0; box-shadow: none }
+.tree-card > .tree.d0 { display: grid; gap: 8px }
+.tree-card .tree.d0 > li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; animation: th-in .3s ease backwards;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 18px -16px rgba(15, 23, 42, .45); transition: box-shadow .2s, border-color .2s }
+.tree-card .tree.d0 > li:hover, .tree-card .tree.d0 > li.open { border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); box-shadow: 0 10px 24px -18px var(--brand) }
+.tree-card .tree-row { gap: 10px; padding: 6px 10px; min-height: 40px; border-radius: 10px }
+.tree-card .tree-row.r0 { padding: 10px 12px; min-height: 56px }
+.tree-card .tree-row .lbl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; font-size: 14px; line-height: 1.35; border-radius: 8px }
+.tree-card .tree-row .lbl:hover { background: none; color: var(--brand) }
+.tree-card .tree-row code { flex: none; padding: 2px 8px; border-radius: 8px; font-size: 12.5px; background: color-mix(in srgb, var(--brand) 9%, transparent) }
+.tree-card .tree-row.r0 code { min-width: 44px; height: 36px; display: grid; place-items: center; padding: 0 8px; border-radius: 11px; color: #fff; font-size: 13px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4); box-shadow: 0 6px 14px -8px #2563eb }
+.tree-card .tree-row.r0 .lbl { font-weight: 600; font-size: 14.5px }
+.tree-card .tree-row.r1 code { background: color-mix(in srgb, #7c3aed 10%, transparent); color: #6d28d9 }
+.tree-card .tree-row.r2 code, .tree-card .tree-row.r3 code { background: color-mix(in srgb, #0d9488 10%, transparent); color: #0f766e }
+.tree-card .tree-row .tog { width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 4%, transparent); transition: transform .25s var(--ease-pop), background .2s }
+.tree-card .tree-row .tog:hover { background: var(--grad-soft); color: var(--brand) }
+.tree-card li.open > .tree-row > .tog { color: var(--brand); background: var(--grad-soft) }
+.tree-card span.tog { background: none }
+.tree-card .tr-count { flex: none; min-width: 28px; padding: 2px 8px; border-radius: 99px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--ink) 5%, transparent) }
+.tree-card li.open > .tree-row .tr-count { color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent) }
+.tree-card .tree .tree { margin: 0 0 8px 26px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--brand) 14%, transparent); animation: th-in .25s ease backwards }
+.tree-card .tree.d1 > li > .tree-row:hover, .tree-card .tree.d2 > li > .tree-row:hover, .tree-card .tree.d3 > li > .tree-row:hover { background: color-mix(in srgb, var(--brand) 5%, transparent) }
+.tree-card > .tree:not(.d0) li { border-radius: 10px }
+.tree-card > ul.tree:not(.d0) { display: grid; gap: 4px }
+.tree-card > ul.tree:not(.d0) > li { background: var(--card); border: 1px solid var(--line); border-radius: 12px }
+.tr-filter { margin-bottom: 12px !important }
+@media (max-width: 800px) {
+  .tree-card { padding: 0 }
+  .tree-card .tree-row.r0 { padding: 8px 10px; gap: 8px }
+  .tree-card .tree-row.r0 code { min-width: 38px; height: 32px; font-size: 12px }
+  .tree-card .tree-row .lbl { font-size: 13.5px; gap: 8px }
+  .tree-card .tree .tree { margin-left: 14px; padding-left: 8px }
+}
+.tree-card .tree-row span.tog { background: none; position: relative }
+.tree-card .tree-row span.tog::before { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 30%, transparent) }
