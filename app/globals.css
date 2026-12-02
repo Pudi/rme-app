@@ -1711,3 +1711,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .sn-uc { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
 .tbl-elegant td code.sn-el, .tbl-elegant td.wrap code.sn-el { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, #7c3aed 9%, transparent); color: #6d28d9; font-weight: 500; overflow-wrap: anywhere }
 @media (max-width: 800px) { .sn-uc { justify-content: flex-end } }
+/* v0.31 UCUM */
+.uc-sym { display: inline-block; min-width: 34px; padding: 3px 10px; border-radius: 9px; text-align: center; font-weight: 700; font-size: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, #1d4ed8 8%, transparent), color-mix(in srgb, #22c58b 10%, transparent)); color: var(--ink) }
+.uc-sym sup, .uc-sym sub { font-size: .7em }

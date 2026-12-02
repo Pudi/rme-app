@@ -781,7 +781,7 @@ try {
     console.log(`[migrate] Menu ${from} → tab di ICD & Diagnosa Klinis (${to}).`);
   }
   // v0.30: LOINC & SNOMED CT punya halaman sendiri (data SATUSEHAT)
-  for (const [code, path, old] of [['master.cts.loinc', '/cts/loinc', '/cts/browse/LOINC'], ['master.cts.snomed', '/cts/snomed', '/cts/browse/SNOMED']])
+  for (const [code, path, old] of [['master.cts.loinc', '/cts/loinc', '/cts/browse/LOINC'], ['master.cts.snomed', '/cts/snomed', '/cts/browse/SNOMED'], ['master.cts.ucum', '/cts/ucum', '/cts/browse/UCUM']])
     await db.query(`UPDATE menus SET path = $2, status = 'ACTIVE' WHERE code = $1 AND (path IS NULL OR path = $3)`, [code, path, old]);
   // v0.29: KPTL punya halaman sendiri (data SATUSEHAT)
   await db.query(`UPDATE menus SET path = '/cts/kptl', status = 'ACTIVE' WHERE code = 'master.cts.kptl' AND (path IS NULL OR path = '/cts/browse/KPTL')`);

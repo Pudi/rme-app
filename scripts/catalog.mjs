@@ -200,7 +200,7 @@ export const CTS_PATHS = [
   ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
   ['master.cts.audit', '/cts/audit'],
   ['master.cts.snomed', '/cts/snomed'], ['master.cts.icd10', '/cts/icd'],
-  ['master.cts.loinc', '/cts/loinc'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/kptl'],
+  ['master.cts.loinc', '/cts/loinc'], ['master.cts.ucum', '/cts/ucum'], ['master.cts.kptl', '/cts/kptl'],
   ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
 ];
 
