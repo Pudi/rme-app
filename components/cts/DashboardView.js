@@ -5,7 +5,7 @@ import { api, fmtTime } from '@/lib/client';
 import { Badge } from '../ui';
 
 const JOB = { DONE: 'ok', RUNNING: 'warn', FAILED: 'bad' };
-const PATH = { SNOMED: '/cts/browse/SNOMED', ICD10: '/cts/icd?tab=icd10', ICD9CM: '/cts/icd?tab=icd9', LOINC: '/cts/browse/LOINC', UCUM: '/cts/browse/UCUM', KPTL: '/cts/kptl', KFA: '/cts/browse/KFA', ATC: '/cts/browse/ATC' };
+const PATH = { SNOMED: '/cts/snomed', ICD10: '/cts/icd?tab=icd10', ICD9CM: '/cts/icd?tab=icd9', LOINC: '/cts/loinc', UCUM: '/cts/browse/UCUM', KPTL: '/cts/kptl', KFA: '/cts/browse/KFA', ATC: '/cts/browse/ATC' };
 
 // Dashboard CTS: jumlah konsep per sistem, versi aktif, aktivitas terbaru, status import
 export default function DashboardView() {

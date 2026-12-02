@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import { pool } from './_db.mjs';
 import { loadKptlSatusehat } from './kptl-source.mjs';
+import { loadSatusehatTerms } from './satusehat-terms.mjs';
 
 const db = pool();
 if (!db) { console.warn('[cts-seed] DATABASE_URL belum diset, dilewati.'); process.exit(0); }
@@ -84,6 +85,12 @@ try {
       const r = await loadKptlSatusehat((sql, p) => db.query(sql, p));
       console.log(`[cts-seed] KPTL ${r.version}: ${r.concepts} kode, ${r.modifiers} modifier, ${r.changes} perubahan kode, ${r.mappings} padanan ICD-9-CM (${r.mappingVersion})${r.icd9 ? `, ${r.icd9} kode ICD-9-CM` : ''}.`);
     } catch (e) { console.warn('[cts-seed] KPTL dilewati:', e.message); }
+  }
+  // LOINC (lampiran lab & radiologi) + SNOMED CT/Terminologi Klinis Kemkes (lampiran per use case) dari SATUSEHAT
+  for (const [only, min] of [['LOINC', 1000], ['SNOMED', 200]]) {
+    if ((await count(only)) >= min) continue;
+    try { console.log(`[cts-seed] SATUSEHAT ${only}:`, JSON.stringify(await loadSatusehatTerms((sql, p) => db.query(sql, p), { only }))); }
+    catch (e) { console.warn(`[cts-seed] ${only} SATUSEHAT dilewati:`, e.message); }
   }
   console.log('[cts-seed] Selesai.');
 } finally { await db.end(); }

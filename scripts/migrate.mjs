@@ -386,6 +386,23 @@ CREATE TABLE IF NOT EXISTS cts_kptl_changes (
   version TEXT NOT NULL DEFAULT '',
   UNIQUE (code_before, code_after)
 );
+CREATE TABLE IF NOT EXISTS cts_loinc_answers (
+  id SERIAL PRIMARY KEY,
+  loinc_code TEXT,                           -- pemeriksaan LOINC (NULL = daftar nilai umum: organisme, parasit, jamur, stadium)
+  answer_code TEXT NOT NULL,                 -- LA…
+  display TEXT NOT NULL,
+  seq INTEGER,
+  list_name TEXT NOT NULL DEFAULT '',
+  domain TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS cts_loinc_answers_loinc ON cts_loinc_answers (loinc_code);
+CREATE TABLE IF NOT EXISTS cts_term_usage (
+  id SERIAL PRIMARY KEY,
+  system_code TEXT NOT NULL, code TEXT NOT NULL, display TEXT NOT NULL,
+  usecase_key TEXT NOT NULL, usecase TEXT NOT NULL,
+  section TEXT NOT NULL DEFAULT '', element TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS cts_term_usage_code ON cts_term_usage (system_code, code);
 CREATE TABLE IF NOT EXISTS cts_valuesets (
   id SERIAL PRIMARY KEY,
   url TEXT NOT NULL UNIQUE,
@@ -763,6 +780,9 @@ try {
     await db.query('UPDATE cts_systems SET menu_code = $2 WHERE menu_code = $1', [from, to]).catch(() => {});
     console.log(`[migrate] Menu ${from} → tab di ICD & Diagnosa Klinis (${to}).`);
   }
+  // v0.30: LOINC & SNOMED CT punya halaman sendiri (data SATUSEHAT)
+  for (const [code, path, old] of [['master.cts.loinc', '/cts/loinc', '/cts/browse/LOINC'], ['master.cts.snomed', '/cts/snomed', '/cts/browse/SNOMED']])
+    await db.query(`UPDATE menus SET path = $2, status = 'ACTIVE' WHERE code = $1 AND (path IS NULL OR path = $3)`, [code, path, old]);
   // v0.29: KPTL punya halaman sendiri (data SATUSEHAT)
   await db.query(`UPDATE menus SET path = '/cts/kptl', status = 'ACTIVE' WHERE code = 'master.cts.kptl' AND (path IS NULL OR path = '/cts/browse/KPTL')`);
   await db.query(`UPDATE menus SET label = 'ICD & Diagnosa Klinis' WHERE code = 'master.cts.icd10' AND label = 'ICD-10 (Diagnosis)'`);
