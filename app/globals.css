@@ -2089,3 +2089,55 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .nc-panel ul.nc-bullets li::before { content: ''; position: absolute; left: 9px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--grad-primary) }
 @media (max-width: 800px) { .nc-panel ul.nc-bullets { grid-template-columns: 1fr } }
 .nc-panel .nc-two ul.nc-bullets { grid-template-columns: 1fr }
+
+/* v0.40 Register ruangan & impor (rr-*) */
+.rr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 12px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 5%, var(--card)); border: 1px solid var(--line) }
+.rr-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 7px 12px; border-radius: 10px; font: inherit; font-size: 13.5px; cursor: pointer; color: var(--muted) }
+.rr-tabs button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 4px 12px -8px rgba(15, 23, 42, .45) }
+.rr-cats { display: flex; flex-wrap: wrap; gap: 6px }
+.rr-cat { display: inline-flex; gap: 5px; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--line); background: var(--card); white-space: nowrap }
+.rr-cat.c-kamar_rawat { background: color-mix(in srgb, #22c55e 12%, var(--card)); border-color: color-mix(in srgb, #22c55e 35%, var(--line)) }
+.rr-cat.c-kamar_operasi { background: color-mix(in srgb, #ef4444 10%, var(--card)); border-color: color-mix(in srgb, #ef4444 30%, var(--line)) }
+.rr-cat.c-klinik { background: color-mix(in srgb, #3b82f6 10%, var(--card)); border-color: color-mix(in srgb, #3b82f6 30%, var(--line)) }
+.rr-cat.c-tindakan { background: color-mix(in srgb, #a855f7 10%, var(--card)); border-color: color-mix(in srgb, #a855f7 30%, var(--line)) }
+.rr-cat.c-kerja { background: color-mix(in srgb, #f59e0b 10%, var(--card)); border-color: color-mix(in srgb, #f59e0b 30%, var(--line)) }
+.rr-blds { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; max-height: 260px; overflow: auto }
+.rr-blds div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px }
+.rr-blds span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .rr-blds em { font-style: normal; color: var(--muted); font-size: 12px }
+.rr-scroll { max-height: 52vh; overflow: auto }
+.rr-in { min-height: 34px; padding: 4px 8px; font-size: 13px; width: 100%; max-width: 170px }
+.rr-ex { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: #15803d }
+.rr-bulk { gap: 8px; margin-bottom: 8px; align-items: center }
+.rr-wards { display: grid; gap: 8px; max-height: 52vh; overflow: auto; padding-right: 2px }
+.rr-ward { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--brand) 5%, var(--card)), var(--card)); transition: opacity .2s }
+.rr-ward.off { opacity: .55; background: var(--card) }
+.rr-wh { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 0 }
+.rr-wh input { margin-top: 3px; width: 16px; height: 16px; min-height: 0 }
+.rr-wh span { display: flex; flex-direction: column; min-width: 0 } .rr-wh small { color: var(--muted); font-size: 12px }
+.rr-wbeds { display: grid; grid-template-columns: auto auto auto auto auto; gap: 2px 6px; align-items: baseline; font-size: 12px; color: var(--muted) }
+.rr-wbeds label { display: inline-flex; gap: 6px; align-items: center; margin: 0 10px 0 0; font-size: 12px }
+.rr-wbeds input { width: 58px; min-height: 30px; padding: 2px 6px; text-align: center }
+.rr-wbeds b { color: var(--ink); font-size: 14px }
+.rr-rooms { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px }
+.rr-rooms span { font: 600 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 7px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--muted) }
+.rr-notes { list-style: none; padding: 0; display: grid; gap: 8px } .rr-notes li { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line) }
+.rr-kpi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; gap: 8px; align-items: stretch; margin-bottom: 8px }
+.rr-kpi > div { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(145deg, color-mix(in srgb, var(--brand) 7%, var(--card)), var(--card));
+  display: flex; flex-direction: column; animation: rrIn .45s ease both; animation-delay: calc(var(--i) * 50ms) }
+.rr-kpi b { font-size: 20px } .rr-kpi small { color: var(--muted); font-size: 12px }
+.rr-kpi-btn { align-self: center; white-space: nowrap }
+@keyframes rrIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.rr-last { margin: 0 0 10px }
+.rr-filters .seg { flex-wrap: wrap }
+.rr-code { font-size: 12px; white-space: nowrap }
+.rr-flag { display: inline-flex; gap: 3px; align-items: center; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 11px; color: #b45309; background: color-mix(in srgb, #f59e0b 14%, var(--card)) }
+.rr-link { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap }
+.lm-only { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; margin: 0 }
+.lm-only input { width: 16px; height: 16px; min-height: 0 }
+.lm-sub { margin: 0 }
+.un-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px }
+.un-filter .kp-search { flex: 1; min-width: 220px; margin: 0 } .un-filter select { width: auto; min-width: 220px }
+@media (max-width: 900px) { .rr-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } .rr-kpi-btn { grid-column: 1 / -1 } .rr-ward { grid-template-columns: 1fr } }
+.rr-ward label.rr-wh { display: flex; flex-direction: row; font-weight: 400; color: var(--ink); margin: 0; font-size: 14px }
+.rr-ward .rr-wbeds label { display: inline-flex; flex-direction: row; margin: 0 10px 0 0; font-weight: 500; font-size: 12px }

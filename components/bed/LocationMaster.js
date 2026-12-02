@@ -13,12 +13,13 @@ const T = { building: 'gedung', floor: 'lantai', ward: 'bangsal', room: 'kamar',
 const CodeTag = ({ c }) => c ? <span className="lm-code" title="Kode">{c}</span> : null;
 
 /* Master lokasi: Gedung → Lantai → Bangsal → Kamar → Bed. Inventaris wajib diverifikasi fisik (go-live gate). */
-export default function LocationMaster() {
+export default function LocationMaster({ embedded = false, onChange }) {
   const toast = useToast();
   const { write } = useCan(CODE);
   const [tree, setTree] = useState(null);
   const [form, setForm] = useState(null);
   const [ward, setWard] = useState(null);
+  const [onlyWards, setOnlyWards] = useState(true);
   const load = useCallback(() => api('/api/bed/master').then(setTree).catch(() => setTree([])), []);
   useEffect(() => { load(); }, [load]);
   async function save(f = form) {
@@ -26,13 +27,16 @@ export default function LocationMaster() {
     catch (e) { toast('Gagal', e.message, 'danger'); }
   }
   if (!tree) return <p className="muted">Memuat…</p>;
+  // Banyak gedung (hasil impor register): default tampilkan hanya gedung/lantai yang punya bangsal
+  const big = tree.length > 6;
+  const shown = big && onlyWards ? tree.map(b => ({ ...b, floors: b.floors.filter(f => f.wards.length) })).filter(b => b.floors.length) : tree;
   const wardObj = ward && tree.flatMap(b => b.floors.flatMap(f => f.wards.map(w => ({ ...w, b, f })))).find(w => w.ward_id === ward);
   return (
     <div className="bm">
-      <div className="rg-head"><div><h2>Lokasi & Ruangan</h2><p className="muted">Gedung → Lantai → Bangsal → Kamar → Bed. Inventaris wajib diverifikasi fisik oleh IPSRS & Kepala Ruang sebelum go-live.</p></div>
-        <div className="row"><ReadOnlyBadge code={CODE} />{write && <button className="btn primary" onClick={() => setForm({ type: 'building', code: '', name: '', _auto: true })}><Plus size={16} /> Gedung</button>}</div></div>
+      <div className="rg-head">{embedded ? <p className="muted small lm-sub">Gedung → Lantai → Bangsal → Kamar → Bed. Inventaris wajib diverifikasi fisik oleh IPSRS & Kepala Ruang sebelum go-live.</p> : <div><h2>Lokasi & Ruangan</h2><p className="muted">Gedung → Lantai → Bangsal → Kamar → Bed. Inventaris wajib diverifikasi fisik oleh IPSRS & Kepala Ruang sebelum go-live.</p></div>}
+        <div className="row">{big && <label className="lm-only"><input type="checkbox" checked={onlyWards} onChange={e => setOnlyWards(e.target.checked)} /> Hanya gedung berbangsal <span className="muted">({shown.length}/{tree.length})</span></label>}{!embedded && <ReadOnlyBadge code={CODE} />}{write && <button className="btn primary" onClick={() => setForm({ type: 'building', code: '', name: '', _auto: true })}><Plus size={16} /> Gedung</button>}</div></div>
       {!tree.length && <section className="bm-empty"><Building2 size={40} aria-hidden="true" /><h3>Belum ada gedung</h3><p>Mulai dengan menambahkan gedung, lalu lantai, bangsal, dan gunakan <b>Generator kamar & bed</b> untuk mengisi kamar sekaligus.</p></section>}
-      {tree.map(b => (
+      {shown.map(b => (
         <section key={b.building_id} className={`bm-card lm-bld${b.is_active ? '' : ' off'}`}>
           <header><h3><Building2 size={18} /> <span>{b.name}</span> <CodeTag c={b.code} />{!b.is_active && <span className="muted small">nonaktif</span>}</h3>
             {write && <div className="row"><button className="btn sm" onClick={() => setForm({ ...b, type: 'building', id: b.building_id })}><Pencil size={14} /> Ubah gedung</button>

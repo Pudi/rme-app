@@ -556,6 +556,20 @@ try {
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
+  // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)
+  await db.query(`ALTER TABLE rwm.ward ADD COLUMN IF NOT EXISTS unit_id integer REFERENCES units(id) ON DELETE SET NULL;
+    CREATE TABLE IF NOT EXISTS rwm.space (
+      space_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code varchar(24) NOT NULL UNIQUE,
+      building_id uuid NOT NULL REFERENCES rwm.building(building_id), floor_id uuid NOT NULL REFERENCES rwm.floor(floor_id),
+      name varchar(160) NOT NULL, pj_title varchar(200) NOT NULL DEFAULT '', unit_id integer REFERENCES units(id) ON DELETE SET NULL,
+      category varchar(20) NOT NULL DEFAULT 'lainnya', room_id uuid REFERENCES rwm.room(room_id) ON DELETE SET NULL,
+      flags text[] NOT NULL DEFAULT '{}', source_row integer, is_active boolean NOT NULL DEFAULT true, notes text NOT NULL DEFAULT '',
+      created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS ix_space_floor ON rwm.space (floor_id);
+    CREATE INDEX IF NOT EXISTS ix_space_unit ON rwm.space (unit_id);
+    CREATE TABLE IF NOT EXISTS rwm.register_import (
+      import_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), hash varchar(64) NOT NULL, file_name varchar(200) NOT NULL DEFAULT '',
+      summary jsonb NOT NULL DEFAULT '{}', actor_id integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());`);
   // v0.25: kebijakan 1 akun 1 perangkat — alasan pencabutan sesi
   await db.query(`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS revoke_reason text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ua text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ip text;
     CREATE INDEX IF NOT EXISTS sessions_user_active ON sessions (user_id) WHERE revoked_at IS NULL;`);
