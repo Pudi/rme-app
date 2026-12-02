@@ -17,8 +17,10 @@ export const GET = authed(async () => {
        FROM trainees t JOIN users u ON u.id = t.user_id JOIN institutions i ON i.id = t.institution_id ORDER BY u.nama`),
     q('SELECT id, kode, nama FROM institutions WHERE is_active ORDER BY nama'),
     q('SELECT id, kode, nama FROM units WHERE is_active ORDER BY nama'),
-    q(`SELECT u.id, u.nama FROM users u JOIN user_groups g ON g.id = u.group_id
-       WHERE u.active AND u.user_type = 'STAFF' AND g.kode = 'DOKTER' ORDER BY u.nama`),
+    // Supervisor PPDS: DPJP — dokter spesialis didahulukan, lalu dokter umum
+    q(`SELECT u.id, u.nama || ' (' || g.nama || ')' AS nama FROM users u JOIN user_groups g ON g.id = u.group_id
+       WHERE u.active AND u.user_type = 'STAFF' AND g.kode IN ('DOKTER_SP','DOKTER_SP_RAD','DOKTER_SP_LAB','DOKTER')
+       ORDER BY g.kode = 'DOKTER', u.nama`),
   ]);
   return json({ trainees, institutions, units, supervisors });
 }, PERM);

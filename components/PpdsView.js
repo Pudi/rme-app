@@ -112,7 +112,9 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
   const saveStatus = () => call(() => api(`/api/ppds/${t.id}`, 'PUT', status), 'Status diperbarui');
 
   return (
-    <Modal title={t.nama} onClose={onClose}>
+    <Modal title={t.nama} onClose={onClose} footer={canWrite
+      ? <><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" disabled={status.status === t.status} onClick={saveStatus}>Simpan status</button></>
+      : <button className="btn" onClick={onClose}>Tutup</button>}>
       <dl className="kv">
         <dt>Username</dt><dd>{t.username}</dd><dt>Institusi</dt><dd>{t.institusi}</dd>
         <dt>Program</dt><dd>{t.program}{t.tingkat ? ` · ${t.tingkat}` : ''}</dd>
@@ -144,7 +146,6 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
           {Object.entries(STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></div>
         <div><label htmlFor="s-n">Alasan perubahan</label><input id="s-n" value={status.status_note} onChange={e => setStatus({ ...status, status_note: e.target.value })} placeholder="Wajib bila menonaktifkan" /></div>
       </div>
-      <button className="btn primary" style={{ marginTop: 10 }} disabled={status.status === t.status} onClick={saveStatus}>Simpan status</button>
       </>}
       <p className="muted small">Login PPDS hanya diizinkan bila status Aktif dan ada rotasi yang berlaku hari ini. Menangguhkan/mencabut langsung mengakhiri sesi.</p>
 

@@ -38,7 +38,8 @@ export function Modal({ title, onClose, children, footer, wide }) {
       <div className={`modal has-body${wide ? ' xl' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <div className="modal-head"><h3>{title}</h3></div>
         <div className="modal-body">{children}</div>
-        {footer && <div className="modal-foot row end">{footer}</div>}
+        {/* tanpa footer → tombol Tutup bawaan agar setiap dialog bisa dibatalkan; footer={false} untuk menonaktifkan */}
+        {footer !== false && <div className="modal-foot row end">{footer || <button className="btn" onClick={onClose}>Tutup</button>}</div>}
       </div>
     </div>
   );
