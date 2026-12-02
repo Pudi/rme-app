@@ -1868,3 +1868,23 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 }
 .tree-card .tree-row span.tog { background: none; position: relative }
 .tree-card .tree-row span.tog::before { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 30%, transparent) }
+
+/* v0.35.1 Kartu tabel di HP: label & nilai rata kiri dalam dua kolom lurus (berlaku untuk semua tabel .cards & .cardify) */
+@media (max-width: 800px) {
+  .cards td, .tbl.cardify td {
+    display: grid !important; grid-template-columns: 96px minmax(0, 1fr); grid-auto-rows: auto; column-gap: 12px; row-gap: 2px; align-items: start; justify-content: stretch;
+    text-align: left !important; padding: 5px 0; flex-wrap: nowrap }
+  .cards td::before, .tbl.cardify td::before { grid-column: 1; grid-row: 1; align-self: start; padding-top: 2px; font-size: 11px; line-height: 1.3;
+    letter-spacing: .04em; color: var(--muted); text-align: left; white-space: normal }
+  .cards td > *, .tbl.cardify td > * { grid-column: 2; justify-self: start !important; text-align: left; min-width: 0; max-width: 100%; overflow-wrap: anywhere }
+  .cards td > span, .cards td > div { display: block }
+  .cards td > span.kp-cat, .cards td > span.uc-sym, .cards td > code, .cards td > button { display: inline-block; width: fit-content }
+  /* sel tanpa label: judul kartu, aksi, panah dekoratif */
+  .cards td.main-cell, .tbl.cardify td:nth-child(2), .cards td:not([data-label]), .cards td[data-label=""] { display: block !important }
+  .cards td.main-cell > *, .tbl.cardify td:nth-child(2) > * { justify-self: auto !important }
+  .cards td.actions { display: flex !important; justify-content: flex-end; flex-wrap: wrap; gap: 6px }
+  .cards td.kp-arrow, .cards td.desk-only { display: none !important }
+  .tbl.cardify td:only-child, .tbl.cardify td:empty { display: block !important }
+  .sn-uc { justify-content: flex-start !important }
+  .cards td .badge, .cards td [class*="badge"] { width: fit-content }
+}
