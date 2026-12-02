@@ -1531,3 +1531,32 @@ input[type=checkbox], input[type=radio] { accent-color: #2563eb }
   .modal.has-body .modal-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); bottom: auto }
   .modal.has-body .modal-foot .btn { flex: 1 }
 }
+
+/* Chat: daftar rekan online per golongan */
+.chat { grid-template-columns: 300px 1fr 300px }
+.chat-people { padding: 0; overflow: hidden; display: flex; min-height: 0 }
+.people { display: flex; flex-direction: column; gap: 8px; padding: 12px; min-height: 0; width: 100%; height: 100% }
+.people.embedded { padding: 0; max-height: 60vh }
+.people-h { display: flex; justify-content: space-between; align-items: flex-start } .people-h b { display: block; font-size: 16px } .people-h small { color: var(--ok); font-weight: 600; font-size: 12px }
+.people-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: none } .people-chips::-webkit-scrollbar { display: none }
+.people-chips button { flex: none; white-space: nowrap; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 4px 10px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink); transition: background .2s, color .2s }
+.people-chips button em { font-style: normal; font-weight: 700; color: var(--ok); margin-left: 2px } .people-chips button.on { background: var(--grad-primary); color: #fff; border-color: transparent } .people-chips button.on em { color: #d1fae5 }
+.people-all { margin: 0; font-size: 12.5px; flex: none }
+.people-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -4px; padding: 0 4px }
+.people-list h5 { position: sticky; top: 0; z-index: 1; margin: 8px 0 4px; padding: 4px 2px; background: var(--card); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: flex; justify-content: space-between }
+.people-list h5 span { text-transform: none; letter-spacing: 0; color: var(--ok); font-weight: 600 }
+.person { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink); transition: background .2s, transform .18s var(--ease-pop) }
+.person:hover { background: var(--grad-soft); transform: translateX(2px) } .person:disabled { opacity: .6 }
+.person-av { position: relative; flex: none; display: inline-flex }
+.pres-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: #94a3b8; border: 2px solid var(--card) }
+.pres-dot.on { background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: presPulse 2.2s infinite }
+@keyframes presPulse { 70% { box-shadow: 0 0 0 6px rgba(34,197,94,0) } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0) } }
+.person-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .person-t b { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase }
+.person-t small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.person-go { color: var(--brand); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s } .person:hover .person-go { opacity: 1; transform: none }
+.online-btn { display: none !important; gap: 6px; align-items: center } .online-btn .pres-dot { position: static; border: 0 } .online-btn b { color: var(--ok) }
+.people-drawer-bg { position: fixed; inset: 0; z-index: 70; background: rgba(15,23,42,.4); display: flex; justify-content: flex-end; animation: fadeBg .2s ease both }
+.people-drawer { width: min(340px, 92vw); height: 100%; background: var(--card); display: flex; animation: slidein .25s ease both; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom) }
+@media (max-width: 1280px) { .chat { grid-template-columns: 300px 1fr } .chat-people { display: none } .online-btn { display: inline-flex !important } }
+@media (max-width: 900px) { .chat { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { .pres-dot.on { animation: none } }

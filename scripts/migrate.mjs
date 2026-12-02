@@ -527,6 +527,9 @@ try {
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
+  // v0.24: kehadiran pengguna (online) untuk Chat
+  await db.query(`CREATE TABLE IF NOT EXISTS user_presence (user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, seen_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS ix_user_presence_seen ON user_presence (seen_at DESC);`);
   // v0.21: idempotensi kiriman ulang antrean offline perangkat (disimpan 30 hari)
   await db.query(`CREATE TABLE IF NOT EXISTS offline_request_log (key varchar(80) PRIMARY KEY, user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     path text NOT NULL, status integer NOT NULL, response jsonb, queued_at timestamptz, received_at timestamptz NOT NULL DEFAULT now());

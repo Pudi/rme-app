@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Plus, Headset, Send, ArrowLeft, Search, ShieldAlert } from 'lucide-react';
+import { Plus, Headset, Send, ArrowLeft, Search, ShieldAlert, Users, X } from 'lucide-react';
+import Avatar from '../Avatar';
 import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from '../ui';
 import { useMe } from '../Shell';
@@ -18,6 +19,9 @@ export default function ChatView() {
   const [active, setActive] = useState(params.get('c') ? Number(params.get('c')) : null);
   const [newDirect, setNewDirect] = useState(false);
   const [newTicket, setNewTicket] = useState(false);
+  const [peopleOpen, setPeopleOpen] = useState(false);
+  const [onlineCount, setOnlineCount] = useState(null);
+  const startDirect = async u => { const r = await api('/api/chat/conversations', 'POST', { kind: 'DIRECT', user_id: u.id }); setPeopleOpen(false); setTab('mine'); setActive(r.id); load(); };
 
   const load = useCallback(() => api(`/api/chat/conversations?tab=${tab}`, 'GET', undefined, { background: true })
     .then(d => { setList(d.items); setAgent(d.agent); }).catch(() => setList([])), [tab]);
@@ -28,7 +32,7 @@ export default function ChatView() {
     <>
       <HelpTabs current="chat" />
       <div className="top"><div><h2 style={{ margin: 0 }}>Chat & Helpdesk</h2><div className="muted small">Koordinasi kerja dan bantuan teknis. Jangan mengirim data identitas pasien atau password.</div></div>
-        <div className="row"><button className="btn" onClick={() => setNewDirect(true)}><Plus size={16} /> Pesan baru</button><button className="btn primary" onClick={() => setNewTicket(true)}><Headset size={16} /> Tanya Helpdesk IT</button></div></div>
+        <div className="row"><button className="btn online-btn" onClick={() => setPeopleOpen(true)}><span className="pres-dot on" /> Online <b>{onlineCount ?? '–'}</b></button><button className="btn" onClick={() => setNewDirect(true)}><Plus size={16} /> Pesan baru</button><button className="btn primary" onClick={() => setNewTicket(true)}><Headset size={16} /> Tanya Helpdesk IT</button></div></div>
       {agent && <div className="seg" role="tablist" style={{ marginBottom: 12 }}>
         <button role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'on' : ''} onClick={() => { setTab('mine'); setActive(null); }}>Percakapan saya</button>
         <button role="tab" aria-selected={tab === 'helpdesk'} className={tab === 'helpdesk' ? 'on' : ''} onClick={() => { setTab('helpdesk'); setActive(null); }}>Antrian Helpdesk</button>
@@ -52,9 +56,12 @@ export default function ChatView() {
             </button>))}
         </aside>
         <section className="chat-pane card">
-          {active ? <Conversation id={active} me={me} onBack={() => setActive(null)} onChange={load} /> : <div className="muted" style={{ padding: 24, textAlign: 'center' }}>Pilih percakapan.</div>}
+          {active ? <Conversation id={active} me={me} onBack={() => setActive(null)} onChange={load} /> : <div className="muted" style={{ padding: 24, textAlign: 'center' }}>Pilih percakapan, atau pilih rekan yang sedang online.</div>}
         </section>
+        <aside className="chat-people card"><People onPick={startDirect} onCount={setOnlineCount} /></aside>
       </div>
+      {peopleOpen && <div className="people-drawer-bg" onMouseDown={e => e.target === e.currentTarget && setPeopleOpen(false)}>
+        <aside className="people-drawer" role="dialog" aria-label="Pengguna online"><People onPick={startDirect} onCount={setOnlineCount} onClose={() => setPeopleOpen(false)} /></aside></div>}
       {newDirect && <NewDirect onClose={() => setNewDirect(false)} onCreated={id => { setNewDirect(false); setTab('mine'); setActive(id); load(); }} />}
       {newTicket && <NewTicket onClose={() => setNewTicket(false)} onCreated={id => { setNewTicket(false); setTab('mine'); setActive(id); load(); }} />}
     </>
@@ -131,15 +138,42 @@ function Conversation({ id, me, onBack, onChange }) {
 }
 
 function NewDirect({ onClose, onCreated }) {
-  const [q, setQ] = useState('');
-  const [rows, setRows] = useState([]);
-  useEffect(() => { const t = setTimeout(() => api(`/api/chat/users?q=${encodeURIComponent(q)}`).then(setRows).catch(() => {}), 200); return () => clearTimeout(t); }, [q]);
   async function start(u) { const r = await api('/api/chat/conversations', 'POST', { kind: 'DIRECT', user_id: u.id }); onCreated(r.id); }
+  return <Modal title="Pesan baru" onClose={onClose}><People onPick={start} embedded /></Modal>;
+}
+
+/* Daftar rekan kerja: status online (aplikasi terbuka), dikelompokkan per golongan, filter golongan & pencarian */
+const ago = s => { if (!s) return 'belum pernah online'; const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 60 ? `aktif ${m} mnt lalu` : m < 1440 ? `aktif ${Math.floor(m / 60)} jam lalu` : `aktif ${Math.floor(m / 1440)} hari lalu`; };
+function People({ onPick, onCount, onClose, embedded }) {
+  const [q, setQ] = useState('');
+  const [group, setGroup] = useState('');
+  const [all, setAll] = useState(false);
+  const [d, setD] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const load = useCallback(() => api(`/api/chat/users?${new URLSearchParams({ q, group, status: all || q ? 'all' : 'online' })}`, 'GET', undefined, { background: true })
+    .then(r => { setD(r); onCount?.(r.online); }).catch(() => {}), [q, group, all, onCount]);
+  useEffect(() => { const t = setTimeout(load, 200); const i = setInterval(load, 20000); return () => { clearTimeout(t); clearInterval(i); }; }, [load]);
+  const sections = [];
+  for (const u of d?.items || []) { const k = u.group_nama || 'Lainnya'; let sct = sections.find(x => x.k === k); if (!sct) sections.push(sct = { k, rows: [] }); sct.rows.push(u); }
+  const pick = async u => { setBusy(u.id); try { await onPick(u); } finally { setBusy(null); } };
   return (
-    <Modal title="Pesan baru" onClose={onClose}>
-      <div className="field"><Search size={16} aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama rekan kerja" autoFocus aria-label="Cari nama" /></div>
-      <ul className="picker-list" style={{ marginTop: 8 }}>{rows.map(u => <li key={u.id}><button onClick={() => start(u)}><b>{u.nama}</b> <span className="muted small">{u.group_nama}</span></button></li>)}</ul>
-    </Modal>
+    <div className={`people${embedded ? ' embedded' : ''}`}>
+      {!embedded && <header className="people-h"><div><b>Online</b><small>{d ? `${d.online} pengguna aktif` : 'Memuat…'}</small></div>{onClose && <button className="icon-btn" onClick={onClose} aria-label="Tutup"><X size={18} /></button>}</header>}
+      <div className="search-box"><Search size={15} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama atau golongan…" aria-label="Cari pengguna" /></div>
+      <div className="people-chips">
+        <button className={!group ? 'on' : ''} onClick={() => setGroup('')}>Semua <em>{d?.online ?? 0}</em></button>
+        {(d?.groups || []).filter(g => g.online > 0 || g.kode === group).map(g => <button key={g.kode} className={group === g.kode ? 'on' : ''} onClick={() => setGroup(group === g.kode ? '' : g.kode)}>{g.nama} <em>{g.online}</em></button>)}
+      </div>
+      <label className="check people-all"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Tampilkan juga yang offline</label>
+      <div className="people-list">
+        {sections.map(sc => <section key={sc.k}><h5>{sc.k} <span>{sc.rows.filter(r => r.online).length} online{all || q ? ` · ${sc.rows.length}` : ''}</span></h5>
+          {sc.rows.map(u => <button key={u.id} className="person" onClick={() => pick(u)} disabled={busy === u.id} title={`Kirim pesan ke ${u.nama}`}>
+            <span className="person-av"><Avatar user={u} size={38} /><i className={`pres-dot ${u.online ? 'on' : ''}`} aria-label={u.online ? 'online' : 'offline'} /></span>
+            <span className="person-t"><b>{u.nama}</b><small>{u.online ? u.group_nama : `${u.group_nama} · ${ago(u.seen_at)}`}</small></span>
+            <Send size={15} className="person-go" aria-hidden="true" /></button>)}</section>)}
+        {d && !d.items.length && <p className="muted small" style={{ padding: 12, textAlign: 'center' }}>{q ? 'Tidak ada pengguna yang cocok.' : group ? 'Tidak ada yang online di golongan ini.' : 'Belum ada rekan yang online. Centang "Tampilkan juga yang offline" untuk mengirim pesan.'}</p>}
+      </div>
+    </div>
   );
 }
 
