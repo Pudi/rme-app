@@ -1376,3 +1376,93 @@ label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; pa
 @keyframes blBar { from { left: -40% } to { left: 100% } }
 @media (prefers-reduced-motion: reduce) { .bl-ring, .bl-tile, .bl-bar i, .btn-main::after, .auth-wrap::after, .auth-logo::after { animation: none } }
 @media (max-width: 480px) { .auth-wrap { place-items: center; padding: 16px } .auth-card { min-height: 0; border-radius: 26px; padding: 30px 22px 22px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7) } }
+
+/* ===== Sentuhan interaksi global: tombol bergradasi & ikon beranimasi ===== */
+:root { --grad-primary: linear-gradient(110deg, #1d4ed8 0%, #2563eb 40%, #0f9f6e 100%); --grad-soft: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+  --grad-danger: linear-gradient(110deg, #dc2626, #e11d48); --ease-pop: cubic-bezier(.34, 1.56, .64, 1) }
+@media (prefers-color-scheme: dark) { :root { --grad-primary: linear-gradient(110deg, #2563eb 0%, #3b82f6 40%, #10b981 100%); --grad-soft: linear-gradient(135deg, #172554 0%, #052e2b 100%) } }
+.btn, .icon-btn, .seg button, .seg a, .nav-item, .pm-chips button, .cat-tiles button, .dispo, .tpl, .pm-card .btn { transition: transform .18s var(--ease-pop), box-shadow .2s, background-position .45s ease, background-color .2s, border-color .2s, color .2s }
+.btn svg, .icon-btn svg, .nav-item svg, .seg button svg, .bio-btn svg { transition: transform .3s var(--ease-pop) }
+/* tombol biasa: latar lembut bergradasi saat disentuh, sedikit terangkat */
+.btn:not(.primary):not(:disabled):hover { background: var(--grad-soft); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); color: var(--brand-d); transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(29,78,216,.55) }
+.btn:not(:disabled):active, .icon-btn:not(:disabled):active { transform: translateY(0) scale(.96) }
+/* tombol utama: gradasi biru → hijau yang bergeser + kilau */
+.btn.primary { position: relative; overflow: hidden; border: 0; background: var(--grad-primary); background-size: 200% 100%; background-position: 0% 50%; box-shadow: 0 8px 18px -10px rgba(29,78,216,.75), inset 0 1px 0 rgba(255,255,255,.22) }
+.btn.primary:not(:disabled):hover { background: var(--grad-primary); background-size: 200% 100%; background-position: 100% 50%; transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(15,159,110,.8), inset 0 1px 0 rgba(255,255,255,.22) }
+.btn.primary::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; left: -70%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); pointer-events: none }
+.btn.primary:not(:disabled):hover::after { animation: btnSheen .8s ease }
+@keyframes btnSheen { to { left: 130% } }
+.btn.primary:disabled { filter: saturate(.4); box-shadow: none }
+.btn.danger:not(:disabled):hover { background: var(--grad-danger); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(220,38,38,.7) }
+/* tombol ikon bulat */
+.icon-btn { border-radius: 10px }
+.icon-btn:not(:disabled):hover { background: var(--grad-soft); color: var(--brand) }
+.btn.icon:not(:disabled):hover { background: var(--grad-primary); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(29,78,216,.8) }
+/* animasi ikon sesuai maknanya */
+.btn:hover svg, .icon-btn:hover svg { transform: scale(1.14) }
+.btn:hover svg.lucide-refresh-cw, .btn:hover svg.lucide-rotate-cw, .btn:hover svg.lucide-loader-circle { transform: rotate(180deg) }
+.btn:hover svg.lucide-plus, .icon-btn:hover svg.lucide-plus, .btn:hover svg.lucide-x, .icon-btn:hover svg.lucide-x { transform: rotate(90deg) scale(1.1) }
+.btn:hover svg.lucide-download, .btn:hover svg.lucide-cloud-download { animation: iconDrop .6s var(--ease-pop) }
+.btn:hover svg.lucide-upload, .btn:hover svg.lucide-cloud-upload, .btn:hover svg.lucide-log-in { animation: iconLift .6s var(--ease-pop) }
+.btn:hover svg.lucide-arrow-right, .btn:hover svg.lucide-chevron-right, .btn:hover svg.lucide-log-out, .btn-main:hover svg { transform: translateX(3px) }
+.btn:hover svg.lucide-arrow-left, .btn:hover svg.lucide-chevron-left, .icon-btn:hover svg.lucide-arrow-left, .icon-btn:hover svg.lucide-chevron-left { transform: translateX(-3px) }
+.btn:hover svg.lucide-bell, .btn.icon:hover svg.lucide-bell { animation: iconRing .7s ease }
+.btn:hover svg.lucide-printer, .btn:hover svg.lucide-save, .btn:hover svg.lucide-file-pen { animation: iconPress .45s ease }
+.btn:hover svg.lucide-trash-2, .icon-btn:hover svg.lucide-trash-2 { animation: iconShake .45s ease; color: var(--danger) }
+.btn:hover svg.lucide-bot, .btn:hover svg.lucide-sparkles { animation: iconWiggle .6s ease }
+.btn.icon:hover svg.lucide-circle-help, .btn.icon:hover svg.lucide-message-circle { transform: rotate(-12deg) scale(1.15) }
+@keyframes iconDrop { 0% { transform: translateY(-3px) } 60% { transform: translateY(2px) } 100% { transform: translateY(0) scale(1.1) } }
+@keyframes iconLift { 0% { transform: translateY(3px) } 60% { transform: translateY(-2px) } 100% { transform: translateY(0) scale(1.1) } }
+@keyframes iconRing { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(16deg) } 40% { transform: rotate(-14deg) } 60% { transform: rotate(9deg) } 80% { transform: rotate(-5deg) } }
+@keyframes iconPress { 50% { transform: scale(.85) } 100% { transform: scale(1.12) } }
+@keyframes iconShake { 25% { transform: rotate(-12deg) } 50% { transform: rotate(10deg) } 75% { transform: rotate(-6deg) } }
+@keyframes iconWiggle { 25% { transform: rotate(-10deg) scale(1.1) } 50% { transform: rotate(8deg) scale(1.15) } 75% { transform: rotate(-4deg) } }
+/* lencana notifikasi berdenyut */
+.bell .n, .offline-chip em { animation: badgePop 2.4s ease-in-out infinite }
+@keyframes badgePop { 0%, 85%, 100% { transform: scale(1) } 92% { transform: scale(1.18) } }
+/* navigasi & tab aktif bergradasi */
+.nav-item:hover svg { transform: scale(1.15) translateX(1px); opacity: 1 }
+.nav-item.on { background: var(--grad-soft); box-shadow: inset 3px 0 0 #2563eb }
+.nav-item.on svg { color: #2563eb; opacity: 1 }
+.seg button.on, .seg a.on, .pm-chips button.on, .ehr-nav button.on, .dispo.on { background: var(--grad-primary); background-size: 200% 100%; border-color: transparent; color: #fff; box-shadow: 0 6px 14px -8px rgba(29,78,216,.7) }
+.seg button:not(.on):hover, .seg a:not(.on):hover, .pm-chips button:not(.on):hover { background: var(--grad-soft); color: var(--brand-d) }
+.ehr-nav button:not(.on):hover svg { transform: scale(1.18) rotate(-6deg) }
+.ehr-nav button:not(.on):hover { background: var(--grad-soft) }
+.pm-tabs button.on { background: linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--brand) 10%, transparent)) }
+/* ikon kartu & ubin */
+.pm-ic, .wl-p-av, .ehr-av { background: var(--grad-primary); color: #fff }
+.pm-card:hover .pm-ic svg, .cat-tiles button:hover svg { transform: scale(1.15) rotate(-6deg); transition: transform .3s var(--ease-pop) }
+.pm-card, .wl-unit, .tpl { transition: transform .2s var(--ease-pop), box-shadow .2s, border-color .2s }
+.pm-card:hover, .wl-unit:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(15,23,42,.45); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)) }
+.cat-tiles button.on { background: var(--grad-soft); border-color: #2563eb }
+.bio-btn:not(:disabled):hover svg { transform: scale(1.12) }
+.ttv-tile { transition: transform .2s var(--ease-pop) } .ttv-tile:hover { transform: translateY(-2px) }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-btn, .btn svg, .icon-btn svg, .nav-item svg, .pm-card, .wl-unit { transition: none !important }
+  .btn:hover svg, .icon-btn:hover svg, .bell .n, .offline-chip em, .btn.primary:hover::after { animation: none !important; transform: none !important }
+}
+/* Beranda: kartu fitur dengan ikon bergradasi & animasi */
+.module { position: relative; overflow: hidden; transition: transform .22s var(--ease-pop), box-shadow .22s, border-color .22s }
+.module::before { content: ''; position: absolute; inset: 0; background: var(--grad-soft); opacity: 0; transition: opacity .25s; pointer-events: none }
+.module > * { position: relative }
+.module:hover { transform: translateY(-3px); border-color: transparent; box-shadow: 0 16px 30px -18px rgba(29,78,216,.55), 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent) }
+.module:hover::before { opacity: 1 }
+.module:active { transform: translateY(-1px) scale(.99) }
+.mod-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; --g1: #1d4ed8; --g2: #0ea5e9;
+  background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 16px -8px var(--g1), inset 0 1px 0 rgba(255,255,255,.3); position: relative; overflow: hidden; transition: transform .35s var(--ease-pop) }
+.module svg { color: #fff }
+.mod-ic::after { content: ''; position: absolute; top: -50%; left: -80%; width: 50%; height: 200%; transform: rotate(25deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent) }
+.module:hover .mod-ic { transform: rotate(-8deg) scale(1.1) } .module:hover .mod-ic::after { animation: icShine .7s ease } .module:hover .mod-ic svg { animation: iconWiggle .6s ease .1s }
+@keyframes icShine { to { left: 140% } }
+.module-grid .module:nth-child(6n+2) .mod-ic { --g1: #059669; --g2: #34d399 }
+.module-grid .module:nth-child(6n+3) .mod-ic { --g1: #7c3aed; --g2: #a78bfa }
+.module-grid .module:nth-child(6n+4) .mod-ic { --g1: #d97706; --g2: #fbbf24 }
+.module-grid .module:nth-child(6n+5) .mod-ic { --g1: #0f766e; --g2: #2dd4bf }
+.module-grid .module:nth-child(6n+6) .mod-ic { --g1: #db2777; --g2: #f472b6 }
+.mod-go { font-size: 22px; line-height: 1; color: var(--brand); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s var(--ease-pop) }
+.module:hover .mod-go { opacity: 1; transform: translateX(0) }
+.stat-box { position: relative; overflow: hidden; transition: transform .22s var(--ease-pop), box-shadow .22s }
+.stat-box::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad-primary) }
+.stat-box:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(29,78,216,.5) }
+.stat-box b { background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; width: fit-content }
+@media (prefers-reduced-motion: reduce) { .module, .mod-ic, .stat-box { transition: none } .module:hover .mod-ic, .module:hover .mod-ic svg, .module:hover .mod-ic::after { animation: none; transform: none } }

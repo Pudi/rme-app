@@ -47,9 +47,10 @@ export default async function Dashboard({ searchParams }) {
           <div className="module-grid">
             {g.pages.map(p => (
               <Link key={p.code} href={menuHref(p)} className="module">
-                <Icon name={p.icon} size={22} />
-                <div style={{ minWidth: 0 }}><b>{p.label}</b>
+                <span className="mod-ic"><Icon name={p.icon} size={21} /></span>
+                <div style={{ minWidth: 0, flex: 1 }}><b>{p.label}</b>
                   <small>{p.status === 'PLANNED' ? 'Dalam pengembangan · ' : ''}{perms[p.code] === 'RW' ? 'Baca & tulis' : 'Baca saja'}</small></div>
+                <span className="mod-go" aria-hidden="true">›</span>
               </Link>
             ))}
           </div>
