@@ -35,10 +35,10 @@ export function Modal({ title, onClose, children, footer, wide }) {
   }, [onClose]);
   return (
     <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className={`modal${wide ? ' xl' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
-        <h3>{title}</h3>
-        {children}
-        {footer && <div className="row end" style={{ marginTop: 18 }}>{footer}</div>}
+      <div className={`modal has-body${wide ? ' xl' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+        <div className="modal-head"><h3>{title}</h3></div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot row end">{footer}</div>}
       </div>
     </div>
   );

@@ -1471,7 +1471,7 @@ label.pm-item { display: flex; gap: 10px; align-items: flex-start; margin: 0; pa
 h1, h2, h3, h4, .ehr-id h2, .rg-head h2 { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; letter-spacing: -.01em }
 h2 { font-weight: 800 }
 /* masuk halaman: muncul halus setiap pindah fitur */
-.page-enter { animation: pageIn .38s cubic-bezier(.2,.8,.2,1) both }
+.page-enter { animation: pageIn .38s cubic-bezier(.2,.8,.2,1) backwards } /* backwards: setelah selesai tidak menyisakan transform (agar dialog fixed tetap setinggi layar) */
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px) } }
 /* ikon judul halaman → ubin bergradasi */
 /* (ikon worklist IGD/RJ/RI & KPI tetap memakai warna kode layanan/status) */
@@ -1517,3 +1517,17 @@ input[type=checkbox], input[type=radio] { accent-color: #2563eb }
 .card h3 > svg:first-child, .card h2 > svg:first-child, .ehr-card h3 > svg:first-child { box-sizing: content-box; padding: 5px; border-radius: 9px; background: var(--grad-primary); color: #fff; box-shadow: 0 6px 12px -7px rgba(29,78,216,.7); vertical-align: middle; transition: transform .3s var(--ease-pop) }
 .card:hover h3 > svg:first-child, .ehr-card:hover h3 > svg:first-child { transform: rotate(-8deg) scale(1.08) }
 .ehr-card.snap h3 > svg:first-child { background: rgba(255,255,255,.2) }
+
+/* Dialog dinamis: judul & tombol aksi selalu terlihat, hanya isi yang menggulir (desktop, HP, PWA) */
+.modal.has-body { display: flex; flex-direction: column; overflow: hidden; padding: 0; max-height: calc(100dvh - 28px) }
+.modal.has-body .modal-head { flex: none; padding: 18px 20px 8px }
+.modal.has-body .modal-head h3 { margin: 0 }
+.modal.has-body .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px 16px }
+.modal.has-body .modal-foot { flex: none; margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--card); box-shadow: 0 -10px 18px -16px rgba(15,23,42,.35); position: static }
+@media (max-width: 700px) {
+  .modal.has-body { max-height: calc(100dvh - env(safe-area-inset-top) - 8px); padding: 0 }
+  .modal.has-body .modal-head { padding: 16px 16px 6px }
+  .modal.has-body .modal-body { padding: 4px 16px 14px }
+  .modal.has-body .modal-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); bottom: auto }
+  .modal.has-body .modal-foot .btn { flex: 1 }
+}
