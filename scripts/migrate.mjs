@@ -374,6 +374,18 @@ CREATE TABLE IF NOT EXISTS cts_mappings (
   reviewed_at TIMESTAMPTZ,
   UNIQUE (source_system, source_code, target_system, target_code)
 );
+CREATE TABLE IF NOT EXISTS cts_kptl_modifiers (
+  code TEXT PRIMARY KEY,                     -- kode modifier KPTL (mis. KM022)
+  category TEXT NOT NULL DEFAULT '',          -- kategori kelompok (mis. Kompleksitas)
+  item TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS cts_kptl_changes (
+  id SERIAL PRIMARY KEY,
+  code_before TEXT NOT NULL, display_before TEXT NOT NULL DEFAULT '',
+  code_after TEXT NOT NULL, display_after TEXT NOT NULL DEFAULT '',
+  version TEXT NOT NULL DEFAULT '',
+  UNIQUE (code_before, code_after)
+);
 CREATE TABLE IF NOT EXISTS cts_valuesets (
   id SERIAL PRIMARY KEY,
   url TEXT NOT NULL UNIQUE,
@@ -751,6 +763,8 @@ try {
     await db.query('UPDATE cts_systems SET menu_code = $2 WHERE menu_code = $1', [from, to]).catch(() => {});
     console.log(`[migrate] Menu ${from} → tab di ICD & Diagnosa Klinis (${to}).`);
   }
+  // v0.29: KPTL punya halaman sendiri (data SATUSEHAT)
+  await db.query(`UPDATE menus SET path = '/cts/kptl', status = 'ACTIVE' WHERE code = 'master.cts.kptl' AND (path IS NULL OR path = '/cts/browse/KPTL')`);
   await db.query(`UPDATE menus SET label = 'ICD & Diagnosa Klinis' WHERE code = 'master.cts.icd10' AND label = 'ICD-10 (Diagnosis)'`);
   await db.query(`UPDATE menus SET path = '/cts/icd', status = 'ACTIVE' WHERE code = 'master.cts.icd10' AND (path IS NULL OR path = '/cts/browse/ICD10')`);
   // v0.15: CTS Builder (rencana) diaktifkan — hak diberikan sekali saat aktivasi

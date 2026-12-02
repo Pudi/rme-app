@@ -7,6 +7,7 @@ import BrowserView from '@/components/cts/BrowserView';
 export default async function Page({ params }) {
   const sys = (await params).system;
   // ICD-10 & ICD-9-CM kini tab di halaman ICD & Diagnosa Klinis
+  if (sys === 'KPTL') redirect('/cts/kptl');
   if (sys === 'ICD10' || sys === 'ICD9CM') redirect(`/cts/icd?tab=${sys === 'ICD10' ? 'icd10' : 'icd9'}`);
   const s = await getSystem((await params).system);
   if (!s) notFound();

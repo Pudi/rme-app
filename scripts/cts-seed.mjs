@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import { pool } from './_db.mjs';
+import { loadKptlSatusehat } from './kptl-source.mjs';
 
 const db = pool();
 if (!db) { console.warn('[cts-seed] DATABASE_URL belum diset, dilewati.'); process.exit(0); }
@@ -76,6 +77,13 @@ try {
       if (rows.length < 10000) throw new Error(`jumlah kode tidak wajar (${rows.length})`);
       await load('ICD10', 'WHO 2019', wheel.url, 'who-icd10-xml', digest, rows, [], '2019-01-01');
     } catch (e) { console.warn('[cts-seed] ICD-10 dilewati:', e.message); }
+  }
+  // KPTL + mapping ICD-9-CM → KPTL dari dokumentasi resmi SATUSEHAT (sekali, bila belum dimuat)
+  if ((await count('KPTL')) < 5000) {
+    try {
+      const r = await loadKptlSatusehat((sql, p) => db.query(sql, p));
+      console.log(`[cts-seed] KPTL ${r.version}: ${r.concepts} kode, ${r.modifiers} modifier, ${r.changes} perubahan kode, ${r.mappings} padanan ICD-9-CM (${r.mappingVersion})${r.icd9 ? `, ${r.icd9} kode ICD-9-CM` : ''}.`);
+    } catch (e) { console.warn('[cts-seed] KPTL dilewati:', e.message); }
   }
   console.log('[cts-seed] Selesai.');
 } finally { await db.end(); }

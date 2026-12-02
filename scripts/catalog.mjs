@@ -78,7 +78,7 @@ export const MENUS = [
   ['master.cts.icd10.clinical_dx', 'Diagnosa Klinis (tab di ICD & Diagnosa Klinis)', 'PAGE', 'ACTIVE', '/cts/icd?tab=diagnosa', 'Stethoscope', null],
   ['master.cts.loinc', 'LOINC', 'PAGE', 'PLANNED', null, 'TestTube', CTS],
   ['master.cts.ucum', 'UCUM (Satuan)', 'PAGE', 'PLANNED', null, 'Ruler', CTS],
-  ['master.cts.kptl', 'KPTL', 'PAGE', 'PLANNED', null, 'ListChecks', CTS],
+  ['master.cts.kptl', 'KPTL', 'PAGE', 'ACTIVE', '/cts/kptl', 'ListChecks', CTS],
   ['master.cts.mapping', 'Mapping Workbench', 'PAGE', 'PLANNED', null, 'GitCompareArrows', CTS],
   ['master.cts.valueset', 'ValueSet', 'PAGE', 'PLANNED', null, 'Boxes', CTS],
   ['master.cts.audit', 'Audit & Monitoring CTS', 'PAGE', 'PLANNED', null, 'Activity', CTS],
@@ -200,7 +200,7 @@ export const CTS_PATHS = [
   ['master.cts.mapping', '/cts/mapping'], ['master.cts.valueset', '/cts/valuesets'],
   ['master.cts.audit', '/cts/audit'],
   ['master.cts.snomed', '/cts/browse/SNOMED'], ['master.cts.icd10', '/cts/icd'],
-  ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/browse/KPTL'],
+  ['master.cts.loinc', '/cts/browse/LOINC'], ['master.cts.ucum', '/cts/browse/UCUM'], ['master.cts.kptl', '/cts/kptl'],
   ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
 ];
 
