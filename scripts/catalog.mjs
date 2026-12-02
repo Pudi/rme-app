@@ -107,12 +107,13 @@ export const MENUS = [
 
   ['master.mdi', 'Master Data Integration', 'GROUP', 'ACTIVE', null, 'Waypoints', CTS],
   ['master.mdi.mpi', 'MPI (Identitas Pasien)', 'PAGE', 'ACTIVE', '/master/mpi', 'IdCard', REG],
-  ['master.mdi.mpi_merge', 'Rekonsiliasi & Merge Pasien', 'PAGE', 'ACTIVE', '/master/mpi/rekonsiliasi', 'GitMerge', REG],
-  ['master.mdi.msi', 'MSI (Fasilitas Kesehatan)', 'PAGE', 'ACTIVE', '/master/faskes', 'Hospital', CTS],
+  // v0.33: Rekonsiliasi & Merge menjadi tab di MPI; Wilayah menjadi tab di MSI & Wilayah (hak akses tetap terpisah)
+  ['master.mdi.mpi.merge', 'Rekonsiliasi & Merge (tab di MPI)', 'PAGE', 'ACTIVE', '/master/mpi?tab=rekonsiliasi', 'GitMerge', REG],
+  ['master.mdi.msi', 'MSI & Wilayah', 'PAGE', 'ACTIVE', '/master/faskes', 'Hospital', CTS],
   ['master.mdi.practitioner', 'Tenaga Kesehatan (Practitioner)', 'PAGE', 'ACTIVE', '/master/nakes', 'UserRound', CTS],
   ['master.mdi.organization', 'Organisasi (SATUSEHAT)', 'PAGE', 'ACTIVE', '/master/organisasi', 'Network', CTS],
   ['master.mdi.location', 'Lokasi & Ruangan', 'PAGE', 'ACTIVE', '/master/lokasi', 'MapPin', RWM],
-  ['master.mdi.wilayah', 'Master Wilayah', 'PAGE', 'ACTIVE', '/master/wilayah', 'Map', CTS],
+  ['master.mdi.msi.wilayah', 'Wilayah (tab di MSI & Wilayah)', 'PAGE', 'ACTIVE', '/master/faskes?tab=wilayah', 'Map', CTS],
   ['master.mdi.satusehat', 'Konektor SATUSEHAT / FHIR', 'PAGE', 'ACTIVE', '/master/satusehat', 'Cable', REG],
 
   ['master.iam', 'Manajemen User', 'GROUP', 'ACTIVE', null, 'Users', LOGIN],

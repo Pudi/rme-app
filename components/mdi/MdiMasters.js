@@ -32,7 +32,7 @@ function RegionPicker({ value, onChange, maxLevel = 4 }) {
 
 /* ================= Master Wilayah ================= */
 const RCOLS = [['kode', 'code'], ['nama', 'name']];
-export function RegionMaster({ canWrite }) {
+export function RegionMaster({ canWrite, embedded = false }) {
   const toast = useToast();
   const [trail, setTrail] = useState([]); const [rows, setRows] = useState(null); const [t, setT] = useState(''); const [meta, setMeta] = useState(null); const [imp, setImp] = useState(null); const [busy, setBusy] = useState(false);
   const parent = trail.at(-1);
@@ -46,7 +46,7 @@ export function RegionMaster({ canWrite }) {
   const runImp = async () => { try { const r = await api('/api/mdi/regions', 'POST', { rows: imp.rows, source: imp.source }); toast('Impor selesai', `${r.inserted} baru, ${r.updated} diperbarui`); setImp(null); load(); loadMeta(); } catch (e) { toast('Gagal impor', e.message, 'danger'); } };
   const st = Object.fromEntries((meta?.stats || []).map(x => [x.level, x.n]));
   return <div className="wl">
-    <div className="rg-head"><div><h2><MapIcon size={22} /> Master Wilayah</h2><p className="muted">Kode wilayah administrasi <b>Kemendagri</b> (provinsi 2 digit, kab/kota 35.15, kecamatan 35.15.01, desa 35.15.01.2001). SATUSEHAT memakai kode yang sama <b>tanpa titik</b> pada <code>address.extension administrativeCode</code> (Patient, Organization, Location).</p></div></div>
+    {!embedded && <div className="rg-head"><div><h2><MapIcon size={22} /> Master Wilayah</h2><p className="muted">Kode wilayah administrasi <b>Kemendagri</b> (provinsi 2 digit, kab/kota 35.15, kecamatan 35.15.01, desa 35.15.01.2001). SATUSEHAT memakai kode yang sama <b>tanpa titik</b> pada <code>address.extension administrativeCode</code> (Patient, Organization, Location).</p></div></div>}
     <Integ s={meta?.status} />
     <div className="wl-stats">{[1, 2, 3, 4].map(l => <div key={l} className="wl-stat st-serve"><span>{LEVEL[l]}</span><b>{st[l] || 0}</b></div>)}</div>
     <div className="row wl-filters">
@@ -68,7 +68,7 @@ export function RegionMaster({ canWrite }) {
 const FKIND = { RS: 'Rumah Sakit', PUSKESMAS: 'Puskesmas', KLINIK: 'Klinik', PRAKTIK: 'Praktik Mandiri', LAB: 'Laboratorium', APOTEK: 'Apotek', UTD: 'UTD', LAINNYA: 'Lainnya' };
 const FCOLS = [['nama', 'name'], ['jenis', 'kind'], ['kode_kemenkes', 'kode_kemenkes'], ['kode_bpjs', 'kode_bpjs'], ['kelas', 'rs_class'], ['kepemilikan', 'ownership'], ['akreditasi', 'accreditation'],
   ['alamat', 'address'], ['kode_wilayah', 'region_code'], ['kode_pos', 'postal_code'], ['telepon', 'phone'], ['email', 'email'], ['satusehat_org_id', 'satusehat_org_id']];
-export function FacilityMaster({ canWrite }) {
+export function FacilityMaster({ canWrite, embedded = false }) {
   const toast = useToast();
   const [f, setF] = useState({ q: '', kind: '' }); const [rows, setRows] = useState(null); const [ed, setEd] = useState(null); const [imp, setImp] = useState(null);
   const load = useCallback(() => api(`/api/mdi/facilities?${new URLSearchParams(f)}`).then(setRows).catch(e => toast('Gagal', e.message, 'danger')), [f, toast]);
@@ -80,7 +80,7 @@ export function FacilityMaster({ canWrite }) {
   const set = k => e => setEd(x => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const F = (k, l, p = {}) => <label>{l}<input value={ed[k] ?? ''} onChange={set(k)} {...p} /></label>;
   return <div className="wl">
-    <div className="rg-head"><div><h2><Hospital size={22} /> MSI — Fasilitas Kesehatan</h2><p className="muted">Data sarana kesehatan: <b>kode faskes Kemenkes</b> (registrasi RS/fasyankes), <b>kode PPK BPJS</b>, jenis, kelas, kepemilikan, akreditasi, dan wilayah. Faskes RS sendiri menyimpan <b>Organization ID SATUSEHAT</b> (root organisasi); faskes lain dipakai sebagai tujuan rujukan.</p></div></div>
+    {!embedded && <div className="rg-head"><div><h2><Hospital size={22} /> MSI — Fasilitas Kesehatan</h2><p className="muted">Data sarana kesehatan: <b>kode faskes Kemenkes</b> (registrasi RS/fasyankes), <b>kode PPK BPJS</b>, jenis, kelas, kepemilikan, akreditasi, dan wilayah. Faskes RS sendiri menyimpan <b>Organization ID SATUSEHAT</b> (root organisasi); faskes lain dipakai sebagai tujuan rujukan.</p></div></div>}
     {self && <section className="ehr-card self-card"><header><h3><Building2 size={17} /> {self.name} <span className="pill-mini ok">Faskes ini</span></h3>{canWrite && <button className="btn sm" onClick={() => setEd(self)}>Ubah</button>}</header>
       <div className="kv">{[['Kode Kemenkes', self.kode_kemenkes], ['Kode BPJS (PPK)', self.kode_bpjs], ['Kelas', self.rs_class], ['Kepemilikan', self.ownership], ['Akreditasi', self.accreditation], ['Wilayah', [self.region_name, self.province_name].filter(Boolean).join(', ')], ['Organization ID SATUSEHAT', self.satusehat_org_id]].map(([k, v]) =>
         <div key={k}><small>{k}</small><b className={v ? '' : 'muted'}>{v || 'belum diisi'}</b></div>)}</div></section>}

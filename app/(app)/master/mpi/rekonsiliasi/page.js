@@ -1,6 +1,8 @@
-import { Suspense } from 'react';
-import { requirePage } from '@/lib/guard';
-import { ReconcileView } from '@/components/reg/PatientsView';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Rekonsiliasi & Merge Pasien - RME NOTOPURO' };
-export default async function Page() { await requirePage('master.mdi.mpi_merge'); return <Suspense><ReconcileView /></Suspense>; }
+// Digabung ke halaman MPI (v0.33)
+export default async function Page({ searchParams }) {
+  const sp = new URLSearchParams(Object.entries((await searchParams) || {}).filter(([, v]) => typeof v === 'string'));
+  sp.set('tab', 'rekonsiliasi');
+  redirect(`/master/mpi?${sp}`);
+}

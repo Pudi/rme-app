@@ -716,6 +716,17 @@ try {
     console.log('[migrate] Bagian Bantuan di sidebar dihapus; Catatan Rilis dipindah ke Konten Bantuan.');
   }
 
+  /* v0.33: Rekonsiliasi & Merge → tab di MPI; Master Wilayah → tab di MSI & Wilayah. Hak role & override ikut (FK ON UPDATE CASCADE). Idempoten. */
+  for (const [from, to, parent, label, path] of [
+    ['master.mdi.mpi_merge', 'master.mdi.mpi.merge', 'master.mdi.mpi', 'Rekonsiliasi & Merge (tab di MPI)', '/master/mpi?tab=rekonsiliasi'],
+    ['master.mdi.wilayah', 'master.mdi.msi.wilayah', 'master.mdi.msi', 'Wilayah (tab di MSI & Wilayah)', '/master/faskes?tab=wilayah']]) {
+    const ex = async c => (await db.query('SELECT 1 FROM menus WHERE code = $1', [c])).rows.length > 0;
+    if (!(await ex(from)) || await ex(to) || !(await ex(parent))) continue;
+    await db.query(`UPDATE menus SET code = $2, parent_code = $3, label = $4, path = $5, status = 'ACTIVE', kind = 'PAGE' WHERE code = $1`, [from, to, parent, label, path]);
+    await db.query('UPDATE access_policies SET menu_scope = $2 WHERE menu_scope = $1', [from, to]).catch(() => {});
+    console.log(`[migrate] Menu ${from} → ${to}.`);
+  }
+  await db.query(`UPDATE menus SET label = 'MSI & Wilayah' WHERE code = 'master.mdi.msi' AND label = 'MSI (Fasilitas Kesehatan)'`);
   /* v0.10.2: Pendaftaran Pasien = Loket Admisi, Loket IGD, Kiosk (Antrean jadi tab di Kiosk);
      MPI, Rekonsiliasi & Merge, dan Integrasi SATUSEHAT pindah ke Master Data Integration.
      Hak akses (role & override per user) ikut pindah. Idempoten: hanya jalan bila kode lama masih ada. */
@@ -742,11 +753,11 @@ try {
   const moved = [
     await moveMenu('svc.pendaftaran.antrean', 'svc.pendaftaran.mandiri.antrean', { label: 'Antrean (tab di Kiosk)', path: '/pendaftaran/mandiri?tab=antrean', icon: 'Ticket' }),
     await moveMenu('svc.pendaftaran.pasien', 'master.mdi.mpi', { label: 'MPI (Identitas Pasien)', path: '/master/mpi', icon: 'IdCard' }),
-    await moveMenu('svc.pendaftaran.merge', 'master.mdi.mpi_merge', { label: 'Rekonsiliasi & Merge Pasien', path: '/master/mpi/rekonsiliasi', icon: 'GitMerge' }),
+    await moveMenu('svc.pendaftaran.merge', 'master.mdi.mpi.merge', { label: 'Rekonsiliasi & Merge (tab di MPI)', path: '/master/mpi?tab=rekonsiliasi', icon: 'GitMerge' }),
     await moveMenu('svc.pendaftaran.integrasi', 'master.mdi.satusehat', { label: 'Konektor SATUSEHAT / FHIR', path: '/master/satusehat', icon: 'Cable' }),
   ];
   if (moved.some(Boolean)) {
-    await db.query(`UPDATE menus SET sort_order = (SELECT sort_order FROM menus WHERE code = 'master.mdi.mpi') + 1 WHERE code = 'master.mdi.mpi_merge'`);
+    await db.query(`UPDATE menus SET sort_order = (SELECT sort_order FROM menus WHERE code = 'master.mdi.mpi') + 1 WHERE code = 'master.mdi.mpi.merge'`);
     await db.query(`UPDATE menus SET label = 'Loket IGD' WHERE code = 'svc.pendaftaran.igd' AND label = 'IGD – Pendaftaran Cepat'`);
     await db.query(`UPDATE menus SET label = 'Kiosk' WHERE code = 'svc.pendaftaran.mandiri' AND label = 'Pendaftaran Mandiri (Kiosk)'`);
     console.log('[migrate] Menu Pendaftaran Pasien dirapikan (MPI/merge/SATUSEHAT → Master Data Integration, Antrean → Kiosk).');
@@ -890,14 +901,14 @@ try {
     }
   }
   // v0.20: aktivasi menu Master Data Integration (Wilayah, MSI, Organisasi, Tenaga Kesehatan) — hak awal sekali
-  const mdiActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.mdi.wilayah' AND (status = 'PLANNED' OR NOT EXISTS (SELECT 1 FROM role_menu_permissions WHERE menu_code = 'master.mdi.wilayah'))`)).rows.length > 0;
+  const mdiActivate = (await db.query(`SELECT 1 FROM menus WHERE code = 'master.mdi.msi.wilayah' AND (status = 'PLANNED' OR NOT EXISTS (SELECT 1 FROM role_menu_permissions WHERE menu_code = 'master.mdi.msi.wilayah'))`)).rows.length > 0;
   if (mdiActivate) {
-    for (const [code, path, label] of [['master.mdi.wilayah', '/master/wilayah', 'Master Wilayah'], ['master.mdi.msi', '/master/faskes', 'MSI (Fasilitas Kesehatan)'],
+    for (const [code, path, label] of [['master.mdi.msi.wilayah', '/master/faskes?tab=wilayah', 'Wilayah (tab di MSI & Wilayah)'], ['master.mdi.msi', '/master/faskes', 'MSI & Wilayah'],
       ['master.mdi.organization', '/master/organisasi', 'Organisasi (SATUSEHAT)'], ['master.mdi.practitioner', '/master/nakes', 'Tenaga Kesehatan (Practitioner)']]) {
       await db.query(`UPDATE menus SET status = 'ACTIVE', path = $2, label = $3 WHERE code = $1`, [code, path, label]);
     }
     const G = { INTEG_DEV: [1, 1, 1, 1], TERM_ADMIN: [1, 1, 1, 0], REKAM_MEDIS: [0, 1, 0, 0], PENDAFTARAN: [0, 0, 0, 0], AUDITOR: [0, 0, 0, 0], MANAJEMEN: [0, 0, 0, 0] };
-    const codes = ['master.mdi.wilayah', 'master.mdi.msi', 'master.mdi.organization', 'master.mdi.practitioner'];
+    const codes = ['master.mdi.msi.wilayah', 'master.mdi.msi', 'master.mdi.organization', 'master.mdi.practitioner'];
     for (const [kode, ws] of Object.entries(G)) for (const [i, m] of codes.entries()) {
       if (kode === 'PENDAFTARAN' && i > 1) continue;
       await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1

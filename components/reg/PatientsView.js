@@ -11,18 +11,18 @@ const CHANNEL = { admission_desk: 'Loket', igd_desk: 'IGD', kiosk: 'Mandiri', we
 const ENC_ST = { planned: 'Direncanakan', arrived: 'Hadir', 'in-progress': 'Dilayani', finished: 'Selesai', cancelled: 'Batal' };
 
 /* Data Pasien (MPI lokal): cari, detail, identifier, riwayat, ubah, rekonsiliasi & merge terkontrol */
-export default function PatientsView() {
+export default function PatientsView({ embedded = false }) {
   const params = useSearchParams();
   const { write } = useCan('master.mdi.mpi');
-  const { write: canMerge } = useCan('master.mdi.mpi_merge');
+  const { write: canMerge } = useCan('master.mdi.mpi.merge');
   const [result, setResult] = useState(null);
   const [open, setOpen] = useState(null);
   const [merge, setMerge] = useState(params.get('merge') ? {} : null);
 
   return (
     <div className="rg">
-      <div className="rg-head"><div><h2>MPI — Identitas Pasien</h2><p className="muted">Satu identitas pasien lokal untuk seluruh kanal. Pencarian nama hanya menghasilkan kandidat — tidak ada penggabungan otomatis.</p></div>
-        <div className="row"><ReadOnlyBadge code="master.mdi.mpi" />{canMerge && <a className="btn" href="/master/mpi/rekonsiliasi"><GitMerge size={16} /> Rekonsiliasi & Merge</a>}</div></div>
+      {!embedded && <div className="rg-head"><div><h2>MPI — Identitas Pasien</h2><p className="muted">Satu identitas pasien lokal untuk seluruh kanal. Pencarian nama hanya menghasilkan kandidat — tidak ada penggabungan otomatis.</p></div>
+        <div className="row"><ReadOnlyBadge code="master.mdi.mpi" />{canMerge && <a className="btn" href="/master/mpi?tab=rekonsiliasi"><GitMerge size={16} /> Rekonsiliasi & Merge</a>}</div></div>}
       <section className="rg-card"><PatientSearch autoFocus onResult={setResult} /></section>
       {result && <section className="rg-card">
         <h3>{result.mode === 'exact' ? 'Hasil pencarian identitas' : 'Kandidat'} <span className="muted small">({result.candidates.length})</span></h3>
@@ -37,8 +37,8 @@ export default function PatientsView() {
 }
 
 /* Rekonsiliasi & Merge: daftar identitas sementara (IGD) yang belum direkonsiliasi + merge terkontrol */
-export function ReconcileView() {
-  const { write } = useCan('master.mdi.mpi_merge');
+export function ReconcileView({ embedded = false }) {
+  const { write } = useCan('master.mdi.mpi.merge');
   const [temps, setTemps] = useState(null);
   const [merge, setMerge] = useState(null);
   const [open, setOpen] = useState(null);
@@ -46,8 +46,9 @@ export function ReconcileView() {
   useEffect(() => { load(); }, []);
   return (
     <div className="rg">
-      <div className="rg-head"><div><h2>Rekonsiliasi & Merge Pasien</h2><p className="muted">Gabungkan identitas sementara IGD ke rekam medis definitif, atau rekam medis ganda. Wajib alasan, pratinjau dampak, dan tercatat di audit; histori tidak dihapus.</p></div>
-        <div className="row"><ReadOnlyBadge code="master.mdi.mpi_merge" />{write && <button className="btn primary" onClick={() => setMerge({})}><GitMerge size={16} /> Merge rekam medis</button>}</div></div>
+      <div className={`rg-head${embedded ? ' rg-head-min' : ''}`}>{embedded ? <p className="muted small" style={{ margin: 0 }}>Wajib alasan, pratinjau dampak, dan tercatat di audit; histori tidak dihapus.</p>
+        : <div><h2>Rekonsiliasi & Merge Pasien</h2><p className="muted">Gabungkan identitas sementara IGD ke rekam medis definitif, atau rekam medis ganda. Wajib alasan, pratinjau dampak, dan tercatat di audit; histori tidak dihapus.</p></div>}
+        <div className="row">{!embedded && <ReadOnlyBadge code="master.mdi.mpi.merge" />}{write && <button className="btn primary" onClick={() => setMerge({})}><GitMerge size={16} /> Merge rekam medis</button>}</div></div>
       <section className="rg-card">
         <h3>Identitas sementara belum direkonsiliasi <span className="muted small">({temps?.length ?? '…'})</span></h3>
         {temps?.map(p => <PatientCard key={p.patient_id} p={p} compact actions={<div className="row" style={{ flexWrap: 'nowrap' }}>
