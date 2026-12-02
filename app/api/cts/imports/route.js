@@ -5,7 +5,7 @@ import { BUILTIN_SOURCES, runBuiltin } from '@/lib/cts-sources';
 
 export const maxDuration = 300; // import ICD-10 penuh dapat memerlukan > 60 detik
 
-const FORMATS = ['snomed-description', 'snomed-relationship', 'loinc-csv', 'icd9cm-cms', 'csv-generic'];
+const FORMATS = ['snomed-description', 'snomed-relationship', 'loinc-csv', 'icd9cm-cms', 'csv-generic', 'atc-who', 'kfa-csv'];
 
 export const GET = authed(async () => json({
   builtin: Object.entries(BUILTIN_SOURCES).map(([key, s]) => ({ key, system: s.system, label: s.label })),

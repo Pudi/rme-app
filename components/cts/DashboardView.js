@@ -8,7 +8,7 @@ import { nf } from './hubkit';
 
 const JOB = { DONE: ['ok', 'Selesai'], RUNNING: ['warn', 'Berjalan'], FAILED: ['bad', 'Gagal'] };
 // Tujuan klik per sistem; sistem baru tanpa halaman khusus memakai penjelajah umum
-const PATH = { SNOMED: '/cts/snomed', ICD10: '/cts/icd?tab=icd10', ICD9CM: '/cts/icd?tab=icd9', LOINC: '/cts/loinc', UCUM: '/cts/ucum', KPTL: '/cts/kptl', KFA: '/cts/browse/KFA', ATC: '/cts/browse/ATC', KEMKES: '/cts/snomed?tab=kemkes' };
+const PATH = { SNOMED: '/cts/snomed', ICD10: '/cts/icd?tab=icd10', ICD9CM: '/cts/icd?tab=icd9', LOINC: '/cts/loinc', UCUM: '/cts/ucum', KPTL: '/cts/kptl', KFA: '/cts/kfa', ATC: '/cts/atc', KEMKES: '/cts/snomed?tab=kemkes' };
 const ICON = { SNOMED: Network, ICD10: ListTree, ICD9CM: Scissors, LOINC: TestTube, UCUM: Ruler, KPTL: ListChecks, KFA: Pill, ATC: Library, KEMKES: BookMarked };
 const TONE = ['a', 'b', 'c', 'd'];
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 1 ? 'baru saja' : m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.round(m / 60)} jam lalu` : `${Math.round(m / 1440)} hari lalu`; };

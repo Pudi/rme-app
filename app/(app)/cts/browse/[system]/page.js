@@ -10,6 +10,8 @@ export default async function Page({ params }) {
   if (sys === 'KPTL') redirect('/cts/kptl');
   if (sys === 'LOINC') redirect('/cts/loinc');
   if (sys === 'UCUM') redirect('/cts/ucum');
+  if (sys === 'KFA') redirect('/cts/kfa');
+  if (sys === 'ATC') redirect('/cts/atc');
   if (sys === 'SNOMED') redirect('/cts/snomed');
   if (sys === 'ICD10' || sys === 'ICD9CM') redirect(`/cts/icd?tab=${sys === 'ICD10' ? 'icd10' : 'icd9'}`);
   const s = await getSystem((await params).system);

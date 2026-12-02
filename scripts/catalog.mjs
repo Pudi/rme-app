@@ -202,7 +202,7 @@ export const CTS_PATHS = [
   ['master.cts.audit', '/cts/audit'],
   ['master.cts.snomed', '/cts/snomed'], ['master.cts.icd10', '/cts/icd'],
   ['master.cts.loinc', '/cts/loinc'], ['master.cts.ucum', '/cts/ucum'], ['master.cts.kptl', '/cts/kptl'],
-  ['master.pharmacy.kfa', '/cts/browse/KFA'], ['master.pharmacy.atc', '/cts/browse/ATC'],
+  ['master.pharmacy.kfa', '/cts/kfa'], ['master.pharmacy.atc', '/cts/atc'],
 ];
 
 /* Golongan profesi standar yang dikenali fitur klinis (worklist DPJP, order, nakes SATUSEHAT, hak awal).
