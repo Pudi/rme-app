@@ -4,7 +4,7 @@ import { KINDS, audit, MENU } from '@/lib/nursing';
 
 /* Impor massal melalui staging (blueprint 6.5): validasi → laporan per baris → terapkan sebagai DRAFT.
    format 'terms'     : SDKI kode,nama,jenis,kategori,subkategori,definisi,keterangan | SLKI kode,nama,ekspektasi,definisi,keterangan | SIKI kode,nama,definisi,keterangan
-   format 'components': SDKI kode,komponen,kelompok,deskripsi | SLKI kode,indikator,skor_1..skor_5 | SIKI kode,tipe,aktivitas
+   format 'components': SDKI kode,komponen,kelompok,deskripsi | SLKI kode,indikator,skor_1..skor_5 | SIKI kode,tipe,aktivitas[,implementasi]
    Diterapkan hanya bila TIDAK ada galat (semua atau tidak sama sekali). */
 const SDKI_COMP = { penyebab: ['etiologies'], faktor_risiko: ['risk_factors'], kondisi_klinis: ['conditions'],
   gejala_mayor_subjektif: ['symptoms', 'mayor', 'subjektif'], gejala_mayor_objektif: ['symptoms', 'mayor', 'objektif'],
@@ -51,7 +51,7 @@ export const POST = ncRoute(async (req, { user }) => {
         const t = norm(r.tipe).toLowerCase();
         if (!['observasi', 'terapeutik', 'edukasi', 'kolaborasi'].includes(t)) errs.push(`tipe "${r.tipe}" tidak dikenal`);
         if (!norm(r.aktivitas)) errs.push('aktivitas kosong');
-        item = { key: 'activities', activity_type: t, description: norm(r.aktivitas) };
+        item = { key: 'activities', activity_type: t, description: norm(r.aktivitas), implementation_text: norm(r.implementasi) };
       }
       if (!errs.length) plan.push({ id: Number(ex.draft_id), code, item });
     } else {

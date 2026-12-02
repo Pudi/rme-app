@@ -1,0 +1,1080 @@
+kode,indikator,skor_1,skor_2,skor_3,skor_4,skor_5
+L.14125,Abrasi kornea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Nekrosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Jaringan parut,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Pigmentasi abnormal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Hematoma,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Kemerahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Perdarahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Kerusakan lapisan kulit,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Kerusakan jaringan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14125,Perfusi jaringan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14125,Hidrasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14125,Elastisitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14125,Pertumbuhan rambut,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14125,Tekstur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14125,Sensasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14125,Suhu kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01006,Frekuensi nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01006,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Sianosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Penggunaan otot aksesori,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Batuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Wheezing,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Akumulasi sekret,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Kelemahan otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Dispnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01006,Kebersihan mulut,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.01006,Kemampuan menelan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.01006,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.01004,Tekanan inspirasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Tekanan ekspirasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Diameter thorax anterior - posterior,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Kapasitas vital,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Ventilasi semenit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Ekskursi dada,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Kedalaman napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01004,Pernapasan cuping hidung,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01004,Pernapasan pursed lip,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01004,Ortopnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01004,Pemanjangan fase ekspirasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01004,Penggunaan otot bantu napas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01004,Dispnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02015,ETCO2,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Gambaran EKG aritmia,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Saturasi oksigen,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Suhu tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Produksi urine,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02015,Tingkat kesadaran meningkat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09095,Mood,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Pemikiran abstrak,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Interpretasi isyarat,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Kemampuan bercakap-cakap,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Fokus perhatian,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,"Orientasi waktu, tempat dan orang",Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09095,Waham,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09095,Halusinasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09095,Agitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09095,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09095,Kemampuan interpretasi stimulus lingkungan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09095,Aktivitas psikomotorik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09095,Kemampuan mengikuti perintah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09095,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02008,Pulmonary artery wedge pressure (PAWP),Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02008,Central venous pressure (CVP),Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02008,Berat badan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02008,Pengisian kapiler,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02008,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02008,Systemic vascular resistance,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Pulmonary vascular resistance,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Hepatomegali,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Murmur jantung,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Suara jantung S4,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Suara jantung S3,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Batuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Ortopnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Paroxysmal nocturnal dyspnea (PND),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Pucat/sianosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Oliguria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Dispnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Distensi vena jugularis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Edema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Lelah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Gambaran EKG aritmia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Takikardia menurun,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Bradikardia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Palpitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02008,Stroke volume index (SVI),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02008,Left ventricular stroke work index (LVSWI),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02008,Cardiac index (CI),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02008,Ejection fraction (EF),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02008,Kekuatan nadi perifer,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02011,Cardiax index (CI),Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Tekanan baji arteri pulmonal,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Fraksi ejeksi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Kekuatan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Bradikardi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Takikardi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Tekanan arteri rata-rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Arteri apikal,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02011,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Gambaran EKG aritmia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Nyeri dada,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Gambaran EKG iskemia/injuri/infark,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02009,Kadar hemoglobin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar protein,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar klorida,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar natrium,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar fosfat,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar bicarbonat,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kadar CO2,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,PH,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Irama napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02009,Kelemahan otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02009,Kram otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02009,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02009,Istirahat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02009,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02010,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02010,Bising usus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02010,Diare,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02010,Konstipasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02010,Asites,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02010,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02010,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02010,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02011,Tekanan arteri rata rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Fungsi hati,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Bising usus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Keseimbangan asam basa,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Kadar elektrolit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Tekanan darah diastolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Kadar kreatinin plasma,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Kadar urea nitrogen darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Tekanan arteri rata-rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02013,Distensi abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02013,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02013,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02013,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02013,Jumlah urine,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Melaporkan gejala yang tidak terkontrol,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10099,Melaporkan efek samping obat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10099,Melaporkan kegagalan pengobatan antiemetik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10099,Penggunaan obat antiemetik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10099,Menghindari bau tidak enak,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Mencatat pemantauan gejala,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Menghindari faktor penyebab/pemicu,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Melaporkan mual dan muntah terkontrol,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Kemampuan melakukan tindakan untuk mengontrol mual/muntah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Kemampuan mengenali penyebab/pemicu,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10099,Kemampuan mengenali gejala,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02012,Indeks ankle - brachial,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Tekanan arteri rata rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Tekanan diastolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Turgor kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Akral,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Pengisian kapiler,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02012,Nekrosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Bruit femoralis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Kram otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Kelemahan otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Parastesia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Nyeri ekstremitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Edema perifer,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Warna kulit pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02012,Sensasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02012,Penyembuhan luka neningkat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02012,Kekuatan nadi pereifer,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02014,Refleks saraf,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02014,Tekanan darah diastolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02014,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02014,Tekanan intra kranial,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02014,Tekanan arteri rata-rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02014,Demam,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02014,Agitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02014,Kecemasan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02014,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02014,Sakit kepala,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02014,Kognitif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02014,Tingkat kesadaran meningkat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Imunisasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Pemantauan perubahan status kesehatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Penggunaan sistem pendukung,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Penggunaan fasilitas kesehatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan beraprtisipasi dalam skrining risiko,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan mengenali perubahan status kesehatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan menghindari faktor risiko,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan modifikasi gaya hidup,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Komitmen terhadap strategi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan mengubah perilaku,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan melakukan strategi kontrol risiko,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan mengidentifikasi faktor risiko,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14128,Kemampuan mencari informasi tetang faktor risiko,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02016,Berat badan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Tekana vena sentral,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Pengisian kapiler,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Tekanan arteri rata rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Tekanan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Tekanan darah diastolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02016,Ulkus ekstremitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Sinkop,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Parestesia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Klaudikasio intermiten,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Fatigue,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Asites,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Distensi vena jugularis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Bruit pembuluh darah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Bunyi napas tambahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Hipertensi orthostatik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Edema perifer,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Pitting edema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,PCO2,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Akral dingin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,Pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02016,PO2,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02016,Saturasi oksigen,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02016,Output urine,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02016,Kekuatan nadi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03028,Suhu tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Status mental,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Intake cairan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Oliguria,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Hepatomegali,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Berat badan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Refluks hepatojugular,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Central venous pressure (CVP),Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Hematokrit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Hemoglobin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Jugularis venous pressure (JVP),Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Turgor kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Tekanan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03028,Konsentrasi urine,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Rasa haus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Perasaan lemah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Kongesti paru,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Suara napas tambahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Distensi vena jugularis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Edema perifer,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Edema anasarka,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Paroxysmal nocturnal dyspnea (PND),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Dispnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Ortopnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03028,Pengisian vena,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03028,Membran mukosa lembab,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03028,Output urine,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03028,Kekuatan nadi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Kualitas suara,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06052,Penerimaan makanan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06052,Produksi saliva,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06052,Regurgitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Refluks lambung,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Batuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Frekuensi tersedak,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06052,Pembentukan bolus,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Usaha menelan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Kemampuan mengunyah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Kemampuan mengosongkan mulut,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Reflek menelan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06052,Mempertahakan makanan di mulut,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Refleks pilomotorik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Pola istirahat tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Pola napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Gerakan mata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Ukuran pupil,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Penile erection,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Pandangan kabur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Sindrom Horner,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Sensasi logam di mulut,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Parastesia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Frekuensi kejang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Sakit kepala,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Komunikasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Fungsi otonom,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Fungsi motorik spinal,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Fungsi motorik kranial,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Fungsi sensorik spinal,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Fungsi sensorik kranial,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Kontrol motorik pusat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Status kognitif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Orientasi kognitif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Reaksi pupil,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06053,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06053,Kongesti nasal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Kongesti konjungtiva,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06053,Hipertermia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Pola istirahat,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05046,Libido,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05046,Pola napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05046,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05046,Perasaan bersalah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Frekuensi napas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Sianosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Mengi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Sakit tenggorokan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Sakit kepala,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Gangguan konsentrasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Lesu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05046,Motivasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05046,Kemampuan melakukan aktifitas rutin,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05046,Tenaga,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05046,Verbalisasi kepulihan energi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.04033,Peristaltik usus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04033,Frekuensi BAB,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04033,Konsistensi feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04033,Kram abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Urgency,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Teraba massa pada rektal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Distensi abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Mengejan saat defekasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Keluhan defekasi kama dan sulit,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04033,Kontrol pengeluaran feses,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.02017,Suhu tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02017,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02017,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02017,Hematokrit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02017,Hemoglobin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.02017,Perdarahan pasca operasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Perdarahan vagina,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Distensi abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Perdarahan anus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Hematuria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Hematemesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Hemoptisis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Kognitif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Kelembaban kulit,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.02017,Membran mukosa lembab,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Tebal lipatan kulit trisep,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03030,Bising usus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03030,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03030,Frekwensi makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03030,Berat badan indeks massa tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03030,Diare,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Rambut rontok,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Sariawan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Perasaan cepat kenyang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03030,Sikap terhadap makanan /minuman sesuai dengan tujuan kesehatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Penyiapan dan penyimpanan makanan yang aman,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Pengetahuan tentang standart asupan nutrisi yang tepat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Pengetahuan tentang pilihan minuman yang sehat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Pengetahuan tentang pilihan makanan yang sehat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Verbalisasi keinginan untuk meningkatkan nutrisi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Serum albumin,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Kekuatan otot menelan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Kekuatan otot mengunyah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03030,Porsi makanan yang dihabiskan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03023,Konsistensi feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03023,Frekuensi BAB,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03023,Flatus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03023,Pengosongan lambung,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03023,Suara peristaltik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03023,Distensi abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03023,Regusrgitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03023,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03023,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03023,Kram abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03023,Nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03020,Berat badan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Turgor kuli,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Mata cekung,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Tekanan arteri rata-rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Kekuatan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Output urine,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Intake cairan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03020,Konfusi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03020,Asites,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03020,Dehidrasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03020,Edema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03020,Asupan makanan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03020,Membran mukosa lembab,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03022,Jumlah urin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03022,Perilaku,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03022,Papitasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03022,Kadar glukosa dalam urin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03022,Kadar glukosa dalam darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03022,Kesulitan bicara,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Perilaku aneh,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Rasa haus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Mulutr kering,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Berkeringat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Gemetar,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Rasa lapar,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Lelah/lesu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Pusing,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Mengantuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03022,Kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03022,Koordinasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.04034,Karakteristik urine,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04034,Frekuensi BAK,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04034,Anuria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Disuria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Enuresis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Mengompol,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Nokturia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Urin menetes (dribbling),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Volume residu urine,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Berkemih tidak tuntas (hesitancy),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Distensi kandung kemih,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Desakan berkemih (urgensi),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04034,Sensasi berkemih,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Frekwensi miksi bayi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03029,Bayi menangis setelah menyusu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03029,Bayi rewel,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03029,Kecemasan maternal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03029,Kelelahan maternal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03029,Lecet pada putting,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03029,Hisapan bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Intake bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Payudara ibu kosng setelah menyusui,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Bayi tidur setelah menyusu,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Kepercayaan diri ibu,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Putting tidak lecet setelah 2 minggu melahirkan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Suplai ASI adekuat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Tetesan/pancaran ASI,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Miksi bayi lebih dari 8 kali/24 jam,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Kemampuan ibu memposisikan bayi dengan benar,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03029,Perlekatan bayi pada payudara ibu,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03032,Saturasi oksigen,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Frekuensi nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Pengisian Kapiler,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Tekanan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Tekanan darah diastolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Tekanan darah sistolik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Tekanan arteri rata-rata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03032,Asidosis metabolik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Letargi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Konfusi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Rasa haus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Akral dingin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03032,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03032,Output urine,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03032,Kekuatan nadi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.04035,Kemampuan mengontrol pengeluaran feses,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.04035,Penggunaan laksatif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.04035,Penggunaan enema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07057,Afek,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07057,Perasaan kesepian,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07057,Menarik Diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07057,Marah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07057,Upaya mencari informasi kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Verbalisasi perasaan tenang,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Kemampuan menyesuaikan diri dengan kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Hubungan positif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Kemampuan menghargai diri sendiri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Menyusun perencanaan kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Perilaku mencari perawatan kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Verbalisasi perasaan yang dialami,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07057,Verbalisasi penerimaan kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.04035,Kemampuan menunda pengeluaran feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04035,Frekuensi BAK,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.04035,Kondisi kulit perianal,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Tekanan intrakranial,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Refleks neurologis,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Respon pupil,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Pola nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Tekanan nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06049,Papiledema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Postur deserebrasi(ekstensi),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Agitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Bradikardia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Sakit kepala,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06049,Fungsi kognitif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06049,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05042,Kelemahan fisik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Gerakan terbatas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Gerakan tidak terkoordinasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Kaku sendi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Kecemasan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05042,Rentang gerak (ROM),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05042,Kekuatan otot,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05042,Pergerakan ekstremitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09093,Orientasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Pola berkemih,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Kontak mata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Perasaan keberdayaan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Konsentrasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09093,Pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Tremor,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Tekanan darah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Frekuensi pernapasan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Frekuensi nadi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Palpitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Anoreksia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Keluhan pusing,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Perilaku tegang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Perilaku gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Verbalisasi khawatir akibat kondisi yang dihadapi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09093,Verbalisasi kebingungan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Perilaku,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Fungsi berkemih,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Fokus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Proses berfikir,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Pola nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08066,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Pupil dilatasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Ketegangan otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Uterus terasa membulat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Perineum terasa tertekan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Anoreksia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Perasaan takut mengalami cedera berulang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Perasaan depresi (tertekan),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Berfokus pada diri sendiri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Menarik diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Kesulitan tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Sikap protektif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Meringis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Keluhan nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08066,Kemampuan menuntaskan aktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09067,Hubungan sosial,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Respon nonverbal pada perubahan tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Verbalisasi kehilangan bagian tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Verbalisasi kecacatan bagian tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Menyentuh bagian tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Melihat bagian tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09067,Fokus pada penampilan masa lalu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09067,Fokus pada bagian tubuh,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09067,Menyembunyikan bagian tubuh berlebihan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09067,Verbalisasi perubahan gaya hidup,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09067,Verbalisasi kekhawatiran pada penolakan/reaksi orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09067,Verbalisasi perasaan negatif tentang perubahan tubuh,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Proses pikir,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09090,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09090,Pembicaraan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09090,Menarik diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Tegang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Sikap bermusuhan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Curiga,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Khawatir,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Perilaku waham,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Verbalisasi waham,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09090,Perawatan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09090,Kemampuan mengambil keputusan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09090,Konsentrasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09090,Produktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09090,Isi pikir sesuai realita,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09090,Perilaku sesuai realita,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14125,Kerusakan kulit,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14136,Pola istirahat/tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14136,Frekuensi nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14136,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14136,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14136,Gangguan kognitif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Gangguan mobilitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Iritabilitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Agitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Ekspresi wajah kesakitan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Perdarahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Fraktur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Ketegangan otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Luka/lecet,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Kejadian cedera,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14136,Toleransi makanan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14136,Toleransi aktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.01007,PO2,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01007,PCO2,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01007,Volume tidal,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01007,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01007,Takikardia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01007,Penggunaan otot bantu nafas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01007,Dispneu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07061,Berkeringat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07061,Kontraksi uterus,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07061,Luka episiotomi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07061,Meringis,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Kemampuan mandi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Kemampuan mengenakan pakaian,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Kemampuan makan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Kemampuan ke toilet (BAB/BAK),Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Verbalisasi keinginan melakukan perawatan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Minat melakukan perawatan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Mempertahankan kebersihan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.11103,Mempertahankan kebersihan mulut,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10101,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.10101,Afek,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.10101,Regresi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10101,Kemerahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.10101,Kontak mata,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10101,Respon sosial,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10101,Kemampuan melakukan perawatan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.10101,Ketrampilan /perilaku sesuai usia,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Status kenyamanan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Pola hidup,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Kewaspadaan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Postur tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Pola eliminasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Suhu ruangan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Memoro masa lalu,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08064,Penggunaan zat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Konsumsi alkohol,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Konfusi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Menyalahkan diri sendiri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Iritabilitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Menangis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Merintih,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Lelah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Gatal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Keluhan kepanasan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Keluhan kedinginan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Keluhan sulit tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Kebisingan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Keluhan tidak nyaman,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08064,Kebebasan melakukan ibadah rileks,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Perawatan sesuai kebutuhan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Perawatan sesuai keyakinan budaya,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Dukungan sosial dari teman,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Dukungan sosial dari keluarga,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Kesejahteraan psikologis,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08064,Kesejahteraaan fisik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09070,Persepsi terhadap diri,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09070,Kebingungan dengan nilai-nilai ideal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09070,Kebingungan dengan jenis kelamin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09070,Kebingungan dengan tujuan hidup,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09070,Kebingungan dengan nilai-nilai budaya,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09070,Perasaan fluktuatif terhadap diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09070,Penampilan peran efektif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09070,Strategi koping efektif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09070,Hubungan yang efektif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09070,Perilaku konsisten,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13118,Pemahaman komunikasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13118,Respons perilaku,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13118,Gagap,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Pelo,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,DIslalia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Afonia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Disartria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Disleksia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Apraksia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Disfasia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Afasia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13118,Kontak mata,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13118,Kesesuaian ekspresi wajah/tubuh,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13118,Kemampuan mendengar,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13118,Kemampuan berbicara,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13116,Tugas perkembangan sesuai usia,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13116,Kontak mata,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13116,Perilaku bertujuan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13116,Perilaku sesuai dengan harapan orang lain,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13116,Perilaku bermusuhan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Afek murung/sedih,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Verbalisasi preokupasi dengan pikiran sendiri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Verbalisasi perasaan berbeda dari orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Perilaku menarik diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Verbalisasi ketidaksamaan di tempat umum,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Verbalisasi isolasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13116,Minat terhadap aktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13116,Verbalisasi tujuan yang jelas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13116,Minat interaksi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14134,Menggigil,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Kulit merah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Kejang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Akrosianosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Konsumsi oksigen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Piloereksi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Vasokonstriksi perifer,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Kutis memorata,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Pucat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Takikardi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Takipnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Bradikardi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Dasar kuku sianotik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Hipoksia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14134,Suhu tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14134,Suhu kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14134,Kadar glukosa darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14134,Pengisian kapiler,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14134,Ventilasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14134,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09094,Imunitas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09094,Konsentrasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09094,Pola tidur,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09094,Panik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Marah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Fobia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Verbalisasi mimpi buruk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Menangis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Verbalisasi perasaan bersalah atau menyalahkan orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Verbalisasi perasaan sedih,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09094,Verbalisasi perasaan berguna,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09094,Verbalisasi harapan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09094,Verbalisasi menerima kehilangan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09068,Keterlibatan pada aktivitas keperawatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09068,Pola tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09068,Mengangkat bahu saat bicara,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09068,Afek datar,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09068,Verbalisasi keputusasaan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09068,Perilaku pasif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09068,Minat komunikasi verbal,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09068,Inisiatif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09068,Selera makan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.03019,Warna feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Jumlah feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Peristaltik usus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Konsistensi feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Frekuensi BAB,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03019,Hematemesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Darah pada feses,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Jumlah residu cairan lambung saat aspirasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Regurgitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Distensi abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Dispepsia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03019,Toleransi terhadap makanan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07055,Kepuasan hubungan seksual,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09076,Perilaku merencanakan bunuh diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi kehilangan hubungan yang penting,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi rencana bunuh diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi ancaman bunuh diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi isyarat bunuh diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi keinginan bunuh diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Bicara ketus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Suara keras,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Perilaku agresif/amuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Perilaku merusak lingkungan sekitar,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Perilaku melukai diri sendiri/orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Perilaku menyerang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Vebalisasi umpatan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Verbalisasi ancaman kepada orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Alam perasaan depresi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09076,Euforia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Mencari informasi untuk mencapai kepuasan seksual,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07055,Verbalisasi aktivitas seksual berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Verbalisasi eksitasi seksual berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Verbalisasi peran seksual berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Verbalisasi fungsi seksual berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Keluhan nyeri saat berhubungan seksual (dispareunia),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Keluhan hubungan seksual terbatas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Keluhan sulit melakukan aktivitas seksual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Verbalisasi perilaku seksual berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Konflik nilai,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07055,Hasrat seksual,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07055,Orientasi seksual,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07055,Ketertarikan pada pasangan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.13115,Gejala cemas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13115,Perilaku sesuai usia,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Kooperatif dalam bermain dengan teman sebaya,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Ekspresi wajah responsif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Kontak mata,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Verbalisasi kasih sayang,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Minat melakukan kontak emosi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Minat melakukan kontak fisik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Responsif pada orang lain,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Perasaan yang mudah menerima atau mengkomunikasikan perasaan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13115,Perasaan nyaman dengan situasi sosial,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14138,Jatuh saat membungkuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat di kamar mandi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat naik tangga,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat dipindahkan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat berjalan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat duduk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh saat berdiri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14138,Jatuh dari tempat tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Verbalisasi mendengar bisikan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Verbalisasi melihat bayangan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Verbalisasi merasakan sesuatu melalui perabaan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Verbalisasi merasakan sesuatu melalui indra penciuman,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Edema lokal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Rhinitis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Lakrimasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Konjungtivttis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Eritema lokal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Bersin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Sekresi mukus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Gatal lokal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14131,Nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Verbalisasi merasakan sesuatu melalui indra pengecapan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Distorsi sensori,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,EKG lskemia,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Warna kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Sianosis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Aritmia setelah aktivitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Aritmia saat aktivitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Perasaan lemah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Dispnea setelah aktifitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Dispnea saat aktivitas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Keluhan lelah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Toleransi dalam menaiki tangga,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05047,Kekuatan tubuh bagian atas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05047,Jarak berjalan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05047,Kecepatan berjalan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05047,Kemudahan melakukan aktivitas sehari-hari,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09083,Perilaku halusinasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Menarik diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Melamun,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09083,Curiga,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07061,Hemoroid,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07061,Merintih,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07061,Menangis,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09083,Mondar-mandir,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07061,Keluhan tidak nyaman,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09083,Respon sesuai stimulus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09083,Konsentrasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09083,Orientasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07061,Frekuensi nadi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07061,Tekanan darah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07061,Payudara bengkak,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05047,Saturasi oksigen,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Frekuensi nadi membaik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.05047,Kekuatan tubuh bagian bawah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.14137,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kultur feses,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kultur area luka,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kultur sputum,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kultur urine,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kultur darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Kadar sel darah putih,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.14137,Gangguan kognitif,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Lelargi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Periode menggigil,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Periode malaise,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Piuria,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Drainase puluren,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Sputum berwarna hijau,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Cairan berbau busuk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Vesikel,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Bengkak,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Nyeri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Kemerahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Demam,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.14137,Kebersihan tangan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.08065,Frekuensi menelan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08065,Jumlah saliva,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08065,Nafsu makan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08065,Dilatasi pupil,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08065,Pucat,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.08065,Takikardia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08065,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08065,Sensasi dingin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08065,Sensasi panas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08065,Perasaan asam di mulut,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.08065,Perasaan ingin muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Status kognitif,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Hitung darah lengkap,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Enzim liver,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Suhu tubuh,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Frekuensi nadi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Reflek neurologis,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Hemoglobin,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Berat badan,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Tekanan darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Glukosa darah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.07059,Glukosa urine,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Protein urine,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Mood labil,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Kejang,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Sakit kepala,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Konstipasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Pendarahan vagina,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Nyeri epigastrik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Nyeri abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Edema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Nausea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.07059,Koping dengan ketidaknyamanan kehamilan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.07059,Kelekatan emosional dengan janin,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Pencarian penguatan secara berlebih,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Ketergantungan pada pengutan secara berlebihan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Meremehkan kemampuan mengatasi masalah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Perasaan tidak mampu melakukan apapun,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Perasaan bersalah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Perasaan malu,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09069,Kemampuan membuat keputusan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Perilaku asertif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Percaya diri berbicara,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Aktif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Gairah aktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Kontak mata,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Tidur,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Konsentrasi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Postur tubuh menampakkan wajah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Berjalan menampakkan wajah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Minat mencoba hal baru,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Penerimaan penilaian positif terhadap diri sendiri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Perasaan memiliki kelebihan atau kemampuan positif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09069,Penilaian diri positif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.12111,Perilaku,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.12111,Menjalani pemeriksaan yang tidak tepat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.12111,Persepsi yang keliru tentang masalah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.12111,Pertanyaan yang sesuai dengan masalah yang dihadapi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.12111,Perilaku sesuai dengan pengetahuan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.12111,Kemampuan menggambarkan pengalaman sebelumnya yang sesuai dengan topik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.12111,Kemampuan menjelaskan pengetahuan tentang suatu topik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.12111,Verbalisasi minat dalam belajar,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.12111,Perilaku sesuai anjuran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Interpretasi realitas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09091,Memori,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09091,Koping,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09091,Interaksi dengan orang terdekat/tokoh agama,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09091,Kemampuan beribadah,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09091,Perilaku merusak diri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Kewaspadaan berlebihan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,"Penghindaran aktivitas, tempat, orang terkait trauma",Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Perasaan takut,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Mimpi buruk,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Verbalisasi menyalahkan diri sendiri,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Verbalisasi perasaan diabaikan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Verbalisasi perasaan asing,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Verbalisasi perasaan bersalah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Perilaku marah pada Tuhan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09091,Verbalisasi percaya pada orang lain,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Verbalisasi penerimaan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Verbalisasi perasaan tenang,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Verbalisasi perasaaan keberdayaan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Verbalisasi kepuasan terhadap makna hidup,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09091,Verbalisasi makna dan tujuan hidup,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.01002,Warna kulit,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01002,Auskultasi suara inspirasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01002,Upaya nafas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01002,Nilai gas darah arteri,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01002,Frekuensi napas,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.01002,Diaforesis,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Napas paradoks abdominal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Fokus pada pernafasan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Perasaan kuatir mesin rusak,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Lelah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Agitasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Napas dangkal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Napas megap-megap( gasping ),Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Penggunaan otot bantu napas,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01002,Kesinkronan bantuan ventilator,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Perilaku superior,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Perilaku permusuhan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Perilaku manipulasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Perilaku penyalahgunaan zat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Hipersensitif terhadap kritik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Verbalisasi rasionalisasi kegagalan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Verbalisasi menyalahkan orang lain,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09086,Kemampuan membina hubungan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Minat mengikuti perawatan/pengobatan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Orientasi realitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Tanggung jawab diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Partisipasi sosial,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Perilaku asertif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Verbalisasi kelemahan diri,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Verabalisasi pengakuan masalah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Verbalisasi kemampuan mengatasi masalah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Perilaku koping adaptif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09086,Kemampuan memenuhi peran sesuai usia,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05045,Keluhan istirahat tidak cukup,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05045,Keluhan pola tidur berubah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05045,Keluhan tidak puas tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05045,Keluhan sering terjaga,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05045,Keluhan sulit tidur,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.05045,Kemampuan beraktivitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Fungsi otak,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06054,Persepsi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06054,Respons terhadap stimulus,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06054,Fungsi sosial,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06054,Interpretasi,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.06054,Gelisah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06054,Perilaku halusinasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.06054,Memori jangka Panjang,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Memori jangka pendek,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Motivasi memulai/menyelesaikan perilaku terarah,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Aktivitas psikomotorik,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Tingkat kesadaran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.06054,Fungsi kognitif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Verbalisasi kesiapan untuk belajar,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Memanfaatkan sumber daya di komunitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Mengidentifikasi sumber daya di komunitas,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Mengidentifikasi model peran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menahan diri menyakiti orang lain,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menghindari penyalahgunaan zat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menghindari penyalahgunaan obat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menggunakan strategi untuk menghindari bahaya,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menggunakan strategi untuk meningkatkan keamanan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menganggap kesulitan sebagai tantangan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Mencari dukungan emosional,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Mengambil tanggung jawab,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menunjukkan harga diri positif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Verbalisasi perasaan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Menggunakan strategi koping yang efektif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09073,Verbalisasi harapan yang positif,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.05046,Keluhan lelah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.03021,Serum fosfor,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03021,Serum magnesium,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03021,Serum kalsium,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03021,Serum klorida membaik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03021,Serum kalium membaik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.03021,Serum natrium membaik,Memburuk,Cukup memburuk,Sedang,Cukup membaik,Membaik
+L.09079,Verbalisasi kemampuan mempelajari hal baru,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09079,Verbalisasi kemampuan mengingat informasi faktual,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09079,Verbalisasi kemampuan mengingat perilaku tertentu yang pernah dilakukan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09079,Verbalisasi kemampuan mengingat peristiwa,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09079,Melakukan kemampuan yang dipelajari,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.09079,Verbalisasi pengalaman lupa,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09079,Verbalisasi lupa jadwal,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.09079,Verbalisasi mudah lupa,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Dyspnea,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Wheezing,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Bunyi napas tambahan,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Takikardia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Stridor,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Penurinan tekanan darah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Disritmia,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Edema paru,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Penurunan kesadaran,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Sekresi mukus,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Gatal seluruh tubuh,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Bintik-bintik merah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Petekie,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Eritema,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Peningkatan suhu kulit,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Demam,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Mual,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Muntah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Diare,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Kram abdomen,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Hemolisis sel darah merah,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Kadar billirubin,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Nyeri sendi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Nyeri otot,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Syok anafilaktik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.01005,Ectcma laring,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13122,Mempraktikkan perilaku sehat selama hamil,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Menyiapkan perlengkapan bayi sebelum kelahiran,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Verbalisasi perasaan positif terhadap bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Mencium bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Terseyum kepada bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Melakukan kontak mata dengan bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Berbicara kepada bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Berespon dengan isyarat bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Menghibur bayi,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Menggendong bayi untuk menyusui / memberi makan,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Mempertahankan bayi bersih dan hangat,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Bayi menatap orang tua,Menurun,Cukup menurun,Sedang,Cukup meningkat,Meningkat
+L.13122,Kekhawatiran menjalankan peran orang tua,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13122,Konflik hubungan orang tua dan bayi / anak,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13122,Kekhawatiran akibat hospitalisasi,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13122,Penghalang fisik,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun
+L.13122,Peyalahgunaan zat,Meningkat,Cukup meningkat,Sedang,Cukup menurun,Menurun

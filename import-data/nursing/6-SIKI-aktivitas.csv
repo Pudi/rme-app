@@ -1,0 +1,1335 @@
+kode,tipe,aktivitas,implementasi
+I.12361,observasi,Monitor adanya retensi spuntum,Memonitor adanya retensi spuntum
+I.12361,observasi,Identifikasi kemampuan batuk,Mengidentifikasi kemampuan batuk
+I.12361,kolaborasi,"Kolaborasi pemberian mukolitik atau ekspektoran, jika perlu","Melakukan kolaborasi pemberian mukolitik atau ekspektoran, jika perlu"
+I.12361,terapeutik,Buang sekret pada tempat spuntum,Buang sekret pada tempat spuntum
+I.12361,terapeutik,Pasang perlak dan bengkok di pangkuan pasien,Memasang perlak dan bengkok di pangkuan pasien
+I.12361,terapeutik,Atur posisi semi-Fowler atau Fowlrt,Mengatur posisi semi-Fowler atau Fowler
+I.01011,kolaborasi,"Kolaborasi pemberian bronkodilator, ekspektoran, mukolitik, Jika perlu","Melakukan kolaborasi pemberian bronkodilator, ekspektoran, mukolitik, Jika perlu"
+I.01011,edukasi,Ajarkan teknik batuk efektif,Mengajarkan teknik batuk efektif
+I.01011,edukasi,"Anjurkan asupan carian 2000 ml/hari, jika tidak kontra indikasi","Menganjurkan asupan carian 2000 ml/hari, jika tidak kontra indikasi"
+I.01011,observasi,"Monitor spuntum (jumlah, warna, aroma)","Memonitor spuntum (jumlah, warna, aroma)"
+I.01011,observasi,"Monitor bunyi napas tambahan (mis. gurgiling, mengi, wheezing, ronkhi kering)","Memonitor bunyi napas tambahan (mis. gurgiling, mengi, wheezing, ronkhi kering)"
+I.01011,observasi,"Monitor pola napas (frekuensi, kedalaman, usaha napas)","Memonitor pola napas (frekuensi, kedalaman, usaha napas)"
+I.01014,observasi,"Monitor frekuensi, irama, kedalaman dan upaya napas","Memonitor frekuensi, irama, kedalaman dan upaya napas"
+I.01014,observasi,Monitor hasil x-ray thorax,Monitor hasil x-ray thorax
+I.01014,observasi,Monitor nilai AGD,Memonitor nilai AGD
+I.01014,observasi,Monitor saturasi oksigen,Memonitor saturasi oksigen
+I.01014,observasi,Auskultasi bunyi napas,Mengauskultasi bunyi napas
+I.01014,observasi,Palpasi kesimetrisan ekspansi paru,Mepalpasi kesimetrisan ekspansi paru
+I.01014,observasi,Monitor adanya sumbatan jalan napas,Monitor adanya sumbatan jalan napas
+I.01014,observasi,Monitor adanya produksi sputum,Memonitor adanya produksi sputum
+I.01014,observasi,Monitor kemampuan batuk efektif,Memonitor kemampuan batuk efektif
+I.01014,observasi,"Monitor pola napas (seperti bradypnea, takipnea, hiperventilasi, kussmaul, Cheyne-stokes, biot, ataksik)","Memonitor pola napas (seperti bradypnea, takipnea, hiperventilasi, kussmaul, Cheyne-stokes, biot, ataksik)"
+I.01014,terapeutik,Dokumentasikan hasil pemantauan,Mendokumentasikan hasil pemantauan
+I.01014,terapeutik,Atur interval pemantauan respirasi sesuai kondisi pasien,Mengatur interval pemantauan respirasi sesuai kondisi pasien
+I.01014,edukasi,"Informasikan hasil pemantauan, jika perlu.","Menginformasikan hasil pemantauan, jika perlu"
+I.01014,edukasi,Jelaskan tujuan dan prosedur pemantauan,Menjelaskan tujuan dan prosedur pemantauan
+I.01026,observasi,Monitor integritas mukosa hidung akibat pemasangan oksigen,Memonitor integritas mukosa hidung akibat pemasangan oksigen
+I.01026,observasi,Monitor tingkat kecemasan akibat terapi oksigen,Memonitor tingkat kecemasan akibat terapi oksigen
+I.01026,observasi,Monitor monitor tanda dan gejala toksikasi oksigen dan atelektasis,Memonitor monitor tanda dan gejala toksikasi oksigen dan atelektasis
+I.01026,observasi,Monitor tanda-tanda hipoventilasi,Memonitor tanda-tanda hipoventilasi
+I.01026,observasi,Monitor kemampuan melepaskan oksigen saat makan,Memonitor kemampuan melepaskan oksigen saat makan
+I.01026,observasi,"Monitor efektifitas terapi oksigen (mis. Oksimetri, Analisa gas darah), jika perlu","Memonitor efektifitas terapi oksigen (mis. Oksimetri, Analisa gas darah), jika perlu"
+I.01026,observasi,Monitor aliran oksigen secara periodik dan pastikan fraksi yang diberikan cukup,Memonitor aliran oksigen secara periodik dan pastikan fraksi yang diberikan cukup
+I.01026,observasi,Monitor posisi alat terapi oksigen,Memonitor posisi alat terapi oksigen
+I.01026,observasi,Monitor kecepatan aliran oksigen,Memonitor kecepatan aliran oksigen
+I.01026,terapeutik,Gunakan perangkat oksigen yang sesuai dengan tingkat mobilitas pasien,Menggunakan perangkat oksigen yang sesuai dengan tingkat mobilitas pasien
+I.01026,terapeutik,Tetap berikan oksigen saat pasien di transportasi,Tetap berikan oksigen saat pasien di transportasi
+I.01026,terapeutik,"Berikan oksigen tambahan, jika perlu","Memberikan oksigen tambahan, jika perlu"
+I.01026,terapeutik,Siapkan dan atur peralatan pemberian oksigen,Menyiapkan dan atur peralatan pemberian oksigen
+I.01026,terapeutik,Pertahankan kepatenan jalan napas,Mempertahankan kepatenan jalan napas
+I.01026,terapeutik,"Bersihkan sekret pada mulut, hidung, dan trakea, jika perlu","Membersihkan sekret pada mulut, hidung, dan trakea, jika perlu"
+I.01026,edukasi,Ajarkan pasien dan keluarga cara menggunakan oksigen dirumah,Mengajarkan pasien dan keluarga cara menggunakan oksigen dirumah
+I.01026,kolaborasi,Kolaborasi penggunaan oksigen saat aktivitas dan/atau tidur,Kolaborasi penggunaan oksigen saat aktivitas dan/atau tidur
+I.01026,kolaborasi,Kolaborasi penentuan dosis oksigen,Kolaborasi penentuan dosis oksigen
+I.01002,observasi,Identifikasi adanya kelelahan otot bantu napas,Mengidentifikasi adanya kelelahan otot bantu napas
+I.01001,edukasi,Jelaskan efek langsung berhenti merokok,Menelaskan efek langsung berhenti merokok
+I.01001,terapeutik,Lakukan pendekatan psikoedukasi untuk mendukung dan membimbing upaya berhenti merokok,Melakukan pendekatan psikoedukasi untuk mendukung dan membimbing upaya berhenti merokok
+I.01001,terapeutik,Diskusikan kesiapan perubahan gaya hidup,Mendiskusikan kesiapan perubahan gaya hidup
+I.01001,terapeutik,Diskusikan motivasi penghentian merokok,Mendiskusikan motivasi penghentian merokok
+I.01001,observasi,Identifikasi upaya berhenti merokok,Mengidentifikasi upaya berhenti merokok
+I.01001,observasi,Identifikasi keinginan berhenti merokok,Mengidentifikasi keinginan berhenti merokok
+I.01002,kolaborasi,"Kolaborasi pemberian bronkodilator, jika perlu","Mengkolaborasi pemberian bronkodilator, jika perlu"
+I.01002,edukasi,Ajarkan Teknik batuk efektif,Mengajarkan Teknik batuk efektif
+I.01002,edukasi,Ajarkan mengubah posisi secara mandiri,Mengajarkan mengubah posisi secara mandiri
+I.01002,edukasi,Ajarkan melakukan Teknik relaksasi napas dalam,Mengajarkan melakukan Teknik relaksasi napas dalam
+I.01002,terapeutik,"Gunakan bag-valve mask, jika perlu","Menggunakan bag-valve mask, jika perlu"
+I.01002,terapeutik,"Berikan oksigenasi sesuai kebutuhan (misal: nasal kanul, masker wajah, masker rebreathing atau non-rebreathing)","Memberikan oksigenasi sesuai kebutuhan (misal: nasal kanul, masker wajah, masker rebreathing atau non-rebreathing)"
+I.01002,terapeutik,Fasilitasi mengubah posisi senyaman mungkin,Memfasilitasi mengubah posisi senyaman mungkin
+I.01002,terapeutik,Berikan posisi semi-fowler dan fowler,Memberikan posisi semi-fowler dan fowler
+I.01002,terapeutik,Pertahankan kepatenan jalan napas,Mertahankan kepatenan jalan napas
+I.01002,observasi,"Monitor status respirasi dan oksigenasi (misal: frekuensi dan kedalaman napas, penggunaan otot bantu napas, bunyi napas tambahan, saturasi oksigen)","Memonitor status respirasi dan oksigenasi (misal: frekuensi dan kedalaman napas, penggunaan otot bantu napas, bunyi napas tambahan, saturasi oksigen)"
+I.01002,observasi,Identifikasi efek perubahan posisi terhadap status pernapasan,Mengidentifikasi efek perubahan posisi terhadap status pernapasan
+I.01011,kolaborasi,"Kolaborasi pemberian bronkodilator , ekspektoran, mukolitik, jika perlu","Melaksanakan hasil kolaborasi pemberian bronkodilator , ekspektoran, mukolitik"
+I.01011,edukasi,Anjurkan teknik batuk efektif,menganjurkan teknik batuk efektif
+I.01011,edukasi,"Anjurkan asupan cairan 2000 ml/hari, jika tidak kontraindikasi","Menganjurkan asupan cairan 2000 ml/hari,"
+I.01011,terapeutik,"Berikan oksigen , jika perlu",Memberikan oksigen
+I.01011,terapeutik,Keluarkan sumbatan benda padat dengan forcep McGill,Mengeluarkan sumbatan benda padat dengan forcep McGill
+I.01011,terapeutik,Lakukan hiperoksigenasi sebelum penghisapan endotrakeal,Melakukan hiperoksigenasi sebelum penghisapan endotrakeal
+I.01011,terapeutik,Lakukan penghisapan lendir kurang dari 15 detik,Melakukan penghisapan lendir kurang dari 15 detik
+I.01011,terapeutik,Lakukan fisioterapi dada ( jika perlu ),Melakukan fisioterapi dada
+I.01011,terapeutik,Berikan minum hangat,Memberikan minum hangat
+I.01011,terapeutik,Posisikan semi foelr atau fowler,Memposisikan semi foelr atau fowler
+I.01011,terapeutik,Pertahankan kepatenan jalan napas dengan Head-tilt dan Chin-lift ( jaw trust jika curiga trauma servikal ),Mempertahankan kepatenan jalan napas dengan Head-tilt dan Chin-lift ( jaw trust jika curiga trauma servikal )
+I.01011,observasi,"Monitor sputum( jumlah, warna , aroma )","Memonitor sputum( jumlah, warna , aroma )"
+I.01011,observasi,"Monitor bunyi napas tambahan ( mis gurgling, mengi, whezing, ronkhi kering )","Memonitor bunyi napas tambahan ( mis gurgling, mengi, whezing, ronkhi kering )"
+I.01011,observasi,"Monitor pola napas ( frekuensi, kedalaman, usaha napas )","Memonitor pola napas ( frekuensi, kedalaman, usaha napas )"
+I.12366,edukasi,Ajarkan cara berhenti merokok.,Mengajarkan cara berhenti merokok.
+I.12366,edukasi,"Informasikan produk pengganti nikotin (mis. permen karet, semprotan hidung, inhaler).","Menginformasikan produk pengganti nikotin (mis. permen karet, semprotan hidung, inhaler)."
+I.12366,edukasi,Jelaskan aspek psikososial yang mempengaruhi perilaku merokok.,Menjelaskan aspek psikososial yang mempengaruhi perilaku merokok.
+I.12366,edukasi,"Jelaskan gejala berhenti merokok (mis. mulut kering, batuk, tenggorokan gatal).","Menjelaskan gejala berhenti merokok (mis. mulut kering, batuk, tenggorokan gatal)."
+I.12366,edukasi,"Jelaskan gejala fisik penarikan nikotin (mis. sakit kepala, pusing, mual, dan insomnia).","Menjelaskan gejala fisik penarikan nikotin (mis. sakit kepala, pusing, mual, dan insomnia)."
+I.12366,terapeutik,Beri kesempatan pada keluarga untuk bertanya.,Memberi kesempatan pada keluarga untuk bertanya.
+I.12366,terapeutik,Jadwalkan pendidikan kesehatan sesuai kesepakatan.,Menjadwalkan pendidikan kesehatan sesuai kesepakatan.
+I.12366,terapeutik,Sediakan materi dan media edukasi.,Menyediakan materi dan media edukasi.
+I.12366,observasi,Identifikasi kesiapan dan kemampuan menerima informasi.,Mengidentifikasi kesiapan dan kemampuan menerima informasi.
+I.12413,edukasi,Ajarkan cara menghitung respirasi selama 30 detik dan kalikan dengan 2 atau hitung selama 60 detik jika respirasi tidak teratur,Mengajarkan cara menghitung respirasi selama 30 detik dan kalikan dengan 2 atau hitung selama 60 detik jika respirasi tidak teratur
+I.12413,edukasi,Ajarkan cara menghitung aS dengan mengamati naik turunnya dada saat bernapas,mengajarkan cara menghitung aS dengan mengamati naik turunnya dada saat bernapas
+I.12413,edukasi,Jelaskan tujuan dan prosedur yang akan dilakukan,Menjelaskan tujuan dan prosedur yang akan dilakukan
+I.12413,terapeutik,Dokumentasikan hasil pengukuran respirasi,Mendokumentasikan hasil pengukuran respirasi
+I.12413,terapeutik,Berikan kesempatan untuk bertanya,Memberikan kesempatan untuk bertanya
+I.12413,terapeutik,Jadwalkan pendidikan kesehatan sesuai kesepakatan,Menjadwalkan pendidikan kesehatan sesuai kesepakatan
+I.12413,terapeutik,Sediakan materi dan media pendidikan kesehatan,Menyediakan materi dan media pendidikan kesehatan
+I.12413,observasi,Mengidentifikasi kesiapan dan kemampuan menerima informasi,Mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.12372,edukasi,"Ajarkan cara memantau efektivitas prosedur (mis. oksiometri nadi, tanda vital, dan tingkat kenyamanan).","Mengajarkan cara memantau efektivitas prosedur (mis. oksiometri nadi, tanda vital, dan tingkat kenyamanan)."
+I.12372,edukasi,Ajarkan batuk setelah pernapasan dan setelah prosedur.,Mengajarkan batuk setelah pernapasan dan setelah prosedur.
+I.12372,edukasi,Ajarkan mengeluarkan sekresi melalui pernapasan dalam.,Mengajarkan mengeluarkan sekresi melalui pernapasan dalam.
+I.12372,edukasi,"Anjurkan menghindari perkusi pada tulang belakang, ginjal, payudara wanita, insisi, dan tulang rusuk yang patah.","Menganjurkan menghindari perkusi pada tulang belakang, ginjal, payudara wanita, insisi, dan tulang rusuk yang patah."
+I.12372,edukasi,"Jelaskan cara menggerakkan tangan dengan cepat dan kencang, bahu dan lengan lurus selama perkusi di area yang akan dikeringkan saat pasien mengisap atau batuk 3-4 kali.","Menjelaskan cara menggerakkan tangan dengan cepat dan kencang, bahu dan lengan lurus selama perkusi di area yang akan dikeringkan saat pasien mengisap atau batuk 3-4 kali."
+I.12372,edukasi,"Jelaskan alat perkusi dan pneumatik, akustik, atau listrik yang digunakan, jika perlu.","Menjelaskan alat perkusi dan pneumatik, akustik, atau listrik yang digunakan, jika perlu."
+I.12372,edukasi,Jelaskan pasien disarankan posisi agar dapat memonitor posisi yang ditentukan.,Menjelaskan pasien disarankan posisi agar dapat memonitor posisi yang ditentukan.
+I.12372,edukasi,Jelaskan segmen paru-paru yang mengandung sekresi berlebihan.,Menjelaskan segmen paru-paru yang mengandung sekresi berlebihan.
+I.12372,edukasi,Jelaskan tujuan dan prosedur fisioterapi dada.,Menjelaskan tujuan dan prosedur fisioterapi dada.
+I.12372,edukasi,"Jelaskan kontraindikasi fisioterapi dada (mis. eksaserbasi PPOK akut, osteoporosis).","Menjelaskan kontraindikasi fisioterapi dada (mis. eksaserbasi PPOK akut, osteoporosis)."
+I.12372,terapeutik,Berikan kesempatan pasien dan keluarga bertanya.,Memberikan kesempatan pasien dan keluarga bertanya.
+I.12372,terapeutik,Jadwalkan waktu yang tepat untuk memberikan pendidikan kesehatan sesuai kesepakatan dengan pasien dan keluarga.,Menjadwalkan waktu yang tepat untuk memberikan pendidikan kesehatan sesuai kesepakatan dengan pasien dan keluarga.
+I.12372,terapeutik,Persiapkan materi dan media edukasi.,Mempersiapkan materi dan media edukasi.
+I.12372,observasi,Identifikasi kemampuan pasien dan keluarga menerima informasi.,Mengidentifikasi kemampuan pasien dan keluarga menerima informasi.
+I.09256,kolaborasi,"Rujuk untuk konseling, jika perlu","Merujuk untuk konseling, jika perlu"
+I.09256,edukasi,Ajarkan penggunaan mekanisme pertahanan yang tepat,Mengajarkan penggunaan mekanisme pertahanan yang tepat
+I.09256,edukasi,Anjurkan mengungkapkan pengalaman emosional sebelumnya dan pola respons yang biasa digunakan,Menganjurkan mengungkapkan pengalaman emosional sebelumnya dan pola respons yang biasa digunakan
+I.09256,edukasi,"Anjurkan mengungkapkan perasaan yang dialami ( mis. ansietas, marah, sedih )","Menganjurkan mengungkapkan perasaan yang dialami ( mis. ansietas, marah, sedih )"
+I.09256,edukasi,Jelaskan konsekuensi tidak menghadapi rasa bersalah dan malu,Menjelaskan konsekuensi tidak menghadapi rasa bersalah dan malu
+I.09256,terapeutik,Kurangi tuntutan berpikir saat sakit atau lelah,Mengurangi tuntutan berpikir saat sakit atau lelah
+I.09256,terapeutik,"Tetap bersama pasien dan pastikan keamanan selama ansietas , jika perlu","Menetap bersama pasien dan pastikan keamanan selama ansietas , jika perlu"
+I.09256,terapeutik,"Lakukan sentuhan untuk memberikan dukungan (mis. merangkul, menepuk-nepuk )","Melakukan sentuhan untuk memberikan dukungan (mis. merangkul, menepuk-nepuk )"
+I.09256,terapeutik,Buat pernyataan suportif atau empati selama fase berduka,Membuat pernyataan suportif atau empati selama fase berduka
+I.09256,terapeutik,"Fasilitasi mengungkapkan perasaan cemas, marah atau sedih","memfasilitasi mengungkapkan perasaan cemas, marah atau sedih"
+I.09256,observasi,Identifikasi hal yang telah memicu emosi,Mengidentifikasi hal yang telah memicu emosi
+I.09256,observasi,"Identifikasi fungsi marah,frustasi,dan amuk bagi pasien","mengidentifikasi fungsi marah, frustasi dan amuk bagi pasien"
+I.01004,terapeutik,Ajarkan inspirasi perlahan dan dalam melalul hidung selama proses fisioterapi,Mengajarkan inspirasi perlahan dan dalam melalul hidung selama proses fisioterapi
+I.01004,terapeutik,Anjurkan batuk segera setelah prosedur selesal,Menganjurkan batuk segera setelah prosedur selesal
+I.01004,terapeutik,Jelaskan tujuan dan prosedur fisioterapi dada,Menjelaskan tujuan dan prosedur fisioterapi dada
+I.01004,terapeutik,"Lakukan penghisapan lendir untuk mengeluarkan sekret, jika perlu Edukasi","Melakukan penghisapan lendir untuk mengeluarkan sekret, jika perlu Edukasi"
+I.01004,terapeutik,"Hindari perkusi pada tulang belakang, ginjal, payudara wanita, insisi, dan tulang rusuk yang patah","Menghindari perkusi pada tulang belakang, ginjal, payudara wanita, insisi, dan tulang rusuk yas"
+I.01004,terapeutik,Lakukan fisioterapi dada setidakya dua jam setelah makan,Melakukan fisioterapi dada setidakya dua jam setelah makan
+I.01004,terapeutik,Lakukan vibrasi dengan posisi telapak tangan rata bersamaan ekspirasi melalui mulut,Melakukan vibrasi dengan posisi telapak tangan rata bersamaan ekspirasi melalui mulut
+I.01004,terapeutik,Lakukan perkusi dengan posisi telapak tangan ditangkupkan selama 3- 5 menit,Melakukan perkusi dengan posisi telapak tangan ditangkupkan selama 3- 5 menit
+I.01004,terapeutik,Gunakan bantal untuk membantu pengaturan posisi,Menggunakan bantal untuk membantu pengaturan posisi
+I.01004,terapeutik,Posisikan pasien sesuai dengan area paru yang mengalami penumpukan sputum,Memposisikan pasien sesuai dengan area paru yang mengalami penumpukan sputum
+I.01004,observasi,Monitor toleransi selama dan setelah prosedur,Memonitor toleransi selama dan setelah prosedur
+I.01004,observasi,Monitor jumlah dan karakter sputum,Memonitor jumlah dan karakter sputum
+I.01004,observasi,Periksa segmen paru yang mengandung sekresi berlebihan,Memeriksa segmen paru yang mengandung sekresi berlebihan
+I.01004,observasi,"Monitor status pernapasan (mis, kecepatan, irama, suara napas, dan kedalaman napas)","Memonitor status pernapasan (mis, kecepatan, irama, suara napas, dan kedalaman napas)"
+I.01004,observasi,"Identifikasi kontraindikasi fisioterapi dada (mis. eksaserbasi PPOK akut, pneumonia tanga produksi sputum berlebih, kanker paru-paru)","Mengidentifikasi kontraindikasi fisioterapi dada (mis. eksaserbasi PPOK akut, pneumonia tanga produksi sputum berlebih, kanker paru-paru)"
+I.01004,observasi,"Identifikasi indiasi dilakukan fisioterapi dada (mis, hipersekresi sputum, sputum kental dan tertahan, tirah baring lama)","Mengidentifikasi indiasi dilakukan fisioterapi dada (mis, hipersekresi sputum, sputum kental dan tertahan, tirah baring lama)"
+I.01014,edukasi,"Informasikan hasil pemantauan , jika perlu",Menginformasikan hasil pemantauan
+I.01014,edukasi,Jelaskan tujuan dan prosedur dan prosedur pemantauan,Menjelaskan tujuan dan prosedur dan prosedur pemantauan
+I.01014,observasi,Monitor hasil x-raythorax,Memonitor hasil x-raythorax
+I.01014,observasi,"Monitor pola napas ( seperti bradipnea, takipnea, hiperventilasi, kussmaul, cheyne stokes, Biotataksik )","Memonitor pola napas ( seperti bradipnea, takipnea, hiperventilasi, kussmaul, cheyne stokes, Biotataksik )"
+I.01014,observasi,"Monitor frekuensi, irama, kedalaman, dan upaya napas","Memonitor frekuensi, irama, kedalaman, dan upaya napas"
+I.01005,kolaborasi,Kolaborasi memilih ukuran dan jenis selang endotrakeal (ET) atau selang trakeostomi yang tepat,Kolaborasi memilih ukuran dan jenis selang endotrakeal (ET) atau selang trakeostomi yang tepat
+I.01005,edukasi,Jelaskan tujuan dan prosedur intubasi pada pasien dan keluarga,Menjelaskan tujuan dan prosedur intubasi pada pasien dan keluarga
+I.01005,terapeutik,"Lakukan verifikasi penempatan tabung dengan radiografi dada, pastikan kanulasi trakea 2 sampai 4 cm di atas carina.","Melakukan verifikasi penempatan tabung dengan radiografi dada, pastikan kanulasi trakea 2 sampai 4 cm di atas carina."
+I.01005,terapeutik,"Tandai selang endotakrea pada posisi bibir atau hidung, dengan menggunakan tanda sentimeter pada ETT","Menandai selang endotakrea pada posisi bibir atau hidung, dengan menggunakan tanda sentimeter pada ETT"
+I.01005,terapeutik,Stabilkan selang endotrakeal/trakeostomi dengan plester,Menstabilkan selang endotrakeal/trakeostomi dengan plester
+I.01005,terapeutik,Auskultasi dada setelah intubasi,Mengauskultasi dada setelah intubasi
+I.01005,terapeutik,"Lakukan hiperoksigenasi dengan 100% oksigen selama 3-5 menit, jika perlu","Melakukan hiperoksigenasi dengan 100% oksigen selama 3-5 menit, jika perlu"
+I.01005,terapeutik,Posisikan pasien sesuai kebutuhan,Memposisikan pasien sesuai kebutuhan
+I.01005,terapeutik,Kembangkan manset endotrakeal/trakeostomi,Mengembangkan manset endotrakeal/trakeostomi
+I.01005,terapeutik,Fasilitasi pemasangan selang endotrakeal dengan menyiapkan peralatan intubasi,Memfasilitasi pemasangan selang endotrakeal dengan menyiapkan peralatan intubasi
+I.01005,terapeutik,Auskultasi suara napas secara bilateral sebelum menggembungkan manset,Mengauskultasi suara napas secara bilateral sebelum menggembungkan manset
+I.01005,terapeutik,Lakukan fiksasi jalan napas dengan plester,Melakukan fiksasi jalan napas dengan plester
+I.01005,terapeutik,Masukkan oro/nasopharyngeal airway sampai ke dasar lidah atau laryngeal mask airway (LMA) atau esophagus obturator airway (EOA),Memasukkan oro/nasopharyngeal airway sampai ke dasar lidah atau laryngeal mask airway (LMA) atau esophagus obturator airway (EOA)
+I.01005,terapeutik,Pilih jenis jalan napas buatan sesuai dengan tujuan dan kondisi pasien,Memilih jenis jalan napas buatan sesuai dengan tujuan dan kondisi pasien
+I.01005,terapeutik,"Lakukan penghisapan pada daerah mulut dan orofaring, jika perlu","Melakukan penghisapan pada daerah mulut dan orofaring, jika perlu"
+I.01005,terapeutik,Atur posisi terlentang dan kepala ekstensi,Mengatur posisi terlentang dan kepala ekstensi
+I.01005,terapeutik,"Gunakan alat pelindung diri (APD) (sarung tangan, kacamata, dan masker), sesuai kebutuhan","Menggunakan alat pelindung diri (APD) (sarung tangan, kacamata, dan masker), sesuai kebutuhan"
+I.01005,observasi,"Monitor status pernapasan, jika perlu","Memonitor status pernapasan, jika perlu"
+I.01005,observasi,Monitor saturasi oksigen (SpO2) dengan oksimetri,Memonitor saturasi oksigen (SpO2) dengan oksimetri
+I.01005,observasi,Monitor gerakan dinding dada yang sistematis,Memonitor gerakan dinding dada yang sistematis
+I.01005,observasi,Monitor komplikasi selama prosedur tindakan dilakukan,Memonitor komplikasi selama prosedur tindakan dilakukan
+I.01005,observasi,Identifikasi kebutuhan insersi jalan napas buatan,Mengidentifikasi kebutuhan insersi jalan napas buatan
+I.12462,edukasi,Anjurkan meningkatkan kemandirian menyelesaikan masalah,Menganjurkan meningkatkan kemandirian menyelesaikan masalah
+I.12462,edukasi,"Informasikan program pendidikan, kelompok pendukung kelompok swadaya yang dapat dimanfaatkan pasien","menginformasikan program pendidikan, kelompok pendukung kelompok swadaya yang dapat dimanfaatkan pasien"
+I.12462,edukasi,Jelaskan keuntungan dan kerugian masing-masing solusi,Menjelaskan keuntungan dan kerugian masing-masing solusi
+I.12462,edukasi,Jelaskan alternatif solusi yang dapat dilakukan oleh pasien/keluarga,Menjelaskan alternatif solusi yang dapat dilakukan oleh pasien/keluarga
+I.12462,edukasi,Jelaskan masalah yang sedang dihadapi pasien,Menjelaskan masalah yang sedang dihadapi pasien
+I.12462,terapeutik,Pertahankan kerahasiaan pasien,Mempertahankan kerahasiaan pasien
+I.12462,terapeutik,Libatkan keluarga / orang penting lainnya dalam perencanaan perawatan,Melibatkan keluarga / orang penting lainnya dalam perencanaan perawatan
+I.12462,terapeutik,Fasilitasi memutuskan pilihan alternatif solusi,Memfasilitasi memutuskan pilihan alternatif solusi
+I.12462,terapeutik,Berikan tanggapan secara profesional terhadap penerimaan atau penolakan ide,Memberikan tanggapan secara profesional terhadap penerimaan atau penolakan ide
+I.12462,terapeutik,Tanyakan keluhan utama dan riwayat kesehatan saat ini sesuai dengan protokol standar,Menanyakan keluhan utama dan riwayat kesehatan saat ini sesuai dengan protokol standar
+I.12462,terapeutik,Dapatkan informasi riwayat kesehatan masa lalu dan terapi saat ini,Mendapatkan informasi riwayat kesehatan masa lalu dan terapi saat ini
+I.12462,terapeutik,"Dapatkan informasi tentang diagnosis keperawatan dan/atau medis, jika ada","Mendapatkan informasi tentang diagnosis keperawatan dan/atau medis, jika ada"
+I.12462,terapeutik,Perkenalkan diri dan instansi,Memperkenalkan diri dan instansi
+I.12462,observasi,"Identifikasi cara menghubungi pasien atau keluarga untuk menerima telepon kembali, jika diperlukan","Mengidentifikasi cara menghubungi pasien atau keluarga untuk menerima telepon kembali, jika diperlukan"
+I.12462,observasi,"Identifikasi ekspektasi biaya, jika perlu","Mengidentifikasi ekspektasi biaya, jika perlu"
+I.12462,observasi,Identifikasi apakah masalah memerlukan evaluasi lebih lanjut (gunakan protokol standar),Mengidentifikasi apakah masalah memerlukan evaluasi lebih lanjut (gunakan protokol standar)
+I.12462,observasi,Identifikasi risíko keselamatan bagi pemanggil dan/atau orang lain,Mengidentifikasi risíko keselamatan bagi pemanggil dan/atau orang lain
+I.12462,observasi,Identifikasi respons psikologis terhadap situasi dan ketersediaan sistem pendukung,Mengidentifikasi respons psikologis terhadap situasi dan ketersediaan sistem pendukung
+I.12462,observasi,Identifikasi tingkat dukungan keluarga dan keterlibatan dalam perawatan,Mengidentifikasi tingkat dukungan keluarga dan keterlibatan dalam perawatan
+I.12462,observasi,"Identifikasi kemampuan pasien memahami informasi telepon (mis. defisit pendengaran, kebingungan, hambatan bahasa)","mengidentifikasi kemampuan pasien memahami informasi telepon (mis. defisit pendengaran, kebingungan, hambatan bahasa)"
+I.12462,observasi,Identifikasi masalah yang menjadi fokus konsultasi,Mengidentifikasi masalah yang menjadi fokus konsultasi
+I.12462,observasi,Identifikasi tujuan konsultasi via telepon,Mengidentifikasi tujuan konsultasi via telepon
+I.05178,kolaborasi,Kolaborasi dengan ahli gizi tentang cara meningkatkan asupan makanan,Melaksanakan hasil kolaborasi dengan ahli gizi tentang cara meningkatkan asupan makanan
+I.05178,edukasi,Ajarkan strategi koping untuk mengurangi kelelahan,Mengajarkan strategi koping untuk mengurangi kelelahan
+I.05178,edukasi,Anjurkan menghubungi perawat jika tanda dan gejala kelelahan tidak berkurang,Menganjurkan menghubungi perawat jika tanda dan gejala kelelahan tidak berkurang
+I.05178,edukasi,Anjurkan melakukan aktivitas secarabertahap,Menganjurkan melakukan aktivitas secarabertahap
+I.05178,edukasi,Anjurkan tirah baring,Menganjurkan tirah baring
+I.05178,terapeutik,Fasilitasi duduk di sisi tempat tidur jika tidak dapat berpindah atau berjalan,Memfasilitasi duduk di sisi tempat tidur jika tidak dapat berpindah atau berjalan
+I.05178,terapeutik,Berikan aktivitas distraksi yang menenangkan,Memberikan aktivitas distraksi yang menenangkan
+I.05178,terapeutik,Lakukan latihan rentang gerak pasif dan / atau aktif,Melakukan latihan rentang gerak pasif dan / atau aktif
+I.05178,terapeutik,"Sediakan lingkungan nyaman dan rendah stimulus ( mis cahaya,suara,kunjungan )","Menyediakan lingkungan nyaman dan rendah stimulus ( mis cahaya,suara,kunjungan )"
+I.05178,observasi,Monitor lokasi dan ketidaknyamanan selama melakukan aktivitas,Memonitor lokasi dan ketidaknyamanan selama melakukan aktivitas
+I.05178,observasi,Monitor kelelahan fisik dan emosional,Memonitor kelelahan fisik dan emosional
+I.05178,observasi,Identifikasi gangguan fungsi tubuh yang mengakibatkan kelelahan,Identifikasi gangguan fungsi tubuh yang mengakibatkan kelelahan
+I.01013,kolaborasi,Kolaborasi penggunaan PS atau PEEP untuk meminimalkan hipoventilasi alveolus.,Kolaborasi penggunaan PS atau PEEP untuk meminimalkan hipoventilasi alveolus.
+I.01013,kolaborasi,"Kolaborasi pemberian agen pelumpuh otot, sedatif, analgesik, sesuai kebutunan","Kolaborasi pemberian agen pelumph otot, sedatif, analgesik, sesuai kebutunan"
+I.01013,kolaborasi,"Kolaborasi pemilihan mode ventilator (mis. kontrol volume, kontrol tekanan atau gabungan)","Kolaborasi pemilihan mode ventilator (mis. kontrol volume, kontrol tekanan atau gabungan)"
+I.01013,terapeutik,Dokumentasikan respon terhadap ventilator,Mendokumentasikan respon terhadap ventilator
+I.01013,terapeutik,"Siapkan bag-valve mask di samping tempat tidur untuk antisipasi malfungsi mesin Berikan media untuk berkomunikasi (mis. kertas, pulpen)","Menyiapkan bag-valve mask di samping tempat tidur untuk antisipasi malfungsi mesin Berikan media untuk berkomunikasi (mis. kertas, pulpen)"
+I.01013,terapeutik,Ganti sirkuit ventilator setiap 24 jam atau sesuai protokol,Mengganti sirkuit ventilator setiap 24 jam atau sesuai protokol
+I.01013,terapeutik,Lakukan penghisapan lendir sesuai kebututan,Melakukan penghisapan lendir sesuai kebututan
+I.01013,terapeutik,"Lakukan fisioterapi dada, jika perlu","Melakukan fisioterapi dada, jika perlu"
+I.01013,terapeutik,"Lakukan perawatan mulut secara rutin, termasuk sikat gigi setiap 12 jam","Melakukan perawatan mulut secara rutin, termasuk sikat gigi setiap 12 jam"
+I.01013,terapeutik,"Reposisi pasien setiap 2 jam, jika perlu","Mereposisi pasien setiap 2 jam, jika perlu"
+I.01013,terapeutik,Atur posisi kepala 45-60° untuk mencegah aspirasi,Mengatur posisi kepala 45-60° untuk mencegah aspirasi
+I.01013,observasi,"Monitor gangguan mokusa oral, nasal, trakea dan laring","Memonitor gangguan mokusa oral, nasal, trakea dan laring"
+I.01013,observasi,"Monitor kondisi yang meningkatkan konsumsi oksigen (mis. demam, menggigil, kejang, dan nyeri)","Memonitor kondisi yang meningkatkan konsumsi oksigen (mis. demam, menggigil, kejang, dan nyeri)"
+I.01013,observasi,"Monitor gejala peningkatan pernapasan (mis. peningkatan denyut jantung atau pernapasan, peningkatan tekanan darah, diaforesis, perubahan status mental)","Memonitor gejala peningkatan pernapasan (mis. peningkatan denyut jantung atau pernapasan, peningkatan tekanan darah, diaforesis, perubahan status mental)"
+I.01013,observasi,"Monitor efek negatif ventilator (mis. deviasi trakea, barotrauma, volutrauma, penurunan curah jantung, distensi gaster, emfisema subkutan)","Memonitor efek negatif ventilator (mis. deviasi trakea, barotrauma, volutrauma, penurunan curah jantung, distensi gaster, emfisema subkutan)"
+I.01013,observasi,Monitor kriteria perlunya penyapihan ventilator,Memonitor kriteria perlunya penyapihan ventilator
+I.01013,observasi,"Monitor efek ventilator terhadap status oksigenasi (mis. bunyi paru, X ray paru, AGD, SaO2, SvO2, ETCO2, respon subyektif pasien)","Memonitor efek ventilator terhadap status oksigenasi (mis. bunyi paru, X ray paru, AGD, SaO2, SvO2, ETCO2, respon subyektif pasien)"
+I.01013,observasi,"Periksa indikasi ventilator mekanik (mis. kelelahan otot napas, disfungsi neurologis, asidosis respiratorik)","Memeriksa indikasi ventilator mekanik (mis. kelelahan otot napas, disfungsi neurologis, asidosis respiratorik)"
+I.02038,observasi,Periksa irama pada monitor setelah RJP 2 menit,memeriksa irama pada monitor setelah RJP 2 menit
+I.02038,terapeutik,Lakukan resusitasi jantung paru (RJP) hingga mesin defibrilator siap.,melakukan resusitasi jantung paru (RJP) hingga mesin defibrilator siap.
+I.01018,observasi,Monitor status pernapasan,Memonitor status pernapasan
+I.01018,observasi,"Monitor tingkat kesadaran, batuk, muntah dan kemampuan menelan","Memonitor tingkat kesadaran, batuk,muntah dan kemampuan menelan"
+I.01018,observasi,Periksa kepatenan selang nasogastrik sebelum memberi asupan oral,Memeriksa kepatenan selang nasogastrik sebelum memberi asupan oral
+I.01018,observasi,Periksa residu gastre sebelum memberi asupan oral,Memeriksa residu gastre sebelum memberi asupan oral
+I.01018,observasi,"Monitor bunyi nafas, terutama setelah makan/minum","Memonitor bunyi nafas, terutama setelah makan/minum"
+I.02075,observasi,"Identifikasi tanda/gejala primer penurunan curah jantung (meliputi dispnea, kelelahan, edema, ortopnea, paroxysmal nocturnal dyspnea, peningkatan CVP)","Mengidentifikasi tanda/gejala primer penurunan curah jantung (meliputi dispnea, kelelahan, edema, ortopnea, paroxysmal nocturnal dyspnea, peningkatan CVP)"
+I.01018,terapeutik,Sediakan suction diruangan,Menyediakan suction diruangan
+I.01018,terapeutik,"Lakukan penghisapan jalan nafas, jika produksi meningkat","Melakukan penghisapan jalan nafas, jika produksi meningkat"
+I.01018,terapeutik,Pertahankan pengembangan balon endotracheal tube (ETT),Mempertahankan pengembangan balon endotracheal tube (ETT)
+I.01018,terapeutik,Pertahankan posisi semi fowler (30-45 derajat) pada pasien tidak sadar,Mempertahankan posisi semi fowler (30-45 derajat) pada pasien tidak sadar
+I.01018,terapeutik,"Pertahankan kepatenan jalan nafas (mis.teknik head tilt, chin lift,jaw thrust, inline)","Mempertahankan kepatenan jalan nafas (mis.teknik head tilt, chin lift,jaw thrust, inline)"
+I.01018,terapeutik,Posisikan semi fowler (30-45 derajat) 30 menit sebelum memberi asupan oral,Memposisikan semi fowler (30-45 derajat) 30 menit sebelum memberi asupan oral
+I.02038,terapeutik,Atur jumlah energi dengan mode synchronized(360 joule untuk monofasik dan120 -200 joule untuk bifasik),mengatur jumlah energi dengan mode synchronized(360 joule untuk monofasik dan120 -200 joule untuk bifasik)
+I.02038,terapeutik,Pastikan irama EKG henti jantung (VF dan VT tanpa nadi),memastikan irama EKG henti jantung (VF dan VT tanpa nadi)
+I.02038,terapeutik,Pasang monitor EKG,Memasang monitor EKG
+I.02038,terapeutik,Siapkan dan hidupkan mesin defibrilator,menyiapkan dan hidupkan mesin defibrilator
+I.02075,observasi,"Periksa tekanan dan frekuensi nadi sebelum pemberian obat (mis. beta blocker, ACE inhibitor, calcium channel blocker, digoksin)","Mmeriksa tekanan dan frekuensi nadi sebelum pemberian obat (mis. beta blocker, ACE inhibitor, calcium channel blocker, digoksin)"
+I.02075,observasi,Periksa tekanan dan frekuensi nadi sebelum dan sesudah aktifitas,Memeriksa tekanan dan frekuensi nadi sebelum dan sesudah aktifitas
+I.02075,observasi,Monitor fungsi alat pacu jantung,Memonitor fungsi alat pacu jantung
+I.02075,observasi,"Monitor nilai laboratorium jantung (mis. elektrolit, enzim jantung, BNP, NTpro-BNP)","Memonitor nilai laboratorium jantung (mis. elektrolit, enzim jantung, BNP, NTpro-BNP)"
+I.02075,observasi,Monitor aritmia (kelainan irama dan frekuensi),Memonitor aritmia (kelainan irama dan frekuensi)
+I.02075,observasi,Monitor EKG 12 sadapan,Memonitor EKG 12 sadapan
+I.02075,observasi,"Monitor keluhan nyeri dada (mis. intensitas, lokasi, radiasi, durasi, presivitasi yang mengurangi nyeri)","Memonitor keluhan nyeri dada (mis. intensitas, lokasi, radiasi, durasi, presivitasi yang mengurangi nyeri)"
+I.02075,observasi,Monitor saturasi oksigen,Memonitor saturasi oksigen
+I.02075,observasi,Monitor berat badan setiap hari pada waktu yang sama,Memonitor berat badan setiap hari pada waktu yang sama
+I.02075,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.02075,observasi,"Monitor tekanan darah (termasuk tekanan darah ortostatik, jika perlu)","Memonitor tekanan darah (termasuk tekanan darah ortostatik, jika perlu)"
+I.02075,observasi,"Identifikasi tanda/gejala sekunder penurunan curah jantung (meliputi peningkatan berat badan, hepatomegali, distensi vena jugularis, palpitasi, ronchi basah, oliguria, batuk, kulit pucat)","Mengidentifikasi tanda/gejala sekunder penurunan curah jantung (meliputi peningkatan berat badan, hepatomegali, distensi vena jugularis, palpitasi, ronchi basah, oliguria, batuk, kulit pucat)"
+I.02075,terapeutik,"Berikan diet jantung yang sesuai (mis. batasi asupan kafein, natrium, kolesterol, dan makanan tinggi lemak)","Memberikan diet jantung yang sesuai (mis. batasi asupan kafein, natrium, kolesterol, dan makanan tinggi lemak)"
+I.02075,terapeutik,Posisikan pasien semi-Fowler atau Fowler dengan kaki ke bawah atau posisi nyaman,Memposisikan pasien semi-Fowler atau Fowler dengan kaki ke bawah atau posisi nyaman
+I.02038,terapeutik,Lanjutkan RJP sampai 2 menit,melanjutkan RJP sampai 2 menit
+I.02038,terapeutik,Angkat paddle dan langsung lanjutkan RJP tanpa menunggu hasil irama yang muncul pada monitor setelah pemberian defibrilasi.,mengangkat paddle dan langsung lanjutkan RJP tanpa menunggu hasil irama yang muncul pada monitor setelah pemberian defibrilasi.
+I.02038,terapeutik,Berikan syokdengan menekan tombol pada kedua paddle bersamaan.,memberikan syokdengan menekan tombol pada kedua paddle bersamaan.
+I.02038,terapeutik,Teriak bahwa defibrilator telah siap,memberikan teriakan bahwa defibrilator telah siap
+I.02038,terapeutik,Hentikan RJP saat defifrilator siap,menghentikan RJP saat defifrilator siap.
+I.02038,terapeutik,Isi energi dengan menekan tombol charge pada paddle pada tombol charge pada paddle atau tombol charge pada mesin defibrilator dan menunggu hingga energi yang diinginkan tercapai.,mengisi energi dengan menekan tombol charge pada paddle pada tombol charge pada paddle atau tombol charge pada mesin defibrilator dan menunggu hingga energi yang diinginkan tercapai.
+I.02038,terapeutik,Tempelkan paddle sternum kanan pada sisi kanan sternum dibawah klavikula dan paddle apeks kiri pada garis midaksilaris setinggi elektroda V6.,menempelkan paddle sternum kanan pada sisi kanan sternum dibawah klavikula dan paddle apeks kiri pada garis midaksilaris setinggi elektroda V6.
+I.02038,terapeutik,Angkat paddle dari mesin dan oleskan jeli pada pada paddle,mengangkat paddle dari mesin dan oleskan jeli pada pada paddle
+I.01018,terapeutik,"Hindari memberi makan melalui selang gastrointestinal, jika residu banyak","Menghindari memberi makan melalui selang gastrointestinal, jika residu banyak"
+I.01018,terapeutik,"Ajarkan teknik mengunyah atau menelan, jika perlu","Mengajarkan teknik mengunyah atau menelan, jika perlu"
+I.01018,terapeutik,Ajarkan strategi mencegah aspirasi,Mengajarkan strategi mencegah aspirasi
+I.01018,terapeutik,Anjurkan makan secara perlahan,Menganjurkan makan secara perlahan
+I.01018,terapeutik,Berikan obat oral dalam bentuk cair,Memberikan obat oral dalam bentuk cair
+I.01018,terapeutik,Berikan makanan dengan ukurang kecil atau lunak,Memberikan makanan dengan ukurang kecil atau lunak
+I.02075,terapeutik,"Gunakan stocking elastis atau pneumatik intermitten, sesuai indikasi","Menggunakan stocking elastis atau pneumatik intermitten, sesuai indikasi"
+I.02075,terapeutik,Fasilitasi pasien dan keluarga untuk modifikasi gaya hidup sehat,Memfasilitasi pasien dan keluarga untuk modifikasi gaya hidup sehat
+I.02075,terapeutik,"Berikan terapi relaksasi untuk mengurangi stress, jika perlu","Memberikan terapi relaksasi untuk mengurangi stress, jika perlu"
+I.02075,terapeutik,Berikan dukungan emosional dan spiritual,Memberikan dukungan emosional dan spiritual
+I.02075,terapeutik,Berikan oksigen untuk mempertahankan saturasi oksigen >94%,Memberikan oksigen untuk mempertahankan saturasi oksigen >94%
+I.02075,edukasi,Anjurkan beraktivitas fisik sesuai toleransi,Menganjurkan beraktivitas fisik sesuai toleransi
+I.02075,edukasi,Anjurkan beraktifitas fisik secara bertahap,Menganjurkan beraktifitas fisik secara bertahap
+I.02075,edukasi,Anjurkan berhenti merokok,Menganjurkan berhenti merokok
+I.02075,edukasi,Ajarkan pasien dan keluarga mengukur intake dan output cairan harian,Mengajarkan pasien dan keluarga mengukur intake dan output cairan harian
+I.02075,edukasi,Ajarkan pasien dan keluarga mengukur berat badan harian,Mengajarkan pasien dan keluarga mengukur berat badan harian
+I.02075,kolaborasi,"Kolaborasi pemberian antiaritmia, jika perlu","Melakukan kolaborasi pemberian antiaritmia, jika perlu"
+I.02075,kolaborasi,Rujuk ke program rehabilitasi jantung,Merujuk ke program rehabilitasi jantung
+I.01002,terapeutik,"Berikan oksigenasi sesuai kebutuhan (mis. nasal kanul, masker wajah, masker rebreathing atau non-rebreathing)","Memberikan oksigenasi sesuai kebutuhan (mis. nasal kanul, masker wajah, masker rebreathing atau non-rebreathing)"
+I.01002,terapeutik,Berikan posisi semi Fowler atau Fowler,memberikan posisi semi Fowler atau Fowler
+I.01002,observasi,"Monitor status respirasi dan oksigenasi (mis. frekuensi dan kedalaman napas, penggunaan otot bantu napas, bunyi napas tambahan, saturasi oksigen)","Memonitor status respirasi dan oksigenasi (mis. frekuensi dan kedalaman napas, penggunaan otot bantu napas, bunyi napas tambahan, saturasi oksigen)"
+I.02079,edukasi,"Informasikan tanda dan gejala darurat yang harus dilaporkan (mis: rasa sakit yang tidak hilang saat istirahat, luka tidak sembuh, hilangnya rasa).","Menginformasikan tanda dan gejala darurat yang harus dilaporkan (mis: rasa sakit yang tidak hilang saat istirahat, luka tidak sembuh, hilangnya rasa)."
+I.02079,edukasi,"Ajarkan program diet untuk memperbaiki sirkulasi (mis: rendah lemak jenuh, minyak ikan omega 3)","Mengajarkan program diet untuk memperbaiki sirkulasi (mis: rendah lemak jenuh, minyak ikan omega 3)"
+I.02079,edukasi,Anjurkan program rehabilitasi vaskular,Menganjurkan program rehabilitasi vaskular
+I.02079,edukasi,Anjurkan melakukan perawatan kulit yang tepat (mis: melembabkan kulit kering pada kaki),Menganjurkan melakukan perawatan kulit yang tepat (mis: melembabkan kulit kering pada kaki)
+I.02079,edukasi,Anjurkan menghindari penggunaan obat penyekat beta,Menganjurkan menghindari penggunaan obat penyekat beta
+I.02079,edukasi,Anjurkan minum obat pengontrol tekanan darah secara teratur,Menganjurkan minum obat pengontrol tekanan darah secara teratur
+I.02079,edukasi,"Anjurkan menggunakan obat penurun tekanan darah, antikoagulan, dan penurun kolesterol, jika perlu","Menganjurkan menggunakan obat penurun tekanan darah, antikoagulan, dan penurun kolesterol"
+I.02079,edukasi,Anjurkan mengecek air mandi untuk menghindari kulit terbakar,Menganjurkan mengecek air mandi untuk menghindari kulit terbakar
+I.02079,edukasi,Anjurkan berolahraga rutin,Menganjurkan berolahraga rutin
+I.02079,edukasi,Anjurkan berhenti merokok,Menganjurkan berhenti merokok
+I.02079,terapeutik,Lakukan hidrasi,Melakukan hidrasi
+I.02079,terapeutik,Lakukan perawatan kaki dan kuku,Melakukan perawatan kaki dan kuku
+I.02079,terapeutik,Lakukan pencegahan infeksi,Melakukan pencegahan infeksi
+I.02079,terapeutik,Hindari penekanan dan pemasangan tourniquet pada area yang cidera,Menghindari penekanan dan pemasangan tourniquet pada area yang cidera
+I.02079,terapeutik,Hindari pengukuran tekanan darah pada ekstremitas dengan keterbatasan perfusi,Menghindari pengukuran tekanan darah pada ekstremitas dengan keterbatasan perfusi
+I.02079,terapeutik,"Hindari pemasangan infus, atau pengambilan darah di area keterbatasan perfusi","Menghindari pemasangan infus, atau pengambilan darah di area keterbatasan perfusi"
+I.02079,observasi,"Monitor panas, kemerahan, nyeri, atau bengkak pada ekstremitas","Memonitor panas, kemerahan, nyeri, atau bengkak pada ekstremitas"
+I.02079,observasi,"Identifikasi faktor risiko gangguan sirkulasi (mis: diabetes, perokok, orang tua, hipertensi, dan kadar kolesterol tinggi)","Mengidentifikasi faktor risiko gangguan sirkulasi (mis: diabetes, perokok, orang tua, hipertensi, dan kadar kolesterol tinggi)"
+I.02079,observasi,"Periksa sirkulasi perifer (mis: nadi perifer, edema, pengisian kapiler, warna, suhu, ankle-brachial index)","Memeriksa sirkulasi perifer (mis: nadi perifer, edema, pengisian kapiler, warna, suhu, ankle-brachial index)"
+I.03119,kolaborasi,"Kolaborasi dengan ahli gizi untuk menentukan jumlah kalori dan jenis nutrien yang dibutuhkan, jika perlu",Berkolaborasi dengan ahli gizi untuk menentukan jumlah kalori dan jenis nutrien yang dibutuhkan
+I.03119,kolaborasi,"Kolaborasi pemberian medikasi sebelum makan (mis: Pereda nyeri, antiemetik), jika perlu","Berkolaborasi pemberian medikasi sebelum makan (mis: Pereda nyeri, antiemetik)"
+I.03119,edukasi,Ajarkan diet yang diprogramkan,mengajarkan diet yang diprogramkan
+I.03119,edukasi,"Ajarkan posisi duduk, jika mampu",mengajarkan posisi duduk
+I.03119,terapeutik,Hentikan pemberian makan melalui selang nasogastik jika asupan oral dapat ditoleransi,Menghentikan pemberian makan melalui selang nasogastik jika asupan oral dapat ditoleransi
+I.03119,terapeutik,"Berikan suplemen makanan, jika perlu","Memberikan suplemen makanan, jika perlu"
+I.03119,terapeutik,Berikan makanan tinggi kalori dan tinggi protein,Memberikan makanan tinggi kalori dan tinggi protein
+I.03119,terapeutik,Berikan makanan tinggi serat untuk mencegah konstipasi,Memberikan makanan tinggi serat untuk mencegah konstipasi
+I.03119,terapeutik,Sajikan makanan secara menarik dan suhu yang sesuai,Menyajikan makanan secara menarik dan suhu yang sesuai
+I.03119,terapeutik,Fasilitasi menentukan pedoman diet (mis: piramida makanan),memfasilitasi menentukan pedoman diet (mis: piramida makanan)
+I.03119,terapeutik,"Lakukan oral hygiene sebelum makan, jika perlu",Melakukan oral hygiene sebelum makan
+I.03119,observasi,Monitor hasil pemeriksaan laboratorium,Memonitor hasil pemeriksaan laboratorium
+I.03119,observasi,Monitor berat badan,Memonitor berat badan
+I.03119,observasi,Monitor asupan makanan,Memonitor asupan makanan
+I.03119,observasi,Identifikasi perlunya penggunaan selang nasogastrik,Mengidentifikasi perlunya penggunaan selang nasogastrik
+I.03119,observasi,Identifikasi kebutuhan kalori dan jenis nutrien,Mengidentifikasi kebutuhan kalori dan jenis nutrien
+I.03119,observasi,Identifikasi makanan yang disukai,Mengidentifikasi makanan yang disukai
+I.03119,observasi,Identifikasi alergi dan intoleransi makanan,Mengidentifikasi alergi dan intoleransi makanan
+I.03119,observasi,Identifikasi status nutrisi,Mengidentifikasi status nutrisi
+I.02068,kolaborasi,"Kolaborasi pemberian antiinflamasi, jika perlu",Berkolaborasi pemberian antiinflamasi
+I.02068,kolaborasi,"Kolaborasi pemberian transfusi darah, jika perlu",Berkolaborasi pemberian transfusi darah
+I.02068,kolaborasi,"Kolaborasi pemberian IV, jika perlu",Berkolaborasi pemberian IV
+I.02068,edukasi,Anjurkan menghindari alergen,Menganjurkan menghindari alergen
+I.02068,edukasi,Anjurkan memperbanyak asupan cairan oral,Anjurkan memperbanyak asupan cairan oral
+I.02068,edukasi,Anjurkan melapor jika menemukan/merasakan tanda dan gejala awal syok,Menganjurkan melapor jika menemukan/merasakan tanda dan gejala awal syok
+I.02068,edukasi,Jelaskan tanda dan gejala awal syok,Menjelaskan tanda dan gejala awal syok
+I.02068,edukasi,Jelaskan penyebab/faktor risiko syok,Menjelaskan penyebab/faktor risiko syok
+I.02068,terapeutik,Lakukan skin test untuk mencegah reaksi alergi,Melakukan skin test untuk mencegah reaksi alergi
+I.02068,terapeutik,"Pasang kateter urin untuk menilai produksi urin, jika perlu",Memasang kateter urin untuk menilai produksi urin
+I.02068,terapeutik,"Pasang jalur IV, jika perlu",Memasang jalur IV
+I.02068,terapeutik,"Persiapkan intubasi dan ventilasi mekanis, jika perlu",Mempersiapkan intubasi dan ventilasi mekanis
+I.02068,terapeutik,Berikan oksigen untuk mempertahankan saturasi oksigen > 94%,Memberikan oksigen untuk mempertahankan saturasi oksigen > 94%
+I.02068,observasi,Periksa Riwayat alergi,Memeriksa Riwayat alergi
+I.02068,observasi,Monitor tingkat kesadaran dan respon pupil,Memonitor tingkat kesadaran dan respon pupil
+I.02068,observasi,"Monitor status cairan (masukan dan haluaran, turgor kulit, CRT)","Memonitor status cairan (masukan dan haluaran, turgor kulit, CRT)"
+I.02068,observasi,"Monitor status oksigenasi (oksimetri nadi, AGD)","Memonitor status oksigenasi (oksimetri nadi, AGD)"
+I.02068,observasi,"Monitor status kardiopulmonal (frekuensi dan kekuatan nadi, frekuensi napas, TD, MAP)","Memonitor status kardiopulmonal (frekuensi dan kekuatan nadi, frekuensi napas, TD, MAP)"
+I.11351,kolaborasi,"Kolaborasi pemberian obat (mis. analgesik, antiemetik), sesuai indikasi","Kolaborasi pemberian obat (mis. analgesik, antiemetik)"
+I.11351,edukasi,"Jelaskan posisi makanan pada pasien yang mengalami gangguan penglihatan dengan menggunakan arah jarum jam (mis. sayur di jam 12, rendang di jam 3)","Menjelaskan posisi makanan pada pasien yang mengalami gangguan penglihatan dengan menggunakan arah jarum jam (mis. sayur di jam 12, rendang di jam 3)"
+I.11351,terapeutik,"Ajak makan di ruang makan, jika tersedia","Mengajak makan di ruang makan, jika tersedia"
+I.11351,terapeutik,"Berikan bantuan saat makan/minum sesuai tingkat kemandirian, jika perlu",Memberikan bantuan saat makan/minum sesuai tingkat kemandirian
+I.11351,terapeutik,Sediakan makanan dan minuman yang disukai,menyediakan makanan dan minuman yang disukai
+I.11351,terapeutik,Sajikan makanan dengan suhu yang meningkatkan nafsu makan,Menyajikan makanan dengan suhu yang meningkatkan nafsu makan
+I.11351,terapeutik,"Sediakan sedotan untuk minum, sesuai kebutuhan",Menyediakan sedotan untuk minum
+I.11351,terapeutik,Letakkan makanan di sisi mata yang sehat,Meletakkan makanan di sisi mata yang sehat
+I.11351,terapeutik,"Lakukan oral hygiene sebelum makan, jika perlu",melakukan oral hygiene sebelum makan
+I.11351,terapeutik,Atur posisi yang nyaman untuk makan/minum,mengatur posisi yang nyaman untuk makan/minum
+I.11351,terapeutik,Ciptakan lingkungan yang menyenangkan selama makan,Menciptakan lingkungan yang menyenangkan selama makan
+I.11351,observasi,"Monitor status hidrasi pasien, jika perlu",Memonitor status hidrasi pasien
+I.11351,observasi,Monitor kemampuan menelan,Memonitor kemampuan menelan
+I.11351,observasi,Identifikasi diet yang dianjurkan,Mengidentifikasi diet yang dianjurkan
+I.08238,kolaborasi,"Kolaborasi pemberian analgetik, jika perlu",Berkolaborasi pemberian analgetik
+I.08238,edukasi,Anjurkan menggunakan analgesik secara tepat,Menganjurkan menggunakan analgesik secara tepat
+I.08238,edukasi,Anjurkan memonitor nyeri secara mandiri,Menganjurkan memonitor nyeri secara mandiri
+I.08238,edukasi,Jelaskan strategi meredakan nyeri,Menjelaskan strategi meredakan nyeri
+I.08238,edukasi,"Jelaskan penyebab, periode, dan pemicu nyeri","Menjelaskan penyebab, periode, dan pemicu nyeri"
+I.08238,terapeutik,Pertimbangkan jenis dan sumber nyeri dalam pemilihan strategi meredakan nyeri,Mempertimbangkan jenis dan sumber nyeri dalam pemilihan strategi meredakan nyeri
+I.08238,terapeutik,Fasilitasi istirahat dan tidur,Memfasilitasi istirahat dan tidur
+I.08238,terapeutik,"Kontrol lingkungan yang memperberat rasa nyeri (mis: suhu ruangan, pencahayaan, kebisingan)","Mengontrol lingkungan yang memperberat rasa nyeri (mis: suhu ruangan, pencahayaan, kebisingan)"
+I.08238,terapeutik,"Berikan Teknik nonfarmakologis untuk mengurangi nyeri (mis: TENS, hypnosis, akupresur, terapi music, biofeedback, terapi pijat, aromaterapi, Teknik imajinasi terbimbing, kompres hangat/dingin, terapi bermain)","Memberikan Teknik nonfarmakologis untuk mengurangi nyeri (mis: TENS, hypnosis, akupresur, terapi music, biofeedback, terapi pijat, aromaterapi, Teknik imajinasi terbimbing, kompres hangat/dingin, terapi bermain)"
+I.08238,observasi,Monitor efek samping penggunaan analgetik,Memonitor efek samping penggunaan analgetik
+I.08238,observasi,Monitor keberhasilan terapi komplementer yang sudah diberikan,Memonitor keberhasilan terapi komplementer yang sudah diberikan
+I.08238,observasi,Identifikasi pengaruh nyeri pada kualitas hidup,mengidentifikasi pengaruh nyeri pada kualitas hidup
+I.08238,observasi,Identifikasi pengaruh budaya terhadap respon nyeri,Mengdentifikasi pengaruh budaya terhadap respon nyeri
+I.08238,observasi,Identifikasi pengetahuan dan keyakinan tentang nyeri,Mengidentifikasi pengetahuan dan keyakinan tentang nyeri
+I.08238,observasi,Identifikasi faktor yang memperberat dan memperingan nyeri,Mengidentifikasi faktor yang memperberat dan memperingan nyeri
+I.08238,observasi,Idenfitikasi respon nyeri non verbal,Mengidenfitikasi respon nyeri non verbal
+I.08238,observasi,Identifikasi skala nyeri,Mengidentifikasi skala nyeri
+I.08238,observasi,"Identifikasi lokasi, karakteristik, durasi, frekuensi, kualitas, intensitas nyeri","Mengidentifikasi lokasi, karakteristik, durasi, frekuensi, kualitas, intensitas nyeri"
+I.02067,kolaborasi,Kolaborasi pemberian pelunak tinja,berkolaborasi pemberian pelunak tinja
+I.02067,kolaborasi,Kolaborasi pemberian produk darah,berkolaborasi pemberian produk darah
+I.02067,kolaborasi,Kolaborasi pemberian obat pengontrol perdarahan,berkolaborasi pemberian obat pengontrol perdarahan
+I.02067,edukasi,Anjurkan segera melapor jika terjadi perdarahan,menganjurkan segera melapor jika terjadi perdarahan
+I.02067,edukasi,Anjurkan meningkatkan asupan makanan dan vitamin K,menganjurkan meningkatkan asupan makanan dan vitamin K
+I.02067,edukasi,Anjurkan menghindari aspirin atau antikoagulan,menganjurkan menghindari aspirin atau antikoagulan
+I.02067,edukasi,Anjurkan meningkatkan asupan cairan untuk menghindari konstipasi,menganjurkan meningkatkan asupan cairan untuk menghindari konstipasi
+I.02067,edukasi,Anjurkan menggunakan kaus kaki saat ambulasi,menganjurkan menggunakan kaus kaki saat ambulasi
+I.02067,edukasi,Jelaskan tanda dan gejala perdarahan,menjelaskan tanda dan gejala perdarahan
+I.02067,terapeutik,Hindari pengukuran suhu rektal,menghindari pengukuran suhu rektal
+I.02067,terapeutik,Gunakan kasur pencegahan dekubitus,menggunakan kasur pencegahan dekubitus
+I.02067,terapeutik,Batasi tindakan invasif,membatasi tindakan invasif
+I.02067,terapeutik,Pertahankan bed rest selama perdarahan,mempertahankan bed rest selama perdarahan
+I.02067,observasi,"Monitor koagulasi ( mis, protombin time (PT), parsial tromboplastin time (PTT), fibrinogen, degradasi fibrin dan/atau platelet )","Memonitor koagulasi ( mis, protombin time (PT), parsial tromboplastin time (PTT), fibrinogen, degradasi fibrin dan/atau platelet )"
+I.02067,observasi,Monitor tanda-tanda vital ortostatik,Memonitor tanda-tanda vital ortostatik
+I.02067,observasi,Monitor nilai hematokrit/hemoglobin sebelum dan sesudah kehilangan darah,Memonitor nilai hematokrit/hemoglobin sebelum dan sesudah kehilangan darah
+I.02067,observasi,Monitor tanda dan gejala perdarahan,Memonitor tanda dan gejala perdarahan
+I.03114,kolaborasi,Kolaborasi pemberian continuous renal replacement therapy (CRRT),berkolaborasi pemberian continuous renal replacement therapy (CRRT)
+I.03114,kolaborasi,Kolaborasi penggantian kehilangan kalium akibat diuretic,berkolaborasi penggantian kehilangan kalium akibat diuretic
+I.03114,kolaborasi,Kolaborasi pemberian diuretic,berkolaborasi pemberian diuretic
+I.03114,edukasi,Ajarkan cara mengukur dan mencatat asupan haluaran cairan,mengajarkan cara mengukur dan mencatat asupan haluaran cairan
+I.03114,edukasi,Ajarkan cara membatasi cairan,mengajarkan cara membatasi cairan
+I.03114,edukasi,Anjurkan melapor jika BB bertambah > 1 kg dalam sehari,menganjurkan melapor jika BB bertambah > 1 kg dalam sehari
+I.03114,edukasi,"Anjurkan melapor jika haluaran urin < 0,5 mL/kg/jam dalam 6 jam","menganjurkan melapor jika haluaran urin < 0,5 mL/kg/jam dalam 6 jam"
+I.03114,terapeutik,Tinggikan kepala tempat tidur 30 – 40 derajat,meninggikan kepala tempat tidur 30 – 40 derajat
+I.03114,terapeutik,Batasi asupan cairan dan garam,membatasi asupan cairan dan garam
+I.03114,terapeutik,Timbang berat badan setiap hari pada waktu yang sama,menimbang berat badan setiap hari pada waktu yang sama
+I.03114,observasi,"Monitor efek samping diuretic (mis: hipotensi ortostatik, hypovolemia, hipokalemia, hiponatremia)","Memonitor efek samping diuretic (mis: hipotensi ortostatik, hypovolemia, hipokalemia, hiponatremia)"
+I.03114,observasi,Monitor kecepatan infus secara ketat,Memonitor kecepatan infus secara ketat
+I.03114,observasi,Monitor tanda peningkatan tekanan onkotik plasma (mis: kadar protein dan albumin meningkat),Memonitor tanda peningkatan tekanan onkotik plasma (mis: kadar protein dan albumin meningkat)
+I.03114,observasi,"Monitor tanda hemokonsentrasi (mis: kadar natrium, BUN, hematokrit, berat jenis urine)","Memonitor tanda hemokonsentrasi (mis: kadar natrium, BUN, hematokrit, berat jenis urine)"
+I.03114,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.03114,observasi,"Monitor status hemodinamik (mis: frekuensi jantung, tekanan darah, MAP, CVP, PAP, PCWP, CO, CI)","Memonitor status hemodinamik (mis: frekuensi jantung, tekanan darah, MAP, CVP, PAP, PCWP, CO, CI)"
+I.03114,observasi,Identifikasi penyebab hypervolemia,mengidentifikasi penyebab hypervolemia
+I.03114,observasi,"Periksa tanda dan gejala hypervolemia (mis: ortopnea, dispnea, edema, JVP/CVP meningkat, refleks hepatojugular positif, suara napas tambahan)","memeriksa tanda dan gejala hypervolemia (mis: ortopnea, dispnea, edema, JVP/CVP meningkat, refleks hepatojugular positif, suara napas tambahan)"
+I.09305,kolaborasi,Latih pengungkapan kemampuan diri kepada orang lain maupun kelompok,Melatih pengungkapan kemampuan diri kepada orang lain maupun kelompok
+I.09305,kolaborasi,Latih peningkatan penampilan diri (mis: berdandan),Melatih peningkatan penampilan diri (mis: berdandan)
+I.09305,kolaborasi,Latih fungsi tubuh yang dimiliki,Melatih fungsi tubuh yang dimiliki
+I.09305,kolaborasi,Anjurkan mengikuti kelompok pendukung (mis: kelompok sebaya),Menganjurkan mengikuti kelompok pendukung (mis: kelompok sebaya)
+I.09305,kolaborasi,"Anjurkan menggunakan alat bantu (mis: pakaian, wig, kosmetik)","Menganjurkan menggunakan alat bantu (mis: pakaian, wig, kosmetik)"
+I.09305,kolaborasi,Anjurkan mengungkapkan gambaran diri sendiri terhadap citra tubuh,Menganjurkan mengungkapkan gambaran diri sendiri terhadap citra tubuh
+I.09305,kolaborasi,Jelaskan kepada keluarga tentang perawatan perubahan citra tubuh,Menjelaskan kepada keluarga tentang perawatan perubahan citra tubuh
+I.09305,terapeutik,Diskusikan persepsi pasien dan keluarga tentang perubahan citra tubuh,Mendiskusikan persepsi pasien dan keluarga tentang perubahan citra tubuh
+I.09305,terapeutik,Diskusikan cara mengembangkan harapan citra tubuh secara realistis,Mendiskusikan cara mengembangkan harapan citra tubuh secara realistis
+I.09305,terapeutik,"Diskusikan kondisi stress yang mempengaruhi citra tubuh (mis: luka, penyakit, pembedahan)","Mendiskusikan kondisi stress yang mempengaruhi citra tubuh (mis: luka, penyakit, pembedahan)"
+I.09305,terapeutik,"Diskusikan perubahan akibat pubertas, kehamilan, dan penuaan","Mendiskusikan perubahan akibat pubertas, kehamilan, dan penuaan"
+I.09305,terapeutik,Diskusikan perbedaan penampilan fisik terhadap harga diri,Mendiskusikan perbedaan penampilan fisik terhadap harga diri
+I.09305,terapeutik,Diskusikan perubahan tubuh dan fungsinya,Mendiskusikan perubahan tubuh dan fungsinya
+I.09305,observasi,Monitor apakah pasien bisa melihat bagian tubuh yang berubah,Memonitor apakah pasien bisa melihat bagian tubuh yang berubah
+I.09305,observasi,Monitor frekuensi pernyataan kritik terhadap diri sendiri,Memonitor frekuensi pernyataan kritik terhadap diri sendiri
+I.09305,observasi,Identifikasi perubahan citra tubuh yang mengakibatkan isolasi sosial,Mengidentifikasi perubahan citra tubuh yang mengakibatkan isolasi sosial
+I.09305,observasi,"Identifikasi budaya, agama, jenis kelamin, dan umur terkait citra tubuh","Mengidentifikasi budaya, agama, jenis kelamin, dan umur terkait citra tubuh"
+I.09305,observasi,Identifikasi harapan citra tubuh berdasarkan tahap perkembangan,Mengidentifikasi harapan citra tubuh berdasarkan tahap perkembangan
+I.04150,observasi,Monitor peristaltik usus secara teratur,Memonitor peristaltik usus secara teratur
+I.04150,terapeutik,Anjurkan waktu yang konsisten untuk buang air besar,Menganjurkan waktu yang konsisten untuk buang air besar
+I.04150,terapeutik,"Berikan privasi, kenyamanan, dan posisi yang meningkatkan proses defekasi","Memberikan privasi, kenyamanan, dan posisi yang meningkatkan proses defekasi"
+I.04150,terapeutik,Gunakan enema rendah,Menggunakan enema rendah
+I.04150,terapeutik,Anjurkan dilatasi rektal digital,Menganjurkan dilatasi rektal digital
+I.04150,terapeutik,Ubah program Latihan eliminasi fekal,Mengubah program latihan eliminasi fekal
+I.04150,edukasi,"Anjurkan mengkonsumsi makanan tertentu, sesuai program, atau hasil konsultasi","Menganjurkan mengkonsumsi makanan tertentu, sesuai program, atau hasil konsultasi"
+I.04150,edukasi,Anjurkan asupan cairan yang adekuat sesuai kebutuhan,Menganjurkan asupan cairan yang adekuat sesuai kebutuhan
+I.06194,kolaborasi,Kolaborasi pemberian pelunak tinja,berkolaborasi pemberian pelunak tinja
+I.06194,kolaborasi,Kolaborasi pemberian diuretik osmosis,berkolaborasi pemberian diuretik osmosis
+I.06194,kolaborasi,Kolaborasi pemberian sedasi dan antikonvulsan,berkolaborasi pemberian sedasi dan antikonvulsan
+I.06194,terapeutik,Pertahankan suhu tubuh normal,mempertahankan suhu tubuh normal
+I.06194,terapeutik,Atur ventilator agar PaCO2 optimal,mengatur ventilator agar PaCO2 optimal
+I.06194,terapeutik,Hindari pemberian cairan IV hipotonik,menghindari pemberian cairan IV hipotonik
+I.06194,terapeutik,Hindari penggunaan PEEP,menhindari penggunaan PEEP
+I.06194,terapeutik,Cegah terjadinya kejang,mencegah terjadinya kejang
+I.06194,terapeutik,Hindari manuver valsava,menghindari manuver valsava
+I.06194,terapeutik,Berikan posisi semi fowler,memberikan posisi semi fowler
+I.06194,terapeutik,Minimalkan stimulus dengan menyediakan lingkungan yang tenang,Meminimalkan stimulus dengan menyediakan lingkungan yang tenang
+I.06194,observasi,"Monitor cairan serebro-spinalis (mis. Warna, konsistensi)","Memonitor cairan serebro-spinalis (mis. Warna, konsistensi)"
+I.06194,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.06194,observasi,Monitor status pernapasan,Memonitor status pernapasan
+I.06194,observasi,Monitor gelombang ICP,Memonitor gelombang ICP
+I.06194,observasi,Monitor ICP (intra cranial pressure),Memonitor ICP (intra cranial pressure)
+I.06194,observasi,Monitor PAP,Memonitor PAP
+I.06194,observasi,Monitor PAWP,Memonitor PAWP
+I.06194,observasi,Monitor CVP (central venous pressure),Memonitor CVP (central venous pressure)
+I.06194,observasi,Monitor MAP (mean arterial pressure) (LIHAT: Kalkulator MAP),Memonitor MAP (mean arterial pressure) (LIHAT: Kalkulator MAP)
+I.06194,observasi,"Monitor tanda/gejala peningkatan TIK (misalnya: tekanan darah meningkat, tekanan nadi melebar, bradikardia, pola napas ireguler, kesadaran menurun)","Memonitor tanda/gejala peningkatan TIK (misalnya: tekanan darah meningkat, tekanan nadi melebar, bradikardia, pola napas ireguler, kesadaran menurun)"
+I.06194,observasi,"Identifikasi penyebab peningkatan TIK (misalnya: lesi, gangguan metabolism, edema serebral)","mengidentifikasi penyebab peningkatan TIK (misalnya: lesi, gangguan metabolism, edema serebral)"
+I.04150,edukasi,Anjurkan olahraga sesuai toleransi,Menganjurkan olahraga sesuai toleransi
+I.04150,kolaborasi,Kolaborasi penggunaan supositoria,Melakukan kolaborasi penggunaan supositoria
+I.03116,observasi,"Periksa tanda dan gejala hipovolemia (mis: frekuensi nadi meningkat, nadi teraba lemah, tekanan darah menurun, tekanan nadi menyempit, turgor kulit menurun, membran mukosa kering, volume urin menurun, hematokrit meningkat, haus, lemah)","Memeriksa tanda dan gejala hipovolemia (mis: frekuensi nadi meningkat, nadi teraba lemah, tekanan darah menurun, tekanan nadi menyempit, turgor kulit menurun, membran mukosa kering, volume urin menurun, hematokrit meningkat, haus, lemah)"
+I.03116,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.03116,terapeutik,Hitung kebutuhan cairan,Menghitung kebutuhan cairan
+I.03116,terapeutik,Berikan posisi modified Trendelenburg,Memberikan posisi modified Trendelenburg
+I.03116,terapeutik,Berikan asupan cairan oral,Memberikan asupan cairan oral
+I.03116,edukasi,Anjurkan memperbanyak asupan cairan oral,Menganjurkan memperbanyak asupan cairan oral
+I.03116,edukasi,Anjurkan menghindari perubahan posisi mendadak,Menganjurkan menghindari perubahan posisi mendadak
+I.10339,observasi,Identifikasi pencapaian tugas perkembangan anak,mengidentifikasi pencapaian tugas perkembangan anak
+I.03116,kolaborasi,"Kolaborasi pemberian cairan IV isotonis (mis: NaCL, RL)","Melakukan kolaborasi pemberian cairan IV isotonis (mis: NaCL, RL)"
+I.03116,kolaborasi,"Kolaborasi pemberian cairan IV hipotonis (mis: glukosa 2,5%, NaCl 0,4%)","Melakukan kolaborasi pemberian cairan IV hipotonis (mis: glukosa 2,5%, NaCl 0,4%)"
+I.03116,kolaborasi,"Kolaborasi pemberian cairan koloid (albumin, plasmanate)","Melakukan kolaborasi pemberian cairan koloid (albumin, plasmanate)"
+I.03116,kolaborasi,Kolaborasi pemberian produk darah,Melakukan kolaborasi pemberian produk darah
+I.11348,observasi,Identifikasi kebiasaan aktivitas perawatan diri sesuai usia,Mengidentifikasi kebiasaan aktivitas perawatan diri sesuai usia
+I.11348,observasi,Monitor tingkat kemandirian,Memonitor tingkat kemandirian
+I.11348,observasi,"Identifikasi kebutuhan alat bantu kebersihan diri, berpakaian, berhias, dan makan","Mengidentifikasi kebutuhan alat bantu kebersihan diri, berpakaian, berhias, dan makan"
+I.11348,terapeutik,"Sediakan lingkungan yang terapeutik (mis: suasana hangat, rileks, privasi)","Menyediakan lingkungan yang terapeutik (mis: suasana hangat, rileks, privasi)"
+I.10339,kolaborasi,Rujuk untuk konseling,merujuk untuk konseling
+I.10339,edukasi,Ajarkan anak teknik asertif,mengajarkan anak teknik asertif
+I.10339,edukasi,Ajarkan anak keterampilan berinteraksi,mengajarkan anak keterampilan berinteraksi
+I.10339,edukasi,Anjurkan orang tua berinteraksi dengan anaknya,menganjurkan orang tua berinteraksi dengan anaknya
+I.10339,edukasi,Anjurkan orang tua menyentuh dan menggendong bayinya,menganjurkan orang tua menyentuh dan menggendong bayinya
+I.10339,edukasi,Jelaskan orang tua dan/atau pengasuh tentang milestone perkembangan anak dan perilaku anak,menjelaskan orang tua dan/atau pengasuh tentang milestone perkembangan anak dan perilaku anak
+I.10339,terapeutik,"Dukung partisipasi anak di sekolah, ekstrakulikuler dan aktivitas komunitas","mendukung partisipasi anak di sekolah, ekstrakulikuler dan aktivitas komunitas"
+I.10339,terapeutik,Bacakan cerita atau dongeng,membacakan cerita atau dongeng
+I.10339,terapeutik,Bernyanyi Bersama anak lagu-lagu yang disukai,bernyanyi Bersama anak lagu-lagu yang disukai
+I.10339,terapeutik,"Fasilitasi anak melatih keterampilan pemenuhan kebutuhan secara mandiri (mis: makan, sikat gigi, cuci tangan, memakai baju)","memfasilitasi anak melatih keterampilan pemenuhan kebutuhan secara mandiri (mis: makan, sikat gigi, cuci tangan, memakai baju)"
+I.10339,terapeutik,Pertahankan kenyamanan anak,mempertahankan kenyamanan anak
+I.10339,terapeutik,Dukung anak mengekspresikan diri melalui penghargaan positif atau umpan balik atas usahanya,mendukung anak mengekspresikan diri melalui penghargaan positif atau umpan balik atas usahanya
+I.10339,terapeutik,Fasilitasi anak berbagi dan bergantian/bergilir,memfasilitasi anak berbagi dan bergantian/bergilir
+I.10339,terapeutik,Sediakan aktivitas yang memotivasi anak berinteraksi dengan anak lainnya,menyediakan aktivitas yang memotivasi anak berinteraksi dengan anak lainnya
+I.10339,terapeutik,Motivasi anak berinteraksi dengan anak lain,Memotivasi anak berinteraksi dengan anak lain
+I.10339,terapeutik,Pertahankan lingkungan yang mendukung perkembangan optimal,mempertahankan lingkungan yang mendukung perkembangan optimal
+I.10339,terapeutik,Minimalkan kebisingan ruangan,Meminimalkan kebisingan ruangan
+I.10339,terapeutik,Minimalkan nyeri,Meminimalkan nyeri
+I.10339,terapeutik,Berikan sentuhan yang bersifat gentle dan tidak ragu-ragu,memberikan sentuhan yang bersifat gentle dan tidak ragu-ragu
+I.10339,terapeutik,Pertahankan sentuhan seminimal mungkin pada bayi premature,mempertahankan sentuhan seminimal mungkin pada bayi premature
+I.10339,observasi,"Identifikasi isyarat perilaku dan fisiologis yang ditunjukkan bayi (mis: lapar, tidak nyaman)","mengidentifikasi isyarat perilaku dan fisiologis yang ditunjukkan bayi (mis: lapar, tidak nyaman)"
+I.11348,terapeutik,"Siapkan keperluan pribadi (mis: parfum sikat gigi, dan sabun mandi)","Menyiapkan keperluan pribadi (mis: parfum sikat gigi, dan sabun mandi)"
+I.11348,terapeutik,Dampingi dalam melakukan perawatan diri sampai mandiri,Mendampingi dalam melakukan perawatan diri sampai mandiri
+I.13492,observasi,"Monitor kecepatan, tekanan, kuantitias, volume, dan diksi bicara","Memonitor kecepatan, tekanan, kuantitias, volume, dan diksi bicara"
+I.11348,terapeutik,Fasilitasi untuk menerima keadaan ketergantungan,Memfasilitasi untuk menerima keadaan ketergantungan
+I.11348,terapeutik,"Fasilitasi kemandirian, bantu jika tidak mampu melakukan perawatan diri","Memfasilitasi kemandirian, bantu jika tidak mampu melakukan perawatan diri"
+I.11348,terapeutik,Jadwalkan rutinitas perawatan diri,Menjadwalkan rutinitas perawatan diri
+I.11348,edukasi,Anjurkan melakukan perawatan diri secara konsisten sesuai kemampuan,Menganjurkan melakukan perawatan diri secara konsisten sesuai kemampuan
+I.09295,kolaborasi,"Kolaborasi pemberian obat, sesuai indikasi","Berkolaborasi pemberian obat, sesuai indikasi"
+I.09295,edukasi,"Jelaskan tentang waham serta penyakit terkait (mis: delirium, skizofrenia, atau depresi), cara mengatasi dan obat yang diberikan","Menjelaskan tentang waham serta penyakit terkait (mis: delirium, skizofrenia, atau depresi), cara mengatasi dan obat yang diberikan"
+I.09295,edukasi,Latih manajemen stres,Melatih manajemen stres
+I.09295,edukasi,Anjurkan melakukan rutinitas harian secara konsisten,Menganjurkan melakukan rutinitas harian secara konsisten
+I.09295,edukasi,Anjurkan mengungkapkan dan memvalidasi waham (uji realitas) dengan orang yang dipercaya (pemberi asuhan/keluarga),Menganjurkan mengungkapkan dan memvalidasi waham (uji realitas) dengan orang yang dipercaya (pemberi asuhan/keluarga)
+I.09295,terapeutik,"Lakukan intervensi pengontrolan perilaku waham (Mis: limit setting, pembatasan wilayah, pengekangan fisik, atau seklusi)","Melakukan intervensi pengontrolan perilaku waham (Mis: limit setting, pembatasan wilayah, pengekangan fisik, atau seklusi)"
+I.09295,terapeutik,Berikan aktivitas rekreasi dan pengalihan sesuai kebutuhan,Memberikan aktivitas rekreasi dan pengalihan sesuai kebutuhan
+I.09295,terapeutik,Sediakan lingkungan aman dan nyaman,Menyediakan lingkungan aman dan nyaman
+I.09295,terapeutik,Hindari memperkuat gagasan waham,Menghindari memperkuat gagasan waham
+I.09295,terapeutik,"Hindari perdebatan tentang keyakinan yang keliru, nyatakan keraguan sesuai fakta","Menghindari perdebatan tentang keyakinan yang keliru, nyatakan keraguan sesuai fakta"
+I.09295,terapeutik,Diskusikan waham dengan berfokus pada perasaan yang mendasari waham (“Anda terlihat seperti sedang merasa ketakutan”),Mendiskusikan waham dengan berfokus pada perasaan yang mendasari waham (“Anda terlihat seperti sedang merasa ketakutan”)
+I.09295,terapeutik,Tunjukkan sikap tidak menghakimi secara konsisten,Menunjukkan sikap tidak menghakimi secara konsisten
+I.09295,terapeutik,Bina hubungan interpersonal saling percaya,Membina hubungan interpersonal saling percaya
+I.09295,observasi,Monitor efek terapeutik dan efek samping obat,Memonitor efek terapeutik dan efek samping obat
+I.09295,observasi,"Monitor waham yang isinya membahayakan diri sendiri, orang lain, dan lingkungan","Memonitor waham yang isinya membahayakan diri sendiri, orang lain, dan lingkungan"
+I.14507,observasi,Monitor suhu tubuh,Memonitor suhu tubuh
+I.14507,observasi,"Identifikasi penyebab hipotermia (mis: terpapar suhu lingkungan rendah, pakaian tipis, kerusakan hipotalamus, penurunan laju metabolisme, kekurangan lemak subkutan)","Mengidentifikasi penyebab hipotermia (mis: terpapar suhu lingkungan rendah, pakaian tipis, kerusakan hipotalamus, penurunan laju metabolisme, kekurangan lemak subkutan)"
+I.03115,kolaborasi,"Kolaborasi pemberian kalium, jika perlu","Mengkolaborasi pemberian kalium, jika perlu"
+I.03115,kolaborasi,"Kolaborasi pemberian cairan IV, jika perlu","Mengkolaborasi pemberian cairan IV, jika perlu"
+I.03115,kolaborasi,"Kolaborasi pemberian insulin, jika perlu","Mengkolaborasi pemberian insulin, jika perlu"
+I.03115,edukasi,"Ajarkan pengelolaan diabetes (mis: penggunaan insulin, obat oral, monitor asupan cairan, penggantian karbohidrat, dan bantuan professional kesehatan","Mengajarkan pengelolaan diabetes (mis: penggunaan insulin, obat oral, monitor asupan cairan, penggantian karbohidrat, dan bantuan professional kesehatan"
+I.03115,edukasi,"Ajarkan indikasi dan pentingnya pengujian keton urin, jika perlu","Mengajarkan indikasi dan pentingnya pengujian keton urin, jika perlu"
+I.03115,edukasi,Anjurkan kepatuhan terhadap diet dan olahraga,Menganjurkan kepatuhan terhadap diet dan olahraga
+I.03115,edukasi,Anjurkan monitor kadar glukosa darah secara mandiri,Menganjurkan monitor kadar glukosa darah secara mandiri
+I.03115,edukasi,Anjurkan menghindari olahraga saat kadar glukosa darah lebih dari 250 mg/dL,Menganjurkan menghindari olahraga saat kadar glukosa darah lebih dari 250 mg/dL
+I.03115,terapeutik,Fasilitasi ambulasi jika ada hipotensi ortostatik,Memfasilitasi ambulasi jika ada hipotensi ortostatik
+I.03115,terapeutik,Konsultasi dengan medis jika tanda dan gejala hiperglikemia tetap ada atau memburuk,Mengkonsultasikan dengan medis jika tanda dan gejala hiperglikemia tetap ada atau memburuk
+I.03115,terapeutik,Berikan asupan cairan oral,Memberikan asupan cairan oral
+I.03115,observasi,"Monitor keton urin, kadar Analisa gas darah, elektrolit, tekanan darah ortostatik dan frekuensi nadi","Memonitor keton urin, kadar Analisa gas darah, elektrolit, tekanan darah ortostatik dan frekuensi nadi"
+I.03115,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.03115,observasi,"Monitor tanda dan gejala hiperglikemia (mis: polyuria, polydipsia, polifagia, kelemahan, malaise, pandangan kabur, sakit kepala)","Memonitor tanda dan gejala hiperglikemia (mis: polyuria, polydipsia, polifagia, kelemahan, malaise, pandangan kabur, sakit kepala)"
+I.03115,observasi,"Monitor kadar glukosa darah, jika perlu","Memonitor kadar glukosa darah, jika perlu"
+I.03115,observasi,Identifikasi situasi yang menyebabkan kebutuhan insulin meningkat (mis: penyakit kambuhan),Mengidentifikasi situasi yang menyebabkan kebutuhan insulin meningkat (mis: penyakit kambuhan)
+I.03115,observasi,Identifikasi kemungkinan penyebab hiperglikemia,Mengidentifikasi kemungkinan penyebab hiperglikemia
+I.13492,observasi,"Monitor progress kognitif, anatomis, dan fisiologis yang berkaitan dengan bicara (mis: memori, pendengaran, dan Bahasa)","Memonitor progress kognitif, anatomis, dan fisiologis yang berkaitan dengan bicara (mis: memori, pendengaran, dan Bahasa)"
+I.13492,observasi,Identifikasi perilaku emosional dan fisik sebagai bentuk komunikasi,Mengidentifikasi perilaku emosional dan fisik sebagai bentuk komunikasi
+I.13492,observasi,"Monitor frustasi, marah, depresi, atau hal lain yang mengganggu bicara","Memonitor frustasi, marah, depresi, atau hal lain yang mengganggu bicara"
+I.09297,edukasi,Ajarkan keluarga dalam perawatan orientasi lansia,mengajarkan keluarga dalam perawatan orientasi lansia
+I.09297,edukasi,"Anjurkan penggunaan alat bantu (mis: kacamata, alat bantu dengar, gigi palsu)","menganjurkan penggunaan alat bantu (mis: kacamata, alat bantu dengar, gigi palsu)"
+I.09297,edukasi,Anjurkan perawatan diri secara mandiri,menganjurkan perawatan diri secara mandiri
+I.09297,terapeutik,"Fasilitasi akses informasi (mis: televisi, surat kabad, radio)","memfasilitasi akses informasi (mis: televisi, surat kabad, radio)"
+I.09297,terapeutik,"Berikan waktu istirahat dan tidur yang cukup, sesuai kebutuhan","memberikan waktu istirahat dan tidur yang cukup, sesuai kebutuhan"
+I.09297,terapeutik,Libatkan dalam terapi kelompok orientasi,melibatkan dalam terapi kelompok orientasi
+I.09297,terapeutik,"Gunakan simbol dalam mengorientasikan lingkungan (mis: tanda, gambar, warna)","menggunakan simbol dalam mengorientasikan lingkungan (mis: tanda, gambar, warna)"
+I.09297,terapeutik,"Atur stimulus sensorik dan lingkungan (mis: kunjungan, pemandangan, suara, pencahayaan, bau, dan sentuhan)","mengatur stimulus sensorik dan lingkungan (mis: kunjungan, pemandangan, suara, pencahayaan, bau, dan sentuhan)"
+I.09297,terapeutik,Sediakan lingkungan dan rutinitas secara konsisten,menyediakan lingkungan dan rutinitas secara konsisten
+I.09297,terapeutik,"Hadirkan realita (mis: beri penjelasan alternatif, hindari perdebatan)","menghadirkan realita (mis: beri penjelasan alternatif, hindari perdebatan)"
+I.09297,terapeutik,"Orientasikan orang, tempat, dan waktu","mengorientasikan orang, tempat, dan waktu"
+I.09297,terapeutik,Perkenalkan nama saat memulai interaksi,memperkenalkan nama saat memulai interaksi
+I.09297,observasi,Monitor perubahan kognitif dan perilaku,Memonitor perubahan kognitif dan perilaku
+I.09297,observasi,Monitor perubahan orientasi,Memonitor perubahan orientasi
+I.13492,terapeutik,"Gunakan metode komunikasi alternatif (mis: menulis, mata berkedip, papan komunikasi dengan gambar dan huruf, isyarat tangan, dan komputer)","Menggunakan metode komunikasi alternatif (mis: menulis, mata berkedip, papan komunikasi dengan gambar dan huruf, isyarat tangan, dan komputer)"
+I.13492,terapeutik,Modifikasi lingkungan untuk meminimalkan bantuan,Memodifikasi lingkungan untuk meminimalkan bantuan
+I.11353,edukasi,Anjurkan mandi dan menggunakan sabun secukupnya,Menganjurkan mandi dan menggunakan sabun secukupnya
+I.11353,edukasi,Anjurkan menggunakan tabir surya SPF minimal 30 saat berada diluar rumah,Menganjurkan menggunakan tabir surya SPF minimal 30 saat berada diluar rumah
+I.11353,edukasi,Anjurkan menghindari terpapar suhu ekstrim,Menganjurkan menghindari terpapar suhu ekstrim
+I.11353,edukasi,Anjurkan meningkatkan asupan buah dan sayur,Menganjurkan meningkatkan asupan buah dan sayur
+I.11353,edukasi,Anjurkan meningkatkan asupan nutrisi,Menganjurkan meningkatkan asupan nutrisi
+I.11353,edukasi,Anjurkan minum air yang cukup,Menganjurkan minum air yang cukup
+I.11353,edukasi,"Anjurkan menggunakan pelembab (mis: lotion, serum)","Anjurkan menggunakan pelembab (mis: lotion, serum)"
+I.11353,terapeutik,Hindari produk berbahan dasar alkohol pada kulit kering,Menghindari produk berbahan dasar alkohol pada kulit kering
+I.11353,terapeutik,Gunakan produk berbahan ringan/alami dan hipoalergik pada kulit sensitive,Menggunakan produk berbahan ringan/alami dan hipoalergik pada kulit sensitive
+I.11353,terapeutik,Gunakan produk berbahan petroleum atau minyak pada kulit kering,Menggunakan produk berbahan petroleum atau minyak pada kulit kering
+I.11353,terapeutik,"Bersihkan perineal dengan air hangat, terutama selama periode diare","Membersihkan perineal dengan air hangat, terutama selama periode diare"
+I.11353,terapeutik,"Lakukan pemijatan pada area penonjolan tulang, jika perlu","Melakukan pemijatan pada area penonjolan tulang, jika perlu"
+I.11353,terapeutik,Ubah posisi setiap 2 jam jika tirah baring,Mengubah posisi setiap 2 jam jika tirah baring
+I.11353,observasi,"Identifikasi penyebab gangguan integritas kulit (mis: perubahan sirkulasi, perubahan status nutrisi, penurunan kelembaban, suhu lingkungan ekstrim, penurunan mobilitas)","Mengidentifikasi penyebab gangguan integritas kulit (mis: perubahan sirkulasi, perubahan status nutrisi, penurunan kelembaban, suhu lingkungan ekstrim, penurunan mobilitas)"
+I.14507,terapeutik,"Sediakan lingkungan yang hangat (mis: atur suhu ruangan, inkubator)","Menyediakan lingkungan yang hangat (mis: atur suhu ruangan, inkubator)"
+I.14507,terapeutik,Ganti pakaian dan/atau linen yang basah,Mengganti pakaian dan/atau linen yang basah
+I.14507,terapeutik,"Lakukan penghangatan pasif (mis: selimut, menutup kepala, pakaian tebal)","Melakukan penghangatan pasif (mis: selimut, menutup kepala, pakaian tebal)"
+I.14507,terapeutik,"Lakukan penghangatan aktif eksternal (mis: kompres hangat, botol hangat, selimut hangat, perawatan metode kangguru)","Melakukan penghangatan aktif eksternal (mis: kompres hangat, botol hangat, selimut hangat, perawatan metode kangguru)"
+I.14507,terapeutik,"Lakukan penghangatan aktif internal (mis: infus cairan hangat, oksigen hangat, lavase peritoneal dengan cairan hangat)","Melakukan penghangatan aktif internal (mis: infus cairan hangat, oksigen hangat, lavase peritoneal dengan cairan hangat)"
+I.14507,edukasi,Anjurkan makan/minum hangat,Menganjurkan makan/minum hangat
+I.14537,terapeutik,Gunakan lampu tidur selama jam tidur,Menggunakan lampu tidur selama jam tidur
+I.14537,terapeutik,Sediakan pencahayaan yang memadai,Menyediakan pencahayaan yang memadai
+I.14537,observasi,Identifikasi kesesuaian alas kaki atau stoking elastis pada ekstremitas bawah,Mengidentifikasi kesesuaian alas kaki atau stoking elastis pada ekstremitas bawah
+I.14537,observasi,Identifikasi obat yang berpotensi menyebabkan cedera,Mengidentifikasi obat yang berpotensi menyebabkan cedera
+I.14537,observasi,Identifikasi area lingkungan yang berpotensi menyebabkan cedera,Mengidentifikasi area lingkungan yang berpotensi menyebabkan cedera
+I.14537,edukasi,Anjurkan berganti posisi secara perlahan dan duduk selama beberapa menit sebelum berdiri,Menganjurkan berganti posisi secara perlahan dan duduk selama beberapa menit sebelum berdiri
+I.14537,edukasi,Jelaskan alasan intervensi pencegahan jatuh ke pasien dan keluarga,Menjelaskan alasan intervensi pencegahan jatuh ke pasien dan keluarga
+I.14537,terapeutik,"Tingkatkan frekuensi observasi dan pengawasan pasien, sesuai kebutuhan","Meningkatkan frekuensi observasi dan pengawasan pasien, sesuai kebutuhan"
+I.14537,terapeutik,Diskusikan Bersama anggota keluarga yang dapat mendampingi pasien,Mendiskusikan Bersama anggota keluarga yang dapat mendampingi pasien
+I.14537,terapeutik,Diskusikan mengenai alat bantu mobilitas yang sesuai (mis: tongkat atau alat bantu jalan),Mendiskusikan mengenai alat bantu mobilitas yang sesuai (mis: tongkat atau alat bantu jalan)
+I.14537,terapeutik,Diskusikan mengenai latihan dan terapi fisik yang diperlukan,Mendiskusikan mengenai latihan dan terapi fisik yang diperlukan
+I.14537,terapeutik,Pertimbangkan penggunaan alarm elektronik pribadi atau alarm sensor pada tempat tidur atau kursi,Mempertimbangkan penggunaan alarm elektronik pribadi atau alarm sensor pada tempat tidur atau kursi
+I.14537,terapeutik,Gunakan pengaman tempat tidur sesuai dengan kebijakan fasilitas pelayanan Kesehatan,Menggunakan pengaman tempat tidur sesuai dengan kebijakan fasilitas pelayanan Kesehatan
+I.14537,terapeutik,Pastikan roda tempat tidur atau kursi roda dalam kondisi terkunci,Memastikan roda tempat tidur atau kursi roda dalam kondisi terkunci
+I.14537,terapeutik,Pertahankan posisi tempat tidur di posisi terendah saat digunakan,Mempertahankan posisi tempat tidur di posisi terendah saat digunakan
+I.14537,terapeutik,Pastikan barang-barang pribadi mudah dijangkau,Memastikan barang-barang pribadi mudah dijangkau
+I.14537,terapeutik,Pastikan bel panggilan atau telepon mudah terjangkau,Memastikan bel panggilan atau telepon mudah terjangkau
+I.14537,terapeutik,"Sediakan pispot dan urinal untuk eliminasi di tempat tidur, jika perlu","Menyediakan pispot dan urinal untuk eliminasi di tempat tidur, jika perlu"
+I.14537,terapeutik,Sediakan alas kaki antislip,Menyediakan alas kaki antislip
+I.14537,terapeutik,Gunakan alas kaki jika berisiko mengalami cedera serius,Menggunakan alas kaki jika berisiko mengalami cedera serius
+I.14537,terapeutik,"Sosialisasikan pasien dan keluarga dengan lingkungan ruang rawat (mis: penggunaan telepon, tempat tidur, penerangan ruangan, dan lokasi kamar mandi)","Mensosialisasikan pasien dan keluarga dengan lingkungan ruang rawat (mis: penggunaan telepon, tempat tidur, penerangan ruangan, dan lokasi kamar mandi)"
+I.03115,kolaborasi,"Kolaborasi pemberian dekstrose, jika perlu","Melaksanakan kolaborasi pemberian dekstrose, jika perlu"
+I.03115,edukasi,Ajarkan perawatan mandiri untuk mencegah hipoglikemia (mis: mengurangi insulin/agen oral dan/atau meningkatkan asupan makanan untuk berolahraga),Mengajarkan perawatan mandiri untuk mencegah hipoglikemia (mis: mengurangi insulin/agen oral dan/atau meningkatkan asupan makanan untuk berolahraga)
+I.03115,edukasi,"Ajarkan pengelolaan hipoglikemia (mis: tanda dan gejala, faktor risiko, dan pengobatan hipoglikemia)","Mengajarkan pengelolaan hipoglikemia (mis: tanda dan gejala, faktor risiko, dan pengobatan hipoglikemia)"
+I.03115,edukasi,"Jelaskan interaksi antara diet, insulin/agen oral, dan olahraga","Menjelaskan interaksi antara diet, insulin/agen oral, dan olahraga"
+I.03115,edukasi,Anjurkan berdiskusi dengan tim perawatan diabetes tentang penyesuaian program pengobatan,Menganjurkan berdiskusi dengan tim perawatan diabetes tentang penyesuaian program pengobatan
+I.03115,edukasi,Anjurkan monitor kadar glukosa darah,Menganjurkan monitor kadar glukosa darah
+I.03115,edukasi,Anjurkan memakai identitas darurat yang tepat,Menganjurkan memakai identitas darurat yang tepat
+I.03115,edukasi,Anjurkan membawa karbohidrat sederhana setiap saat,Menganjurkan membawa karbohidrat sederhana setiap saat
+I.03115,terapeutik,"Hubungi layanan medis darurat, jika perlu","Menghubungi layanan medis darurat, jika perlu"
+I.03115,terapeutik,"Pertahankan akses IV, jika perlu","Mempertahankan akses IV, jika perlu"
+I.03115,terapeutik,Pertahankan kepatenan jalan napas,Mempertahankan kepatenan jalan napas
+I.03115,terapeutik,Berikan karbohidrat kompleks dan protein sesuai diet,Memberikan karbohidrat kompleks dan protein sesuai diet
+I.03115,terapeutik,"Berikan glucagon, jika perlu","Memberikan glucagon, jika perlu"
+I.03115,terapeutik,"Berikan karbohidrat sederhana, jika perlu","Memberikan karbohidrat sederhana, jika perlu"
+I.03115,observasi,Identifikasi kemungkinan penyebab hipoglikemia,Mengidentifikasi kemungkinan penyebab hipoglikemia
+I.03115,observasi,Identifikasi tanda dan gejala hipoglikemia,Mengidentifikasi tanda dan gejala hipoglikemia
+I.15506,kolaborasi,Kolaborasi pemberian cairan dan elektrolit intravena,berkolaborasi pemberian cairan dan elektrolit intravena
+I.15506,edukasi,Anjurkan tirah baring,menganjurkan tirah baring
+I.15506,terapeutik,Berikan oksigen,memberikan oksigen
+I.15506,terapeutik,Hindari pemberian antipiretik atau aspirin,menghindari pemberian antipiretik atau aspirin
+I.15506,terapeutik,"Lakukan pendinginan eksternal (mis: selimut hipotermia atau kompres dingin pada dahi, leher, dada, abdomen, aksila)","melakukan pendinginan eksternal (mis: selimut hipotermia atau kompres dingin pada dahi, leher, dada, abdomen, aksila)"
+I.15506,terapeutik,Ganti linen setiap hari atau lebih sering jika mengalami hyperhidrosis (keringat berlebih),mengganti linen setiap hari atau lebih sering jika mengalami hyperhidrosis (keringat berlebih)
+I.15506,terapeutik,Berikan cairan oral,memberikan cairan oral
+I.15506,terapeutik,Basahi dan kipasi permukaan tubuh,membasahi dan kipasi permukaan tubuh
+I.15506,terapeutik,Longgarkan atau lepaskan pakaian,melonggarkan atau lepaskan pakaian
+I.15506,terapeutik,Sediakan lingkungan yang dingin,menyediakan lingkungan yang dingin
+I.15506,observasi,Monitor komplikasi akibat hipertermia,Memonitor komplikasi akibat hipertermia
+I.15506,observasi,Monitor haluaran urin,Memonitor haluaran urin
+I.15506,observasi,Monitor kadar elektrolit,Memonitor kadar elektrolit
+I.15506,observasi,Monitor suhu tubuh,Memonitor suhu tubuh
+I.15506,observasi,"Identifikasi penyebab hipertermia (mis: dehidrasi, terpapar lingkungan panas, penggunaan inkubator)","mengidentifikasi penyebab hipertermia (mis: dehidrasi, terpapar lingkungan panas, penggunaan inkubator)"
+I.06171,terapeutik,Fasilitasi melakukan mobilisasi fisik,memfasilitasi melakukan mobilisasi tisik
+I.06171,edukasi,"Ajarkan ambulasi sederhana yang harus dilakukan (mis. berjalan dan tempat tidur ke kursi roda, berjalan dari tempat tidur ke kamar mandi, berjalan sesuai toleransi)","mengajarkan ambulasi sederhana yang harus dilakukan (mis. berjalan dan tempat tidur ke kursi roda, berjalan dari tempat tidur ke kamar mandi, berjalan sesuai toleransi)"
+I.06171,edukasi,Anjurkan melakukan ambulasi dini,menganjurkan melakukan ambulasi dini
+I.06171,edukasi,Jelaskan tujuan dan prosedur ambulasi,menjelaskan tujuan dan prosedur ambulasi
+I.06171,terapeutik,Libatkan keluarga untuk membantu pasien dalam meningkatkan ambulasi,melibatkan keluarga untuk membantu pasien dalam meningkatkan ambulasi
+I.06171,terapeutik,"Fasilitasi aktivitas ambulasi dengan alat bantu (mis. tongkat, kruk)","memfasilitasi aktivitas ambulasi dengan alat bantu (mis. tongkat, kruk)"
+I.06171,observasi,Monitor kondisi umum selama melakukan ambulasi,memonitor kondisi umum selama melakukan ambulasi
+I.06171,observasi,Monitor frekuensi jantung dan tekanan darah sebelum memulai ambulasi,memonitor frekuensi jantung dan tekanan darah sebelum memulai ambulasi
+I.06171,observasi,Identifikasi toleransi fisik melakukan ambulasi,mengidentifikasi toleransi fisik melakukan ambulasi
+I.06171,observasi,Identifikasi adanya nyeri atau keluhan fisik lainnya,mengidentifikasi adanya nyeri atau keluhan fisik lainnya
+I.02056,edukasi,Informasikan hasil pemantauan,menginformasikan hasil pemantauan
+I.02056,edukasi,Jelaskan tujuan dan prosedur pemantauan,menjelaskan tujuan dan prosedur pemantauan
+I.02056,terapeutik,Lakukan manuver leopold untuk menentukan posisi janin,melakukan manuver leopold untuk menentukan posisi janin
+I.02056,terapeutik,Atur posisi pasien,mengatur posisi pasien
+I.02056,observasi,Monitor tanda vital ibu,Memonitor tanda vital ibu
+I.02056,observasi,Monitor denyut jantung ibu,Memonitor denyut jantung ibu
+I.02056,observasi,Periksa denyut jantung janin selama 1 menit,memeriksa denyut jantung janin selama 1 menit
+I.02056,observasi,Identifikasi pemeriksaan kehamilan sebelumnya,mengidentifikasi pemeriksaan kehamilan sebelumnya
+I.02056,observasi,"Identifikasi adanya penggunaan obat, diet, dan merokok","mengidentifikasi adanya penggunaan obat, diet, dan merokok"
+I.02056,observasi,Identifikasi Riwayat obstetrik,mengidentifikasi Riwayat obstetrik
+I.02056,observasi,Identifikasi status obstetrik,mengidentifikasi status obstetrik
+I.04148,edukasi,Jelaskan tujuan dan prosedur pemasangan kateter urin,Menjelaskan tujuan dan prosedur pemasangan kateter urin
+I.04148,terapeutik,Berikan label waktu pemasangan,Memberikan label waktu pemasangan
+I.04148,terapeutik,Pastikan urin bag ditempatkan lebih rendah dari kandung kemih,Memastikan urin bag ditempatkan lebih rendah dari kandung kemih
+I.04148,terapeutik,Fiksasi selang kateter diatas simpisis atau di paha,Memfiksasi selang kateter diatas simpisis atau di paha
+I.04148,terapeutik,"Isi balon dengan NaCl 0,9% sesuai anjuran pabrik","Mengisi balon dengan NaCl 0,9% sesuai anjuran pabrik"
+I.04148,terapeutik,Sambungkan kateter urin dengan urin bag,Menyambungkan kateter urin dengan urin bag
+I.04148,terapeutik,Lakukan insersi kateter urin dengan menerapkan prinsip aseptic,Melakukan insersi kateter urin dengan menerapkan prinsip aseptic
+I.04148,terapeutik,Bersihkan daerah perineal atau preposium dengan cairan NaCl atau aquades,Membersihkan daerah perineal atau preposium dengan cairan NaCl atau aquades
+I.04148,terapeutik,Pasang sarung tangan,Memasang sarung tangan
+I.04148,terapeutik,Siapkan pasien: bebaskan pakaian bawah dan posisikan dorsal rekumben (untuk Wanita) dan supine (untuk laki-laki),Menyiapkan pasien: bebaskan pakaian bawah dan posisikan dorsal rekumben (untuk Wanita) dan supine (untuk laki-laki)
+I.04148,terapeutik,"Siapkan peralatan, bahan-bahan, dan ruangan Tindakan","Menyiapkan peralatan, bahan-bahan, dan ruangan Tindakan"
+I.04148,observasi,"Periksa kondisi pasien (mis: kesadaran, tanda-tanda vital, daerah perineal, distensi kandung kemih, inkontinensia urin, refleks berkemih)","Memeriksa kondisi pasien (mis: kesadaran, tanda-tanda vital, daerah perineal, distensi kandung kemih, inkontinensia urin, refleks berkemih)"
+I.12447,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,–Mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.12447,terapeutik,Sediakan materi dan media pendidikan kesehatan,Menyediakan materi dan media pendidikan kesehatan
+I.12447,terapeutik,Jadwalkan pendidikan kesehatan sesuai kesepakatan,Menjadwalkan pendidikan kesehatan sesuai kesepakatan
+I.12447,terapeutik,Berikan kesempatan untuk bertanya,Memberikan kesempatan untuk bertanya
+I.12447,terapeutik,Fasilitasi kesadaran keluarga terhadap anak dan remaja serta pengaruh media,Memfasilitasi kesadaran keluarga terhadap anak dan remaja serta pengaruh media
+I.12447,edukasi,Jelaskan anatomi dan fisiologi sistem reproduksi laki-laki dan perempuan,Menjelaskan anatomi dan fisiologi sistem reproduksi laki-laki dan perempuan
+I.12447,terapeutik,Jelaskan perkembangan sesualitas sepanjang siklus kehidupan,Menjelaskan perkembangan sesualitas sepanjang siklus kehidupan
+I.12447,terapeutik,Jelaskan perkembangan emosi masa anak dan remaja,Menjelaskan perkembangan emosi masa anak dan remaja
+I.11349,terapeutik,"Sediakan alat bantu (mis. kateter eksternal, urinal)","menyediakan alat bantu (mis. kateter eksternal, urinal)"
+I.11349,terapeutik,Latih BAK/BAB sesuai jadwal,melatih BAK/BAB sesuai jadwal
+I.11349,terapeutik,Bersihkan alat bantu BAK/BAB setelah digunakan,membersihkan alat bantu BAK/BAB setelah digunakan
+I.11349,terapeutik,Ganti pakaian pasien setelah eliminasi,mengganti pakaian pasien setelah eliminasi
+I.11349,terapeutik,Jaga privasi selama eliminasi,menjaga privasi selama eliminasi
+I.11349,terapeutik,Dukung penggunaan toilet/commode/pispot/urinal secara konsisten,mendukung penggunaan toilet/commode/pispot/urinal secara konsisten
+I.11349,terapeutik,Buka pakaian yang diperlukan untuk memudahkan eliminasi,membuka pakaian yang diperlukan untuk memudahkan eliminasi
+I.11349,observasi,Monitor integritas kulit pasien,Memonitor integritas kulit pasien
+I.11349,observasi,Identifikasi kebiasaan BAK/BAB sesuai usia,mengidentifikasi kebiasaan BAK/BAB sesuai usia
+I.12447,edukasi,Jelaskan pengaruh tekanan kelompok dan sosial terhadap aktivitas seksual,Menjelaskan pengaruh tekanan kelompok dan sosial terhadap aktivitas seksual
+I.12447,edukasi,"Jelaskan konsekuensi negatif mengasuh anak pada usia dini (mis. kemiskinan, kehilangan karir dan pendidikan)","Menjelaskan konsekuensi negatif mengasuh anak pada usia dini (mis. kemiskinan, kehilangan karir dan pendidikan)"
+I.11349,edukasi,Anjurkan ke kamar mandi/toilet,menganjurkan ke kamar mandi/toilet
+I.11349,edukasi,Anjurkan BAK/BAB secara rutin,menganjurkan BAK/BAB secara rutin
+I.12447,edukasi,Jelaskan risiko tertular penyakit menular seksual dan AIDS akibat seks bebas,Menjelaskan risiko tertular penyakit menular seksual dan AIDS akibat seks bebas
+I.12447,edukasi,Anjurkan orang tua menjadi edukator seksualitas bagi anak-anaknya,Menganjurkan orang tua menjadi edukator seksualitas bagi anak-anaknya
+I.12447,edukasi,Anjurkan anak/remaja tidak melakukan aktivitas seksual di luar nikah,Menganjurkan anak/remaja tidak melakukan aktivitas seksual di luar nikah
+I.12447,edukasi,Ajarkan keterampilan komunikasi asertif untuk menolak tekanan teman sebaya dan sosial dalam aktivitas seksual,Mengajarkan keterampilan komunikasi asertif untuk menolak tekanan teman sebaya dan sosial dalam aktivitas seksual
+I.12393,edukasi,"Ajarkan perawatan payudara postpartum (mis. memerah ASI, pijat payudara, pijat oksitosin)","Mengajarkan perawatan payudara postpartum (mis. memerah ASI, pijat payudara, pijat oksitosin)"
+I.12393,edukasi,Ajarkan perawatan payudara antepartum dengan mengkompres dengan kapas yang telah diberikan minyak kelapa,Mengajarkan perawatan payudara antepartum dengan mengkompres dengan kapas yang telah diberikan minyak kelapa
+I.12393,edukasi,Ajarkan 4 (empat) posisi menyusui dan perlekatan ( lacth on) dengan benar,Mengajarkan 4 (empat) posisi menyusui dan perlekatan ( lacth on) dengan benar
+I.12393,edukasi,Jelaskan manfaat menyusui bagi ibu dan bayi,Menjelaskan manfaat menyusui bagi ibu dan bayi
+I.12393,edukasi,Berikan konseling menyusui,Memberikan konseling menyusui
+I.12393,terapeutik,"Libatkan sistem pendukung: suami, keluarga, tenaga kesehatan dan masyarakat","Melibatkan sistem pendukung: suami, keluarga, tenaga kesehatan dan masyarakat"
+I.12393,terapeutik,Dukung Ibu meningkatkan kepercayaan diri dalam menyusui,Mendukung Ibu meningkatkan kepercayaan diri dalam menyusui
+I.12393,terapeutik,Berikan kesempatan untuk bertanya,Memberikan kesempatan untuk bertanya
+I.12393,terapeutik,Jadwalkan pendidikan kesehatan sesuai kesepakatan,Menjadwalkan pendidikan kesehatan sesuai kesepakatan
+I.12393,terapeutik,Sediakan materi dan media pendidikan kesehatan,Menyediakan materi dan media pendidikan kesehatan
+I.12393,observasi,Identifikasi tujuan atau keinginan menyusui,Mengidentifikasi tujuan atau keinginan menyusui
+I.12393,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,Mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.01021,kolaborasi,Kolaborasi pemberian obat yang meningkatkan kepatenan jalan napas dan pertukaran gas.,berkolaborasi pemberian obat yang meningkatkan kepatenan jalan napas dan pertukaran gas.
+I.01021,edukasi,Ajarkan cara pengontrolan napas saat penyapihan,mengajarkan cara pengontrolan napas saat penyapihan
+I.01021,terapeutik,Berikan dukungan psikologis,memberikan dukungan psikologis
+I.01021,terapeutik,Hindari pemberian sedasi farmakologis selama percobaan penyapihan,menghindari pemberian sedasi farmakologis selama percobaan penyapihan
+I.01021,terapeutik,Gunakan Teknik relaksasi,menggunakan Teknik relaksasi
+I.01021,terapeutik,Lakukan ujicoba penyapihan (30 – 120 menit dengan napas spontan yang dibantu ventilator),melakukan ujicoba penyapihan (30 – 120 menit dengan napas spontan yang dibantu ventilator)
+I.01021,terapeutik,Berikan fisioterapi dada,memberikan fisioterapi dada
+I.01021,terapeutik,Lakukan pengisapan jalan napas,melakukan pengisapan jalan napas
+I.01021,terapeutik,Posisikan semi-fowler (30 – 45 derajat),memposisikan semi-fowler (30 – 45 derajat)
+I.01021,observasi,Monitor status cairan dan elektrolit,Memonitor status cairan dan elektrolit
+I.01021,observasi,"Monitor tanda-tanda kelelahan otot pernapasan (misal: kenaikan PaCO2 mendadak, napas cepat dan dangkal, Gerakan dinding abdomen paradoks), hipoksemia, dan hipoksia jaringan saat penyapihan)","Memonitor tanda-tanda kelelahan otot pernapasan (misal: kenaikan PaCO2 mendadak, napas cepat dan dangkal, Gerakan dinding abdomen paradoks), hipoksemia, dan hipoksia jaringan saat penyapihan)"
+I.01021,observasi,"Monitor predictor kemampuan untuk mentolerir penyapihan (mis. Tingkat kemampuan bernapas, kapasitas vital, Vd/Vt, MVV, kekuatan inspirasi, FEV1, tekanan inspirasi negatif)","Memonitor predictor kemampuan untuk mentolerir penyapihan (mis. Tingkat kemampuan bernapas, kapasitas vital, Vd/Vt, MVV, kekuatan inspirasi, FEV1, tekanan inspirasi negatif)"
+I.01021,observasi,"Periksa kemampuan untuk disapih (meliputi: hemodinamik stabil, kondisi optimal, bebas infeksi)","memeriksa kemampuan untuk disapih (meliputi: hemodinamik stabil, kondisi optimal, bebas infeksi)"
+I.09288,observasi,Monitor perilaku yang mengindikasikan halusinasi,Memonitor perilaku yang mengindikasikan halusinasi
+I.09276,terapeutik,Fasilitasi melakukan kegiatan ibadah,Memfasilitasi melakukan kegiatan ibadah
+I.09276,terapeutik,"Diskusikan keyakinan tentang makna dan tujuan hidup, jika perlu",Mendiskusikan keyakinan tentang makna dan tujuan hidup
+I.09276,terapeutik,Sediakan privasi dan waktu tenang untuk aktivitas spiritual,Menyediakan privasi dan waktu tenang untuk aktivitas spiritual
+I.09276,terapeutik,Yakinkan bahwa perawat bersedia mendukung selama masa ketidakberdayaan,Meyakinkan bahwa perawat bersedia mendukung selama masa ketidakberdayaan
+I.09276,terapeutik,Berikan kesempatan mengekspresikan dan meredakan marah secara tepat,Memberikan kesempatan mengekspresikan dan meredakan marah secara tepat
+I.09276,terapeutik,Berikan kesempatan mengekspresikan perasaan tentang penyakit dan kematian,Memberikan kesempatan mengekspresikan perasaan tentang penyakit dan kematian
+I.09276,observasi,Identifikasi ketaatan dalam beragama,Mengidentifikasi ketaatan dalam beragama
+I.09276,observasi,Identifikasi harapan dan kekuatan pasien,mengidentifikasi harapan dan kekuatan pasien
+I.09276,observasi,Identifikasi pandangan tentang hubungan antara spiritual dan Kesehatan,Mengidentifikasi pandangan tentang hubungan antara spiritual dan Kesehatan
+I.09276,observasi,"Identifikasi perasaan khawatir, kesepian, dan ketidakberdayaan","Mengidentifikasi perasaan khawatir, kesepian, dan ketidakberdayaan"
+I.09288,observasi,Monitor dan sesuaikan tingkat aktivitas dan stimulasi lingkungan,Memonitor dan sesuaikan tingkat aktivitas dan stimulasi lingkungan
+I.09288,observasi,Monitor isi halusinasi (mis: kekerasan atau membahayakan diri),Memonitor isi halusinasi (mis: kekerasan atau membahayakan diri)
+I.09288,terapeutik,Pertahankan lingkungan yang aman,Mempertahankan lingkungan yang aman
+I.09288,terapeutik,"Lakukan tindakan keselamatan Ketika tidak dapat mengontrol perilaku (mis: limit setting, pembatasan wilayah, pengekangan fisik, seklusi)","Melakukan tindakan keselamatan Ketika tidak dapat mengontrol perilaku (mis: limit setting, pembatasan wilayah, pengekangan fisik, seklusi)"
+I.09276,kolaborasi,"Atur kunjungan dengan rohaniawan (mis: uztadz, pendeta, romo, biksu)","Mengatur kunjungan dengan rohaniawan (mis: uztadz, pendeta, romo, biksu)"
+I.09276,edukasi,"Ajarkan metode relaksasi, meditasi, dan imajinasi terbimbing","Mengajarkan metode relaksasi, meditasi, dan imajinasi terbimbing"
+I.09276,edukasi,Anjurkan berpartisipasi dalam kelompok pendukung,Menganjurkan berpartisipasi dalam kelompok pendukung
+I.09276,edukasi,"Anjurkan berinteraksi dengan keluarga, teman, dan/atau orang lain","Menganjurkan berinteraksi dengan keluarga, teman, dan/atau orang lain"
+I.09288,terapeutik,Diskusikan perasaan dan respons terhadap halusinasi,Mendiskusikan perasaan dan respons terhadap halusinasi
+I.09288,terapeutik,Hindari perdebatan tentang validitas halusinasi,Meghindari perdebatan tentang validitas halusinasi
+I.09288,edukasi,Anjurkan memonitor sendiri situasi terjadinya halusinasi,Menganjurkan memonitor sendiri situasi terjadinya halusinasi
+I.01019,kolaborasi,"Kolaborasi pemberian premedikasi sebelum mengubah posisi, jika perlu","Melaksanakan kolaborasi pemberian premedikasi sebelum mengubah posisi, jika perlu"
+I.01019,edukasi,Ajarkan cara menggunakan postur yang baik dan mekanika tubuh yang baik selama melakukan perubahan posisi,Mengajarkan cara menggunakan postur yang baik dan mekanika tubuh yang baik selama melakukan perubahan posisi
+I.01019,edukasi,Informasikan saat akan dilakukan perubahan posisi,Menginformasikan saat akan dilakukan perubahan posisi
+I.01019,terapeutik,Pertahankan posisi dan integritas traksi,Mempertahankan posisi dan integritas traksi
+I.01019,terapeutik,Ubah posisi dengan Teknik log roll,Mengubah posisi dengan Teknik log roll
+I.01019,terapeutik,Ubah posisi setiap 2 jam,Mengubah posisi setiap 2 jam
+I.01019,terapeutik,Minimalkan gesekan dan tarikan saat mengubah posisi,Meminimalkan gesekan dan tarikan saat mengubah posisi
+I.01019,terapeutik,Hindari posisi yang menimbulkan ketegangan pada luka,Menghindari posisi yang menimbulkan ketegangan pada luka
+I.01019,terapeutik,Hindari menempatkan stump amputasi pada posisi fleksi,Menghindari menempatkan stump amputasi pada posisi fleksi
+I.01019,terapeutik,Hindari menempatkan pada posisi yang dapat meningkatkan nyeri,Menghindari menempatkan pada posisi yang dapat meningkatkan nyeri
+I.01019,terapeutik,"Motivasi terlibat dalam perubahan posisi, sesuai kebutuhan","Memotivasi terlibat dalam perubahan posisi, sesuai kebutuhan"
+I.01019,terapeutik,Motivasi melakukan ROM aktif atau ROM pasif,Memotivasi melakukan ROM aktif atau ROM pasif
+I.01019,terapeutik,Posisikan untuk mempermudah ventilasi/perfusi (mis: tengkurap/good lung down),Memposisikan untuk mempermudah ventilasi/perfusi (mis: tengkurap/good lung down)
+I.01019,terapeutik,Berikan topangan pada area edema (mis: bantal dibawah lengan atau skrotum),Memberikan topangan pada area edema (mis: bantal dibawah lengan atau skrotum)
+I.01019,terapeutik,Berikan bantal yang tepat pada leher,Memberikan bantal yang tepat pada leher
+I.01019,terapeutik,Tinggikan tempat tidur bagian kepala,Meninggikan tempat tidur bagian kepala
+I.01019,terapeutik,Tinggikan anggota gerak 20° atau lebih diatas level jantung,Meninggikan anggota gerak 20° atau lebih diatas level jantung
+I.01019,terapeutik,Tinggikan bagian tubuh yang sakit dengan tepat,Meninggikan bagian tubuh yang sakit dengan tepat
+I.01019,terapeutik,Imobilisasi dan topang bagian tubuh yang cidera dengan tepat,Mengimobilisasi dan topang bagian tubuh yang cidera dengan tepat
+I.01019,terapeutik,Posisikan pada kesejajaran tubuh yang tepat,Memposisikan pada kesejajaran tubuh yang tepat
+I.01019,terapeutik,Atur posisi yang meningkatkan drainage,Mengatur posisi yang meningkatkan drainage
+I.01019,terapeutik,Atur posisi untuk mengurangi sesak (mis: semi-fowler),Atur posisi untuk mengurangi sesak (mis: semi-fowler)
+I.01019,terapeutik,"Atur posisi tidur yang disukai, jika tidak kontraindikasi","Mengatur posisi tidur yang disukai, jika tidak kontraindikasi"
+I.01019,terapeutik,Sediakan matras yang kokoh/padat,Menyediakan matras yang kokoh/padat
+I.01019,terapeutik,Tempatkan bel atau lampu panggilan dalam jangkauan,Menempatkan bel atau lampu panggilan dalam jangkauan
+I.01019,terapeutik,Tempatkan objek yang sering digunakan dalam jangkauan,Menempatkan objek yang sering digunakan dalam jangkauan
+I.01019,terapeutik,Tempatkan pada posisi terapeutik,Menempatkan pada posisi terapeutik
+I.01019,terapeutik,Tempatkan pada matras/tempat tidur terapeutik yang tepat,Menempatkan pada matras/tempat tidur terapeutik yang tepat
+I.01019,observasi,Monitor alat traksi agar selalu tepat,Memonitor alat traksi agar selalu tepat
+I.01019,observasi,Monitor status oksigenasi sebelum dan sesudah mengubah posisi,Memonitor status oksigenasi sebelum dan sesudah mengubah posisi
+I.09288,edukasi,Anjurkan bicara pada orang yang dipercaya untuk memberi dukungan dan umpan balik korektif terhadap halusinasi,Menganjurkan bicara pada orang yang dipercaya untuk memberi dukungan dan umpan balik korektif terhadap halusinasi
+I.09288,edukasi,"Anjurkan melakukan distraksi (mis: mendengarkan musik, melakukan aktivitas dan Teknik relaksasi)","Menganjurkan melakukan distraksi (mis: mendengarkan musik, melakukan aktivitas dan Teknik relaksasi)"
+I.09288,edukasi,Ajarkan pasien dan keluarga cara mengontrol halusinasi,Mengajarkan pasien dan keluarga cara mengontrol halusinasi
+I.09288,kolaborasi,Kolaborasi pemberian obat antipsikotik dan antiansietas,Melakukan kolaborasi pemberian obat antipsikotik dan antiansietas
+I.13498,observasi,Identifikasi kemampuan melakukan interaksi dengan orang lain,Mengidentifikasi kemampuan melakukan interaksi dengan orang lain
+I.13498,observasi,Identifikasi hambatan melakukan interaksi dengan orang lain,Mengidentifikasi hambatan melakukan interaksi dengan orang lain
+I.13498,terapeutik,Motivasi meningkatkan keterlibatan dalam suatu hubungan,Memotivasi meningkatkan keterlibatan dalam suatu hubungan
+I.03091,kolaborasi,Kolaborasi pemberian darah vena bilirubin direk dan indirek,Kolaborasi pemberian darah vena bilirubin direk dan indirek
+I.03091,edukasi,Anjurkan ibu menyusui sesering mungkin,Menganjurkan ibu menyusui sesering mungkin
+I.03091,edukasi,Anjurkan ibu menyusui sekitar 20 – 30 menit,Menganjurkan ibu menyusui sekitar 20 – 30 menit
+I.03091,terapeutik,Gunakan linen berwarna putih agar memantulkan cahaya sebanyak mungkin,Menggunakan linen berwarna putih agar memantulkan cahaya sebanyak mungkin
+I.03091,terapeutik,Ganti segera alas dan popok bayi jika BAB/BAK,Mengganti segera alas dan popok bayi jika BAB/BAK
+I.03091,terapeutik,Biarkan tubuh bayi terpapar sinar fototerapi secara berkelanjutan,membiarkan tubuh bayi terpapar sinar fototerapi secara berkelanjutan
+I.03091,terapeutik,Ukur jarak antara lampu dan permukaan kulit bayi (30 cm atau tergantung spesifikasi lampu fototerapi),Mengukur jarak antara lampu dan permukaan kulit bayi (30 cm atau tergantung spesifikasi lampu fototerapi)
+I.03091,terapeutik,Berikan penutup mata (eye protector/biliband) pada bayi,memberikan penutup mata (eye protector/biliband) pada bayi
+I.03091,terapeutik,Lepaskan pakaian bayi kecuali popok,Melepaskan pakaian bayi kecuali popok
+I.03091,terapeutik,Siapkan lampu fototerapi dan incubator atau kotak bayi,Menyiapkan lampu fototerapi dan incubator atau kotak bayi
+I.03091,observasi,"Monitor efek samping fototerapi (mis: hipertermi, diare, rush pada kulit, penurunan berat badan lebih dari 8 – 10%","Memonitor efek samping fototerapi (mis: hipertermi, diare, rush pada kulit, penurunan berat badan lebih dari 8 – 10%"
+I.03091,observasi,Monitor suhu dan tanda vital setiap 4 jam sekali,memonitor suhu dan tanda vital setiap 4 jam sekali
+I.03091,observasi,Identifikasi kebutuhan cairan sesuai dengan usia gestasi dan berat badan,Mengidentifikasi kebutuhan cairan sesuai dengan usia gestasi dan berat badan
+I.03091,observasi,Monitor ikterik pada sklera dan kulit bayi,memonitor ikterik pada sklera dan kulit bayi
+I.13498,terapeutik,Motivasi kesabaran dalam mengembangkan suatu hubungan,Memotivasi kesabaran dalam mengembangkan suatu hubungan
+I.13498,terapeutik,Motivasi berpartisipasi dalam aktivitas baru dan kegiatan kelompok,Memotivasi berpartisipasi dalam aktivitas baru dan kegiatan kelompok
+I.13498,terapeutik,"Motivasi berinteraksi di luar lingkungan (mis: jalan-jalan, ke toko buku)","Memotivasi berinteraksi di luar lingkungan (mis: jalan-jalan, ke toko buku)"
+I.13498,terapeutik,Diskusikan kekuatan dan keterbatasan dalam berkomunikasi dengan orang lain,Mendiskusikan kekuatan dan keterbatasan dalam berkomunikasi dengan orang lain
+I.13498,terapeutik,Diskusikan perencanaan kegiatan di masa depan,Mendiskusikan perencanaan kegiatan di masa depan
+I.13498,terapeutik,Berikan umpan balik positif dalam perawatan diri,Memberikan umpan balik positif dalam perawatan diri
+I.13498,terapeutik,Berikan umpan balik positif pada setiap peningkatan kemampuan,Memberikan umpan balik positif pada setiap peningkatan kemampuan
+I.13498,edukasi,Anjurkan berinteraksi dengan orang lain secara bertahap,Menganjurkan berinteraksi dengan orang lain secara bertahap
+I.09274,edukasi,Ajarkan melewati proses berduka secara bertahap,Mengajarkan melewati proses berduka secara bertahap
+I.09274,edukasi,Anjurkan mengekspresikan perasaan tentang kehilangan,Anjurkan mengekspresikan perasaan tentang kehilangan
+I.09274,edukasi,Anjurkan mengidentifikasi ketakutan terbesar pada kehilangan,Menganjurkan mengidentifikasi ketakutan terbesar pada kehilangan
+I.09274,edukasi,"Jelaskan kepada pasien dan keluarga bahwa sikap mengingkari, marah, tawar menawar, depresi, dan menerima adalah wajar dalam menghadapi kehilangan","Menjelaskan kepada pasien dan keluarga bahwa sikap mengingkari, marah, tawar menawar, depresi, dan menerima adalah wajar dalam menghadapi kehilangan"
+I.09274,terapeutik,Diskusikan strategi koping yang dapat digunakan,Mendiskusikan strategi koping yang dapat digunakan
+I.09274,terapeutik,"Fasilitasi mengekspresikan perasaan dengan cara yang nyaman (mis: membaca buku, menulis, menggambar, atau bermain)","Memfasilitasi mengekspresikan perasaan dengan cara yang nyaman (mis: membaca buku, menulis, menggambar, atau bermain)"
+I.09274,terapeutik,"Fasilitasi melakukan kebiasaan sesuai dengan budaya, agama, dan norma sosial","Memfasilitasi melakukan kebiasaan sesuai dengan budaya, agama, dan norma sosial"
+I.09274,terapeutik,Motivasi untuk menguatkan dukungan keluarga atau orang terdekat,Memotivasi untuk menguatkan dukungan keluarga atau orang terdekat
+I.09274,terapeutik,Motivasi agar mau mengungkapkan perasaan kehilangan,Memotivasi agar mau mengungkapkan perasaan kehilangan
+I.09274,terapeutik,Tunjukan sikap menerima dan empati,Menunjukan sikap menerima dan empati
+I.09274,observasi,Identifikasi reaksi awal terhadap kehilangan,mengidentifikasi reaksi awal terhadap kehilangan
+I.09274,observasi,Identifikasi sifat keterikatan pada benda yang hilang atau orang yang meninggal,mengidentifikasi sifat keterikatan pada benda yang hilang atau orang yang meninggal
+I.09274,observasi,Identifikasi proses berduka yang dialami,Mengidentifikasi proses berduka yang dialami
+I.09274,observasi,Identifikasi kehilangan yang dihadapi,Mengidentifikasi kehilangan yang dihadapi
+I.13498,edukasi,Anjurkan ikut serta kegiatan sosial dan kemasyarakatan,Menganjurkan ikut serta kegiatan sosial dan kemasyarakatan
+I.13498,edukasi,Anjurkan berbagi pengalaman dengan orang lain,Menganjurkan berbagi pengalaman dengan orang lain
+I.0415,kolaborasi,"Kolaborasi pemberian obat supositoria anal, jika perlu","Kolaborasi pemberian obat supositoria anal, jika perlu"
+I.0415,edukasi,"Anjurkan meningkatkan asupan cairan, jika tidak ada kontraindikasi","menganjurkan meningkatkan asupan cairan, jika tidak ada kontraindikasi"
+I.0415,edukasi,Anjurkan mengkonsumsi makanan yang mengandung tinggi serat,Menganjurkan mengkonsumsi makanan yang mengandung tinggi serat
+I.0415,edukasi,Anjurkan pengurangan asupan makanan yang meningkatkan pembentukan gas,Menganjurkan pengurangan asupan makanan yang meningkatkan pembentukan gas
+I.0415,edukasi,"Anjurkan meningkatkan aktivitas fisik, sesuai toleransi","Menganjurkan meningkatkan aktivitas fisik, sesuai toleransi"
+I.0415,edukasi,"Anjurkan mencatat warna, frekuensi, konsistensi, volume feses","menganjurkan mencatat warna, frekuensi, konsistensi, volume feses"
+I.0415,edukasi,Jelaskan jenis makanan yang membantu meningkatkan keteraturan peristaltik usus,Menjelaskan jenis makanan yang membantu meningkatkan keteraturan peristaltik usus
+I.0415,terapeutik,Sediakan makanan tinggi serat,Menyediakan makanan tinggi serat
+I.0415,terapeutik,Jadwalkan waktu defekasi Bersama pasien,menjadwalkan waktu defekasi Bersama pasien
+I.0415,terapeutik,Berikan air hangat setelah makan,Memberikan air hangat setelah makan
+I.0415,observasi,"Monitor tanda dan gejala diare, konstipasi, atau impaksi","memonitor tanda dan gejala diare, konstipasi, atau impaksi"
+I.0415,observasi,"Monitor buang air besar (mis: warna, frekuensi, konsistensi, volume)","memonitor buang air besar (mis: warna, frekuensi, konsistensi, volume)"
+I.0415,observasi,Identifikasi pengobatan yang berefek pada kondisi gastrointestinal,Mengidentifikasi pengobatan yang berefek pada kondisi gastrointestinal
+I.0415,observasi,Identifikasi masalah usus dan penggunaan obat pencahar,Mengidentifikasi masalah usus dan penggunaan obat pencahar
+I.13498,edukasi,Anjurkan meningkatkan kejujuran diri dan menghormati hak orang lain,Menganjurkan meningkatkan kejujuran diri dan menghormati hak orang lain
+I.13498,edukasi,Anjurkan penggunaan alat bantu (mis: kacamata dan alat bantu dengar),Menganjurkan penggunaan alat bantu (mis: kacamata dan alat bantu dengar)
+I.13498,edukasi,Anjurkan membuat perencanaan kelompok kecil untuk kegiatan khusus,Menganjurkan membuat perencanaan kelompok kecil untuk kegiatan khusus
+I.13498,edukasi,Latih bermain peran untuk meningkatkan keterampilan komunikasi,Melatih bermain peran untuk meningkatkan keterampilan komunikasi
+I.13498,edukasi,Latih mengekspresikan marah dengan tepat,Melatih mengekspresikan marah dengan tepat
+I.12381,edukasi,Jelaskan aktivitas seksual setelah mengikuti program KB,Menjelaskan aktivitas seksual setelah mengikuti program KB
+I.12381,edukasi,Jelaskan metode-metode alat kontrasepsi,Menjelaskan metode-metode alat kontrasepsi
+I.12381,edukasi,Jelaskan tentang sistem reproduksi,Menjelaskan tentang sistem reproduksi
+I.12381,terapeutik,"Diskusikan pertimbangan agama, budaya, perkembangan, sosial ekonomi terhadap pemilihan alat kontrasepsi","Mendiskusikan pertimbangan agama, budaya, perkembangan, sosial ekonomi terhadap pemilihan alat kontrasepsi"
+I.12381,terapeutik,Fasilitasi ibu dan pasangan dalam mengambil keputusan menggunakan alat kontrasepsi,Memfasilitasi ibu dan pasangan dalam mengambil keputusan menggunakan alat kontrasepsi
+I.12381,terapeutik,Lakukan pemeriksaan fisik,Melakukan pemeriksaan fisik
+I.12381,terapeutik,Lakukan penapisan pada ibu dan pasangan untuk penggunaan alat kontrasepsi,Melakukan penapisan pada ibu dan pasangan untuk penggunaan alat kontrasepsi
+I.12381,terapeutik,Berikan kesempatan untuk bertanya,Memberikan kesempatan untuk bertanya
+I.12381,terapeutik,Jadwalkan Pendidikan Kesehatan sesuai kesepakatan,Menjadwalkan Pendidikan Kesehatan sesuai kesepakatan
+I.12381,terapeutik,Sediakan materi dan media Pendidikan Kesehatan,Menyeediakan materi dan media Pendidikan Kesehatan
+I.12381,observasi,Identifikasi pengetahuan tentang alat kontrasepsi,Mengidentifikasi pengetahuan tentang alat kontrasepsi
+I.12381,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.09289,kolaborasi,"Rujuk untuk psikoterapi (mis: perilaku, hubungan interpersonal, keluarga, kelompok),","Merujuk untuk psikoterapi (mis: perilaku, hubungan interpersonal, keluarga, kelompok)"
+I.09289,kolaborasi,Kolaborasi pemberian obat,Melakukan Kolaborasi pemberian obat.
+I.09289,edukasi,Ajarkan keterampilan koping dan penyelesaian masalah baru,Mengajarkan keterampilan koping dan penyelesaian masalah baru
+I.09289,edukasi,"Ajarkan memonitor mood secara mandiri (mis: skala tingkat 1 – 10, membuat jurnal)","Mengajarkan memonitor mood secara mandiri (mis: skala tingkat 1 – 10, membuat jurnal)"
+I.09289,edukasi,"Ajarkan mengenali pemicu gangguan mood (mis: situasi stres, masalah fisik)","Mengajarkan mengenali pemicu gangguan mood (mis: situasi stres, masalah fisik)"
+I.09289,edukasi,Anjurkan berperan aktif dalam pengobatan dan rehabilitasi,Menganjurkan berperan aktif dalam pengobatan dan rehabilitasi
+I.09289,edukasi,"Anjurkan rawat inap sesuai indikasi (mis: risiko keselamatan, deficit perawatan diri, sosial)","Menganjurkan rawat inap sesuai indikasi (mis: risiko keselamatan, deficit perawatan diri, sosial)"
+I.09289,edukasi,Jelaskan tentang gangguan mood dan penanganannya,Menjelaskan tentang gangguan mood dan penanganannya
+I.09289,terapeutik,"Berikan kesempatan untuk menyampaikan perasaan dengan cara yang tepat (mis: sandsack, terapi seni, aktivitas fisik)","Memberikan kesempatan untuk menyampaikan perasaan dengan cara yang tepat (mis: sandsack, terapi seni, aktivitas fisik)"
+I.09289,terapeutik,"Fasilitasi pengisian kuesioner self-report (mis: beck depression inventory, skala status fungsional),","Memfasilitasi pengisian kuesioner self-report (mis: beck depression inventory, skala status fungsional)."
+I.09289,observasi,Monitor aktivitas dan tingkat stimulasi lingkungan,Memonitor aktivitas dan tingkat stimulasi lingkungan
+I.09289,observasi,"Monitor fungsi kognitif (mis: konsentrasi, memori, kemampuan membuat keputusan)","Memonitor fungsi kognitif (mis: konsentrasi, memori, kemampuan membuat keputusan)"
+I.09289,observasi,Identifikasi risiko keselamatan diri atau orang lain,Mengidentifikasi risiko keselamatan diri atau orang lain
+I.09289,observasi,"Identifikasi mood (mis: tanda, gejala, Riwayat penyakit)","Mengidentifikasi mood (mis: tanda, gejala, Riwayat penyakit)"
+I.12437,edukasi,Ajarkan ibu mengenali tanda bahaya persalinan,mengajarkan ibu mengenali tanda bahaya persalinan
+I.12437,edukasi,Ajarkan ibu cara mengenali tanda-tanda persalinan,mengajarkan ibu cara mengenali tanda-tanda persalinan
+I.12437,edukasi,Ajarkan teknik relaksasi untuk meredakan kecemasan dan ketidaknyamanan persalinan,mengajarkan teknik relaksasi untuk meredakan kecemasan dan ketidaknyamanan persalinan
+I.12437,edukasi,Anjurkan ibu cukup nutrisi,menganjurkan ibu cukup nutrisi
+I.12437,edukasi,Anjurkan ibu menggunakan teknik manajemen nyeri persalinan tiap kala,menganjurkan ibu menggunakan teknik manajemen nyeri persalinan tiap kala
+I.12437,edukasi,Anjurkan ibu mengikuti kelas ibu hamil pada usia kehamilan lebih dari 36 minggu,menganjurkan ibu mengikuti kelas ibu hamil pada usia kehamilan lebih dari 36 minggu
+I.12437,edukasi,Jelaskan persiapan dan tempat persalinan,menjelaskan persiapan dan tempat persalinan
+I.12437,edukasi,Jelaskan metode persalinan yang ibu inginkan,menjelaskan metode persalinan yang ibu inginkan
+I.12437,terapeutik,Berikan reinforcement positif terhadap perubahan perilaku ibu,memberikan reinforcement positif terhadap perubahan perilaku ibu
+I.12437,terapeutik,Berikan kesempatan untuk bertanya,memberikan kesempatan untuk bertanya
+I.12437,terapeutik,Jadwalkan pendidikan kesehatan sesuai kesepakatan,menjadwalkan pendidikan kesehatan sesuai kesepakatan
+I.12437,terapeutik,Sediakan materi dan media pendidikan kesehatan,menyediakan materi dan media pendidikan kesehatan
+I.12437,observasi,Identifikasi pemahaman Ibu tentang persalinan,mengidentifikasi pemahaman Ibu tentang persalinan
+I.12437,observasi,Identifikasi tingkat pengetahuan,mengidentifikasi tingkat pengetahuan
+I.14540,edukasi,Ajarkan cara menggunakan bel pemanggil untuk memanggil perawat,Mengajarkan cara menggunakan bel pemanggil untuk memanggil perawat
+I.14540,edukasi,Anjurkan melebarkan jarak kedua kaki untuk meningkatkan keseimbangan saat berdiri,Menganjurkan melebarkan jarak kedua kaki untuk meningkatkan keseimbangan saat berdiri
+I.14540,edukasi,Anjurkan berkonsentrasi untuk menjaga keseimbangan tubuh,Menganjurkan berkonsentrasi untuk menjaga keseimbangan tubuh
+I.14540,edukasi,Anjurkan menggunakan alas kaki yang tidak licin,Menganjurkan menggunakan alas kaki yang tidak licin
+I.14540,edukasi,Anjurkan memanggil perawat jika membutuhkan bantuan untuk berpindah,menganjurkan memanggil perawat jika membutuhkan bantuan untuk berpindah
+I.14540,terapeutik,Dekatkan bel pemanggil dalam jangkauan pasien,Mendekatkan bel pemanggil dalam jangkauan pasien
+I.14540,terapeutik,"Gunakan alat bantu berjalan (mis: kursi roda, walker)","Menggunakan alat bantu berjalan (mis: kursi roda, walker)"
+I.14540,terapeutik,Tempatkan pasien berisiko tinggi jatuh dekat dengan pantauan perawat dari nurse station,Menempatkan pasien berisiko tinggi jatuh dekat dengan pantauan perawat dari nurse station
+I.14540,terapeutik,Atur tempat tidur mekanis pada posisi terendah,Mengatur tempat tidur mekanis pada posisi terendah
+I.14540,terapeutik,Pasang handrail tempat tidur,Memasang handrail tempat tidur
+I.14540,terapeutik,Pastikan roda tempat tidur dan kursi roda selalu dalam kondisi terkunci,Memastikan roda tempat tidur dan kursi roda selalu dalam kondisi terkunci
+I.14540,terapeutik,Orientasikan ruangan pada pasien dan keluarga,Mengorientasikan ruangan pada pasien dan keluarga
+I.14540,observasi,Monitor kemampuan berpindah dari tempat tidur ke kursi roda dan sebaliknya,Memonitor kemampuan berpindah dari tempat tidur ke kursi roda dan sebaliknya
+I.14540,observasi,"Hitung risiko jatuh dengan menggunakan skala (mis: fall morse scale, humpty dumpty scale), jika perlu","Menghitung risiko jatuh dengan menggunakan skala (mis: fall morse scale, humpty dumpty scale), jika perlu"
+I.14540,observasi,"Identifikasi faktor lingkungan yang meningkatkan risiko jatuh (mis: lantai licin, penerangan kurang)","Mengidentifikasi faktor lingkungan yang meningkatkan risiko jatuh (mis: lantai licin, penerangan kurang)"
+I.14540,observasi,Identifikasi risiko jatuh setidaknya sekali setiap shift atau sesuai dengan kebijakan institusi,Mengidentifikasi risiko jatuh setidaknya sekali setiap shift atau sesuai dengan kebijakan institusi
+I.14540,observasi,"Identifikasi faktor jatuh (mis: usia > 65 tahun, penurunan tingkat kesadaran, defisit kognitif, hipotensi ortostatik, gangguan keseimbangan, gangguan penglihatan, neuropati)","Mengidentifikasi faktor jatuh (mis: usia > 65 tahun, penurunan tingkat kesadaran, defisit kognitif, hipotensi ortostatik, gangguan keseimbangan, gangguan penglihatan, neuropati)"
+I.09265,kolaborasi,Kolaborasi dengan tenaga Kesehatan lain dalam memfasilitasi pengambilan keputusan,Melakukan kolaborasi dengan tenaga Kesehatan lain dalam memfasilitasi pengambilan keputusan
+I.09265,edukasi,Berikan informasi yang diminta pasien,Memberikan informasi yang diminta pasien
+I.09265,edukasi,Jelaskan alternatif solusi secara jelas,Menjelaskan alternatif solusi secara jelas
+I.09265,terapeutik,"Fasilitasi hubungan antara pasien, keluarga, dan tenaga Kesehatan lainnya","Memfasilitasi hubungan antara pasien, keluarga, dan tenaga Kesehatan lainnya"
+I.09265,terapeutik,"Fasilitasi menjelaskan keputusan kepada orang lain, jika perlu",Memfasilitasi menjelaskan keputusan kepada orang lain
+I.09265,terapeutik,Hormati hak pasien untuk menerima atau menolak informasi,Menghormati hak pasien untuk menerima atau menolak informasi
+I.09265,terapeutik,Fasilitasi pengambilan keputusan secara kolaboratif,Memfasilitasi pengambilan keputusan secara kolaboratif
+I.09265,terapeutik,Motivasi mengungkapkan tujuan perawatan yang diharapkan,Memotivasi mengungkapkan tujuan perawatan yang diharapkan
+I.09265,terapeutik,Fasilitasi melihat situasi secara realistik,Memfasilitasi melihat situasi secara realistik
+I.09265,terapeutik,Diskusikan kelebihan dan kekurangan dari setiap solusi,Mendiskusikan kelebihan dan kekurangan dari setiap solusi
+I.09265,terapeutik,Fasilitasi mengklarifikasi nilai dan harapan yang membantu membuat pilihan,Memfasilitasi mengklarifikasi nilai dan harapan yang membantu membuat pilihan
+I.09265,observasi,Identifikasi persepsi mengenai masalah dan informasi yang memicu konflik,Mengidentifikasi persepsi mengenai masalah dan informasi yang memicu konflik
+I.13484,edukasi,Latih keterampilan sosial secara bertahap,Melatih keterampilan sosial secara bertahap
+I.13484,edukasi,Edukasi keluarga untuk dukungan keterampilan sosial,Mengedukasi keluarga untuk dukungan keterampilan sosial
+I.13484,edukasi,Anjurkan mengevaluasi pencapaian setiap interaksi,Menganjurkan mengevaluasi pencapaian setiap interaksi
+I.13484,edukasi,Anjurkan mengungkapkan perasaan akibat masalah yang dialami,Menganjurkan mengungkapkan perasaan akibat masalah yang dialami
+I.13484,edukasi,Jelaskan respons dan konsekuensi keterampilan sosial,Menjelaskan respons dan konsekuensi keterampilan sosial
+I.13484,edukasi,Jelaskan tujuan melatih keterampilan sosial,Menjelaskan tujuan melatih keterampilan sosial
+I.13484,terapeutik,"Libatkan keluarga selama Latihan keterampilan sosial, jika perlu","Melibatkan keluarga selama Latihan keterampilan sosial, jika perlu"
+I.13484,terapeutik,Beri umpan balik positif (mis: pujian atau penghargaan) terhadap kemampuan sosialisasi,Memberi umpan balik positif (mis: pujian atau penghargaan) terhadap kemampuan sosialisasi
+I.13484,terapeutik,Motivasi untuk berlatih keterampilan sosial,Memotivasi untuk berlatih keterampilan sosial
+I.13484,observasi,Identifikasi focus pelatihan keterampilan sosial,Mengidentifikasi focus pelatihan keterampilan sosial
+I.13484,observasi,Identifikasi penyebab kurangnya keterampilan sosial,Mengidentifikasi penyebab kurangnya keterampilan sosial
+I.09314,kolaborasi,"Kolaborasi pemberian obat antiansietas, jika perlu","Kolaborasi pemberian obat antiansietas, jika perlu"
+I.09314,edukasi,Latih Teknik relaksasi,Melatih Teknik relaksasi
+I.09314,edukasi,Latih penggunaan mekanisme pertahanan diri yang tepat,Melatih penggunaan mekanisme pertahanan diri yang tepat
+I.09314,edukasi,Latih kegiatan pengalihan untuk mengurangi ketegangan,Melatih kegiatan pengalihan untuk mengurangi ketegangan
+I.09314,edukasi,Anjurkan mengungkapkan perasaan dan persepsi,Menganjurkan mengungkapkan perasaan dan persepsi
+I.09314,edukasi,"Anjurkan melakukan kegiatan yang tidak kompetitif, sesuai kebutuhan","Menganjurkan melakukan kegiatan yang tidak kompetitif, sesuai kebutuhan"
+I.09314,edukasi,"Anjurkan keluarga untuk tetap Bersama pasien, jika perlu","Menganjurkan keluarga untuk tetap Bersama pasien, jika perlu"
+I.09314,edukasi,"Informasikan secara faktual mengenai diagnosis, pengobatan, dan prognosis","Menginformasikan secara faktual mengenai diagnosis, pengobatan, dan prognosis"
+I.09314,edukasi,"Jelaskan prosedur, termasuk sensasi yang mungkin dialami","Menjelaskan prosedur, termasuk sensasi yang mungkin dialami"
+I.09314,terapeutik,Diskusikan perencanaan realistis tentang peristiwa yang akan datang,Mendiskusikan perencanaan realistis tentang peristiwa yang akan datang
+I.09314,terapeutik,Motivasi mengidentifikasi situasi yang memicu kecemasan,Memotivasi mengidentifikasi situasi yang memicu kecemasan
+I.09314,terapeutik,Tempatkan barang pribadi yang memberikan kenyamanan,Menempatkan barang pribadi yang memberikan kenyamanan
+I.09314,terapeutik,Gunakan pendekatan yang tenang dan meyakinkan,Menggunakan pendekatan yang tenang dan meyakinkan
+I.09314,terapeutik,Dengarkan dengan penuh perhatian,Mendengarkan dengan penuh perhatian
+I.09314,terapeutik,Pahami situasi yang membuat ansietas,Memahami situasi yang membuat ansietas
+I.09314,terapeutik,"Temani pasien untuk mengurangi kecemasan, jika memungkinkan","Menemani pasien untuk mengurangi kecemasan, jika memungkinkan"
+I.09314,terapeutik,Ciptakan suasana terapeutik untuk menumbuhkan kepercayaan,Menciptakan suasana terapeutik untuk menumbuhkan kepercayaan
+I.09314,observasi,Monitor tanda-tanda ansietas (verbal dan nonverbal),Monitor tanda-tanda ansietas (verbal dan nonverbal)
+I.09314,observasi,Identifikasi kemampuan mengambil keputusan,Mengidentifikasi kemampuan mengambil keputusan
+I.09314,observasi,"Identifikasi saat tingkat ansietas berubah (mis: kondisi, waktu, stresor)","Mengidentifikasi saat tingkat ansietas berubah (mis: kondisi, waktu, stresor)"
+I.12445,edukasi,Anjurkan pasien dan keluarga menyediakan obat alergi,meganjurkan pasien dan keluarga menyediakan obat alergi
+I.12445,edukasi,"Jelaskan cara menghindari allergen (mis: tidak menggunakan karpet, menggunakan masker)","menjelaskan cara menghindari allergen (mis: tidak menggunakan karpet, menggunakan masker)"
+I.12445,edukasi,"Jelaskan definisi, penyebab, gejala, dan tanda alergi","Menjelaskan definisi, penyebab, gejala, dan tanda alergi"
+I.12445,terapeutik,Berikan kesempatan pasien dan keluarga bertanya,Memberikan kesempatan pasien dan keluarga bertanya
+I.12445,terapeutik,Fasilitasi mengenali penyebab alergi,memfasilitasi mengenali penyebab alergi
+I.12445,terapeutik,Jadwalkan Pendidikan Kesehatan sesuai kesepakatan,Menjadwalkan Pendidikan Kesehatan sesuai kesepakatan
+I.12445,terapeutik,Sediakan materi dan media Pendidikan Kesehatan,menyediakan materi dan media Pendidikan Kesehatan
+I.12445,observasi,Monitor pemahaman pasien dan keluarga tentang alergi,Memonitor pemahaman pasien dan keluarga tentang alergi
+I.12445,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.2463,edukasi,Informasikan keluarga bahwa keluarga sebagai dasar pembentukan kognitif,Menginformasikan keluarga bahwa keluarga sebagai dasar pembentukan kognitif
+I.2463,terapeutik,Hindari berdebat atau menawar batas perilaku yang telah ditetapkan,Menghindari berdebat atau menawar batas perilaku yang telah ditetapkan
+I.2463,terapeutik,Hindari sikap mengancam atau berdebat,Menghindari sikap mengancam atau berdebat
+I.2463,terapeutik,Hindari bersikap menyudutkan dan menghentikan pembicaraan,Menhindari bersikap menyudutkan dan menghentikan pembicaraan
+I.2463,terapeutik,Lakukan pengekangan fisik sesuai indikasi,Melakukan pengekangan fisik sesuai indikasi
+I.2463,terapeutik,Beri penguatan positif terhadap keberhasilan mengendalikan perilaku,Menberi penguatan positif terhadap keberhasilan mengendalikan perilaku
+I.2463,terapeutik,Cegah perilaku pasif dan agresif,Mencegah perilaku pasif dan agresif
+I.2463,terapeutik,Lakukan kegiatan pengalihan terhadap sumber agitasi,Melakukan kegiatan pengalihan terhadap sumber agitasi
+I.2463,terapeutik,Bicara dengan nada rendah dan tenang,Berbicara dengan nada rendah dan tenang
+I.2463,terapeutik,Batasi jumlah pengunjung,Membatasi jumlah pengunjung
+I.2463,terapeutik,Tingkatkan aktivitas fisik sesuai kemampuan,Meningkatkan aktivitas fisik sesuai kemampuan
+I.2463,terapeutik,Ciptakan dan pertahankan lingkungan dan kegiatan perawatan konsisten setiap dinas,Menciptakan dan pertahankan lingkungan dan kegiatan perawatan konsisten setiap dinas
+I.2463,terapeutik,Jadwalkan kegiatan terstruktur,Menjadwalkan kegiatan terstruktur
+I.2463,terapeutik,Diskusikan tanggung jawab terhadap perilaku,Mendiskusikan tanggung jawab terhadap perilaku
+I.2463,observasi,Identifikasi harapan untuk mengendalikan perilaku,Mengidentifikasi harapan untuk mengendalikan perilaku
+I.12383,edukasi,Ajarkan strategi yang dapat digunakan untuk meningkatkan perilaku hidup bersih dan sehat,Mengajarkan strategi yang dapat digunakan untuk meningkatkan perilaku hidup bersih dan sehat
+I.12383,edukasi,Ajarkan perilaku hidup bersih dan sehat,Mengajarkan perilaku hidup bersih dan sehat
+I.12383,edukasi,Jelaskan faktor risiko yang dapat mempengaruhi Kesehatan,Menjelaskan faktor risiko yang dapat mempengaruhi Kesehatan
+I.12383,terapeutik,Berikan kesempatan untuk bertanya,Memberikan kesempatan untuk bertanya
+I.12383,terapeutik,Jadwalkan Pendidikan Kesehatan sesuai kesepakatan,Menjadwalkan Pendidikan Kesehatan sesuai kesepakatan
+I.12383,terapeutik,Sediakan materi dan media Pendidikan Kesehatan,Menyediakan materi dan media Pendidikan Kesehatan
+I.12383,observasi,Identifikasi faktor-faktor yang dapat meningkatkan dan menurunkan motivasi perilaku hidup bersih dan sehat,Mengidentifikasi faktor-faktor yang dapat meningkatkan dan menurunkan motivasi perilaku hidup bersih dan sehat
+I.12383,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,mengiIdentifikasi kesiapan dan kemampuan menerima informasi
+I.14539,kolaborasi,"Kolaborasi pemberian imunisasi, jika perlu","Melaksanakan kolaborasi pemberian imunisasi, jika perlu"
+I.14539,edukasi,Anjurkan meningkatkan asupan cairan,Menganjurkan meningkatkan asupan cairan
+I.14539,edukasi,Anjurkan meningkatkan asupan nutrisi,menganjurkan meningkatkan asupan nutrisi
+I.14539,edukasi,Ajarkan cara memeriksa kondisi luka atau luka operasi,Mengajarkan cara memeriksa kondisi luka atau luka operasi
+I.14539,edukasi,Ajarkan etika batuk,Mengajarkan etika batuk
+I.14539,edukasi,Ajarkan cara mencuci tangan dengan benar,Mengajarkan cara mencuci tangan dengan benar
+I.14539,edukasi,Jelaskan tanda dan gejala infeksi,Menjelaskan tanda dan gejala infeksi
+I.14539,terapeutik,Pertahankan teknik aseptic pada pasien berisiko tinggi,Mempertahankan teknik aseptic pada pasien berisiko tinggi
+I.14539,terapeutik,Cuci tangan sebelum dan sesudah kontak dengan pasien dan lingkungan pasien,Mencuci tangan sebelum dan sesudah kontak dengan pasien dan lingkungan pasien
+I.14539,terapeutik,Berikan perawatan kulit pada area edema,Memberikan perawatan kulit pada area edema
+I.14539,terapeutik,Batasi jumlah pengunjung,Membatasi jumlah pengunjung
+I.14539,observasi,Monitor tanda dan gejala infeksi lokal dan sistemik,Memonitor tanda dan gejala infeksi lokal dan sistemik
+I.14513,edukasi,"Ajarkan individu, keluarga, dan kelompok risiko tinggi bahaya lingkungan","Mengajarkan individu, keluarga, dan kelompok risiko tinggi bahaya lingkungan"
+I.14513,terapeutik,Lakukan program skrining bahaya lingkungan (mis: timbal),Melakukan program skrining bahaya lingkungan (mis: timbal)
+I.14513,terapeutik,Fasilitasi relokasi ke lingkungan yang aman,Memfasilitasi relokasi ke lingkungan yang aman
+I.14513,terapeutik,"Hubungi pihak berwenang sesuai masalah komunitas (mis: puskesmas, polisi, damkar)","Menghubungi pihak berwenang sesuai masalah komunitas (mis: puskesmas, polisi, damkar)"
+I.14513,terapeutik,"Gunakan perangkat pelindung (mis: pengekangan fisik, rel samping, pintu terkunci, pagar)","Menggunakan perangkat pelindung (mis: pengekangan fisik, rel samping, pintu terkunci, pagar)"
+I.14513,terapeutik,Sediakan alat bantu keamanan lingkungan (mis: commode chair dan pegangan tangan),Menyediakan alat bantu keamanan lingkungan (mis: commode chair dan pegangan tangan)
+I.14513,terapeutik,Modifikasi lingkungan untuk meminimalkan bahaya dan risiko,Memodifikasi lingkungan untuk meminimalkan bahaya dan risiko
+I.14513,terapeutik,"Hilangkan bahaya keselamatan lingkungan (mis: fisik, biologi, kimia), jika memungkinkan","Menghilangkan bahaya keselamatan lingkungan (mis: fisik, biologi, kimia), jika memungkinkan"
+I.14513,observasi,Monitor perubahan status keselamatan lingkungan,Memonitor perubahan status keselamatan lingkungan
+I.14513,observasi,"Identifikasi kebutuhan keselamatan (mis: kondisi fisik, fungsi kognitif, dan Riwayat perilaku)","Mengidentifikasi kebutuhan keselamatan (mis: kondisi fisik, fungsi kognitif, dan Riwayat perilaku)"
+I.14578,kolaborasi,"Kolaborasi pemberian antipiretik, jika perlu","Melaksanakan kolaborasi pemberian antipiretik, jika perlu"
+I.14578,edukasi,Demonstrasikan Teknik perawatan metode kanguru (PMK) untuk bayi BBLR,Mendemonstrasikan Teknik perawatan metode kanguru (PMK) untuk bayi BBLR
+I.14578,edukasi,Jelaskan cara pencegahan hipotermi karena terpapar udara dingin,menjelaskan cara pencegahan hipotermi karena terpapar udara dingin
+I.14578,edukasi,Jelaskan cara pencegahan heat exhaustion dan heat stroke,Menjelaskan cara pencegahan heat exhaustion dan heat stroke
+I.14578,terapeutik,Sesuaikan suhu lingkungan dengan kebutuhan pasien,Menyesuaikan suhu lingkungan dengan kebutuhan pasien
+I.14578,terapeutik,"Gunakan Kasur pendingin, water circulating blankets, ice pack, atau gel pad dan intravascular cooling cathetherization untuk menurunkan suhu tubuh","Menggunakan Kasur pendingin, water circulating blankets, ice pack, atau gel pad dan intravascular cooling cathetherization untuk menurunkan suhu tubuh"
+I.14578,terapeutik,"Gunakan matras penghangat, selimut hangat, dan penghangat ruangan untuk menaikkan suhu tubuh, jika perlu","Menggunakan matras penghangat, selimut hangat, dan penghangat ruangan untuk menaikkan suhu tubuh, jika perlu"
+I.14578,terapeutik,Hindari meletakkan bayi di dekat jendela terbuka atau di area aliran pendingin ruangan atau kipas angin,Menghindari meletakkan bayi di dekat jendela terbuka atau di area aliran pendingin ruangan atau kipas angin
+I.14578,terapeutik,"Hangatkan terlebih dahulu bahan-bahan yang akan kontak dengan bayi (mis: selimut, kain bedongan, stetoskop)","Menhangatkan terlebih dahulu bahan-bahan yang akan kontak dengan bayi (mis: selimut, kain bedongan, stetoskop)"
+I.14578,terapeutik,Atur suhu incubator sesuai kebutuhan,Mengatur suhu incubator sesuai kebutuhan
+I.14578,terapeutik,Pertahankan kelembaban incubator 50% atau lebih untuk mengurangi kehilangan panas karena proses evaporasi,Mempertahankan kelembaban incubator 50% atau lebih untuk mengurangi kehilangan panas karena proses evaporasi
+I.14578,terapeutik,Tempatkan bayi baru lahir di bawah radiant warmer,Menempatkan bayi baru lahir di bawah radiant warmer
+I.14578,terapeutik,Gunakan topi bayi untuk mencegah kehilangan panas pada bayi baru lahir,Menggunakan topi bayi untuk mencegah kehilangan panas pada bayi baru lahir
+I.14578,terapeutik,"Masukkan bayi BBLR ke dalam plastic segera setelah lahir (mis: bahan polyethylene, polyurethane)","Memasukkan bayi BBLR ke dalam plastic segera setelah lahir (mis: bahan polyethylene, polyurethane)"
+I.14578,terapeutik,Bedong bayi segera setelah lahir untuk mencegah kehilangan panas,Membedong bayi segera setelah lahir untuk mencegah kehilangan panas
+I.14578,terapeutik,Tingkatkan asupan cairan dan nutrisi yang adekuat,Meningkatkan asupan cairan dan nutrisi yang adekuat
+I.14578,terapeutik,"Pasang alat pemantau suhu kontinu, jika perlu","Memasang alat pemantau suhu kontinu, jika perlu"
+I.14578,observasi,Monitor dan catat tanda dan gejala hipotermia atau hipertermia,Memonitor dan catat tanda dan gejala hipotermia atau hipertermia
+I.14578,observasi,Monitor warna dan suhu kulit,Memonitor warna dan suhu kulit
+I.14578,observasi,"Monitor tekanan darah, frekuensi pernapasan dan nadi","Memonitor tekanan darah, frekuensi pernapasan dan nadi"
+I.14578,observasi,"Monitor suhu tubuh anak tiap 2 jam, jika perlu","Memonitor suhu tubuh anak tiap 2 jam, jika perlu"
+I.14578,observasi,"Monitor suhu tubuh bayi sampai stabil (36,5 – 37,5°C)","Memonitor suhu tubuh bayi sampai stabil (36,5 – 37,5°C)"
+I.03101,kolaborasi,"Kolaborasi pemberian obat pengeras feses (mis: atapugit, smektit, kaolin-pektin)","Melakukan Kolaborasi pemberian obat pengeras feses (mis: atapugit, smektit, kaolin-pektin)"
+I.03101,kolaborasi,"Kolaborasi pemberian antispasmodik/spasmolitik (mis: papaverine, ekstrak belladonna, mebeverine)","Melakukan kolaborasi pemberian antispasmodik/spasmolitik (mis: papaverine, ekstrak belladonna, mebeverine)"
+I.03101,kolaborasi,"Kolaborasi pemberian obat antimotilitas (mis: loperamide, difenoksilat)","Melakukan Kolaborasi pemberian obat antimotilitas (mis: loperamide, difenoksilat)"
+I.03101,edukasi,Anjurkan melanjutkan pemberian ASI,Menganjurkan melanjutkan pemberian ASI
+I.03101,edukasi,"Anjurkan menghindari makanan pembentuk gas, pedas, dan mengandung laktosa","menganjurkan menghindari makanan pembentuk gas, pedas, dan mengandung laktosa"
+I.03101,edukasi,Anjurkan makanan porsi kecil dan sering secara bertahap,Menganjurkan makanan porsi kecil dan sering secara bertahap
+I.03101,terapeutik,"Ambil sampel feses untuk kultur, jika perlu","Mengambil sampel feses untuk kultur, jika perlu"
+I.03101,terapeutik,Ambil sampel darah untuk pemeriksaan darah lengkap dan elektrolit,Mengambil sampel darah untuk pemeriksaan darah lengkap dan elektrolit
+I.03101,terapeutik,"Berikan cairan intravena (mis: ringer asetat, ringer laktat), jika perlu","Memberikan cairan intravena (mis: ringer asetat, ringer laktat), jika perlu"
+I.03101,terapeutik,Pasang jalur intravena,Memasang jalur intravena
+I.03101,terapeutik,"Berikan asupan cairan oral (mis: larutan garam gula, oralit, Pedialyte, renalyte)","Memberikan asupan cairan oral (mis: larutan garam gula, oralit, Pedialyte, renalyte)"
+I.03101,observasi,Monitor keamanan penyiapan makanan,Memonitor keamanan penyiapan makanan
+I.03101,observasi,Monitor jumlah dan pengeluaran diare,Memonitor jumlah dan pengeluaran diare
+I.03101,observasi,Monitor iritasi dan ulserasi kulit di daerah perianal,Memonitor iritasi dan ulserasi kulit di daerah perianal
+I.03101,observasi,"Monitor tanda dan gejala hypovolemia (mis: takikardia, nadi teraba lemah, tekanan darah turun, turgor kulit turun, mukosa kulit kering, CRT melambat, BB menurun)","Memonitor tanda dan gejala hypovolemia (mis: takikardia, nadi teraba lemah, tekanan darah turun, turgor kulit turun, mukosa kulit kering, CRT melambat, BB menurun)"
+I.03101,observasi,"Monitor warna, volume, frekuensi, dan konsistensi feses","Memonitor warna, volume, frekuensi, dan konsistensi feses"
+I.03101,observasi,"Identifikasi gejala invaginasi (mis: tangisan keras, kepucatan pada bayi)","Mengidentifikasi gejala invaginasi (mis: tangisan keras, kepucatan pada bayi)"
+I.03101,observasi,Identifikasi Riwayat pemberian makanan,Mengidentifikasi Riwayat pemberian makanan
+I.03101,observasi,"Identifikasi penyebab diare (mis: inflamasi gastrointestinal, iritasi gastrointestinal, proses infeksi, malabsorpsi, ansietas, stres, obat-obatan, pemberian botol susu)","Mengidentifikasi penyebab diare (mis: inflamasi gastrointestinal, iritasi gastrointestinal, proses infeksi, malabsorpsi, ansietas, stres, obat-obatan, pemberian botol susu)"
+I.03111,kolaborasi,"Kolaborasi dengan ahli gizi tentang target berat badan, kebutuhan kalori dan pilihan makanan","Melakukan Kolaborasi dengan ahli gizi tentang target berat badan, kebutuhan kalori dan pilihan makanan"
+I.03111,edukasi,Ajarkan keterampilan koping untuk penyelesaian masalah perilaku makan,Mengajarkan keterampilan koping untuk penyelesaian masalah perilaku makan
+I.03111,edukasi,Ajarkan pengaturan diet yang tepat,Mengajarkan pengaturan diet yang tepat
+I.03111,edukasi,"Anjurkan membuat catatan harian tentang perasaan dan situasi pemicu pengeluaran makanan (mis: pengeluaran yang disengaja, muntah, aktivitas berlebihan)","Menganjurkan membuat catatan harian tentang perasaan dan situasi pemicu pengeluaran makanan (mis: pengeluaran yang disengaja, muntah, aktivitas berlebihan)"
+I.03111,terapeutik,"Rencanakan program pengobatan untuk perawatan di rumah (mis: medis, konseling)","Merencanakan program pengobatan untuk perawatan di rumah (mis: medis, konseling)"
+I.03111,terapeutik,Berikan konsekuensi jika tidak mencapai target sesuai kontrak,memberikan konsekuensi jika tidak mencapai target sesuai kontrak
+I.03111,terapeutik,Berikan penguatan positif terhadap keberhasilan target dan perubahan perilaku,memberikan penguatan positif terhadap keberhasilan target dan perubahan perilaku
+I.03111,terapeutik,Damping ke kamar mandi untuk pengamatan perilaku memuntahkan Kembali makanan,mendamping ke kamar mandi untuk pengamatan perilaku memuntahkan Kembali makanan
+I.03111,terapeutik,"Lakukan kontrak perilaku (mis: target berat badan, tanggungjawab perilaku)","Melakukan kontrak perilaku (mis: target berat badan, tanggungjawab perilaku)"
+I.03111,terapeutik,Diskusikan perilaku makan dan jumlah aktivitas fisik (termasuk olahraga) yang sesuai,Mendiskusikan perilaku makan dan jumlah aktivitas fisik (termasuk olahraga) yang sesuai
+I.03111,terapeutik,Timbang berat badan secara rutin,Menimbang berat badan secara rutin
+I.03111,observasi,Monitor asupan dan keluarnya makanan dan cairan serta kebutuhan kalori,Memonitor asupan dan keluarnya makanan dan cairan serta kebutuhan kalori
+I.03117,kolaborasi,"Kolaborasi pemberian obat antiemetik, jika perlu","Kolaborasi pemberian obat antiemetik, jika perlu"
+I.03117,edukasi,"Ajarkan penggunaan teknik non farmakologis untuk mengatasi mual (mis: biofeedback, hipnosis, relaksasi, terapi musik, akupresur)","Mengajarkan penggunaan teknik non farmakologis untuk mengatasi mual (mis: biofeedback, hipnosis, relaksasi, terapi musik, akupresur)"
+I.03117,edukasi,"Anjurkan makanan tinggi karbohidrat, dan rendah lemak","Menganjurkan makanan tinggi karbohidrat, dan rendah lemak"
+I.03117,edukasi,"Anjurkan sering membersihkan mulut, kecuali jika merangsang mual","Menganjurkan sering membersihkan mulut, kecuali jika merangsang mual"
+I.03117,edukasi,Anjurkan istirahat dan tidur yang cukup,Menganjurkan istirahat dan tidur yang cukup
+I.03117,terapeutik,"Berikan makanan dingin, cairan bening, tidak berbau, dan tidak berwarna, jika perlu","Memberikan makanan dingin, cairan bening, tidak berbau, dan tidak berwarna, jika perlu"
+I.03117,terapeutik,Berikan makanan dalam jumlah kecil dan menarik,Memberikan makanan dalam jumlah kecil dan menarik
+I.03117,terapeutik,"Kurangi atau hilangkan keadaan penyebab mual (mis: kecemasan, ketakutan, kelelahan)","Mengurangi atau hilangkan keadaan penyebab mual (mis: kecemasan, ketakutan, kelelahan)"
+I.03117,terapeutik,"Kendalikan faktor lingkungan penyebab mual (mis: bau tidak sedap, suara, dan rangsangan visual yang tidak menyenangkan)","Mengendalikan faktor lingkungan penyebab mual (mis: bau tidak sedap, suara, dan rangsangan visual yang tidak menyenangkan)"
+I.03117,observasi,"Monitor mual (mis: frekuensi, durasi, dan tingkat keparahan)","Memonitor mual (mis: frekuensi, durasi, dan tingkat keparahan)"
+I.03117,observasi,Identifikasi antiemetik untuk mencegah mual (kecuali mual pada kehamilan),Mengidentifikasi antiemetik untuk mencegah mual (kecuali mual pada kehamilan)
+I.03117,observasi,Identifikasi faktor penyebab mual (mis: pengobatan dan prosedur),Mengidentifikasi faktor penyebab mual (mis: pengobatan dan prosedur)
+I.03117,observasi,"Identifikasi dampak mual terhadap kualitas hidup (mis: nafsu makan, aktivitas, kinerja, tanggung jawab peran, dan tidur)","Mengidentifikasi dampak mual terhadap kualitas hidup (mis: nafsu makan, aktivitas, kinerja, tanggung jawab peran, dan tidur)"
+I.03117,observasi,"Identifikasi isyarat nonverbal ketidaknyamanan (mis: bayi, anak-anak, dan mereka yang tidak dapat berkomunikasi secara efektif)","Mengidentifikasi isyarat nonverbal ketidaknyamanan (mis: bayi, anak-anak, dan mereka yang tidak dapat berkomunikasi secara efektif)"
+I.03117,observasi,Identifikasi pengalaman mual,Mengidentifikasi pengalaman mual
+I.03118,observasi,"Identifikasi riwayat diet (mis. makanan yang disuka, tidak disukai dan budaya)","Mengidentifikasi riwayat diet (mis. makanan yang disuka, tidak disukai dan budaya)"
+I.03118,observasi,Periksa volume muntah,Memeriksa volume muntah
+I.03118,observasi,Identifikasi karakteristik muntah,Mengidentifikasi karakteristik muntah
+I.03118,kolaborasi,"Kolaborasi pemberian obat antiemetik, jika perlu","Melakukan kolaborasi pemberian obat antiemetik, jika perlu"
+I.03118,edukasi,"Ajarkan penggunaan Teknik non farmakologis untuk mengelola muntah (mis: biofeedback, hipnosis, relaksasi, terapi musik, akupresur)","Mengajarkan penggunaan Teknik non farmakologis untuk mengelola muntah (mis: biofeedback, hipnosis, relaksasi, terapi musik, akupresur)"
+I.03118,edukasi,Anjurkan memperbanyak istirahat,Menganjurkan memperbanyak istirahat
+I.03118,edukasi,Anjurkan membawa kantong plastik untuk menampung muntah,Menganjurkan membawa kantong plastik untuk menampung muntah
+I.03118,terapeutik,Berikan cairan yang tidak mengandung karbonasi minimal 30 menit setelah muntah,Memberikan cairan yang tidak mengandung karbonasi minimal 30 menit setelah muntah
+I.03118,terapeutik,"Berikan kenyamanan selama muntah (mis: kompres dingin di dahi, atau sediakan pakaian kering dan bersih)","Memberikan kenyamanan selama muntah (mis: kompres dingin di dahi, atau sediakan pakaian kering dan bersih)"
+I.03118,terapeutik,Berikan dukungan fisik saat muntah (mis: membantu membungkuk atau menundukkan kepala),Memberikan dukungan fisik saat muntah (mis: membantu membungkuk atau menundukkan kepala)
+I.03118,terapeutik,Bersihkan mulut dan hidung,Membersihkan mulut dan hidung
+I.03118,terapeutik,Pertahankan kepatenan jalan napas,Mempertahankan kepatenan jalan napas
+I.03118,terapeutik,Atur posisi untuk mencegah aspirasi,Mengatur posisi untuk mencegah aspirasi
+I.03118,terapeutik,"Kurangi atau hilangkan keadaan penyebab muntah (mis: kecemasan, ketakutan)","Mengurangi atau hilangkan keadaan penyebab muntah (mis: kecemasan, ketakutan)"
+I.03118,terapeutik,"Kontrol lingkungan penyebab muntah (mis: bau tidak sedap, suara, dan stimulasi visual yang tidak menyenangkan)","Mengontrol lingkungan penyebab muntah (mis: bau tidak sedap, suara, dan stimulasi visual yang tidak menyenangkan)"
+I.03118,observasi,Monitor keseimbangan cairan dan elektrolit,Memonitor keseimbangan cairan dan elektrolit
+I.03118,observasi,Monitor efek manajemen muntah secara menyeluruh,Memonitor efek manajemen muntah secara menyeluruh
+I.03118,observasi,Identifikasi kerusakan esofagus dan faring posterior jika muntah terlalu lama,Mengidentifikasi kerusakan esofagus dan faring posterior jika muntah terlalu lama
+I.03118,observasi,Identifikasi faktor penyebab muntah (mis: pengobatan dan prosedur),Mengidentifikasi faktor penyebab muntah (mis: pengobatan dan prosedur)
+I.13492,terapeutik,"Sesuaikan gaya komunikasi dengan kebutuhan (mis: berdiri di depan pasien, dengarkan dengan seksama, tunjukkan satu gagasan atau pemikiran sekaligus, bicaralah dengan perlahan sambal menghindari teriakan, gunakan komunikasi tertulis, atau meminta bantuan keluarga untuk memahami ucapan pasien)",Menyesuaikan gaya komunikasi dengan kebutuhan
+I.13492,kolaborasi,Rujuk ke ahli patologi bicara atau terapis,Merujuk ke ahli patologi bicara atau terapis
+I.13492,edukasi,"Ajarkan pasien dan keluarga proses kognitif, anatomis, dan fisiologis yang berhubungan dengan kemampuan bicara","Mengajarkan pasien dan keluarga proses kognitif, anatomis, dan fisiologis yang berhubungan dengan kemampuan bicara"
+I.13492,edukasi,Anjurkan berbicara perlahan,Menganjurkan berbicara perlahan
+I.13492,terapeutik,"Gunakan juru bicara, jika perlu",Menggunakan juru bicara
+I.13492,terapeutik,Berikan dukungan psikologis,Memberikan dukungan psikologis
+I.13492,terapeutik,Ulangi apa yang disampaikan pasien,Mengulangi apa yang disampaikan pasien
+I.05174,edukasi,Ajarkan relaksasi otot autogenik atau cara nonfarmakologi lainnya,mengajarkan relaksasi otot autogenik atau cara nonfarmakologi lainnya
+I.05174,edukasi,"Ajarkan faktor-faktor yang berkontribusi terhadap gangguan pola tidur (mis. psikologis, gaya hidup, sering berubah shift bekerja)","mengajarkan faktor-faktor yang berkontribusi terhadap gangguan pola tidur (mis. psikologis, gaya hidup, sering berubah shift bekerja)"
+I.05174,edukasi,Anjurkan penggunaan obat tidur yang tidak mengandung suplesor terhadap tidur REM,menganjurkan penggunaan obat tidur yang tidak mengandung suplesor terhadap tidur REM
+I.05174,edukasi,Anjurkan menghindari makanan/minuman yang mengganggu tidur,menganjurkan menghindari makanan/minuman yang mengganggu tidur
+I.05174,edukasi,Anjurkan menepati kebiasaan waktu tidur,menganjurkan menepati kebiasaan waktu tidur
+I.05174,edukasi,Jelaskan pentingnya tidur cukup selama sakit,menjelaskan pentingnya tidur cukup selama sakit
+I.05174,terapeutik,Sesuaikan jadwal pemberian obat dan/atau tindakan untuk menunjang siklus tidur-terjaga,menyesuaikan jadwal pemberian obat dan/atau tindakan untuk menunjang siklus tidur-terjaga
+I.05174,terapeutik,"Lakukan prosedur untuk meningkatkan kenyamanan (mis. pijat, pengaturan posisi, terapi akupresur)","melakukan prosedur untuk meningkatkan kenyamanan (mis. pijat, pengaturan posisi, terapi akupresur)"
+I.05174,terapeutik,Tetapkan jadwal tidur rutin,menetapkan jadwal tidur rutin
+I.05174,terapeutik,Fasilitasi menghilangkan stres sebelum tidur,memfasilitasi menghilangkan stres sebelum tidur
+I.05174,terapeutik,Batasi waktu tidur siang,membatasi waktu tidur siang
+I.05174,terapeutik,"Modifikasi lingkungan (mis. pencahayaan, kebisingan, suhu, matras, dan tempat tidur)","Memodifikasi lingkungan (mis. pencahayaan, kebisingan, suhu, matras, dan tempat tidur)"
+I.05174,observasi,Identifikasi obat tidur yang dikonsumsi,mengidentifikasi obat tidur yang dikonsumsi
+I.05174,observasi,"Identifikasi makanan dan minuman yang mengganggu tidur (mis. kopi, teh, alkohol, makan mendekati waktu tidur, minum banyak air sebelum tidur)","mengidentifikasi makanan dan minuman yang mengganggu tidur (mis. kopi, teh, alkohol, makan mendekati waktu tidur, minum banyak air sebelum tidur)"
+I.05174,observasi,Identifikasi faktor pengganggu tidur (fisik dan atau psikologis),mengidentifikasi faktor pengganggu tidur (fisik dan atau psikologis)
+I.05174,observasi,Identifikasi pola aktivitas dan tidur,mengidentifikasi pola aktivitas dan tidur
+I.06195,kolaborasi,"Kolaborasi pemberian kortikosteroid, jika perlu",Melakukan Kolaborasi pemberian kortikosteroid
+I.06195,kolaborasi,"Kolaborasi pemberian analgesik, jika perlu",Melakukan Kolaborasi pemberian analgesik
+I.06195,edukasi,Anjurkan memakai sepatu lembut dan bertumit rendah,Menganjurkan memakai sepatu lembut dan bertumit rendah
+I.06195,edukasi,Anjurkan penggunaan sarung tangan termal saat memasak,Menganjurkan penggunaan sarung tangan termal saat memasak
+I.06195,edukasi,Anjurkan penggunaan thermometer untuk menguji suhu air,Menganjurkan penggunaan thermometer untuk menguji suhu air
+I.06195,terapeutik,Hindari pemakaian benda-benda yang berlebihan suhunya (terlalu panas atau dingin),Menghindari pemakaian benda-benda yang berlebihan suhunya (terlalu panas atau dingin)
+I.06195,observasi,Monitor adanya tromboplebitis dan tromboemboli vena,Memonitor adanya tromboplebitis dan tromboemboli vena
+I.06195,observasi,Monitor perubahan kulit,Memonitor perubahan kulit
+I.06195,observasi,"Monitor terjadinya parestesia, jika perlu",Memonitor terjadinya parestesia
+I.06195,observasi,Periksa kemampuan mengidentifikasi lokasi dan tekstur benda,Memeriksa kemampuan mengidentifikasi lokasi dan tekstur benda
+I.06195,observasi,Periksa perbedaan sensasi panas atau dingin,Memeriksa perbedaan sensasi panas atau dingin
+I.06195,observasi,Periksa perbedaan sensasi tajam atau tumpul,Memeriksa perbedaan sensasi tajam atau tumpul
+I.06195,observasi,"Identifikasi penggunaan alat pengikat, prosthesis, sepatu, dan pakaian","Mengidentifikasi penggunaan alat pengikat, prosthesis, sepatu, dan pakaian"
+I.06195,observasi,Identifikasi penyebab perubahan sensasi,Mengidentifikasi penyebab perubahan sensasi
+I.14543,edukasi,Ajarkan cara merawat kulit,Mengajarkan cara merawat kulit
+I.14543,edukasi,Anjurkan melapor jika menemukan tanda-tanda kerusakan kulit,Menganjurkan melapor jika menemukan tanda-tanda kerusakan kulit
+I.14543,edukasi,Jelaskan tanda-tanda kerusakan kulit,Menjelaskan tanda-tanda kerusakan kulit
+I.14543,terapeutik,"Pastikan asupan makanan yang cukup terutama protein, vitamin B dan C, zat besi, dan kalori","Memastikan asupan makanan yang cukup terutama protein, vitamin B dan C, zat besi, dan kalori"
+I.14543,terapeutik,Hindari mengunakan air hangat dan sabun keras saat mandi,Menghindari mengunakan air hangat dan sabun keras saat mandi
+I.14543,terapeutik,Hindari pemberian lotion pada daerah yang luka atau kemerahan,Menghindari pemberian lotion pada daerah yang luka atau kemerahan
+I.14543,terapeutik,Hindari pemijatan di atas tonjolan tulang,Menghindari pemijatan di atas tonjolan tulang
+I.14543,terapeutik,"Gunakan Kasur khusus, jika perlu","Menggunakan Kasur khusus, jika perlu"
+I.14543,terapeutik,"Jaga sprei tetap kering, bersih dan tidak ada kerutan/lipatan","Menjaga sprei tetap kering, bersih dan tidak ada kerutan/lipatan"
+I.14543,terapeutik,Berikan bantalan pada titik tekan atau tonjolan tulang,Memberikan bantalan pada titik tekan atau tonjolan tulang
+I.14543,terapeutik,Buat jadwal perubahan posisi,Membuat jadwal perubahan posisi
+I.14543,terapeutik,Ubah posisi dengan hati-hati setiap 1 – 2 jam,Mengubah posisi dengan hati-hati setiap 1 – 2 jam
+I.14543,terapeutik,Gunakan barier seperti lotion atau bantalan penyerap air,Menggunakan barier seperti lotion atau bantalan penyerap air
+I.14543,terapeutik,"Keringkan daerah kulit yang lembab akibat keringat, cairan luka, dan inkontinensia fekal atau urin","Mengeringkan daerah kulit yang lembab akibat keringat, cairan luka, dan inkontinensia fekal atau urin"
+I.14543,observasi,Monitor mobilitas dan aktivitas individu,Memonitor mobilitas dan aktivitas individu
+I.14543,observasi,Monitor sumber tekanan atau gesekan,Memonitor sumber tekanan atau gesekan
+I.14543,observasi,Monitor kulit di atas tonjolan tulang atau titik tekan saat mengubah posisi,Memonitor kulit di atas tonjolan tulang atau titik tekan saat mengubah posisi
+I.14543,observasi,Monitor ketat area yang memerah,Memonitor ketat area yang memerah
+I.14543,observasi,Memonitor status kulit harian,Monitor status kulit harian
+I.14543,observasi,Monitor berat badan dan perubahannya,Memonitor berat badan dan perubahannya
+I.14543,observasi,Monitor suhu kulit yang tertekan,Memonitor suhu kulit yang tertekan
+I.14543,observasi,Periksa adanya luka tekan sebelumnya,Memeriksa adanya luka tekan sebelumnya
+I.14543,observasi,"Periksa luka tekan dengan menggunakan skala (mis: skala Noton, skala Braden)","Memeriksa luka tekan dengan menggunakan skala (mis: skala Noton, skala Braden)"
+I.10338,edukasi,Ajarkan cara pemberian makanan pendamping ASI pada bayi > 6 bulan,Mengajarkan cara pemberian makanan pendamping ASI pada bayi > 6 bulan
+I.10338,edukasi,Ajarkan ibu cara merawat bayi di rumah,Mengajarkan ibu cara merawat bayi di rumah
+I.10338,edukasi,Anjurkan ibu menyusui sesuai kebutuhan bayi,Menganjurkan ibu menyusui sesuai kebutuhan bayi
+I.10338,terapeutik,Kenakan pakaian bayi dari bahan katun,Mengenakan pakaian bayi dari bahan katun
+I.10338,terapeutik,Ganti popok bayi jika basah,Mengganti popok bayi jika basah
+I.10338,terapeutik,Lakukan pemijatan bayi,Melakukan pemijatan bayi
+I.10338,terapeutik,Kenakan popok bayi di bawah umbilicus jika tali pusat belum terlepas,Mengenakan popok bayi di bawah umbilicus jika tali pusat belum terlepas
+I.10338,terapeutik,Bersihkan pangkal tali pusat dengan lidi kapas yang telah diberi air matang,Membersihkan pangkal tali pusat dengan lidi kapas yang telah diberi air matang
+I.10338,terapeutik,Rawat tali pusat secara terbuka (tali pusat tidak dibungkus apapun),Merawat tali pusat secara terbuka (tali pusat tidak dibungkus apapun)
+I.10338,terapeutik,Mandikan bayi dalam waktu 5 – 10 menit dan 2 kali dalam sehari,Memandikan bayi dalam waktu 5 – 10 menit dan 2 kali dalam sehari
+I.10338,terapeutik,Mandikan bayi dengan suhu ruangan 21 – 24°C,Memandikan bayi dengan suhu ruangan 21 – 24°C
+I.10338,observasi,Monitor tanda-tanda vital bayi (terutama suhu 36°C – 37°C),Memonitor tanda-tanda vital bayi (terutama suhu 36°C – 37°C)
+I.05173,edukasi,"Ajarkan mobilisasi sederhana yang harus dilakukan (mis: duduk di tempat tidur, duduk di sisi tempat tidur, pindah dari tempat tidur ke kursi)","Mengajarkan mobilisasi sederhana yang harus dilakukan (mis: duduk di tempat tidur, duduk di sisi tempat tidur, pindah dari tempat tidur ke kursi)"
+I.05173,edukasi,Anjurkan melakukan mobilisasi dini,Menganjurkan melakukan mobilisasi dini
+I.05173,edukasi,Jelaskan tujuan dan prosedur mobilisasi,Menjelaskan tujuan dan prosedur mobilisasi
+I.05173,terapeutik,Libatkan keluarga untuk membantu pasien dalam meningkatkan pergerakan,Melibatkan keluarga untuk membantu pasien dalam meningkatkan pergerakan
+I.05173,terapeutik,"Fasilitasi melakukan pergerakan, jika perlu","Memfasilitasi melakukan pergerakan, jika perlu"
+I.05173,terapeutik,Fasilitasi aktivitas mobilisasi dengan alat bantu (mis: pagar tempat tidur),Memfasilitasi aktivitas mobilisasi dengan alat bantu (mis: pagar tempat tidur)
+I.05173,observasi,Monitor kondisi umum selama melakukan mobilisasi,Memonitor kondisi umum selama melakukan mobilisasi
+I.05173,observasi,Monitor frekuensi jantung dan tekanan darah sebelum memulai mobilisasi,Memonitor frekuensi jantung dan tekanan darah sebelum memulai mobilisasi
+I.05173,observasi,Identifikasi toleransi fisik melakukan pergerakan,Mengidentifikasi toleransi fisik melakukan pergerakan
+I.05173,observasi,Identifikasi adanya nyeri atau keluhan fisik lainnya,Mengidentifikasi adanya nyeri atau keluhan fisik lainnya
+I.02076,kolaborasi,Kolaborasi pemeriksaan x-ray dada,berkolaborasi pemeriksaan x-ray dada
+I.02076,kolaborasi,Kolaborasi pencegahan trombus dengan antikoagulan,berkolaborasi pencegahan trombus dengan antikoagulan
+I.02076,kolaborasi,"Kolaborasi pemberian obat untuk mencegah manuver Valsava (mis: pelunak tinja, antiemetik)","berkolaborasi pemberian obat untuk mencegah manuver Valsava (mis: pelunak tinja, antiemetik)"
+I.02076,kolaborasi,Kolaborasi pemberian inotropic,berkolaborasi pemberian inotropic
+I.02076,kolaborasi,Kolaborasi pemberian morfin,berkolaborasi pemberian morfin
+I.02076,kolaborasi,"Kolaborasi pemberian antianginal (mis: nitrogliserin, beta blocker, calcium channel blocker)","berkolaborasi pemberian antianginal (mis: nitrogliserin, beta blocker, calcium channel blocker)"
+I.02076,kolaborasi,Kolaborasi pemberian antiplatelet,berkolaborasi pemberian antiplatelet
+I.02076,edukasi,Ajarkan Teknik menurunkan kecemasan dan ketakutan,mengajarkan Teknik menurunkan kecemasan dan ketakutan
+I.02076,edukasi,Jelaskan Tindakan yang dijalani pasien,menjelaskan Tindakan yang dijalani pasien
+I.02076,edukasi,Anjurkan menghindari manuver Valsava (mis: mengedan saat BAB atau batuk),menganjurkan menghindari manuver Valsava (mis: mengedan saat BAB atau batuk)
+I.02076,edukasi,Anjurkan segera melaporkan nyeri dada,menganjurkan segera melaporkan nyeri dada
+I.02076,terapeutik,Berikan dukungan emosional dan spiritual,memberikan dukungan emosional dan spiritual
+I.02076,terapeutik,Siapkan menjalani intervensi koroner perkutan,menyiapkan menjalani intervensi koroner perkutan
+I.02076,terapeutik,Sediakan lingkungan yang kondusif untuk beristirahat dan pemulihan,menyediakan lingkungan yang kondusif untuk beristirahat dan pemulihan
+I.02076,terapeutik,Berikan terapi relaksasi untuk mengurangi ansietas dan stress,memberikan terapi relaksasi untuk mengurangi ansietas dan stress
+I.02076,terapeutik,Puasakan hingga bebas nyeri,mempuasakan hingga bebas nyeri
+I.02076,terapeutik,Pasang akses intravena,memasang akses intravena
+I.02076,terapeutik,Pertahankan tirah baring minimal 12 jam,mempertahankan tirah baring minimal 12 jam
+I.02076,observasi,"Identifikasi stratifikasi pada sindrom koroner akut (mis: skor TIMI, Killip, Crusade)","mengidentifikasi stratifikasi pada sindrom koroner akut (mis: skor TIMI, Killip, Crusade)"
+I.02076,observasi,Monitor saturasi oksigen,Memonitor saturasi oksigen
+I.02076,observasi,"Monitor enzim jantung (mis: CK, CK-MB, Troponin T, Troponin I)","Memonitor enzim jantung (mis: CK, CK-MB, Troponin T, Troponin I)"
+I.02076,observasi,"Monitor elektrolit yang dapat meningkatkan risiko aritmia (mis: kalium, magnesium serum)","Memonitor elektrolit yang dapat meningkatkan risiko aritmia (mis: kalium, magnesium serum)"
+I.02076,observasi,Monitor EKG 12 sadapan untuk perubahan ST dan T,Memonitor EKG 12 sadapan untuk perubahan ST dan T
+I.02076,observasi,Monitor aritmia (kelainan irama dan frekuensi),Memonitor aritmia (kelainan irama dan frekuensi)
+I.02076,observasi,"Identifikasi karakteristik nyeri dada (meliputi faktor pemicu dan Pereda, kualitas, lokasi, radiasi, skala, durasi, dan frekuensi)","mengidentifikasi karakteristik nyeri dada (meliputi faktor pemicu dan Pereda, kualitas, lokasi, radiasi, skala, durasi, dan frekuensi)"
+I.06189,kolaborasi,"Kolaborasi pemberian obat ansietas atau agitasi, jika perlu","Kolaborasi pemberian obat ansietas atau agitasi, jika perlu"
+I.06189,edukasi,"Anjurkan penggunaan alat bantu sensorik (mis: kacamata, alat bantu dengar, dan gigi palsu)","Menganjurkan penggunaan alat bantu sensorik (mis: kacamata, alat bantu dengar, dan gigi palsu)"
+I.06189,edukasi,"Anjurkan kunjungan keluarga, jika perlu","Menganjurkan kunjungan keluarga, jika perlu"
+I.06189,terapeutik,"Berikan informasi baru secara perlahan, sedikit demi sedikit, diulang-ulang","Memberikan informasi baru secara perlahan, sedikit demi sedikit, diulang-ulang"
+I.06189,terapeutik,"Gunakan isyarat lingkungan untuk stimulasi memori, reorientasi, dan meningkatkan perilaku yang sesuai (mis: tanda, gambar, jam, kalender, dan kode warna pada lingkungan)","Menggunakan isyarat lingkungan untuk stimulasi memori, reorientasi, dan meningkatkan perilaku yang sesuai (mis: tanda, gambar, jam, kalender, dan kode warna pada lingkungan)"
+I.06189,terapeutik,Sediakan lingkungan fisik dan rutinitas harian yang konsisten,menyediakan lingkungan fisik dan rutinitas harian yang konsisten
+I.06189,terapeutik,Lakukan reorientasi,Melakukan reorientasi
+I.06189,terapeutik,Fokus pada apa yang dikenali dan bermakna saat interaksi interpersonal,Memfokuskan pada apa yang dikenali dan bermakna saat interaksi interpersonal
+I.06189,terapeutik,"Nyatakan persepsi dengan cara yang tenang, meyakinkan, dan tidak argumentative","Menyatakan persepsi dengan cara yang tenang, meyakinkan, dan tidak argumentative"
+I.06189,terapeutik,"Hindari memvalidasi mispersepsi atau interpretasi realita yang tidak akurat (mis: halusinasi, waham)","Menghindari memvalidasi mispersepsi atau interpretasi realita yang tidak akurat (mis: halusinasi, waham)"
+I.06189,terapeutik,Batasi pembuatan keputusan,Mmbatasi pembuatan keputusan
+I.06189,terapeutik,Sediakan informasi tentang apa yang terjadi dan apa yang dapat terjadi selanjutnya,Menyediakan informasi tentang apa yang terjadi dan apa yang dapat terjadi selanjutnya
+I.06189,terapeutik,"Lakukan pengekangan fisik, sesuai indikasi","Melakukan pengekangan fisik, sesuai indikasi"
+I.06189,terapeutik,"Hindari stimulus sensorik berlebihan (mis: televisi, pengumuman interkom)","Menghindari stimulus sensorik berlebihan (mis: televisi, pengumuman interkom)"
+I.06189,terapeutik,Sediakan jam dan kalender yang mudah dibaca,Menyediakan jam dan kalender yang mudah dibaca
+I.06189,terapeutik,Berikan pencahayaan yang baik,Memberikan pencahayaan yang baik
+I.06189,observasi,Monitor status neurologis dan tingkat delirium,Memonitor status neurologis dan tingkat delirium
+I.06189,observasi,"Identifikasi tipe delirium (mis: hipoaktif, hiperaktif, campuran)","Mengidentifikasi tipe delirium (mis: hipoaktif, hiperaktif, campuran)"
+I.06189,observasi,"Identifikasi faktor risiko delirium (mis: usia >75 tahun, disfungsi kognitif, gangguan penglihatan/pendengaran, penurunan kemampuan fungsional, infeksi, hipo/hipertemia, hipoksia, malnutrisi, efek obat, toksin, gangguan tidur, stres)","Mengidentifikasi faktor risiko delirium (mis: usia >75 tahun, disfungsi kognitif, gangguan penglihatan/pendengaran, penurunan kemampuan fungsional, infeksi, hipo/hipertemia, hipoksia, malnutrisi, efek obat, toksin, gangguan tidur, stres)"
+I.02035,kolaborasi,"Kolaborasi pemberian defibrilasi, jika perlu",Melakukan Kolaborasi pemberian defibrilasi
+I.02035,kolaborasi,"Kolaborasi pemberian kardioversi, jika perlu",Melakukan Kolaborasi pemberian kardioversi
+I.02035,kolaborasi,"Kolaborasi pemberian antiaritmia, jika perlu",Melakukan Kolaborasi pemberian antiaritmia
+I.02035,terapeutik,Siapkan pemasangan ICD (implantable cardioverter defibrillator),Menyiapkan pemasangan ICD (implantable cardioverter defibrillator)
+I.02035,terapeutik,"Berikan oksigen, sesuai indikasi",Memberikan oksigen
+I.02035,terapeutik,Lakukan masase karotis unilateral,Melakukan masase karotis unilateral
+I.02035,terapeutik,Lakukan maneuver valsava,Melakukan maneuver valsava
+I.02035,terapeutik,Periksa interval QT sebelum dan sesudah pemberian obat yang dapat memperpanjang interval QT,Memeriksa interval QT sebelum dan sesudah pemberian obat yang dapat memperpanjang interval QT
+I.02035,terapeutik,Rekam EKG 12 sadapan,Merekam EKG 12 sadapan
+I.02035,terapeutik,Pasang monitor jantung,Memasang monitor jantung
+I.02035,terapeutik,Pasang akses intravena,Memasang akses intravena
+I.02035,terapeutik,"Pasang jalan napas buatan (mis. OPA, NPA, LMA, ETT), jika perlu","Memasang jalan napas buatan (mis. OPA, NPA, LMA, ETT)"
+I.02035,terapeutik,Berikan lingkungan yang tenang,Memberikan lingkungan yang tenang
+I.02035,observasi,Monitor kadar elektrolit,Memonitor kadar elektrolit
+I.02035,observasi,Monitor saturasi oksigen,Memonitor saturasi oksigen
+I.02035,observasi,Monitor respon hemodinamik akibat aritmia,Memonitor respon hemodinamik akibat aritmia
+I.02035,observasi,"Monitor keluhan nyeri dada (intensitas, lokasi, faktor pencetus, dan faktor pereda)","Memonitor keluhan nyeri dada (intensitas, lokasi, faktor pencetus, dan faktor pereda)"
+I.02035,observasi,Monitor frekuensi dan durasi aritmia,Memonitor frekuensi dan durasi aritmia
+I.02035,observasi,Identifikasi jenis aritmia,Mengidentifikasi jenis aritmia
+I.02035,observasi,Periksa onset dan pemicu aritmia,Memeriksa onset dan pemicu aritmia
+I.02040,kolaborasi,Kolaborasi pemberian transfusi darah,berkolaborasi pemberian transfusi darah
+I.02040,kolaborasi,Kolaborasi pemberian cairan,berkolaborasi pemberian cairan
+I.02040,edukasi,Anjurkan membatasi aktivitas,menganjurkan membatasi aktivitas
+I.02040,edukasi,Anjurkan melapor jika menemukan tanda-tanda perdarahan,menganjurkan melapor jika menemukan tanda-tanda perdarahan
+I.02040,edukasi,Jelaskan tanda-tanda perdarahan,menjelaskan tanda-tanda perdarahan
+I.02040,terapeutik,Pertahankan akses IV,mempertahankan akses IV
+I.02040,terapeutik,Tinggikan ekstremitas yang mengalami perdarahan,meninggikan ekstremitas yang mengalami perdarahan
+I.02040,terapeutik,Lakukan penekanan atau balut tekan,melakukan penekanan atau balut tekan
+I.02040,terapeutik,Berikan kompres dingin,memberikan kompres dingin
+I.02040,terapeutik,Istirahatkan area yang mengalami perdarahan,mengistirahatkan area yang mengalami perdarahan
+I.02040,observasi,Monitor tanda dan gejala perdarahan masif,Memonitor tanda dan gejala perdarahan masif
+I.02040,observasi,"Monitor deliveri oksigen jaringan (mis: PaO2, SaO2, hemoglobin, dan curah jantung)","Memonitor deliveri oksigen jaringan (mis: PaO2, SaO2, hemoglobin, dan curah jantung)"
+I.02040,observasi,"Monitor koagulasi darah (prothrombin time (PT), partial tromboplastin time (PTT), fibrinogen, degradasi fibrin, dan jumlah trombosit)","Memonitor koagulasi darah (prothrombin time (PT), partial tromboplastin time (PTT), fibrinogen, degradasi fibrin, dan jumlah trombosit)"
+I.02040,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.02040,observasi,Monitor tekanan darah dan parameter hemodinamik (tekanan vena sentral dan tekanan baji kapiler atau arteri pulmonal),Memonitor tekanan darah dan parameter hemodinamik (tekanan vena sentral dan tekanan baji kapiler atau arteri pulmonal)
+I.02040,observasi,Monitor nilai hemoglobin dan hematokrit sebelum dan setelah kehilangan darah,Memonitor nilai hemoglobin dan hematokrit sebelum dan setelah kehilangan darah
+I.02040,observasi,Monitor terjadinya perdarahan (sifat dan jumlah),Memonitor terjadinya perdarahan (sifat dan jumlah)
+I.02040,observasi,Periksa ukuran dan karakteristik hematoma,memeriksa ukuran dan karakteristik hematoma
+I.02040,observasi,"Periksa adanya darah pada muntah, sputum, feses, urin, pengeluaran NGT, dan drainase luka","memeriksa adanya darah pada muntah, sputum, feses, urin, pengeluaran NGT, dan drainase luka"
+I.02040,observasi,Identifikasi penyebab perdarahan,mengidentifikasi penyebab perdarahan
+I.09286,edukasi,Ajarkan keluarga cara perawatan demensia,Mengajarkan keluarga cara perawatan demensia
+I.09286,edukasi,Anjurkan memperbanyak istirahat,Menganjurkan memperbanyak istirahat
+I.09286,terapeutik,Libatkan kegiatan individua tau kelompok sesuai kemampuan kognitif dan minat,Melibatkan kegiatan individua tau kelompok sesuai kemampuan kognitif dan minat
+I.09286,terapeutik,"Fasilitasi orientasi dengan simbol-simbol (mis: dekorasi, papan petunjuk, foto diberi nama, huruf besar)","Memfasilitasi orientasi dengan simbol-simbol (mis: dekorasi, papan petunjuk, foto diberi nama, huruf besar)"
+I.09286,terapeutik,"Libatkan keluarga dalam merencanakan, menyediakan, dan mengevaluasi perawatan","Melibatkan keluarga dalam merencanakan, menyediakan, dan mengevaluasi perawatan"
+I.09286,terapeutik,Gunakan distraksi untuk mengatasi masalah perilaku,Menggunakan distraksi untuk mengatasi masalah perilaku
+I.09286,terapeutik,"Orientasikan waktu, tempat, dan orang","Mengorientasikan waktu, tempat, dan orang"
+I.09286,terapeutik,"Sediakan lingkungan aman, nyaman, konsisten, dan rendah stimulus (mis: music tenang, dekorasi sederhana, pencahayaan memadai, makan Bersama pasien lain)","Menyediakan lingkungan aman, nyaman, konsisten, dan rendah stimulus (mis: music tenang, dekorasi sederhana, pencahayaan memadai, makan Bersama pasien lain)"
+I.09286,observasi,"Identifikasi pola aktivitas (mis: tidur, minum obat, eliminasi, asupan oral, perawatan diri)","Mengidentifikasi pola aktivitas (mis: tidur, minum obat, eliminasi, asupan oral, perawatan diri)"
+I.09286,observasi,"Identifikasi Riwayat fisik, sosial, psikologis, dan kebiasaan","Mengidentifikasi Riwayat fisik, sosial, psikologis, dan kebiasaan"
+I.03094,kolaborasi,Rujuk pada ahli gizi,merujuk pada ahli gizi
+I.03094,edukasi,Jelaskan program gizi dan persepsi pasien terhadap diet yang diprogramkan,menjelaskan program gizi dan persepsi pasien terhadap diet yang diprogramkan
+I.03094,edukasi,"Informasikan perlunya modifikasi diet (misal: penurunan atau penambahan berat badan, pembatasan natrium atau cairan, pengurangan kolesterol","menginformasikan perlunya modifikasi diet (misal: penurunan atau penambahan berat badan, pembatasan natrium atau cairan, pengurangan kolesterol"
+I.03094,terapeutik,"Pertimbangkan faktor-faktor yang mempengaruhi pemenuhan kebutuhan gizi (mis. Usia, tahap pertumbuhan dan perkembangan, penyakit)","mempertimbangkan faktor-faktor yang mempengaruhi pemenuhan kebutuhan gizi (mis. Usia, tahap pertumbuhan dan perkembangan, penyakit)"
+I.03094,terapeutik,Gunakan standar nutrisi sesuai program diet dalam mengevaluasi kecukupan asupan makanan,menggunakan standar nutrisi sesuai program diet dalam mengevaluasi kecukupan asupan makanan
+I.03094,terapeutik,Tetapkan tujuan jangka pendek dan jangka Panjang yang realistis,menetapkan tujuan jangka pendek dan jangka Panjang yang realistis
+I.03094,terapeutik,Sepakati lama waktu pemberian konseling,menyepakati lama waktu pemberian konseling
+I.03094,terapeutik,Bina hubungan terapeutik,membina hubungan terapeutik
+I.03094,observasi,"Monitor intake dan output cairan, nilai hemoglobin, tekanan darah, kenaikan berat badan, dan kebiasaan membeli makanan","Memonitor intake dan output cairan, nilai hemoglobin, tekanan darah, kenaikan berat badan, dan kebiasaan membeli makanan"
+I.03094,observasi,Identifikasi kemajuan modifikasi diet secara regular,mengidentifikasi kemajuan modifikasi diet secara regular
+I.03094,observasi,Identifikasi kebiasaan makan dan perilaku makan yang akan diubah,mengidentifikasi kebiasaan makan dan perilaku makan yang akan diubah
+I.03121,edukasi,"Informasikan hasil pemantauan, jika perlu",Informasikan hasil pemantauan
+I.03121,edukasi,Jelaskan tujuan dan prosedur pemantauan,Menjelaskan tujuan dan prosedur pemantauan
+I.03121,terapeutik,Dokumentasikan hasil pemantauan,Mendokumentasikan hasil pemantauan
+I.03121,observasi,"Identifikasi faktor risiko ketidakseimbagnan cairan (mis: prosedur pembedahan mayor, trauma/perdarahan, luka bakar, apheresis, obstruksi intestinal, peradangan pancreas, penyakit ginjal dan kelenjar, disfungsi intestinal)",Mengidentifikasi faktor risiko ketidakseimbagnan cairan
+I.03121,observasi,"Identifikasi tanda-tanda hypervolemia (mis: dispnea, edema perifer, edema anasarca, JVP meningkat, CVP meningkat, refleks hepatojugular positif, berat badan menurun dalam waktu singkat)",Mengidentifikasi tanda-tanda hypervolemia
+I.03121,terapeutik,Atur interval waktu pemantauan sesuai dengan kondisi pasien,Mengatur interval waktu pemantauan sesuai dengan kondisi pasien
+I.03121,observasi,"Identifikasi tanda-tanda hypovolemia (mis: frekuensi nadi meningkat, nadi teraba lemah, tekanan darah menurun, tekanan nadi menyempit, turgor kulit menurun, membran mukosa kering, volume urin menurun, hematokrit meningkat, hasil, lemah, konsentrasi urin meningkat, berat badan menurun dalam waktu singkat)",Mengidentifikasi tanda-tanda hypovolemia
+I.03121,observasi,Monitor intake dan output cairan,Memonitor intake dan output cairan
+I.03121,observasi,"Monitor hasil pemeriksaan serum (mis: osmolaritas serum, hematokrit, natrium, kalium, dan BUN)","Memonitor hasil pemeriksaan serum (mis: osmolaritas serum, hematokrit, natrium, kalium, dan BUN)"
+I.03121,observasi,Monitor kadar albumin dan protein total,Memonitor kadar albumin dan protein total
+I.03121,observasi,"Monitor jumlah, warna, dan berat jenis urin","Memonitor jumlah, warna, dan berat jenis urin"
+I.03121,observasi,Monitor elastisitas atau turgor kulit,Memonitor elastisitas atau turgor kulit
+I.03121,observasi,Monitor waktu pengisian kapiler,Memonitor waktu pengisian kapiler
+I.03121,observasi,Monitor berat badan,Memonitor berat badan
+I.03121,observasi,Monitor tekanan darah,Memonitor tekanan darah
+I.03121,observasi,Monitor frekuensi napas,Memonitor frekuensi napas
+I.03121,observasi,Monitor frekuensi dan kekuatan nadi,Memonitor frekuensi dan kekuatan nadi
+I.03098,kolaborasi,"Kolaborasi pemberian diuretik, jika perlu",Melakukan Kolaborasi pemberian diuretik
+I.03098,terapeutik,"Berikan cairan intravena, jika perlu",Memberikan cairan intravena
+I.03098,terapeutik,"Berikan asupan cairan, sesuai kebutuhan","Memberikan asupan cairan, sesuai kebutuhan"
+I.03098,terapeutik,Catat intake-output dan hitung balans cairan 24 jam,Mencatat intake-output dan hitung balans cairan 24 jam
+I.03098,observasi,"Monitor status hemodinamik (mis: MAP, CVP, PAP, PCWP, jika tersedia)",Memonitor status hemodinamik
+I.03098,observasi,"Monitor hasil pemeriksaan laboratorium (mis: hematokrit, Na, K, Cl, berat jenis urin, BUN)","Memonitor hasil pemeriksaan laboratorium (mis: hematokrit, Na, K, Cl, berat jenis urin, BUN)"
+I.03098,observasi,Monitor berat badan sebelum dan sesudah dialisis,Memonitor berat badan sebelum dan sesudah dialisis
+I.03098,observasi,Monitor berat badan harian,Memonitor berat badan harian
+I.03098,observasi,"Monitor status hidrasi (mis: frekuensi nadi, kekuatan nadi, akral, pengisian kapiler, kelembaban mukosa, turgor kulit, tekanan darah)",Memonitor status hidrasi
+I.03122,edukasi,"Informasikan hasil pemantauan, jika perlu",Menginformasikan hasil pemantauan
+I.03122,edukasi,Jelaskan tujuan dan prosedur pemantauan,Menjelaskan tujuan dan prosedur pemantauan
+I.03122,terapeutik,Dokumentasikan hasil pemantauan,Mendokumentasikan hasil pemantauan
+I.03122,terapeutik,Atur interval waktu pemantauan sesuai dengan kondisi pasien,Mengatur interval waktu pemantauan sesuai dengan kondisi pasien
+I.03122,observasi,"Monitor tanda gan gejala hypermagnesemia (mis: kelemahan otot, hiporefleks, bradikardia, depresi SSP, letargi, koma, depresi)",Memonitor tanda gan gejala hypermagnesemia
+I.03122,observasi,"Monitor tanda dan gejala hypomagnesemia (mis: depresi pernapasan, apatis, tanda Chvostek, tanda Trousseau, konfusi, disritmia)",Memonitor tanda dan gejala hypomagnesemia
+I.03122,observasi,"Monitor tanda dan gejala hiperkalsemia (mis: nyeri tulang, haus, anoreksia, letargi, kelemahan otot, segmen QT memendek, gelombang T lebar, komplek QRS lebar, interval PR memanjang)",Memonitor tanda dan gejala hiperkalsemia
+I.03122,observasi,"Monitor tanda dan gejala hipokalsemia (mis: peka rangsang, tanda Chvostek [spasme otot wajah] dan tanda Trousseau [spasme karpal], kram otot, interval QT memanjang)",Memonitor tanda dan gejala hipokalsemia
+I.03122,observasi,"Monitor tanda dan gejala hipernatremia (mis: haus, demam, mual, muntah, gelisah, peka rangsang, membrane mukosa kering, takikardia, hipotensi, letargi, konfusi, kejang)",Memonitor tanda dan gejala hipernatremia
+I.03122,observasi,"Monitor tanda dan gejala hiponatremia (mis: disorientasi, otot berkedut, sakit kepala, membrane mukosa kering, hipotensi postural, kejang, letargi, penurunan kesadaran)",Memonitor tanda dan gejala hiponatremia
+I.03122,observasi,"Monitor tanda dan gejala hiperkalemia (mis: peka rangsang, gelisah, mual, muntah, takikardia mengarah ke bradikardia, fibrilasi/takikardia ventrikel, gelombang T tinggi, gelombang P datar, kompleks QRS tumpul, blok jantung mengarah asistol)",Memonitor tanda dan gejala hiperkalemia
+I.03122,observasi,"Monitor tanda dan gejala hipokalemia (mis: kelemahan otot, interval QT memanjang, gelombang T datar atau terbalik, depresi segmen ST, gelombang U, kelelahan, parestesia, penurunan refleks, anoreksia, konstipasi, motilitas usus menurun, pusing, depresi pernapasan)",Memonitor tanda dan gejala hipokalemia
+I.03122,observasi,"Monitor kehilangan cairan, jika perlu",Memonitor kehilangan cairan
+I.03122,observasi,"Monitor mual, muntah, dan diare","Memonitor mual, muntah, dan diare"
+I.03122,observasi,Monitor kadar elektrolit serum,Memonitor kadar elektrolit serum
+I.03122,observasi,Identifikasi kemungkinan penyebab ketidakseimbangan elektrolit,Mengidentifikasi kemungkinan penyebab ketidakseimbangan elektrolit
+I.12362,observasi,Identifikasi kesiapan dan kemampuan menerima informasi,Mengidentifikasi kesiapan dan kemampuan menerima informasi
+I.12362,edukasi,Ajarkan cara mengidentifikasi target dan jenis aktivitas sesuai kemampuan,Mengajarkan cara mengidentifikasi target dan jenis aktivitas sesuai kemampuan
+I.12362,edukasi,"Ajarkan cara mengidentifikasi kebutuhan istirahat (mis: kelelahan, sesak napas saat aktivitas)","Mengajarkan cara mengidentifikasi kebutuhan istirahat (mis: kelelahan, sesak napas saat aktivitas)"
+I.12362,edukasi,Anjurkan menyusun jadwal aktivitas dan istirahat,Menganjurkan menyusun jadwal aktivitas dan istirahat
+I.12362,edukasi,"Anjurkan terlibat dalam aktivitas kelompok, aktivitas bermain atau aktivitas lainnya","Menganjurkan terlibat dalam aktivitas kelompok, aktivitas bermain atau aktivitas lainnya"
+I.12362,edukasi,Jelaskan pentingnya melakukan aktivitas fisik/olahraga secara rutin,Menjelaskan pentingnya melakukan aktivitas fisik/olahraga secara rutin
+I.12362,terapeutik,Berikan kesempatan kepada pasien dan keluarga untuk bertanya,Memberikan kesempatan kepada pasien dan keluarga untuk bertanya
+I.12362,terapeutik,Jadwalkan pemberian Pendidikan Kesehatan sesuai kesepakatan,Menjadwalkan pemberian Pendidikan Kesehatan sesuai kesepakatan
+I.12362,terapeutik,Sediakan materi dan media pengaturan aktivitas dan istirahat,Menyediakan materi dan media pengaturan aktivitas dan istirahat
+I.06188,observasi,Identifikasi masalah memori yang dialami,Mengidentifikasi masalah memori yang dialami
+I.06188,observasi,Identifikasi kesalahan terhadap orientasi,Mengidentifikasi kesalahan terhadap orientasi
+I.06188,observasi,Monitor perilaku dan perubahan memori selama terapi,Memonitor perilaku dan perubahan memori selama terapi
+I.06188,terapeutik,Rencanakan metode mengajar sesuai kemampuan pasien,Merencanakan metode mengajar sesuai kemampuan pasien
+I.06188,terapeutik,Stimulasi memori dengan mengulang pikiran yang terakhir kali diucapkan,Melakukan stimulasi memori dengan mengulang pikiran yang terakhir kali diucapkan
+I.06188,terapeutik,Koreksi kesalahan orientasi,Mengoreksi kesalahan orientasi
+I.06188,terapeutik,Fasilitasi mengingat Kembali pengalaman masa lalu,Memfasilitasi mengingat Kembali pengalaman masa lalu
+I.06188,terapeutik,Fasilitasi tugas pembelajaran (mis: mengingat informasi verbal dan gambar),Memfasilitasi tugas pembelajaran (mis: mengingat informasi verbal dan gambar)
+I.06188,terapeutik,Fasilitasi kemampuan konsentrasi (mis: bermain kartu pasangan),Memfasilitasi kemampuan konsentrasi (mis: bermain kartu pasangan)
+I.06188,terapeutik,Stimulasi menggunakan memori pada peristiwa yang baru terjadi (mis: bertanya ke mana saja ia pergi akhir-akhir ini,Melakukan stimulasi menggunakan memori pada peristiwa yang baru terjadi (mis: bertanya ke mana saja ia pergi akhir-akhir ini
+I.06188,edukasi,Jelaskan tujuan dan prosedur Latihan,Menjelaskan tujuan dan prosedur Latihan
+I.06188,edukasi,"Ajarkan Teknik memori yang tepat (mis: imajinasi visual, perangkat mnemonic, permainan memori, isyarat memori, Teknik asosiasi, membuat daftar, computer, papan nama)","Mengajarkan Teknik memori yang tepat (mis: imajinasi visual, perangkat mnemonic, permainan memori, isyarat memori, Teknik asosiasi, membuat daftar, computer, papan nama)"
+I.06188,kolaborasi,Rujuk pada terapi okupasi,Merujuk pada terapi okupasi
+I.01006,observasi,Identifikasikemampuan batuk,Mengidentifikasikemampuan batuk
+I.01006,observasi,Monitor adanya retensi sputum,Memonitor adanya retensi sputum
+I.01006,observasi,Monitor tanda dan gejala infeksi saluran napas,Memonitor tanda dan gejala infeksi saluran napas
+I.01006,observasi,Monitor input dan output cairan (mis. jumlah dan karakteristik),Memonitor input dan output cairan (mis. jumlah dan karakteristik)
+I.01006,terapeutik,Atur posisi semi-Fowler atau Fowler,Mengatur posisi semi-Fowler atau Fowler
+I.01006,terapeutik,Pasang perlak dan bengkok di pangkuan pasien,Memaasang perlak dan bengkok di pangkuan pasien
+I.01006,terapeutik,Buang sekret pada tempat sputum,Membuang sekret pada tempat sputum
+I.01006,edukasi,Jelaskan tujuan dan prosedur batuk efektif,Menjelaskan tujuan dan prosedur batuk efektif
+I.01006,edukasi,"Anjurkan tarik napas dalam melalui hidung selama 4 detik, ditahan selama 2 detik, kemudian keluarkan dari mulut dengan bibir mencucu (dibulatkan) selama 8 detik","Menganjurkan tarik napas dalam melalui hidung selama 4 detik, ditahan selama 2 detik, kemudian keluarkan dari mulut dengan bibir mencucu (dibulatkan) selama 8 detik"
+I.01006,edukasi,Anjurkan mengulangitarik napas dalam hingga 3 kali,Menganjurkan mengulangitarik napas dalam hingga 3 kali
+I.01006,edukasi,Anjurkan batuk dengan kuat langsung setelah tarik napas dalam yang ke-3,Anjurkan batuk dengan kuat langsung setelah tarik napas dalam yang ke-3
+I.01006,kolaborasi,"Kolaborasi pemberian mukolitik atau ekspektoran, jika perlu","Melaksanakan hasil kolaborasi pemberian mukolitik atau ekspektoran, jika perlu"
+I.10342,observasi,Monitor kegiatan menyusui,Memonitor kegiatan menyusui
+I.10342,edukasi,Ajarkan ibu mengenali tanda bayi siap menyusu,Mengajarkan ibu mengenali tanda bayi siap menyusu
+I.10342,edukasi,Anjurkan ibu untuk menyusui menunggu mulut bayi terbuka lebar sehingga areola bagian bawah dapat masuk sempurna,Menganjurkan ibu untuk menyusui menunggu mulut bayi terbuka lebar sehingga areola bagian bawah dapat masuk sempurna
+I.10342,edukasi,Anjurkan ibu untuk memegang payudara menggunakan jarinya seperti huruf “C” pada posisi jam 12-6 atau 3-9 saat mengarahkan ke mulut bayi,Menganjurkan ibu untuk memegang payudara menggunakan jarinya seperti huruf “C” pada posisi jam 12-6 atau 3-9 saat mengarahkan ke mulut bayi
+I.10342,edukasi,Anjurkan bayi yang mendekati kearah payudara ibu dari bagian bawah,Menganjurkan bayi yang mendekati kearah payudara ibu dari bagian bawah
+I.10342,edukasi,Anjurkan ibu melepas pakaian bagian atas agar bayi dapat menyentuh payudara ibu,Menganjurkan ibu melepas pakaian bagian atas agar bayi dapat menyentuh payudara ibu
+I.10342,edukasi,Ajarkan ibu menopang seluruh tubuh bayi,Mengajarkan ibu menopang seluruh tubuh bayi
+I.10342,terapeutik,Diskusikan dengan ibu masalah selama proses menyusui,Mendiskusikan dengan ibu masalah selama proses menyusui
+I.10342,terapeutik,Hindari memegang kepala bayi,Menghindari memegang kepala bayi
+I.10342,observasi,"Monitor perlekatan saat menyusui (mis: areola bagian bawah lebih kecil daripada areola bagian atas, mulut bayi terbuka lebar, bibir bayi berputar keluar dan dagu bayi menempel pada payudara ibu)","Memonitor perlekatan saat menyusui (mis: areola bagian bawah lebih kecil daripada areola bagian atas, mulut bayi terbuka lebar, bibir bayi berputar keluar dan dagu bayi menempel pada payudara ibu)"
+I.10342,observasi,"Identifikasi payudara ibu (mis: bengkak, puting lecet, mastitis, nyeri pada payudara)","Mengidentifikasi payudara ibu (mis: bengkak, puting lecet, mastitis, nyeri pada payudara)"
+I.10342,observasi,Identifikasi kemampuan bayi menghisap dan menelan ASI,Mengdentifikasi kemampuan bayi menghisap dan menelan ASI
+I.06195,kolaborasi,"Kolaborasi pemberian transfusi darah, jika perlu","Memberikan transfusi darah, jika perlu"
+I.08238,edukasi,Ajarkan Teknik nonfarmakologis untuk mengurangi nyeri,Mengajarkan Teknik nonfarmakologis untuk mengurangi nyeri

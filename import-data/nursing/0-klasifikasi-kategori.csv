@@ -1,0 +1,20 @@
+tipe,kode,nama,kode_induk,deskripsi,urutan,status,terverifikasi
+kategori,FIS,Fisiologis,,,1,active,false
+subkategori,RES,Respirasi,FIS,,1,active,false
+subkategori,SIR,Sirkulasi,FIS,,2,active,false
+subkategori,NUT,Nutrisi dan Cairan,FIS,,3,active,false
+subkategori,ELI,Eliminasi,FIS,,4,active,false
+subkategori,AKT,Aktivitas dan Istirahat,FIS,,5,active,false
+subkategori,NEU,Neurosensori,FIS,,6,active,false
+subkategori,REP,Reproduksi dan Seksualitas,FIS,,7,active,false
+kategori,PSI,Psikologis,,,2,active,false
+subkategori,NYE,Nyeri dan Kenyamanan,PSI,,1,active,false
+subkategori,EGO,Integritas Ego,PSI,,2,active,false
+subkategori,TUM,Pertumbuhan dan Pengembangan,PSI,,3,active,false
+kategori,PER,Perilaku,,,3,active,false
+subkategori,KEB,Kebersihan Diri,PER,,1,active,false
+subkategori,PNY,Penyuluhan dan Pembelajaran,PER,,2,active,false
+kategori,REL,Relasional,,,4,active,false
+subkategori,INT,Interaksi Sosial,REL,,1,active,false
+kategori,LIN,Lingkungan,,,5,active,false
+subkategori,KEA,Keamanan dan Proteksi,LIN,,1,active,false

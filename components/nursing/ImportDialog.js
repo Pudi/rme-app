@@ -8,7 +8,7 @@ import { Modal, useToast } from '../ui';
 const TEMPLATES = {
   SDKI: { terms: 'kode,nama,jenis,kategori,subkategori,definisi,keterangan\n', components: 'kode,komponen,kelompok,deskripsi\n' },
   SLKI: { terms: 'kode,nama,ekspektasi,definisi,keterangan\n', components: 'kode,indikator,skor_1,skor_2,skor_3,skor_4,skor_5\n' },
-  SIKI: { terms: 'kode,nama,definisi,keterangan\n', components: 'kode,tipe,aktivitas\n' },
+  SIKI: { terms: 'kode,nama,definisi,keterangan\n', components: 'kode,tipe,aktivitas,implementasi\n' },
 };
 const HINT = {
   SDKI: { terms: 'jenis: aktual | risiko | promosi; kategori/subkategori: kode atau nama.', components: 'komponen: penyebab | gejala_mayor_subjektif | gejala_mayor_objektif | gejala_minor_subjektif | gejala_minor_objektif | faktor_risiko | kondisi_klinis' },

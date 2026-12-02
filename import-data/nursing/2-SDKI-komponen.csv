@@ -1,0 +1,2220 @@
+kode,komponen,kelompok,deskripsi
+D.0001,penyebab,,Merokok pasif
+D.0001,penyebab,,Merokok aktif
+D.0001,penyebab,,Efek agen farmakologis (mis. anastesi)
+D.0001,penyebab,,Respon alergi
+D.0001,penyebab,,Proses infeksi
+D.0001,penyebab,,Hiperplasia dinding jalan napas
+D.0001,penyebab,,Sekresi yang tertahan
+D.0001,penyebab,,Adanya jalan napas buatan
+D.0001,penyebab,,Benda asing dalam jalan napas
+D.0001,gejala_minor_objektif,,Frekuensi napas berubah
+D.0001,gejala_minor_objektif,,Bunyi napas menurun
+D.0001,gejala_minor_objektif,,Sianosis
+D.0001,gejala_minor_objektif,,Gelisah
+D.0001,gejala_mayor_objektif,,Mekonium di jalan napas (pada neonatus)
+D.0001,gejala_mayor_objektif,,"Mengi, wheezing dan/atau ronkhi kering"
+D.0001,gejala_mayor_objektif,,Spuntum berlebih
+D.0001,gejala_mayor_objektif,,Tidak mampu batuk
+D.0001,kondisi_klinis,,Infeksi saluran napas
+D.0001,kondisi_klinis,,Sindrom aspiras mekonium
+D.0001,kondisi_klinis,,Kuadriplegia
+D.0001,kondisi_klinis,,Stroke
+D.0001,kondisi_klinis,,Cedera kepala
+D.0001,kondisi_klinis,,Depresi sistem saraf pusat
+D.0001,kondisi_klinis,,"Prosedur diagnostik (mis. bronkoskopi, transesophageal echocardiography(TEE))"
+D.0001,kondisi_klinis,,Sklerosis multipel
+D.0001,kondisi_klinis,,Gullian barre syndrome
+D.0126,gejala_minor_subjektif,,Mengungkapkan kepuasan dengan bayi
+D.0126,gejala_minor_objektif,,"Melakukan stimulasi visual, taktil atau pendengaran terhadap bayi"
+D.0126,gejala_mayor_objektif,,Saling berinteraksi dalam merawat bayi
+D.0126,gejala_mayor_objektif,,Perilaku postiif menjadi orang tua
+D.0126,gejala_mayor_objektif,,Bounding attacahment optimal
+D.0126,kondisi_klinis,,Status kesehatan bayi
+D.0126,kondisi_klinis,,Status kesehatan ibu
+D.0142,faktor_risiko,,Imununoupresi
+D.0142,faktor_risiko,,Status cairan tubuh
+D.0142,faktor_risiko,,Merokok
+D.0142,faktor_risiko,,Ketuban pecah sebelum waktunya
+D.0142,faktor_risiko,,Ketuban pecah lama
+D.0142,faktor_risiko,,Penurunan kerja siliaris
+D.0142,faktor_risiko,,Perubahan sekresi pH
+D.0142,faktor_risiko,,Kerusakan integritas kulit
+D.0142,faktor_risiko,,Gangguan peristaltik
+D.0142,faktor_risiko,,Peningkatan paparan organisme patogen lingkungan
+D.0142,faktor_risiko,,Malnutrisi
+D.0142,faktor_risiko,,Efek prosedur invasif
+D.0142,faktor_risiko,,Penyakit kronis (mis. diabetes melitus)
+D.0142,faktor_risiko,,Penurunan hemoglobin
+D.0142,faktor_risiko,,Vaksinasi tidak adekuat
+D.0142,faktor_risiko,,Supresi respon inflamasi
+D.0142,faktor_risiko,,Leukopenia
+D.0142,kondisi_klinis,,Gangguan fungsi hati
+D.0142,kondisi_klinis,,Leukositopenia
+D.0142,kondisi_klinis,,Lymphedema
+D.0142,kondisi_klinis,,Imunosupresi
+D.0142,kondisi_klinis,,Gagal ginjal
+D.0142,kondisi_klinis,,Kanker
+D.0142,kondisi_klinis,,Ketuban Pecah Sebelum Waktunya (KPSW)
+D.0142,kondisi_klinis,,Penyalahgunaan obat
+D.0142,kondisi_klinis,,Kondisi penggunaan terapi steroid
+D.0142,kondisi_klinis,,Tindakan invasif
+D.0142,kondisi_klinis,,Diabetes melitus
+D.0142,kondisi_klinis,,Penyakit paru obstruktif kronis
+D.0142,kondisi_klinis,,Luka bakar
+D.0142,kondisi_klinis,,AIDS
+D.0003,penyebab,,Perubahan membran alveolus-kapiler
+D.0003,penyebab,,Ketidakseimbangan ventilasi-perfusi.
+D.0003,gejala_minor_subjektif,,Penglihatan kabur
+D.0003,gejala_minor_subjektif,,Pusing
+D.0003,gejala_mayor_subjektif,,Dispnea
+D.0003,gejala_mayor_objektif,,"Adanya bunyi napas tambahan (mis. wheezing, rales)"
+D.0003,gejala_mayor_objektif,,Takikardia
+D.0003,gejala_mayor_objektif,,PH arteri meningkat/menurun
+D.0003,gejala_mayor_objektif,,PO2 menurun
+D.0003,gejala_mayor_objektif,,PCO2 meningkat/menurun
+D.0007,penyebab,,3. Penurunan fungsi ventrikel.
+D.0007,penyebab,,2. Abnormalitas struktur jantung.
+D.0007,penyebab,,1. Abnormalitas kelistrikan jantung.
+D.0003,gejala_minor_objektif,,Kesadaran menurun
+D.0003,gejala_minor_objektif,,"Warna kulit abnormal (mis. pucat, kebiruan)"
+D.0003,gejala_minor_objektif,,"Pola napas abnormal (cepat/lambat, regular/ireguler, dalam/dangkal)"
+D.0003,gejala_minor_objektif,,Napas cuping hidung
+D.0003,gejala_minor_objektif,,Gelisah
+D.0003,gejala_minor_objektif,,Diaforesis
+D.0003,gejala_minor_objektif,,Sianosis
+D.0007,gejala_minor_objektif,,6. ETCO2 <35 mmHg.
+D.0007,gejala_minor_objektif,,"5. Gambaran EKG menunjukkan aritmia mayor ( mis. AV block derajat 2 tipe 2, AV block total, takiaritmia / bradiaritmia, Supraventricular Tachycardia [SVT], Ventricular Extrasystole [VES], Ventricular Extrasystole [VES], simptomatik )."
+D.0007,gejala_minor_objektif,,"4. Gambaran EKG menunjukkan aritmia letal (mis. Ventricular Tachycardia [VT], Ventricular Fibrillatio [VF], Asistol, Pulseless Electrical Activity [PEA] )."
+D.0007,gejala_minor_objektif,,3. Saturasi oksigen <85%.
+D.0007,gejala_minor_objektif,,2. Tidak ada produksi urin dalan 6 jam.
+D.0007,gejala_minor_objektif,,"1. Suhu tubuh <34,5 derajat Celcius."
+D.0007,gejala_minor_subjektif,,(tidak tersedia)
+D.0007,gejala_mayor_objektif,,4. Kesadaran menurun atau tidak sadar.
+D.0007,gejala_mayor_objektif,,3. Frekuensi nasa <6 kali/menit atau >30 kali/menit.
+D.0007,gejala_mayor_objektif,,2. Tekanan darah sistolik <60 mmHg atau >200 mmHg.
+D.0007,gejala_mayor_objektif,,1. Frekuensi nadi <50 kali / menit atau >150kali / menit.
+D.0007,gejala_mayor_subjektif,,1. Tidak berespon.
+D.0003,kondisi_klinis,,Infeksi saluran napas
+D.0003,kondisi_klinis,,Prematuritas
+D.0003,kondisi_klinis,,Persistent pulmonary hypertension on newborn (PPHN)
+D.0003,kondisi_klinis,,Asfiksia
+D.0003,kondisi_klinis,,Penyakit membrain hialin
+D.0003,kondisi_klinis,,Tuberkulois Paru
+D.0003,kondisi_klinis,,Pneumonia
+D.0003,kondisi_klinis,,Asma
+D.0003,kondisi_klinis,,Gagal jantung kongestif
+D.0003,kondisi_klinis,,Penyakit paru obstruksi kronis (PPOK)
+D.0005,penyebab,,15. Kecemasan
+D.0005,penyebab,,14. Efek agen farmakologis
+D.0005,penyebab,,"13, Cedera pada medula spinalis"
+D.0005,penyebab,,12. Kerusakan inervasi diafragma ( kerusakan syaraf C5 ke atas )
+D.0005,penyebab,,11. Sindrom hipoventilasi
+D.0005,penyebab,,10. Posisi tubuh yang menghambat ekspansi paru
+D.0005,penyebab,,9. Obesitas
+D.0005,penyebab,,8. Penurunan energi
+D.0005,penyebab,,7. Imaturitas neurologis
+D.0005,penyebab,,"6. Gangguan Neurologis ( mis. elektroensefalogram?EEG,positif.,cedera kepala, gangguan kejang )"
+D.0005,penyebab,,5. Gangguan Neuromuskular
+D.0005,penyebab,,4.Deformitas tulang dada
+D.0005,penyebab,,3. Deformitas dinding dada.
+D.0005,penyebab,,"2. Hambatan upaya napas (mis. nyeri saat bernapas, kelemahan otot pernapasan)"
+D.0005,penyebab,,1. Depresi pusat pernapasan
+D.0007,kondisi_klinis,,14. Emboli paru.
+D.0007,kondisi_klinis,,13. Tenggelam.
+D.0007,kondisi_klinis,,12. Overdosis.
+D.0007,kondisi_klinis,,11. Keracunan.
+D.0007,kondisi_klinis,,"10. Perdarahan (mis. perdarahan gastrointestinal, ruptur aorta, perdarahan intrakranial)."
+D.0007,kondisi_klinis,,9. Trauma.
+D.0007,kondisi_klinis,,8. Disritmia.
+D.0007,kondisi_klinis,,7. Miokarditis.
+D.0007,kondisi_klinis,,6. Kardiomiopati.
+D.0007,kondisi_klinis,,5. Gagal Jantung.
+D.0007,kondisi_klinis,,4. Sindrom koroner akut.
+D.0007,kondisi_klinis,,3. Takikardia.
+D.0007,kondisi_klinis,,2. Bradikardia.
+D.0007,kondisi_klinis,,1. Henti Jantung.
+D.0005,gejala_mayor_objektif,,"3. Pola napas abnormal ( mis, takipnea, bradipnea, hiperventilasi, kussmaul, cheyne stokes )"
+D.0005,gejala_mayor_objektif,,2. Fase ekspirasi memanjang
+D.0005,gejala_mayor_objektif,,1. Penggunaan otot bantu pernapasan
+D.0005,gejala_mayor_subjektif,,Dispnea
+D.0005,gejala_minor_objektif,,8. Ekskursi dada berubah
+D.0005,gejala_minor_objektif,,7. Tekanan inspirasi menurun
+D.0005,gejala_minor_objektif,,6. Tekanan ekspirasi menurun
+D.0005,gejala_minor_objektif,,6. Kapasitas vital menurun
+D.0005,gejala_minor_objektif,,4. Ventilasi semenit menurun
+D.0005,gejala_minor_objektif,,3. Diameter thorax anterior- posterior meningkat
+D.0005,gejala_minor_objektif,,2. Pernapasan cuping hidung
+D.0005,gejala_minor_objektif,,1. Pernapasan pursed lip
+D.0005,gejala_minor_subjektif,,Ortopnea
+D.0005,kondisi_klinis,,9. Intoksikasi alkohol
+D.0005,kondisi_klinis,,8. Kuardiplegia
+D.0005,kondisi_klinis,,7. Stroke
+D.0005,kondisi_klinis,,6. Myasthenia gravis
+D.0005,kondisi_klinis,,5. Sklerosis mu;tipel
+D.0005,kondisi_klinis,,4. Guallian barre syndrome
+D.0005,kondisi_klinis,,3. Trauma thoraxs
+D.0005,kondisi_klinis,,2. Cedera kepala
+D.0005,kondisi_klinis,,1. Depresi sistem saraf pusat
+D.0004,penyebab,,Kelemahan otot pernafasan
+D.0004,penyebab,,Gangguan metabolisme
+D.0008,penyebab,,Perubahan afterload
+D.0008,penyebab,,Perubahan preload
+D.0008,penyebab,,Perubahan kontraktilitas
+D.0008,penyebab,,Perubahan frekuensi jantung
+D.0008,penyebab,,Perubahan irama jantung
+D.0004,gejala_minor_objektif,,Takikardia
+D.0004,gejala_minor_objektif,,Gelisah
+D.0004,gejala_minor_subjektif,,(Tidak tersedia)
+D.0004,gejala_mayor_objektif,,SaO2 menurun
+D.0004,gejala_mayor_objektif,,PO2 menurun
+D.0004,gejala_mayor_objektif,,PCO2 meningkat
+D.0004,gejala_mayor_objektif,,Volume idal menurun
+D.0004,gejala_mayor_objektif,,Penggunaan otot bantu nafas meningkat
+D.0004,gejala_mayor_subjektif,,Dispneu
+D.0008,gejala_minor_objektif,,Stroke volume index (SVI) menurun
+D.0008,gejala_minor_objektif,,Left ventricular stroke work index (LVSWI) menurun
+D.0008,gejala_minor_objektif,,Cardiac index (CI) menurun
+D.0008,gejala_minor_objektif,,Hepatomegali
+D.0008,gejala_minor_objektif,,Systemic vascular resistance (SVR) meningkat/menurun
+D.0008,gejala_minor_objektif,,Pulmonary vascular resistance (PVR) meningkat/menurun
+D.0008,gejala_minor_objektif,,Pulmonary artery wedge pressure (PAWP) menurun
+D.0008,gejala_minor_objektif,,Berat badan bertambah
+D.0008,gejala_minor_objektif,,Murmur jantung
+D.0008,gejala_minor_subjektif,,Gelisah
+D.0008,gejala_minor_subjektif,,Cemas
+D.0008,gejala_mayor_objektif,,Ejection fraction (EF) menurun
+D.0008,gejala_mayor_objektif,,Terdengar suara jantung S3 dan/atau S4
+D.0008,gejala_mayor_objektif,,Warna kulit pucat dan/atau sianosis
+D.0008,gejala_mayor_objektif,,Oliguria
+D.0008,gejala_mayor_objektif,,Capillary refill time (CRT) > 3 detik
+D.0008,gejala_mayor_objektif,,Nadi perifer teraba lemah
+D.0008,gejala_mayor_objektif,,Tekanan darah meningkat/menurun
+D.0008,gejala_mayor_objektif,,Central venous pressure (CVP) meningkat/menurun
+D.0008,gejala_mayor_objektif,,Distensi vena jugularis
+D.0008,gejala_mayor_objektif,,Edema
+D.0008,gejala_mayor_objektif,,Gambaran EKG aritmia atau gangguan konduksi
+D.0008,gejala_mayor_objektif,,Bradikardia/Takikardia
+D.0008,gejala_mayor_subjektif,,Batuk
+D.0008,gejala_mayor_subjektif,,Ortopnea
+D.0008,gejala_mayor_subjektif,,Paroxysmal nocturnal dyspnea (PND)
+D.0008,gejala_mayor_subjektif,,Dispnea
+D.0008,gejala_mayor_subjektif,,Lelah
+D.0008,gejala_mayor_subjektif,,Palpitasi
+D.0008,kondisi_klinis,,Penyakit jantung bawaan
+D.0008,kondisi_klinis,,Aritmia
+D.0008,kondisi_klinis,,Regurgitasi pulmonal
+D.0008,kondisi_klinis,,Stenosis pulmonal
+D.0008,kondisi_klinis,,Regurgitasi trikuspidal
+D.0008,kondisi_klinis,,Stenosis trikuspidal
+D.0008,kondisi_klinis,,Regurgitasi aorta
+D.0008,kondisi_klinis,,Stenosis aorta
+D.0008,kondisi_klinis,,Regurgitasi mitral
+D.0008,kondisi_klinis,,Stenosis mitral
+D.0008,kondisi_klinis,,Sindrom koroner akut
+D.0008,kondisi_klinis,,Gagal jantung kongestif
+D.0004,kondisi_klinis,,Infeksi saluran nafas
+D.0004,kondisi_klinis,,Prematuritas
+D.0004,kondisi_klinis,,Persistent pulmonary hypertension of newborn
+D.0004,kondisi_klinis,,Adult respiratory distress syndrome (ARDS)
+D.0004,kondisi_klinis,,Bedah jantung
+D.0004,kondisi_klinis,,Gagal nafas
+D.0004,kondisi_klinis,,Cedera kepala
+D.0004,kondisi_klinis,,Asma
+D.0004,kondisi_klinis,,Penyakit Paru Obstruktif Kronis (PPOK)
+D.0002,penyebab,,Riwayat ketergantungan ventilator >4 hari
+D.0002,penyebab,,Riwayat kegagalan berulang dalam upaya penyapihan
+D.0002,penyebab,,Ketidaktepatan kecepatan proses penyapihan
+D.0002,penyebab,,Ketidakadekuatan dukungan sosial
+D.0002,penyebab,,Penurunan motivasi
+D.0002,penyebab,,Kurang informasi tentang proses penyapihan
+D.0002,penyebab,,Perasaan tidak berdaya
+D.0002,penyebab,,Kecemasan
+D.0002,penyebab,,"Hambatan upaya nafas ( mis. nyeri saat bernafas, kelemahan otot pernapasan,efek sedasi )"
+D.0002,penyebab,,Ketidakcukupan energi
+D.0002,penyebab,,Hipersekresi jalan nafas
+D.0002,gejala_mayor_objektif,,Nilai gas darah arteri abnormal
+D.0002,gejala_mayor_objektif,,Agitasi
+D.0002,gejala_mayor_objektif,,Napas dangkal
+D.0002,gejala_mayor_objektif,,Upaya napas dan bantuan ventilator tidak sinkron
+D.0002,gejala_mayor_objektif,,Napas megap-megap
+D.0002,gejala_mayor_objektif,,Penggunaan otot bantu napas
+D.0002,gejala_mayor_objektif,,Frekuensi nafas meningkat
+D.0002,gejala_mayor_subjektif,,Tidak tersedia
+D.0002,gejala_minor_objektif,,Gelisah
+D.0002,gejala_minor_objektif,,Kesadaran menurun
+D.0002,gejala_minor_objektif,,Frekuensi nadi meningkat
+D.0002,gejala_minor_objektif,,Tekanan darah meningkat
+D.0002,gejala_minor_objektif,,Ekspresi wajah takut
+D.0002,gejala_minor_objektif,,Diaforesis
+D.0002,gejala_minor_objektif,,Napas paradoks abdominal
+D.0002,gejala_minor_objektif,,"Warna kulit abnormal ( mis. pucat, sianosis )"
+D.0002,gejala_minor_objektif,,Auskultasi suara inspirasi menurun
+D.0002,gejala_minor_subjektif,,Fokus meningkat pada pernapasan
+D.0002,gejala_minor_subjektif,,Kuatir mesin rusak
+D.0002,gejala_minor_subjektif,,Lelah
+D.0002,kondisi_klinis,,Displasia bronkopulmonal
+D.0002,kondisi_klinis,,Transplantasi jantung
+D.0002,kondisi_klinis,,Cardiac arrest
+D.0002,kondisi_klinis,,Gagal napas
+D.0002,kondisi_klinis,,Coronary artery bypass graft (CABG)
+D.0002,kondisi_klinis,,Cedera kepala
+D.0015,faktor_risiko,,Hiperglikemi
+D.0015,faktor_risiko,,Gaya hidup kurang gerak
+D.0015,faktor_risiko,,Hipertensi
+D.0015,faktor_risiko,,Merokok
+D.0015,faktor_risiko,,Prosedur endovaskuler
+D.0015,faktor_risiko,,Trauma
+D.0009,penyebab,,Kurang aktivitas fisik
+D.0009,penyebab,,"Kurang terpapar informasi tentang proses penyakit (mis. diabetes melitus, hiperlipidemia)"
+D.0009,penyebab,,"Kurang terpapar informasi tentang faktor pemberat (mis. merokok, gaya hidup monoton, trauma, obesitas, asupan garam, imobilitas)"
+D.0009,penyebab,,Penurunan aliran arteri dan/atau vena
+D.0009,penyebab,,Kekurangan volume cairan
+D.0009,penyebab,,Peningkatan tekanan darah
+D.0009,penyebab,,Penurunan konsentrasi hemoglobin
+D.0009,penyebab,,Hiperglikemia
+D.0015,faktor_risiko,,"Kurang terpapar informasi tentang faktor pemberat(mis. merokok, gaya hidup kurang gerak,obesitas,imobilitas)"
+D.0012,faktor_risiko,,Proses keganasan.
+D.0012,faktor_risiko,,Kurang terpapar informasi tentang pencegahan pencegahan perdarahan.
+D.0012,faktor_risiko,,Trauma.
+D.0012,faktor_risiko,,Tindakan pembedahan.
+D.0012,faktor_risiko,,Efek agen farmakologis.
+D.0012,faktor_risiko,,"Gangguan koagulasi (misal trombositopenia),"
+D.0012,faktor_risiko,,"Komplikasi pasca partum (misal atoni uterus, retensi plasenta)."
+D.0012,faktor_risiko,,"Komplikasi kehamilan ( mis. ketuban pecah sebelum waktunya, plasenta previa/abrupsio, kehamilan kembar )"
+D.0012,faktor_risiko,,Gangguan fungsi hati ( mis. sirosis hepatis )
+D.0012,faktor_risiko,,"Gangguan gastrointestinal ( mis. ulkus lambung, polip, varieses )"
+D.0012,faktor_risiko,,Aneurisma
+D.0015,kondisi_klinis,,Arterosklerosis
+D.0015,kondisi_klinis,,Raynaud's disease
+D.0009,gejala_minor_objektif,,Bruit femoralis
+D.0009,gejala_minor_objektif,,"Indeks ankle brachial < 0,90"
+D.0009,gejala_minor_objektif,,Penyembuhan luka lambat
+D.0009,gejala_minor_objektif,,Edema
+D.0009,gejala_minor_subjektif,,Nyeri ekstremitas (klaudikasi intermitten)
+D.0009,gejala_minor_subjektif,,Parastesia
+D.0009,gejala_mayor_objektif,,Turgor kulit menurun
+D.0009,gejala_mayor_objektif,,Warna kulit pucat
+D.0009,gejala_mayor_objektif,,Akral teraba dingin
+D.0009,gejala_mayor_objektif,,Nadi perifer menurun atau tidak teraba
+D.0009,gejala_mayor_objektif,,Pengisian kapiler (cappilary refill) >3 detik
+D.0009,gejala_mayor_subjektif,,Tidak tersedia
+D.0015,kondisi_klinis,,Atritis reumatoid
+D.0015,kondisi_klinis,,Leriche's syndrome
+D.0015,kondisi_klinis,,Buerger's disease
+D.0015,kondisi_klinis,,Varises
+D.0012,kondisi_klinis,,Trauma
+D.0012,kondisi_klinis,,Kanker.
+D.0012,kondisi_klinis,,Tindakan pembedahan.
+D.0012,kondisi_klinis,,Retensi Plasenta.
+D.0012,kondisi_klinis,,Atonia uterus.
+D.0012,kondisi_klinis,,Plasenta previa / abrupsio.
+D.0012,kondisi_klinis,,Ketuban pecah sebelum waktunya.
+D.0012,kondisi_klinis,,Trombositopenia.
+D.0012,kondisi_klinis,,Varises.
+D.0012,kondisi_klinis,,Ulkus lambung.
+D.0012,kondisi_klinis,,Sirosis Hepatis.
+D.0012,kondisi_klinis,,Koagulasi intravaskuler diseminata.
+D.0012,kondisi_klinis,,Aneurisma.
+D.0015,kondisi_klinis,,Diabetes melitus
+D.0015,kondisi_klinis,,Hipotensi
+D.0015,kondisi_klinis,,Kanker
+D.0009,kondisi_klinis,,Sindrom kompartemen
+D.0009,kondisi_klinis,,Trombosis vena dalam
+D.0009,kondisi_klinis,,Varises
+D.0009,kondisi_klinis,,Thrombosis arteri
+D.0009,kondisi_klinis,,Kelainan jantung kongenital
+D.0009,kondisi_klinis,,Gagal Jantung kongenital
+D.0009,kondisi_klinis,,Anemia
+D.0009,kondisi_klinis,,Diabetes melitus
+D.0009,kondisi_klinis,,Tromboflebitis
+D.0016,faktor_risiko,,Penyalahgunaan zat
+D.0016,faktor_risiko,,Merokok
+D.0016,faktor_risiko,,Lanjut usia
+D.0016,faktor_risiko,,Sindrom respon inflamasi sistemik
+D.0016,faktor_risiko,,Sepsis
+D.0016,faktor_risiko,,Luka bakar
+D.0016,faktor_risiko,,Sindrom kompartemen abdomen
+D.0016,faktor_risiko,,Trauma
+D.0016,faktor_risiko,,Asidosis metabolik
+D.0016,faktor_risiko,,Hipoksia
+D.0016,faktor_risiko,,Hipoksemia
+D.0016,faktor_risiko,,Bypass kardiopulmonal
+D.0016,faktor_risiko,,Pembedahan jantung
+D.0016,faktor_risiko,,Keganasan
+D.0016,faktor_risiko,,Hiperglikemia
+D.0016,faktor_risiko,,Disfungsi ginjal
+D.0016,faktor_risiko,,Hipertensi
+D.0016,faktor_risiko,,Vaskulitis
+D.0016,faktor_risiko,,Embolisme vaskuler
+D.0016,faktor_risiko,,Kekurangan volume cairan
+D.0019,penyebab,,"Faktor psikologis (mis: stres, keengganan untuk makan)"
+D.0019,penyebab,,Faktor ekonomi (mis.finansial tidak mencukupi)
+D.0019,penyebab,,Peningkatan kebutuhan metabolisme
+D.0019,penyebab,,Ketidakmampuan mengabsorbsi nutrien
+D.0019,penyebab,,Ketidakmampuan mencerna makanan
+D.0019,penyebab,,Ketidakmampuan menelan makanan
+D.0019,penyebab,,Kurangnya asupan makanan
+D.0016,kondisi_klinis,,Trauma
+D.0016,kondisi_klinis,,"Penyakit ginjal (mis. ginjal polikistik, stenosis artesi ginjal, gagal ginjal, glumeruloneftritis, nefritis intersisial, nekrosis kortikal bilateral, polinefritis)"
+D.0016,kondisi_klinis,,Pembedahan jantung
+D.0016,kondisi_klinis,,Luka bakar
+D.0016,kondisi_klinis,,Keganasan
+D.0016,kondisi_klinis,,Syok
+D.0016,kondisi_klinis,,Aterosklerosis
+D.0016,kondisi_klinis,,Hipertensi
+D.0016,kondisi_klinis,,Diabetes melitus
+D.0017,faktor_risiko,,Penyalahgunaan zat
+D.0017,faktor_risiko,,Terapi trombolitik
+D.0017,faktor_risiko,,Sindrom sick sinus
+D.0017,faktor_risiko,,Infark miokard akut
+D.0017,faktor_risiko,,Neoplasma otak
+D.0017,faktor_risiko,,Stenosis mitral
+D.0017,faktor_risiko,,Katup prostetik mekanis
+D.0017,faktor_risiko,,Endokarditis infektif
+D.0017,faktor_risiko,,Hipertensi
+D.0017,faktor_risiko,,Hiperkolesteronemia
+D.0017,faktor_risiko,,Cidera kepala
+D.0049,penyebab,,Kelemahan otot abdomen
+D.0017,faktor_risiko,,Embolisme
+D.0049,penyebab,,Aganglionik (mis. penyakit Hircsprung)
+D.0017,faktor_risiko,,Koagulasi intravaskuler diseminata
+D.0049,penyebab,,Ketidakcukupan asupan cairan
+D.0017,faktor_risiko,,Dilatasi kardiomiopati
+D.0049,penyebab,,Ketidakcukupan asupan serat
+D.0017,faktor_risiko,,Koagulopati (misalnya anemia sel sabit)
+D.0049,penyebab,,Ketidakcukupan diet
+D.0049,penyebab,,Ketidakadekuatan pertumbuhan gigi
+D.0017,faktor_risiko,,Aneurisma serebri
+D.0049,penyebab,,Penurunan motilitas gastrointestinal
+D.0017,faktor_risiko,,Miksoma atrium
+D.0017,faktor_risiko,,Stenosis karotis
+D.0017,faktor_risiko,,Tumor otak
+D.0017,faktor_risiko,,Fibrilasi atrium
+D.0017,faktor_risiko,,Diseksi arteri
+D.0017,faktor_risiko,,Aterosklerosis aorta
+D.0017,faktor_risiko,,Penurunan kinerja ventrikel kiri
+D.0017,faktor_risiko,,Keabnormalan masa protrombin dan/atau masa protrombin parsial
+D.0021,penyebab,,Kecemasan
+D.0021,penyebab,,Proses penuaan
+D.0021,penyebab,,"Efek agen farmakologis (mis. narkotik/opiat, antibiotik, laksatif, anestesia)"
+D.0021,penyebab,,Pembedahan
+D.0021,penyebab,,Malnutrisi
+D.0021,penyebab,,Makanan kontaminan
+D.0021,penyebab,,Imobilisasi
+D.0021,penyebab,,Intoleransi makanan
+D.0021,penyebab,,Asupan enteral
+D.0019,gejala_minor_objektif,,Diare
+D.0019,gejala_minor_objektif,,Rambut rontok berlebihan
+D.0019,gejala_minor_objektif,,Serum albumin turun
+D.0019,gejala_minor_objektif,,Sariawan
+D.0019,gejala_minor_objektif,,Membran mukosa pucat
+D.0019,gejala_minor_objektif,,Otot menelan lemah
+D.0019,gejala_minor_objektif,,Otot pengunyah lemah
+D.0019,gejala_minor_objektif,,Bising usus hiperaktif
+D.0019,gejala_minor_subjektif,,Nafsu makan menurun
+D.0019,gejala_minor_subjektif,,Kram /nyeri abdomen
+D.0019,gejala_minor_subjektif,,Cepat kenyang setelah makan
+D.0019,gejala_mayor_objektif,,Berat badan menurun minimal 10% dibawah rentang ideal.
+D.0049,penyebab,,Perubahan lingkungan
+D.0049,penyebab,,Kebiasaan menahan dorongan defekasi
+D.0049,penyebab,,Ketidakteraturan kebiasaan defekasi
+D.0049,penyebab,,Efek agen farmakologis
+D.0049,penyebab,,Penyalahgunaan laksatif
+D.0049,penyebab,,Aktivitas fisik harian kurang dari yang dianjurkan
+D.0049,penyebab,,Ketidakadekuatan toileting
+D.0049,penyebab,,"Perubahan kebiasaan makan (mis. jenis makanan, jadwal makan)"
+D.0049,penyebab,,Gangguan emosional
+D.0049,penyebab,,Depresi
+D.0049,penyebab,,Konfusi
+D.0023,penyebab,,Kehilangan cairan aktif
+D.0022,penyebab,,"Efek agen farmakologis (mis: kortikosteroid, chlorpropamide, tolbutamide, vincristine, tryptilinescarbamazepine)"
+D.0022,penyebab,,Gangguan aliran balik vena
+D.0022,penyebab,,Kelebihan asupan natrium
+D.0022,penyebab,,Kelebihan asupan cairan
+D.0022,penyebab,,Gangguan mekanisme regulasi
+D.0023,penyebab,,Kegagalan mekanisme regulasi
+D.0023,penyebab,,Peningkatan permeabilitas kapiler
+D.0023,penyebab,,Kekurangan intake cairan
+D.0049,gejala_minor_objektif,,Teraba massa pada rektal
+D.0049,gejala_minor_objektif,,Kelemahan umum
+D.0049,gejala_minor_objektif,,Distensi abdomen
+D.0049,gejala_minor_subjektif,,Mengejan saat defekasi
+D.0049,gejala_mayor_objektif,,Peristalitik usus menurun
+D.0049,gejala_mayor_objektif,,Feses keras
+D.0049,gejala_mayor_subjektif,,Pengeluaran fases lama dan sulit
+D.0049,gejala_mayor_subjektif,,Defekasi kurang dari 2 kali seminggu
+D.0023,penyebab,,Evaporasi
+D.0021,gejala_minor_objektif,,Feses keras
+D.0021,gejala_minor_objektif,,Feses kering dan sulit keluar
+D.0021,gejala_minor_objektif,,Diare
+D.0021,gejala_minor_objektif,,Distensi abdomen
+D.0021,gejala_minor_objektif,,Pengosongan lambung cepat
+D.0021,gejala_minor_objektif,,Regurgitasi
+D.0021,gejala_minor_objektif,,Muntah
+D.0021,gejala_minor_objektif,,Residu lambung meningkat/menurun
+D.0021,gejala_mayor_subjektif,,Merasa mual
+D.0021,gejala_minor_objektif,,"Suara peristaltik berubah (tidak ada, hipoaktif, atau hiperaktif)"
+D.0021,gejala_mayor_subjektif,,Nyeri/kram abdomen
+D.0021,gejala_mayor_subjektif,,Mengungkapkan flatus tidak ada
+D.0019,kondisi_klinis,,AIDS
+D.0019,kondisi_klinis,,Infeksi
+D.0019,kondisi_klinis,,Kanker
+D.0019,kondisi_klinis,,Luka bakar
+D.0019,kondisi_klinis,,Kerusakan neuromuskular
+D.0019,kondisi_klinis,,Amyotropic lateral sclerosis
+D.0019,kondisi_klinis,,Cleft palato
+D.0019,kondisi_klinis,,Cleft lip
+D.0019,kondisi_klinis,,Cerebral palsy
+D.0019,kondisi_klinis,,Mobius syndrome
+D.0019,kondisi_klinis,,Parkinson
+D.0019,kondisi_klinis,,Stroke
+D.0049,kondisi_klinis,,Impaksi feses
+D.0049,kondisi_klinis,,Penyakit Hircsprung
+D.0049,kondisi_klinis,,Tumor
+D.0049,kondisi_klinis,,Rektokel
+D.0049,kondisi_klinis,,Ulkus rektal
+D.0049,kondisi_klinis,,Prolaps rektal
+D.0049,kondisi_klinis,,Striktura anorektal
+D.0049,kondisi_klinis,,Fisura anorektal
+D.0049,kondisi_klinis,,Abses rektal
+D.0049,kondisi_klinis,,Pembesaran prostat
+D.0049,kondisi_klinis,,Kehamilan
+D.0049,kondisi_klinis,,Pasca operasi obstruksi bowel
+D.0049,kondisi_klinis,,Obesitas
+D.0049,kondisi_klinis,,Hemoroid
+D.0049,kondisi_klinis,,Ketidakseimbangan elektrolit
+D.0049,kondisi_klinis,,Hipoparatiroidisme
+D.0049,kondisi_klinis,,Hiperparatiroidisme
+D.0049,kondisi_klinis,,Demensia
+D.0049,kondisi_klinis,,Penyakit parkinson
+D.0049,kondisi_klinis,,Sklerosis multipel
+D.0049,kondisi_klinis,,Stroke
+D.0049,kondisi_klinis,,Spina bifida
+D.0049,kondisi_klinis,,Lesi/cedera pada medula spinalis
+D.0021,kondisi_klinis,,Multiple organ dysfunction syndrome
+D.0021,kondisi_klinis,,Terapi radiasi
+D.0021,kondisi_klinis,,Dialisis perioneal
+D.0021,kondisi_klinis,,Gastroesophageal refluk disease (GERD)
+D.0021,kondisi_klinis,,Infeksi pencernaan
+D.0021,kondisi_klinis,,Kolesistekomi
+D.0021,kondisi_klinis,,Kanker empedu
+D.0021,kondisi_klinis,,Kecemasan
+D.0021,kondisi_klinis,,Malnutrisi
+D.0021,kondisi_klinis,,Pembedahan abdomen atau usus
+D.0024,penyebab,,Keterlambatan pengeluaran fases (makonium)
+D.0024,penyebab,,Usia kurang dari 7 hari
+D.0024,penyebab,,Kesukitan transisi ke kehidupan ekstra uterin
+D.0024,penyebab,,Pola makan tidak ditetapkan degan baik
+D.0024,penyebab,,"Penuruann berat badan abnormal (>7-8% pada bayi baru lahir uang menyusu ASI, >15% pada bayi cukup bualan)"
+D.0024,gejala_mayor_objektif,,Sklera kuning
+D.0024,gejala_mayor_objektif,,Kulit kuning
+D.0024,gejala_mayor_objektif,,Membran mukosa kuning
+D.0024,gejala_mayor_objektif,,"Profil darah abnormal (Hemolisis, bilirubin serum total >2mg/dL, bilirubin serum total pada rentang risiko tinggi menurut usia pada normogen spesifik waktu)"
+D.0024,kondisi_klinis,,Bayi prematur
+D.0024,kondisi_klinis,,Neonatus
+D.0022,gejala_minor_objektif,,Kongesti paru
+D.0022,gejala_minor_objektif,,Intake lebih banyak dari output (balans cairan positif)
+D.0022,gejala_minor_objektif,,Oliguria
+D.0022,gejala_minor_objektif,,Kadar Hb/Ht turun
+D.0022,gejala_minor_objektif,,Hepatomegali
+D.0022,gejala_minor_objektif,,Terdengar suara nafas tembahan
+D.0022,gejala_minor_objektif,,Ditensi vena jugularis
+D.0022,gejala_mayor_objektif,,Refleks hepatojugular positif
+D.0022,gejala_mayor_objektif,,Jugular venous pressure (JVP) dan/atau central venous pressure (CVP) meningkat
+D.0022,gejala_mayor_objektif,,Berat badan meningkat dalam waktu singkat
+D.0022,gejala_mayor_objektif,,Edema anasarca dan/atau edema perifer
+D.0022,gejala_mayor_subjektif,,Paroxysmal nocturnal dyspnea (PND)
+D.0022,gejala_mayor_subjektif,,Dispnea
+D.0022,gejala_mayor_subjektif,,Ortopnea
+D.0023,gejala_mayor_objektif,,Frekuensi nadi meningkat
+D.0023,gejala_mayor_objektif,,Nadi teraba lemah
+D.0023,gejala_mayor_objektif,,Tekanan darah menurun
+D.0017,kondisi_klinis,,Infeksi otak
+D.0017,kondisi_klinis,,Hidrosefalus
+D.0017,kondisi_klinis,,Stenosis mitral
+D.0017,kondisi_klinis,,Neoplasma otak
+D.0017,kondisi_klinis,,Miksoma atrium
+D.0017,kondisi_klinis,,Stenosis karotid
+D.0017,kondisi_klinis,,Sindrom sick sinus
+D.0017,kondisi_klinis,,Segmen ventrikel kiri akinetik
+D.0017,kondisi_klinis,,Neoplasama otak
+D.0017,kondisi_klinis,,Koagulasi intravaskuler diseminata
+D.0017,kondisi_klinis,,Dilatasi kardiomiopati
+D.0017,kondisi_klinis,,Hipertensi
+D.0017,kondisi_klinis,,Hiperkolesterolemia
+D.0017,kondisi_klinis,,Fibrilasi atrium
+D.0017,kondisi_klinis,,Endokarditis infektif
+D.0017,kondisi_klinis,,Embolisme
+D.0017,kondisi_klinis,,Diseksi arteri
+D.0017,kondisi_klinis,,Infark miokard akut
+D.0017,kondisi_klinis,,Aterosklerotik aortik
+D.0017,kondisi_klinis,,Cedera kepala
+D.0017,kondisi_klinis,,Stroke
+D.0023,gejala_mayor_objektif,,Tekanan Nadi menyempit
+D.0022,kondisi_klinis,,Imobilitas
+D.0022,kondisi_klinis,,"Penyakit vena perifer (mis. varises vena, trombus vena, plebtis)"
+D.0022,kondisi_klinis,,"Penyakit hati (mis. sirosis, asites, kanker hati)"
+D.0022,kondisi_klinis,,Kelainan hormon
+D.0022,kondisi_klinis,,Gagal jantung kongestif
+D.0022,kondisi_klinis,,Hipoalbuminemia
+D.0022,kondisi_klinis,,"Penyakit ginjal : gagal ginjal akut/kronis, sindrome nefrotik"
+D.0023,gejala_mayor_objektif,,Turgor kulit menurun
+D.0023,gejala_mayor_objektif,,Membran mukosa kering
+D.0023,gejala_mayor_objektif,,Volume urin menurun
+D.0023,gejala_mayor_objektif,,Hemtokrit meningkat
+D.0023,gejala_minor_subjektif,,Merasa lemah
+D.0023,gejala_minor_subjektif,,Mengeluh haus
+D.0023,gejala_minor_objektif,,Pengisian vena menurun
+D.0023,gejala_minor_objektif,,Status mental berubah
+D.0023,gejala_minor_objektif,,Suhu tubuh meningkat
+D.0023,gejala_minor_objektif,,Konsentrasi urin meningkat
+D.0023,gejala_minor_objektif,,Berat badan turun tiba-tiba
+D.0023,kondisi_klinis,,Penyakit Addison
+D.0023,kondisi_klinis,,Trauma / perdarahan
+D.0023,kondisi_klinis,,Luka bakar
+D.0023,kondisi_klinis,,AIDS
+D.0023,kondisi_klinis,,Penyakit Crohn
+D.0023,kondisi_klinis,,Muntah
+D.0023,kondisi_klinis,,Diare
+D.0023,kondisi_klinis,,Kolitis ulseratif
+D.0023,kondisi_klinis,,Hipoalbuminemia
+D.0029,penyebab,,Kelahiran kembar
+D.0029,penyebab,,Riwayat operasi payudara
+D.0029,penyebab,,Payudara bengkak
+D.0029,penyebab,,Ketidakadekuatan refleks menghisap bayi
+D.0029,penyebab,,Ketidakadekuatan refleks oksitosin
+D.0029,penyebab,,Anomali payudara ibu (misL puting yang masuk ke dalam)
+D.0029,penyebab,,"Hambatan pada neonatus (mis: prematuritas, sumbing)"
+D.0029,penyebab,,Ketidakadekuatan suplai ASI
+D.0029,penyebab,,Faktor budaya
+D.0029,penyebab,,Kurang dukungan keluarga
+D.0029,penyebab,,Kurang terpapar informasi tentang pentingnya menyusui dan/atau metode menyusui
+D.0029,penyebab,,Tidak rawat gabung
+D.0040,penyebab,,Imaturitas (pada anak usia < 3 tahun)
+D.0040,penyebab,,Outlet kandung kemih tidak lengkap (mis. anomali saluran kemih kongenital)
+D.0040,penyebab,,Ketidakmampuan mengkomunikasikan kebutuhan eliminasi
+D.0040,penyebab,,Hambatan lingkungan
+D.0040,penyebab,,Ketidakmampuan mengakses toilet (mis. imobilitas)
+D.0040,penyebab,,Kelemahan otot pelvis
+D.0040,penyebab,,"Efek tindakan medis dan diagnostik (mis. operasi ginjal , operasi saluran kemih, anestesi, dan obat-obatan)"
+D.0040,penyebab,,Penurunan kemampuan menyadari tanda-tanda gangguan kandung kemih
+D.0040,penyebab,,Iritasi kandung kemih
+D.0040,penyebab,,Penurunan kapasitas kandung kemih
+D.0029,gejala_minor_objektif,,Menolak untuk menghisap
+D.0029,gejala_minor_objektif,,Bayi rewel dan menangis terus dalam jam jam pertama setelah menyusui
+D.0029,gejala_minor_objektif,,Bayi menangis saat disusui
+D.0029,gejala_minor_objektif,,Bayi menghisap tidak terus menerus
+D.0029,gejala_minor_objektif,,Intake bayi tidak adekuat
+D.0029,gejala_mayor_objektif,,Nyeri dan/atau lecet terus menerus setelah minggu kedua
+D.0029,gejala_mayor_objektif,,BAK bayi kurang dari 8 kali dalam 24 jam
+D.0029,gejala_mayor_objektif,,ASI tidak menetes/memancar
+D.0029,gejala_mayor_objektif,,Bayi tidak mampu melekat pada payudara ibu dengan benar
+D.0029,gejala_mayor_subjektif,,Kecemasan maternal
+D.0029,gejala_mayor_subjektif,,Kelelahan maternal
+D.0040,gejala_mayor_objektif,,Volume residu urin meingkat
+D.0040,gejala_mayor_objektif,,Berkemih tidak tuntas (Hesitancy)
+D.0040,gejala_mayor_objektif,,Distensi kandung kemih
+D.0040,gejala_mayor_subjektif,,Enuresis
+D.0040,gejala_mayor_subjektif,,Mengompol
+D.0040,gejala_mayor_subjektif,,Nokturia
+D.0040,gejala_mayor_subjektif,,Sering buang air kecil
+D.0040,gejala_mayor_subjektif,,Urin menetas (dribbling)
+D.0040,gejala_mayor_subjektif,,Desekan berkemih (Urgensi)
+D.0029,kondisi_klinis,,Carpal turnel syndrome
+D.0029,kondisi_klinis,,Mastitis
+D.0029,kondisi_klinis,,Abses payudara
+D.0040,kondisi_klinis,,Obat alpha adrenergik
+D.0040,kondisi_klinis,,Skeloris multipel
+D.0040,kondisi_klinis,,Parkinson
+D.0040,kondisi_klinis,,Stroke
+D.0040,kondisi_klinis,,Neuropati alkoholik
+D.0040,kondisi_klinis,,Neuropati diabetikum
+D.0040,kondisi_klinis,,Cedera/tumor/infeksi medula spinalis
+D.0040,kondisi_klinis,,Kanker
+D.0040,kondisi_klinis,,Trauma
+D.0040,kondisi_klinis,,Hiperglikemi
+D.0040,kondisi_klinis,,Infeksi ginjal dan saluran kemih
+D.0041,penyebab,,Kerusakan susunan saraf motorik bawah
+D.0041,penyebab,,Penurunan tonus otot
+D.0041,penyebab,,Gangguan kognitif
+D.0039,faktor_risiko,,Sindrom respons inflamasi sismetik (systemic inflamatory response syndrome [SIRS]
+D.0039,faktor_risiko,,Sepsis
+D.0039,faktor_risiko,,Kekurangan volume cairan
+D.0039,faktor_risiko,,Hipotensi
+D.0039,faktor_risiko,,Hipoksia
+D.0039,faktor_risiko,,Hipoksemia
+D.0041,penyebab,,Penyalahgunaan laksatif
+D.0041,penyebab,,Kehilangan fungsi pengendalian sfingter rektum
+D.0041,penyebab,,Pascaoperasi pullthrough dan penutupan kolostomi
+D.0050,penyebab,,"Disfungsi neurologis (mis. trauma, penyakit saraf)"
+D.0050,penyebab,,Blok springter
+D.0050,penyebab,,Kerusakan arklus refleks
+D.0050,penyebab,,Peningkatan tekanan uretra
+D.0041,penyebab,,Ketidakmampuan mencapai kamar kecil
+D.0050,penyebab,,"Efek agen farmakologis (mis. atropine, belladonna, psikotropik, antihistamin, opiate)"
+D.0041,penyebab,,Diare kronis
+D.0041,penyebab,,Stres berlebihan
+D.0039,kondisi_klinis,,Sindrom respons inflamasi sistemik (systemic inflamatory response syndrome [SIRS]
+D.0039,kondisi_klinis,,Koagulasi intravaskuler diseminata
+D.0039,kondisi_klinis,,Sepsis
+D.0039,kondisi_klinis,,Anafilaksis
+D.0039,kondisi_klinis,,Cedera medula spinalis
+D.0039,kondisi_klinis,,Kardiomiopati
+D.0039,kondisi_klinis,,Infark miokard
+D.0039,kondisi_klinis,,Pheumothoraks
+D.0039,kondisi_klinis,,Trauma multipel
+D.0039,kondisi_klinis,,Pendarahan
+D.0041,gejala_mayor_subjektif,,Tidak mampu mengontrol pengeluaran fases
+D.0041,gejala_mayor_subjektif,,Tidak mampu menunda defekasi
+D.0050,gejala_minor_objektif,,Residu urin
+D.0050,gejala_minor_objektif,,Inkontinensia berlebih
+D.0050,gejala_minor_subjektif,,Dribbling
+D.0050,gejala_mayor_objektif,,Distensi kandung kemih
+D.0050,gejala_mayor_objektif,,Disuria/anuria
+D.0050,gejala_mayor_subjektif,,Sensasi penuh pada kandungan kemih
+D.0041,gejala_mayor_objektif,,Fases keluar sedikit-sedikit dan sering
+D.0041,gejala_minor_subjektif,,Bau fases
+D.0050,kondisi_klinis,,Tumor di saluran kemih
+D.0050,kondisi_klinis,,Rektokel
+D.0050,kondisi_klinis,,Cedera medula spinalis
+D.0050,kondisi_klinis,,Pembengkakan perineal
+D.0050,kondisi_klinis,,Benigna prostat hiperplasia
+D.0041,gejala_minor_subjektif,,Kulit perinal kemerahan
+D.0041,kondisi_klinis,,Spina bifida
+D.0041,kondisi_klinis,,Atresia ani
+D.0041,kondisi_klinis,,Penyakit Hirschsprung
+D.0073,faktor_risiko,,Faktor sosial-ekonomi
+D.0073,faktor_risiko,,Tidak menggunakan alat kontrasepsi
+D.0073,faktor_risiko,,Kekerasan dalam rumah tangga (KDRT)
+D.0073,faktor_risiko,,Kegagalan penggunaan alat kontrasepsi
+D.0073,faktor_risiko,,Gangguan jiwa
+D.0073,faktor_risiko,,Hubungan seksual sedarah (incest)
+D.0073,faktor_risiko,,Pemerkosaan
+D.0073,kondisi_klinis,,Kekerasan dalam rumah tangga (KDRT)
+D.0073,kondisi_klinis,,Kegagalan penggunaan alat kontrasepsi
+D.0073,kondisi_klinis,,Gangguan jiwa
+D.0073,kondisi_klinis,,Penyakit menular seksual
+D.0054,penyebab,,Kerusakan integritas struktur tulang
+D.0066,penyebab,,Hipertensi intrakranial idiopatik
+D.0066,penyebab,,Obstruksi aliran cairan serebrospinalis (mis. hidosefalus)
+D.0066,penyebab,,"Peningkatan tekanan vena (mis. akibat trombosis sinus vena serebral, gagal jantung, trombosis/obstruksi vena jugularis atau vena kava superior)"
+D.0066,penyebab,,"Edema serebral (mis. akibat cedera kepala [hematoma epidural, hematoma subdural, hematoma subarachnoid, hematoma intraserebral], stroke hemoragik, hipoksia, ensefalopati iskemik, pascaoperasi)"
+D.0066,penyebab,,"Gangguan metabolisme (mis. akibat hiponatremia, ensefalotapi uremikum, ensefalopati hepatikum, ketoasidosis diabetik, septikemia)"
+D.0066,penyebab,,"Lesi menempati ruang (mis. space-occupaying lesion – akibat tumor, abses)"
+D.0080,penyebab,,Kurang terpapar informasi.
+D.0080,penyebab,,"Terpapar bahaya lingkungan (mis. toksin, polutan, dan lain-lain)."
+D.0080,penyebab,,Penyalahgunaan zat.
+D.0080,penyebab,,Faktor keturunan (temperamen mudah teragitasi sejak lahir)
+D.0080,penyebab,,Hubungan orang tua-anak tidak memuaskan.
+D.0080,penyebab,,Disfungsi sistem keluarga.
+D.0080,penyebab,,Kekhawatiran mengalami kegagalan.
+D.0080,penyebab,,Ancaman terhadap kematian.
+D.0080,penyebab,,Ancaman terhadap konsep diri.
+D.0080,penyebab,,Krisis maturasional.
+D.0080,penyebab,,Kebutuhan tidak terpenuhi.
+D.0080,penyebab,,Krisis situasional.
+D.0054,penyebab,,Gangguan sensoripersepsi
+D.0054,penyebab,,Keengganan melakukan pergerakan
+D.0054,penyebab,,Gangguan kognitif
+D.0054,penyebab,,Kecemasan
+D.0054,penyebab,,Kurang terpapar informasi tentang aktivitas fisik
+D.0054,penyebab,,Nyeri
+D.0054,penyebab,,Program pembatasan gerak
+D.0054,penyebab,,Efek agen farmakologis
+D.0054,penyebab,,Indeks masa tubuh diatas persentil ke-75 sesuai usia
+D.0054,penyebab,,Gangguan neuromuskular
+D.0054,penyebab,,Gangguan muskuloskeletal
+D.0054,penyebab,,Malnutrisi
+D.0054,penyebab,,Kontraktur
+D.0054,penyebab,,Kekakuan sendi
+D.0054,penyebab,,Keterlambatan perkembangan
+D.0054,penyebab,,Penurunan kekuatan otot
+D.0054,penyebab,,Penurunan massa otot
+D.0054,penyebab,,Penurunan kendali otot
+D.0054,penyebab,,Ketidakbugaran fisik
+D.0054,penyebab,,Perubahan metabolisme
+D.0066,gejala_minor_objektif,,Postur desebrasi (ektensi)
+D.0066,gejala_minor_objektif,,Papiledema
+D.0066,gejala_minor_objektif,,Tekanan intrakranial (TIK) >20mmHg
+D.0066,gejala_minor_objektif,,Fungsi kognitif terganggu
+D.0066,gejala_minor_objektif,,Tampak lesu/lemah
+D.0066,gejala_minor_objektif,,Muntah (tanpa disertai mual)
+D.0066,gejala_minor_objektif,,Agitasi
+D.0066,gejala_minor_objektif,,Gelisah
+D.0066,gejala_mayor_objektif,,Refleks neurologis terganggu
+D.0066,gejala_mayor_objektif,,Respon pupil melambat atau tidak sama
+D.0066,gejala_mayor_objektif,,Tingkat kesadaran menurun
+D.0066,gejala_mayor_objektif,,Pola napas ireguler
+D.0066,gejala_mayor_objektif,,Bradikardia
+D.0066,gejala_mayor_objektif,,Tekanan darah meningkat dengan tekanan nadi (pulse pressure) melebar
+D.0066,gejala_mayor_subjektif,,Sakit kepala
+D.0080,gejala_minor_objektif,,Berorientasi pada masa lalu.
+D.0080,gejala_minor_objektif,,Sering berkemih.
+D.0080,gejala_minor_objektif,,Kontak mata buruk.
+D.0080,gejala_minor_objektif,,Suara bergetar.
+D.0080,gejala_minor_objektif,,Muka tampak pucat.
+D.0080,gejala_minor_objektif,,Tremor
+D.0080,gejala_minor_objektif,,Diaforesis.
+D.0080,gejala_minor_objektif,,Tekanan darah meningkat.
+D.0080,gejala_minor_objektif,,Frekuensi nadi meningkat.
+D.0080,gejala_minor_objektif,,Frekuensi napas meningkat.
+D.0080,gejala_minor_subjektif,,Merasa tidak berdaya.
+D.0080,gejala_minor_subjektif,,Palpitasi.
+D.0080,gejala_minor_subjektif,,Anoreksia.
+D.0080,gejala_minor_subjektif,,Mengeluh pusing.
+D.0080,gejala_mayor_objektif,,Sulit tidur
+D.0080,gejala_mayor_objektif,,Tampak tegang.
+D.0080,gejala_mayor_objektif,,Tampak gelisah.
+D.0080,gejala_mayor_subjektif,,Sulit berkonsenstrasi.
+D.0080,gejala_mayor_subjektif,,Merasa khawatir dengan akibat.
+D.0080,gejala_mayor_subjektif,,Merasa bingung.
+D.0063,penyebab,,Prematuritas
+D.0063,penyebab,,Obstruksi mekanis
+D.0063,penyebab,,Refluk gastroesofagus
+D.0063,penyebab,,Defek rongga nasofaring
+D.0063,penyebab,,Defek nasal
+D.0063,penyebab,,Defek laring
+D.0063,penyebab,,Defek anatomik kongenital
+D.0063,penyebab,,Anomali jalan napas atas
+D.0063,penyebab,,Abnormalitas orofaring
+D.0063,penyebab,,Abnormalitas laring
+D.0063,penyebab,,Akalasia
+D.0063,penyebab,,Paralisis serebral
+D.0063,penyebab,,Gangguan saraf kranialis
+D.0063,penyebab,,Gangguan serebrovaskular
+D.0080,kondisi_klinis,,Tahap tumbuh kembang
+D.0080,kondisi_klinis,,Penyakit neurologis
+D.0080,kondisi_klinis,,Kondisi diagnosis penyakit belum jelas
+D.0080,kondisi_klinis,,Hospitalisasi
+D.0080,kondisi_klinis,,Penyakit akut
+D.0080,kondisi_klinis,,Penyakit Kronis.
+D.0066,kondisi_klinis,,Obstruksi aliran vena
+D.0066,kondisi_klinis,,Hiperemia
+D.0066,kondisi_klinis,,Edema vasegenik atau sitotoksik serebral
+D.0066,kondisi_klinis,,Pembentukan arteriovenous
+D.0066,kondisi_klinis,,Hematoma kranial
+D.0066,kondisi_klinis,,Hidrosefalus
+D.0066,kondisi_klinis,,Tumor serebral
+D.0066,kondisi_klinis,,Iskemik serebral
+D.0066,kondisi_klinis,,Cedera kepala
+D.0054,gejala_minor_objektif,,Fisik lemah
+D.0054,gejala_minor_objektif,,Gerakan terbatas
+D.0054,gejala_minor_objektif,,Gerakan tidak terkoordinasi
+D.0054,gejala_minor_objektif,,Sendi kaku
+D.0054,gejala_minor_subjektif,,Merasa cemas saat bergerak
+D.0054,gejala_minor_subjektif,,Enggan melakukan pergerakan
+D.0054,gejala_minor_subjektif,,Nyeri saat bergerak
+D.0054,gejala_mayor_objektif,,Rentang gerak (ROM) menurun
+D.0054,gejala_mayor_objektif,,Kekuatan otot menurun
+D.0054,gejala_mayor_subjektif,,Mengeluh sulit menggerakkan ekstremitas
+D.0054,kondisi_klinis,,Keganasan
+D.0054,kondisi_klinis,,Ostemalasia
+D.0054,kondisi_klinis,,Osteoarthirtis
+D.0054,kondisi_klinis,,Fraktur
+D.0054,kondisi_klinis,,Trauma
+D.0054,kondisi_klinis,,Cedera medula spinalis
+D.0054,kondisi_klinis,,Stroke
+D.0063,gejala_minor_subjektif,,"Faring, menolak makan"
+D.0063,gejala_minor_subjektif,,"Esofagus, Nyeri epigastrik"
+D.0063,gejala_minor_subjektif,,"Esofagus, Mengeluh bangun di malam hari"
+D.0063,gejala_minor_objektif,,"Esofagus, Bruksisme"
+D.0063,gejala_minor_objektif,,"Esofagus, Odinofagia"
+D.0063,gejala_minor_objektif,,"Esofagus, Regurgitasi"
+D.0063,gejala_minor_objektif,,"Esofagus, Gelisah"
+D.0063,gejala_minor_objektif,,"Esofagus, Hematemesis"
+D.0063,gejala_minor_objektif,,"Faring, Menelan berulang-ulang"
+D.0063,gejala_minor_objektif,,"Faring, Posisi kepala kurang elevasi"
+D.0063,gejala_minor_objektif,,"Faring, Muntah"
+D.0063,gejala_minor_objektif,,"Oral, Mengiler"
+D.0063,gejala_minor_objektif,,"Oral, Fase oral abnormal"
+D.0063,gejala_minor_objektif,,"Oral, Porsi makan tidak habis"
+D.0063,gejala_minor_objektif,,"Oral, Waktu makan lama"
+D.0063,gejala_minor_objektif,,"Oral, Bolus terbentuk lama"
+D.0063,gejala_minor_objektif,,"Oral, Muntah sebelum menelan"
+D.0063,gejala_minor_objektif,,"Oral, Sulit mengunyah"
+D.0063,gejala_minor_objektif,,"Oral, Makanan terdorong keluar dari mulut"
+D.0063,gejala_minor_objektif,,"Oral, Makanan jatuh dari mulut"
+D.0063,gejala_minor_objektif,,"Oral, Tidak mampu membersihkan rongga mulut"
+D.0063,gejala_minor_objektif,,"Oral, Refluks nasal"
+D.0063,gejala_minor_objektif,,"Oral, Bolus masuk terlalu cepat"
+D.0063,gejala_minor_subjektif,,"Oral, Tidak tersedia"
+D.0063,gejala_mayor_objektif,,Makanan tertinggal di rongga mulut
+D.0063,gejala_mayor_objektif,,Tersedak
+D.0063,gejala_mayor_objektif,,Batuk setelah makan atau minum
+D.0063,gejala_mayor_objektif,,Batuk sebelum menelan
+D.0063,gejala_mayor_subjektif,,Mengeleuh sulit menelan
+D.0079,penyebab,,Dilatasi serviks
+D.0079,penyebab,,Pengeluaran janin
+D.0079,gejala_mayor_subjektif,,Perineum terasa tertekan
+D.0079,gejala_mayor_objektif,,Ekspresi Wajah meringis
+D.0079,gejala_mayor_objektif,,Berposisi meringankan nyeri
+D.0079,gejala_mayor_objektif,,Uterus teraba membulat
+D.0079,gejala_minor_subjektif,,Mual
+D.0079,gejala_minor_subjektif,,Nafsu makan menurun/meningkat
+D.0079,gejala_minor_objektif,,Tekanan darah meningkat
+D.0079,gejala_minor_objektif,,Frekuensi nadi meningkat
+D.0079,gejala_minor_objektif,,Ketegangan otot meningkat
+D.0079,gejala_minor_objektif,,Pola tidur berubah
+D.0075,penyebab,,Faktor budaya
+D.0075,penyebab,,Ketidaktepatan posisi duduk
+D.0075,penyebab,,Kekurangan dukungan dari keluarga dan tenaga kesehatan
+D.0075,penyebab,,Pembekuan payudara dimana alveoli mulai terisi ASI
+D.0075,penyebab,,"Involusi uterus, proses pengembalian ukuran rahim ke ukuran semula"
+D.0075,penyebab,,Trauma perinium selama persalinan dan kelahiran
+D.0079,gejala_minor_objektif,,Fungsi berkemih berubah
+D.0078,penyebab,,Riwayat penyalahgunaan obat/zat
+D.0078,penyebab,,"Riwayat penganiayaan (mis: fisik, psikologis, seksual)"
+D.0078,penyebab,,Tekanan emosional
+D.0078,penyebab,,Kondisi pasca trauma
+D.0078,penyebab,,Peningkatan indeks massa tubuh
+D.0078,penyebab,,Riwayat posisi kerja statis
+D.0078,penyebab,,Gangguan fungsi metabolik
+D.0078,penyebab,,"Gangguan imunitas (mis: neuropati terkait HIV, virus varicella-zoster)"
+D.0078,penyebab,,"Ketidakseimbangan neurotransmiter, neuromodulator, dan reseptor"
+D.0078,penyebab,,Infiltrasi tumor
+D.0078,penyebab,,Penekanan saraf
+D.0078,penyebab,,Kerusakan sistem saraf
+D.0078,penyebab,,Kondisi muskuloskeletal kronis
+D.0079,gejala_minor_objektif,,Diaforesis
+D.0079,gejala_minor_objektif,,Gangguan perilaku
+D.0079,gejala_minor_objektif,,Perilaku eksprsif
+D.0079,gejala_minor_objektif,,Pupil dilatasi
+D.0074,penyebab,,Gangguan adaptasi kehamilan
+D.0074,penyebab,,"Efek samping terapi (mis. medikasi, radiasi, kemoterapi)"
+D.0074,penyebab,,Gangguan stimulus lingkungan
+D.0074,penyebab,,Kurangnya privasi
+D.0074,penyebab,,"Ketidakaekuatan sumber daya mis (mis. dukungan finansial, sosial dan pengetahuan)"
+D.0074,penyebab,,Kurang pengendalian situasional/lingkungan
+D.0074,penyebab,,Gejala penyakit
+D.0080,kondisi_klinis,,Rencana operasi
+D.0079,gejala_minor_objektif,,Muntah
+D.0079,gejala_minor_objektif,,Fokus pada diri sendiri
+D.0075,gejala_minor_objektif,,Haemorroid
+D.0075,gejala_minor_objektif,,Menangis/merintih
+D.0075,gejala_minor_objektif,,Berkeringat berlebihan
+D.0075,gejala_minor_objektif,,Frekuensi nadi meningkat
+D.0075,gejala_minor_objektif,,Tekanan darah meningkat
+D.0075,gejala_mayor_objektif,,Payuadara bengkak
+D.0075,gejala_mayor_objektif,,Lika epislotomi
+D.0075,gejala_mayor_objektif,,Terdapat kontraksi uterus
+D.0075,gejala_mayor_objektif,,Tampak menangis
+D.0075,gejala_mayor_subjektif,,Mengeluh tidak nyaman
+D.0074,gejala_minor_objektif,,Iritabilitas
+D.0074,gejala_minor_objektif,,Postur tubuh berubah
+D.0074,gejala_minor_objektif,,Pola eliminasi berubah
+D.0074,gejala_minor_objektif,,Tampak merintih/menangis
+D.0074,gejala_minor_objektif,,Menunjukan gejala distres
+D.0074,gejala_minor_subjektif,,Mengeluh lelah
+D.0074,gejala_minor_subjektif,,Mengeluh mual
+D.0074,gejala_minor_subjektif,,Merasa gatal
+D.0074,gejala_minor_subjektif,,Mengeluh kedinginan/kepanasan
+D.0074,gejala_minor_subjektif,,Tidak mampu rileks
+D.0074,gejala_minor_subjektif,,Mengeluh sulit tidur
+D.0074,gejala_minor_objektif,,Gelisah
+D.0074,gejala_mayor_subjektif,,Mengeluh tidak nyaman
+D.0078,gejala_minor_objektif,,Berfokus pada diri sendiri
+D.0078,gejala_minor_objektif,,Fokus menyempit
+D.0078,gejala_minor_objektif,,Anoreksia
+D.0078,gejala_minor_objektif,,Pola tidur berubah
+D.0078,gejala_minor_objektif,,Waspada
+D.0078,gejala_minor_objektif,,Bersikap protektif ( mis. posisi menghindari nyeri )
+D.0078,gejala_minor_subjektif,,Merasa takut mengalami cedera berulang
+D.0078,gejala_mayor_objektif,,Tidak mampu menuntaskan aktivitas
+D.0078,gejala_mayor_objektif,,Gelisah
+D.0078,gejala_mayor_objektif,,Tampak meringis
+D.0078,gejala_mayor_subjektif,,Merasa depresi
+D.0078,gejala_mayor_subjektif,,Mengeluh nyeri
+D.0075,kondisi_klinis,,Kondisi pasca persalinan
+D.0074,kondisi_klinis,,Kehamilan
+D.0074,kondisi_klinis,,Distres psikologis
+D.0074,kondisi_klinis,,Keganasan
+D.0074,kondisi_klinis,,Penyakit kronis
+D.0077,penyebab,,"Agen pencedera fisik (mis.abses, amputasi, terbakar, terpotong, mengangkat berat, prosedur operasi, trauma, latihan fisik berlebihan)"
+D.0077,penyebab,,"Agen pencedera kimiawi (mis. terbakar, bahan kimia iritan)"
+D.0077,penyebab,,"Agen pencedera fisiologis (mis. infarmasi, lakemia, neoplasma)"
+D.0077,gejala_minor_objektif,,Diaforesis
+D.0077,gejala_minor_objektif,,Berfokus pada diri sendiri
+D.0077,gejala_minor_objektif,,Menarik diri
+D.0077,gejala_minor_objektif,,Proses berpikir terganggu
+D.0077,gejala_minor_objektif,,Nafsu makan berubah
+D.0077,gejala_minor_objektif,,Pola napas berubah
+D.0077,gejala_minor_objektif,,Tekanan darah meningkat
+D.0077,gejala_minor_subjektif,,(tidak tersedia)
+D.0077,gejala_mayor_objektif,,Sulit tidur
+D.0077,gejala_mayor_objektif,,Frekuensi nadi meningkat
+D.0077,gejala_mayor_objektif,,Gelisah
+D.0077,gejala_mayor_objektif,,"Bersikap protektif (mis. waspada, posisi menghindari nyeri)"
+D.0077,gejala_mayor_objektif,,Tampak meringis
+D.0077,gejala_mayor_subjektif,,Mengeluh nyeri
+D.0077,kondisi_klinis,,Glaukoma
+D.0077,kondisi_klinis,,Sindrom koroner akut
+D.0077,kondisi_klinis,,Infeksi
+D.0077,kondisi_klinis,,Cedera traumatis
+D.0077,kondisi_klinis,,Kondisi pembedahan
+D.0083,penyebab,,"Efek tindakan/pengobatan (mis. pembedahan, kemoterapi, terapi radiasi)"
+D.0083,penyebab,,Gangguan psikososial
+D.0083,penyebab,,Transisi perkembangan
+D.0083,penyebab,,"Ketidaksesuain budaya, keyakinan atau sistem nilai"
+D.0083,penyebab,,Perubahan fungsi kognitif
+D.0083,penyebab,,"Perubahan fungsi tubuh (mis. proses penyaakit, kehamilan, kelumpuhan)"
+D.0083,penyebab,,"Perubahan struktur/bentuk tubuh (mis. amputasi, trauma, luka bakar, obesitas, jerawat)"
+D.0083,gejala_minor_objektif,,Hubungan sosial berubah
+D.0083,gejala_minor_objektif,,Fokus pada penampilan dan kekuatan masa lalu
+D.0083,gejala_minor_objektif,,Respon nonverbal pada perubahan dan presepsi tubuh
+D.0083,gejala_minor_objektif,,Fokus berlebihan perubahan tubuh
+D.0083,gejala_minor_objektif,,Menghindari melihat dan/atau menyentuh bagian tubuh
+D.0083,gejala_minor_objektif,,Menyembunyikan/menunjukan bagian tubuh secara berlebihan
+D.0083,gejala_minor_subjektif,,Mengungkapkan perubahan gaya hidup
+D.0083,gejala_minor_subjektif,,Mengungkapkan kekhawatiran pada penolakan/reaksi orang lain
+D.0083,gejala_minor_subjektif,,Mengungkapkan perasaan negatif tentang perubahan tubuh
+D.0083,gejala_minor_subjektif,,Tidak mau mengungkapkan kecacatan/kehilangan bagian tubuh
+D.0083,gejala_mayor_objektif,,Fungsi/struktur tubuh berubah/hilang
+D.0083,gejala_mayor_objektif,,Kehilangan bagian tubuh
+D.0083,gejala_mayor_subjektif,,Mengungkapkan kecacatan/kehilangan bagian tubuh
+D.0083,kondisi_klinis,,Alopecia chemically induced
+D.0083,kondisi_klinis,,Program terapi neoplasma
+D.0083,kondisi_klinis,,Gangguan psikiatrik
+D.0083,kondisi_klinis,,Hiperpigmentasi pada kehamilan
+D.0083,kondisi_klinis,,Obesitas
+D.0083,kondisi_klinis,,Parut atau luka bakar yang terlihat
+D.0083,kondisi_klinis,,Jerawat
+D.0083,kondisi_klinis,,Amputasi
+D.0083,kondisi_klinis,,Mastektomi
+D.0105,penyebab,,Stres berlebihan
+D.0105,penyebab,,Maladaptasi
+D.0105,penyebab,,"Faktor psikodimanik (mis. isolasi sosial,hipersensitif)"
+D.0105,penyebab,,"Faktor biologis: Kelainan genetik/keturunan, kelainan neurologis (mis. gangguan sistem limbik,gangguan ganglia basalis,tumor otak)"
+D.0105,gejala_minor_objektif,,Menarik diri
+D.0105,gejala_minor_objektif,,Tidak mampu merawat diri
+D.0105,gejala_minor_objektif,,Produktuktifitas kerja menurun
+D.0105,gejala_minor_objektif,,Flight of idea
+D.0105,gejala_minor_objektif,,Tidak mampu mengambil keputusan
+D.0105,gejala_minor_objektif,,Pola tidur berubah
+D.0105,gejala_minor_objektif,,Wajah tegang
+D.0105,gejala_minor_objektif,,Sikap menentang atau permusuhan
+D.0105,gejala_minor_objektif,,Bicara berlebihan
+D.0105,gejala_minor_objektif,,Waspada berlebihan
+D.0105,gejala_minor_objektif,,Curiga berlebihan
+D.0105,gejala_minor_subjektif,,Merasa khawatir
+D.0105,gejala_minor_subjektif,,Merasa sulit berkonsentrasi
+D.0105,gejala_mayor_objektif,,Isi pemebicaraan sulit dimengerti
+D.0105,gejala_mayor_objektif,,Isi pikir tidak sesuai reealitas
+D.0105,gejala_mayor_objektif,,Menunjukan perilaku sesai isi waham
+D.0105,gejala_mayor_subjektif,,Mengungkapkan isi waham
+D.0105,kondisi_klinis,,Depresi
+D.0105,kondisi_klinis,,Tumor Otak
+D.0105,kondisi_klinis,,Gangguan ganglia basalis
+D.0105,kondisi_klinis,,Gangguan sisitem limbik
+D.0105,kondisi_klinis,,Skizofrenia
+D.0079,kondisi_klinis,,Proses persalinan
+D.0079,kondisi_klinis,,Nyeri melahirkan
+D.0129,penyebab,,Kurang terpapar informasi tentang upaya mempertahankan/melindungi integritas jaringan
+D.0129,penyebab,,Perubahan hormonal
+D.0129,penyebab,,Perubahan pigmentasi
+D.0129,penyebab,,Neuropati perifer
+D.0129,penyebab,,Proses penuaan
+D.0129,penyebab,,Kelembaban
+D.0129,penyebab,,Efek samping terapi radiasi
+D.0129,penyebab,,"Faktor mekanis (mis: penekanan pada tonjolan tulang, gesekan) atau faktor elektris (elektrodiatermi, energi listrik bertegangan tinggi)"
+D.0129,penyebab,,Suhu lingkungan yang ekstrim
+D.0129,penyebab,,Bahan kimia iritatif
+D.0129,penyebab,,Penurunan mobilitas
+D.0129,penyebab,,Kekurangan/kelebihan volume cairan
+D.0129,penyebab,,Perubahan status nutrisi (kelebihan atau kekurangan)
+D.0129,penyebab,,Perubahan sirkulasi
+D.0129,gejala_minor_objektif,,Hepatoma
+D.0129,gejala_minor_objektif,,Kemerahan
+D.0129,gejala_minor_objektif,,Perdarahan
+D.0129,gejala_minor_objektif,,Nyeri
+D.0129,gejala_minor_subjektif,,Tidak tersedia
+D.0129,gejala_mayor_objektif,,Kerusakan jaringan dan/atau lapisan kulit
+D.0129,gejala_mayor_subjektif,,Tidak tersedia
+D.0129,kondisi_klinis,,Imunodefisiensi (mis. AIDS)
+D.0129,kondisi_klinis,,Diabetus Mellitus
+D.0129,kondisi_klinis,,Gagal ginjal
+D.0129,kondisi_klinis,,Gagal jantung kongestif
+D.0129,kondisi_klinis,,Imobilisasi
+D.0137,faktor_risiko,,Masalah kontraksi
+D.0137,faktor_risiko,,Penyakit penyerta
+D.0137,faktor_risiko,,Proses infeksi
+D.0137,faktor_risiko,,Ketuban pecah
+D.0137,faktor_risiko,,Perubahan postur tubuh
+D.0137,faktor_risiko,,Perubahan hormonal
+D.0137,faktor_risiko,,Paritas banyak
+D.0137,faktor_risiko,,Usia ibu (<15 tahun atau >35 tahun)
+D.0137,faktor_risiko,,Riwayat cidera pada persalinan sebelumnya
+D.0137,faktor_risiko,,Kecemasan berlebihan pada proses persalinan
+D.0137,faktor_risiko,,Skrining dan perawatan prenetal yang tidak adekuat
+D.0137,faktor_risiko,,Keterlambatan pengambilan keputusan dan manajemen
+D.0137,faktor_risiko,,Kurang adekuatnya observasi dan antisipasi
+D.0137,faktor_risiko,,Kurangnya dukungan keluarga dan orang tua
+D.0137,faktor_risiko,,Efek metode/intervensi bedah selama persalinan
+D.0137,faktor_risiko,,Disfungsi uterus
+D.0137,faktor_risiko,,"Persalinan lama kala I, II dan III"
+D.0137,faktor_risiko,,Induksi persalinan
+D.0137,faktor_risiko,,Malposisi janin (posisi posterior)
+D.0137,faktor_risiko,,Besarnya ukuran janin
+D.0137,kondisi_klinis,,Penurunan kadar hermoglobin
+D.0137,kondisi_klinis,,Ketuban pecah
+D.0137,kondisi_klinis,,Kelelahan
+D.0137,kondisi_klinis,,Posisi tubuh lordosis
+D.0078,kondisi_klinis,,Tumor
+D.0078,kondisi_klinis,,Kondisi pasca trauma
+D.0078,kondisi_klinis,,Infeksi
+D.0078,kondisi_klinis,,Kondisi kronis ( mis. arthritis reumatoid )
+D.0109,penyebab,,Gangguan muskuloskeletal
+D.0109,penyebab,,Gangguan neuromuskuler
+D.0109,penyebab,,Kelemahan
+D.0109,penyebab,,Gangguan psikologis dan/atau psikotik
+D.0109,penyebab,,Penurunan motivasi/minat
+D.0109,gejala_mayor_subjektif,,Menolak melakukan perawatan diri
+D.0109,gejala_mayor_objektif,,Tidak mampu mandi/mengenakan pakaian/makan/ke toilet/berhias secara mandiri
+D.0109,gejala_mayor_objektif,,Minat melakukan perawatan diri kurang
+D.0109,kondisi_klinis,,Stroke
+D.0109,kondisi_klinis,,Cedera medula spinalis
+D.0109,kondisi_klinis,,Depresi
+D.0109,kondisi_klinis,,Arthritis reumatoid
+D.0109,kondisi_klinis,,Retardasi mental
+D.0109,kondisi_klinis,,Delirium
+D.0109,kondisi_klinis,,Demensia
+D.0109,kondisi_klinis,,Gangguan amnestik
+D.0109,kondisi_klinis,,Skizofrenia dan gangguan psikotik lain
+D.0109,kondisi_klinis,,Fungsi penilaian terganggu
+D.0106,penyebab,,Defisiensi stimulus
+D.0106,penyebab,,Terpisah dari orang tua dan /atau orang terdeakat
+D.0106,penyebab,,Pengabaian
+D.0106,penyebab,,Inkonsitensi respon
+D.0106,penyebab,,Keterbatasan lingkungan
+D.0106,penyebab,,Efek sketidakmampuan fisik
+D.0106,gejala_minor_objektif,,Pola tidur terganggu (pada bayi)
+D.0106,gejala_minor_objektif,,Regresi
+D.0106,gejala_minor_objektif,,Mudah marah
+D.0106,gejala_minor_objektif,,Lesu
+D.0106,gejala_minor_objektif,,Nafsu makan menurun
+D.0106,gejala_minor_objektif,,Kontak mata terbatas
+D.0106,gejala_minor_objektif,,Respon sosial lambat
+D.0106,gejala_minor_objektif,,Afek datar
+D.0106,gejala_minor_objektif,,Tidak mampu melakuakan perawatan diri sesuai usia
+D.0106,gejala_mayor_objektif,,Pertumbuhan fisik terganggu
+D.0106,gejala_mayor_objektif,,"Tidak mampu melakukan keterampilan atau perilaku khas sesuai usia (fisik, bahasa, motorik, psikososial)"
+D.0106,kondisi_klinis,,Gangguan kepribadian (personality disorder)
+D.0106,kondisi_klinis,,Penyakit kronis
+D.0106,kondisi_klinis,,Kalainan jantung bawaan
+D.0106,kondisi_klinis,,Delirium
+D.0106,kondisi_klinis,,Demensia
+D.0106,kondisi_klinis,,Defisiensi hormon pertumbuhan
+D.0106,kondisi_klinis,,Leukemia
+D.0106,kondisi_klinis,,Sindrome gagal tumbuh (Failure to Thrive Syndrome)
+D.0106,kondisi_klinis,,Hipotirodisme
+D.0119,penyebab,,"Hambatan lingkungan (mis. ketidakcukupan informasi, ketiadaan orang terdekat, ketidaksesuaian budaya, bahasa asing)"
+D.0119,penyebab,,"Hambatan psikologis (mis. gangguan psikotik, gangguan konsep diri, hatga diri rendah, gangguan emosi)"
+D.0119,penyebab,,"Hambatan individu (mis. ketakutan, kecemasan, merasa malu, emosional, kurang privasi)"
+D.0119,penyebab,,"Hambatan fisik (mis. terpasang trakheostomi, intubasi, krikotiroidektomi)"
+D.0119,penyebab,,Kelainan palatum
+D.0119,penyebab,,Gangguan muskuloskeletal
+D.0119,penyebab,,Gangguan pendengaran
+D.0119,penyebab,,Gangguan neuromuskuler
+D.0119,penyebab,,Penurunan sirkulasi serebral
+D.0121,penyebab,,"Ketidakadekuatan sumber daya persinal (mis.disfungsi terbuka, pengendalian diri buruk)"
+D.0121,penyebab,,Perubahan status mental
+D.0121,penyebab,,Perubahan penampilan fisiks
+D.0121,penyebab,,Ketidaksesuain perilaku sosial dengan norma
+D.0121,penyebab,,Ketidaksesuain nilai- nilai dengan norma
+D.0121,penyebab,,Ketidaksesuain minat dengan tahap perkembangan
+D.0121,penyebab,,Ketidakmampuan menjalin hubungan yang memuaskan
+D.0121,penyebab,,Keterlambatan perkembangan
+D.0119,gejala_minor_objektif,,Sulit menggunakan ekspresi wajah atau tubuh
+D.0119,gejala_minor_objektif,,Sulit mempertahankan komunikasi
+D.0119,gejala_minor_objektif,,Sulit memahami komunikasi
+D.0119,gejala_minor_objektif,,Tidak ada kontak mata
+D.0119,gejala_minor_objektif,,Gagap
+D.0119,gejala_minor_objektif,,Pelo
+D.0119,gejala_minor_objektif,,Dislalia
+D.0119,gejala_minor_objektif,,Afonia
+D.0119,gejala_minor_objektif,,Disartria
+D.0119,gejala_minor_objektif,,Disleksia
+D.0119,gejala_minor_objektif,,Apraksia
+D.0119,gejala_minor_objektif,,Disfasia
+D.0119,gejala_minor_objektif,,Afasia
+D.0119,gejala_mayor_objektif,,Menunjukkan respon tidak sesuai
+D.0119,gejala_mayor_objektif,,Tidak mampu berbicara atau mendengar
+D.0131,penyebab,,Kerusakan hipotalamus
+D.0131,penyebab,,Konsumsi alkohol
+D.0131,penyebab,,Berat badan ekstrem
+D.0131,penyebab,,Kekurangan lemak subkutan
+D.0131,penyebab,,Terpapar suhu lingkungan rendah
+D.0119,gejala_minor_objektif,,Delusi
+D.0119,gejala_minor_objektif,,Defisit penglihatan
+D.0119,gejala_minor_objektif,,"Disorientasi orang, ruang, waktu"
+D.0119,gejala_minor_objektif,,Sulit mengungkapkan kata-kata
+D.0119,gejala_minor_objektif,,Verbalisasi tidak tepat
+D.0119,gejala_minor_objektif,,Sulit menyusun kalimat
+D.0131,penyebab,,Malnutrisi
+D.0121,gejala_minor_objektif,,Tidak bergairah/lesu
+D.0121,gejala_minor_objektif,,Perkembangan terlambat
+D.0121,gejala_minor_objektif,,Tidak ada kontak mata
+D.0121,gejala_minor_objektif,,Tindakan tidak berarti
+D.0121,gejala_minor_objektif,,Kondisi difabel
+D.0121,gejala_minor_objektif,,Tidak mampu memenuhi harapan orang lain
+D.0121,gejala_minor_objektif,,Menunjukan permusuhan
+D.0121,gejala_minor_objektif,,Riwayat ditolak
+D.0121,gejala_minor_objektif,,Afek sedih
+D.0121,gejala_minor_objektif,,Afek datar
+D.0121,gejala_minor_subjektif,,Merasa tidak mempunyai tujuan yang jelas
+D.0121,gejala_minor_subjektif,,Merasa asyik dengan pikiran sendiri
+D.0121,gejala_minor_subjektif,,Merasa berbeda dengan orang lain
+D.0121,gejala_mayor_objektif,,Tidak berminat/menolak berinteraksi dengan orang lain atau lingkungan
+D.0121,gejala_mayor_objektif,,Menarik diri
+D.0121,gejala_mayor_subjektif,,Merasa tidak aman di tempat umum
+D.0121,gejala_mayor_subjektif,,Merasa ingin sendirian
+D.0131,penyebab,,Pemakaian pakaian tipis
+D.0131,penyebab,,Penurunan laju metabolisme
+D.0131,penyebab,,Tidak beraktivitas
+D.0131,penyebab,,"Transfer panas (mis. konduksi, konveksi, evaporasi, radiasi)"
+D.0084,penyebab,,Ketidakadekuatan stimulasi sensori
+D.0084,penyebab,,Gangguan neurologis
+D.0084,penyebab,,Tidak terpenuhinya tugas perkembangan
+D.0084,penyebab,,Gangguan peran sosial
+D.0131,penyebab,,Trauma
+D.0131,penyebab,,Proses penuaan
+D.0131,penyebab,,Efek agen farmakologis
+D.0121,kondisi_klinis,,Gangguan pskiatrik (mis.depresi mayor dan schizopherenia)
+D.0121,kondisi_klinis,,Kondisi yang menyebabkan gangguan mobilisasi
+D.0121,kondisi_klinis,,Tuberkulosis
+D.0121,kondisi_klinis,,AIDS
+D.0121,kondisi_klinis,,Penyakit Alzheimer
+D.0131,penyebab,,Kurang terpapar informasi tentang pencegahan hipotermia
+D.0131,gejala_mayor_objektif,,Kulit teraba dingin
+D.0084,gejala_mayor_objektif,,Penampilan peran tidak efektif
+D.0084,gejala_mayor_objektif,,Strategi koping tidak efektif
+D.0084,gejala_mayor_objektif,,Hubungan yang tidak efektif
+D.0084,gejala_mayor_objektif,,Perilaku tidak konsisten
+D.0084,gejala_mayor_subjektif,,Perasaan yang fluktuatif terhadap diri
+D.0084,gejala_mayor_subjektif,,"Bingung dengan nilai-nilai budaya, tujuan hidup, jenis kelamin, dan/atau nilai ideal"
+D.0084,gejala_mayor_subjektif,,Persepsi terhadap diri berubah
+D.0131,gejala_mayor_objektif,,Menggigil
+D.0084,kondisi_klinis,,Gangguan periode perkembangan remaja
+D.0084,kondisi_klinis,,Gangguan orientasi seksual
+D.0084,kondisi_klinis,,Gangguan autistik
+D.0131,gejala_mayor_objektif,,Suhu tubuh dibawah nilai normal
+D.0119,kondisi_klinis,,Autisme
+D.0119,kondisi_klinis,,Paranoid
+D.0119,kondisi_klinis,,Delusi
+D.0119,kondisi_klinis,,Skizofrenia
+D.0119,kondisi_klinis,,Fraktur rahang
+D.0119,kondisi_klinis,,Infeksi laring
+D.0119,kondisi_klinis,,Labiopalatoskizis
+D.0119,kondisi_klinis,,Kuadriplegia
+D.0119,kondisi_klinis,,Penyakit Alzheimer
+D.0119,kondisi_klinis,,Distropi muskuler
+D.0119,kondisi_klinis,,Sklerosis multipel
+D.0119,kondisi_klinis,,Miastenia gravis
+D.0119,kondisi_klinis,,Tumor
+D.0119,kondisi_klinis,,Hipoksia kronis
+D.0119,kondisi_klinis,,Peningkatan tekanan intrakranial
+D.0119,kondisi_klinis,,Trauma wajah
+D.0119,kondisi_klinis,,Cedera kepala
+D.0119,kondisi_klinis,,Stroke
+D.0131,gejala_minor_objektif,,Akrosianosis
+D.0131,gejala_minor_objektif,,Bradikardi
+D.0131,gejala_minor_objektif,,Dasar kuku sianotik
+D.0131,gejala_minor_objektif,,Hipoglikemia
+D.0131,gejala_minor_objektif,,Hipoksia
+D.0131,gejala_minor_objektif,,Pengisian kapiler > 3 detik
+D.0131,gejala_minor_objektif,,Konsumsi oksigen meningkat
+D.0131,gejala_minor_objektif,,Ventilasi menurun
+D.0131,gejala_minor_objektif,,Piloereksi
+D.0131,gejala_minor_objektif,,Takikardia
+D.0131,gejala_minor_objektif,,Vasokonstruksi perifer
+D.0131,gejala_minor_objektif,,Kutis memorata (pada neonatus)
+D.0131,kondisi_klinis,,Hipotiroidisme
+D.0131,kondisi_klinis,,Anoreksia nervosa
+D.0131,kondisi_klinis,,Cedera batang otak
+D.0131,kondisi_klinis,,Prematuritas
+D.0131,kondisi_klinis,,Berat badan lahir rendah (BBLR)
+D.0131,kondisi_klinis,,Tenggelam
+D.0081,penyebab,,"Antisisipasi kehilanagan (objek, pekerjaan, fungsi status, bagian tubuh, hubungan sosial)."
+D.0081,penyebab,,"Kehilangan (objek, pekerjaan, fungsi, status, bagian tubuh, hubungan sosial)."
+D.0081,penyebab,,Antisipasi kematian keluarga atau orang yang berarti.
+D.0081,penyebab,,Kematian keluarga atau orang yang berarti.
+D.0081,gejala_minor_objektif,,Fungsi imunitas Terganggu.
+D.0081,gejala_minor_objektif,,Tamapk panik.
+D.0081,gejala_minor_objektif,,Marah.
+D.0081,gejala_minor_subjektif,,Fobia.
+D.0081,gejala_minor_subjektif,,Merasa tidak berguna.
+D.0081,gejala_minor_subjektif,,Mimpi buruk atau pola mimpi berubah.
+D.0081,gejala_mayor_objektif,,Tidak mampu berkonsentrasi
+D.0081,gejala_mayor_objektif,,Pola tidur berubah.
+D.0081,gejala_mayor_objektif,,Menangis.
+D.0081,gejala_mayor_subjektif,,Merasa tidak ada harapan.
+D.0081,gejala_mayor_subjektif,,Tidak menerima kehilangan.
+D.0081,gejala_mayor_subjektif,,Merasa bersalah atau menyalahkan orang lain.
+D.0081,gejala_mayor_subjektif,,Merasa bersedih.
+D.0130,penyebab,,Penggunaan inkubator
+D.0130,penyebab,,Aktivitas berlebihan
+D.0130,penyebab,,Respon trauma
+D.0130,penyebab,,Peningkatan laju metabolisme
+D.0130,penyebab,,Ketidaksesuaian pakaian dengan suhu lingkungan
+D.0130,penyebab,,"Proses penyakit (mis: infeksi, kanker)"
+D.0130,penyebab,,Terpapar lingkungan panas
+D.0130,penyebab,,Dehidrasi
+D.0081,kondisi_klinis,,Putus hubungan kerja.
+D.0081,kondisi_klinis,,Penyakit terminal(mis. kanker).
+D.0081,kondisi_klinis,,Kondisi kehilangan perinatal.
+D.0081,kondisi_klinis,,Cedera medula spinalis.
+D.0081,kondisi_klinis,,Amputasi.
+D.0081,kondisi_klinis,,Kematian anggota keluarga atau orang terdekat.
+D.0130,gejala_minor_objektif,,Kulit terasa hangat
+D.0130,gejala_minor_objektif,,Takipnea
+D.0130,gejala_minor_objektif,,Takikardia
+D.0130,gejala_minor_objektif,,Kejang
+D.0130,gejala_minor_objektif,,Kulit merah
+D.0130,gejala_mayor_objektif,,Suhu tubuh diatas nilai normal
+D.0130,kondisi_klinis,,Prematuritas
+D.0130,kondisi_klinis,,Trauma
+D.0130,kondisi_klinis,,Dehidrasi
+D.0130,kondisi_klinis,,Stroke
+D.0130,kondisi_klinis,,Hipertiroid
+D.0130,kondisi_klinis,,Proses infeksi
+D.0139,faktor_risiko,,Perubahan sirkulasi
+D.0139,faktor_risiko,,Perubahan status nutrisi (kelebihan atau kekurangan)
+D.0139,faktor_risiko,,Kelebihan/kekurangan volume cairan
+D.0139,faktor_risiko,,Penurunan mobilitas
+D.0139,faktor_risiko,,Bahan kimia iritatif
+D.0020,penyebab,,Bakteri pada air
+D.0020,penyebab,,Perubahan air dan makanan
+D.0020,penyebab,,"Program pengobatan (mis. agen tiroid, analgesik, pelunak feses, ferosulfat, antasida, cimetidin dan antibiotik)"
+D.0020,penyebab,,Penyalahgunaan zat
+D.0020,penyebab,,Penyalahgunaan laksatif
+D.0020,penyebab,,Terpapar toksin
+D.0020,penyebab,,Terpapar kontaminan
+D.0020,penyebab,,Tingkat stres tinggi
+D.0020,penyebab,,Kecemasan
+D.0020,penyebab,,Malabsorbsi
+D.0020,penyebab,,Proses infeksi
+D.0020,penyebab,,Inflamasi gastrointestinal
+D.0020,penyebab,,Iritasi gastrointestinal
+D.0139,faktor_risiko,,Suhu lingkungan yang ekstrem
+D.0138,faktor_risiko,,Terpapar agen teratogen
+D.0138,faktor_risiko,,Konsumsi alkohol
+D.0138,faktor_risiko,,Faktor ekonomi
+D.0138,faktor_risiko,,Pola makan yang tidak sehat
+D.0138,faktor_risiko,,Pengaruh budaya
+D.0138,faktor_risiko,,Efek agen farmakologis
+D.0138,faktor_risiko,,Merokok
+D.0138,faktor_risiko,,Kelelahan
+D.0138,faktor_risiko,,Penggunaan alat bantu persalinan
+D.0138,faktor_risiko,,Nyeri pada jalan lahir
+D.0138,faktor_risiko,,Nyeri pada abdomen
+D.0138,faktor_risiko,,Efek metode/intervensi bedah selama persalinan
+D.0138,faktor_risiko,,Paritas banyak
+D.0138,faktor_risiko,,Usia ibu (<15 tahun atau >35 tahun)
+D.0138,faktor_risiko,,Riwayat persalinan sebelumnya
+D.0138,faktor_risiko,,Induksi persalinan
+D.0138,faktor_risiko,,Kecemasan yang berlebihan tentang proses persalinan
+D.0138,faktor_risiko,,Disfungsi uterus
+D.0138,faktor_risiko,,"Persalinan lama kala |, || dan |||"
+D.0138,faktor_risiko,,Malposisi janin
+D.0138,faktor_risiko,,Besarnya ukuran janin
+D.0139,faktor_risiko,,"Faktor mekanis (mis. penekanan pada tonjolan tulang,gesekan) atau faktor elektris (elektrodiatermi, energi listrik bertegangan tinggi)"
+D.0139,faktor_risiko,,Terapi radiasi
+D.0139,faktor_risiko,,Kelembaban
+D.0139,faktor_risiko,,Proses penuaan
+D.0139,faktor_risiko,,Neuropati perifer
+D.0138,kondisi_klinis,,Efek pengobatan pada ibu
+D.0138,kondisi_klinis,,Masalah kontraksi
+D.0138,kondisi_klinis,,"Penyakit penyerta: asma, hipertensi, penyakit menular seksual, AIDS"
+D.0138,kondisi_klinis,,Infeksi
+D.0138,kondisi_klinis,,Ketuban Pecah Sebelum Waktunya (KPSW)
+D.0139,faktor_risiko,,Perubahan pigmentasi
+D.0020,gejala_minor_objektif,,Bising usus hiperaktif
+D.0020,gejala_minor_objektif,,Frekuensi peristaltik meningkat
+D.0020,gejala_minor_subjektif,,Nyeri/kram abdomen
+D.0020,gejala_minor_subjektif,,Urgency
+D.0020,gejala_mayor_objektif,,Feses lembek atau cair
+D.0020,gejala_mayor_objektif,,Defekasi lebih dari tiga kali dalam 24 jam
+D.0139,faktor_risiko,,Perubahan hormonal
+D.0088,penyebab,,Pengasingan
+D.0088,penyebab,,Pembatasan aktivitas jangka panjang
+D.0088,penyebab,,Kehilangan kepercayaan pada nilai-nilai penting
+D.0088,penyebab,,Kehilangan kepercayaan pada kekuatan spiritual
+D.0088,penyebab,,Penurunan kondisi fisiologis
+D.0088,penyebab,,Stres jangka panjang
+D.0139,faktor_risiko,,Penekanan pada tonjolan tulang
+D.0088,gejala_mayor_subjektif,,Mengungkapkan keputusasaan
+D.0139,kondisi_klinis,,Imobilitas
+D.0139,faktor_risiko,,Kurang terpapar informasi tentang upaya mempertahankan/ melindungi integritas jaringan
+D.0088,gejala_minor_objektif,,Mengangkat bahu sebagai respon pada lawan bicara
+D.0088,gejala_minor_objektif,,Kurang terlibat dalam aktivitas perawatan
+D.0088,gejala_minor_objektif,,Meninggalkan lawan bicara
+D.0088,gejala_minor_objektif,,Afek datar kurang inisiatif
+D.0088,gejala_minor_subjektif,,Selera makan menurun
+D.0088,gejala_minor_subjektif,,Sulit tidur
+D.0088,gejala_mayor_objektif,,Berperilaku pasif
+D.0139,kondisi_klinis,,Gagal jantung kongesif
+D.0139,kondisi_klinis,,Gagal ginjal
+D.0088,kondisi_klinis,,Penyakit yang tidak dapat disembuhkan
+D.0088,kondisi_klinis,,Penyakit terminal
+D.0088,kondisi_klinis,,Penyakit kronis
+D.0020,kondisi_klinis,,Hepatitis
+D.0020,kondisi_klinis,,Disentri
+D.0020,kondisi_klinis,,Kolera
+D.0020,kondisi_klinis,,Sigelosis
+D.0020,kondisi_klinis,,Malaria
+D.0020,kondisi_klinis,,Demam typoid
+D.0020,kondisi_klinis,,Hipertiroidisme
+D.0020,kondisi_klinis,,Kolitis ulseratif
+D.0020,kondisi_klinis,,Spasme kolon
+D.0020,kondisi_klinis,,Gastritis
+D.0020,kondisi_klinis,,Ulkus peptikum
+D.0020,kondisi_klinis,,Crohn's disease
+D.0020,kondisi_klinis,,Iritasi usus
+D.0020,kondisi_klinis,,Diverticulitis
+D.0020,kondisi_klinis,,Kanker colon
+D.0139,kondisi_klinis,,Diabetes melitus
+D.0139,kondisi_klinis,,Imunodefisiensi (mis. AIDS)
+D.0139,kondisi_klinis,,Kateterisasi jantung
+D.0135,faktor_risiko,,"Gangguan psikologis (mis. penganiayaan masa kanak kanak, riwayat bunuh diri sebelumnya, remaja homoseksual, gangguan psikiatrik, penyakit psikiatrik, penyalahgunaan zat)"
+D.0135,faktor_risiko,,"Masalah sosial (mis. berduka, tidak berdaya, putus asa, kesepian, kehilangan hubungan yang penting, isolasi sosial)"
+D.0135,faktor_risiko,,"Gangguan fisik (mis. nyeri kronis, penyakit terminal)"
+D.0135,faktor_risiko,,"Demografi (mis. lansia, status perceraian, janda/duda, ekonomi rendah, pengangguran)"
+D.0135,faktor_risiko,,"Gangguan perilaku (mis. euforia mendadak setelah depresi, perilaku mencari senjata berbahaya, membeli obat dalam jumlah banyak, membuat surat warisan)"
+D.0135,kondisi_klinis,,Penyakit kronis/terminal (mis. kanker)
+D.0135,kondisi_klinis,,Post traumatic stress disorder (PTSD)
+D.0135,kondisi_klinis,,Penyalahgunaan zat
+D.0135,kondisi_klinis,,"Ketidakseimbangan hormon (mis. premenstrual syndrome, postpartum psychosis)"
+D.0135,kondisi_klinis,,Sindrom otak akut/kronis
+D.0069,penyebab,,"Perubahan fungsi/struktur tubuh (mis. kehamilan, baru melahirkan, obat-obatan, pembedahan, anomali , proses penyakit, trauma, radiasi)"
+D.0069,penyebab,,Perubahan biopsikososial seksualitas
+D.0069,penyebab,,Ketiadaan model peran
+D.0069,penyebab,,Model peran tidak dapat mempengaruhi
+D.0069,penyebab,,Kurang privasi
+D.0069,penyebab,,Ketiadaan pasangan
+D.0069,penyebab,,Kesalahan informasi
+D.0069,penyebab,,Kelaianan seksual (mis. hubungan penuh kekerasan)
+D.0069,penyebab,,Konflik nilai
+D.0069,penyebab,,Penganiayaan fisik (mis. kekerasan dalam rumah tangga)
+D.0069,penyebab,,Kurang terpapar informasi
+D.0118,penyebab,,Keengganan berpisah dengan orang terdekat
+D.0118,penyebab,,Perlilaku Agresif
+D.0118,penyebab,,Perilaku menetang
+D.0118,penyebab,,Implusif
+D.0118,penyebab,,Model peran negatif
+D.0118,penyebab,,Hubungan orang tua-anak tidak memuaskan
+D.0118,penyebab,,Penganiayaan atau pengabaian anak
+D.0118,penyebab,,Ketidakteraturan atau kekacauan lingkungan
+D.0118,penyebab,,Disfungsi sistem keluarga
+D.0118,penyebab,,"Perubahan neurologis (mis.Kelahiran, prematur,distres fetal, persalinan cepat atau persalinan lama)"
+D.0118,penyebab,,Ketidaan terdekat
+D.0118,penyebab,,Hambatan prkembangan/maturasi
+D.0118,penyebab,,Defiensi bicara
+D.0032,faktor_risiko,,"Faktor psikologis (mis. stres, keengganan untuk makan)"
+D.0032,faktor_risiko,,Faktor ekonomi (mis. finansial tidak mencukupi)
+D.0032,faktor_risiko,,Peningkatan kebutuhan metabolisme
+D.0032,faktor_risiko,,Ketidakmampuan mengabsorbsi nutrien
+D.0032,faktor_risiko,,Ketidakmampuan mencerna makanan
+D.0032,faktor_risiko,,Ketidakmampuan menelan makanan
+D.0118,gejala_minor_objektif,,Perilaku tidak sesuai usia
+D.0118,gejala_minor_objektif,,Tidak kooperatif dalam bermain dan berteman dengan sebaya
+D.0118,gejala_minor_objektif,,Ekspresi wajah tidak responsif
+D.0118,gejala_minor_objektif,,Kontak mata kurang
+D.0118,gejala_minor_objektif,,Gejala cemas berat
+D.0118,gejala_minor_subjektif,,Sulit mengungkapkan kasih sayang
+D.0118,gejala_mayor_objektif,,Tidak berminat melakukan kontak emosi dan fisik
+D.0118,gejala_mayor_objektif,,Kurang responsif atau tertarik pada orang lain
+D.0118,gejala_mayor_subjektif,,Merasa sulit menerima atau mengkomunikasikan perasaan
+D.0118,gejala_mayor_subjektif,,Merasa tidak nyaman dengan situasi sosial
+D.0118,kondisi_klinis,,Sindrom Down
+D.0118,kondisi_klinis,,Gangguan kecemasan perpisahan
+D.0118,kondisi_klinis,,Gangguan Tourette
+D.0118,kondisi_klinis,,Oppositional Defant Disorder
+D.0118,kondisi_klinis,,Gangguan perilaku
+D.0118,kondisi_klinis,,Attenion deficit/hiperactivity discover (ADHD)
+D.0118,kondisi_klinis,,Gangguan autistik
+D.0118,kondisi_klinis,,Retardasi mental
+D.0032,kondisi_klinis,,Fibrosis kistik
+D.0032,kondisi_klinis,,Enterokolitis
+D.0032,kondisi_klinis,,Penyakit Crohn's
+D.0032,kondisi_klinis,,AIDS
+D.0032,kondisi_klinis,,Infeksi
+D.0032,kondisi_klinis,,Kanker
+D.0032,kondisi_klinis,,Luka bakar
+D.0032,kondisi_klinis,,Kerusakan neuromuskuler
+D.0032,kondisi_klinis,,Amyotropic lateral sclerosis
+D.0032,kondisi_klinis,,Cleft palate
+D.0032,kondisi_klinis,,Cleft lip
+D.0032,kondisi_klinis,,Cerebral palsy
+D.0032,kondisi_klinis,,Mobius syndrome
+D.0032,kondisi_klinis,,Parkinson
+D.0032,kondisi_klinis,,Stroke
+D.0056,penyebab,,Gaya hidup monoton
+D.0056,penyebab,,Imobilitas
+D.0056,penyebab,,Kelemahan
+D.0056,penyebab,,Tirah baring
+D.0056,penyebab,,Ketidakseimbangan antara suplai dan kebutuhan oksigen
+D.0085,penyebab,,Gangguan penglihatan
+D.0085,penyebab,,Gangguan pendengaran
+D.0085,penyebab,,Gangguan penghiduan
+D.0085,penyebab,,Gangguan perabaan
+D.0143,faktor_risiko,,"Efek agen farmakologis (mis. sedasi, alkohol, anastesi umum)."
+D.0143,faktor_risiko,,Neuropati.
+D.0143,faktor_risiko,,"Gangguan penglihatan (mis. glaukoma, katarak, ablasio, retina, neuritis optikus)."
+D.0143,faktor_risiko,,Gangguan keseimbangan.
+D.0143,faktor_risiko,,Gangguan pendengaran.
+D.0143,faktor_risiko,,Kekuatan otot menurun.
+D.0143,faktor_risiko,,Anemia.
+D.0143,faktor_risiko,,Perubahan kadar glukosa darah.
+D.0143,faktor_risiko,,Hipotensi ortostatik.
+D.0143,faktor_risiko,,Kondisi pasca operasi.
+D.0143,faktor_risiko,,"Lingkungan tidak aman (mis. licin, gelap, lingkungan asing)."
+D.0143,faktor_risiko,,Perubahan fungsi kognitif.
+D.0143,faktor_risiko,,Penurunan tingkat kesadaran.
+D.0143,faktor_risiko,,Penggunaan alat bantu berjalan.
+D.0143,faktor_risiko,,Anggota gerak bawah prostesis (buatan).
+D.0143,faktor_risiko,,Riwayat jatuh.
+D.0143,faktor_risiko,,Usia >65 tahun (pada dewasa) atau <2 tahun (pada anak).
+D.0085,penyebab,,Hipoksia serebral
+D.0056,gejala_minor_objektif,,Sianosis
+D.0056,gejala_minor_objektif,,Gambaran EKG menunjukkan iskemia
+D.0056,gejala_minor_objektif,,Gambaran EKG menunjukkan aritmia saat/setelah aktivitas
+D.0056,gejala_minor_objektif,,Tekanan darah berubah >20% dari kondisi istirahat
+D.0056,gejala_minor_subjektif,,Merasa lemah
+D.0056,gejala_minor_subjektif,,Merasa tidak nyaman setelah beraktivitas
+D.0056,gejala_minor_subjektif,,Dispnea saat/setelah aktivitas
+D.0056,gejala_mayor_objektif,,Frekuensi jantung meningkat >20% dari kondisi istirahat
+D.0056,gejala_mayor_subjektif,,Mengeluh lelah
+D.0085,penyebab,,Penyalahgunaan zat
+D.0085,penyebab,,Usia lanjut
+D.0085,penyebab,,Pemajanan toksin lingkungan
+D.0085,gejala_mayor_subjektif,,Mendengar suara bisikan atau melihat bayangan
+D.0143,kondisi_klinis,,Preeklampsi.
+D.0143,kondisi_klinis,,Intoksikasi.
+D.0143,kondisi_klinis,,Amputasi.
+D.0143,kondisi_klinis,,Hipotensi.
+D.0143,kondisi_klinis,,Demensia.
+D.0143,kondisi_klinis,,Glaukoma.
+D.0143,kondisi_klinis,,Katarak.
+D.0143,kondisi_klinis,,Penyakit sebrovaskuler.
+D.0143,kondisi_klinis,,Kejang.
+D.0143,kondisi_klinis,,Osteoporosis.
+D.0085,gejala_mayor_subjektif,,"Merasakan sesuatu melalui indera perabaan, penciuman, perabaan, atau pengecapan"
+D.0085,gejala_mayor_objektif,,Distorsi sensori
+D.0085,gejala_mayor_objektif,,Respon tidak sesuai
+D.0085,gejala_mayor_objektif,,"Bersikap seolah melihat, mendengar, mengecap, meraba atau mencium sesuatu"
+D.0056,kondisi_klinis,,Gangguan muskuloskeletal
+D.0056,kondisi_klinis,,Gangguan metabolik
+D.0056,kondisi_klinis,,Penyakit paru obstruktif kronis (PPOK)
+D.0056,kondisi_klinis,,Aritmia
+D.0056,kondisi_klinis,,Penyakit katup jantung
+D.0056,kondisi_klinis,,Penyakit jantung koroner
+D.0056,kondisi_klinis,,Gagal jantung kongestif
+D.0056,kondisi_klinis,,Anemia
+D.0085,gejala_minor_subjektif,,Menyatakan kesal
+D.0085,gejala_minor_objektif,,Menyendiri
+D.0085,gejala_minor_objektif,,Melamun
+D.0085,gejala_minor_objektif,,Konsentrasi buruk
+D.0085,gejala_minor_objektif,,"Disoreintasi waktu, tempat, orang atau situasi"
+D.0085,gejala_minor_objektif,,Curiga
+D.0085,gejala_minor_objektif,,Melihat ke satu arah
+D.0085,gejala_minor_objektif,,Mondar-mandir
+D.0085,gejala_minor_objektif,,Bicara sendiri
+D.0085,kondisi_klinis,,Glaukoma
+D.0085,kondisi_klinis,,Katarak
+D.0085,kondisi_klinis,,"Gangguan refraksi (miopia,hiperopia,astigma,presbiopia)"
+D.0085,kondisi_klinis,,Trauma okuler
+D.0134,faktor_risiko,,Sengatan serangga
+D.0134,faktor_risiko,,"Terpapar alergen lingkungan (mis. debu, serbuk sari)"
+D.0134,faktor_risiko,,"Terpapar zat alergen (mis. zat kimia, agen farmakologis)"
+D.0134,faktor_risiko,,"Makanan (mis. alpukat, pisang, kiwi, kacang, makanan olahan laut, buah tropis, jamur)"
+D.0134,kondisi_klinis,,Asma
+D.0134,kondisi_klinis,,Riwayat alergi sebelumnya
+D.0134,kondisi_klinis,,Riwayat pembedahan
+D.0134,kondisi_klinis,,Kondisi penurunan imunitas
+D.0085,kondisi_klinis,,"Trauma pada saraf kranialis II,III,IV atau VI akibat stroke, aneurisma intrakranial, trauma /tumor otak"
+D.0085,kondisi_klinis,,Infeksi okuler
+D.0085,kondisi_klinis,,Presbikus
+D.0085,kondisi_klinis,,Malfungsi alat bantu dengar
+D.0085,kondisi_klinis,,Delirium
+D.0085,kondisi_klinis,,Demensia
+D.0085,kondisi_klinis,,Gangguan amnestik
+D.0085,kondisi_klinis,,Penyakit terminal
+D.0085,kondisi_klinis,,Gangguan psikotik
+D.0076,penyebab,,Efek toksin
+D.0076,penyebab,,Efek agen farmakologis
+D.0076,penyebab,,"Faktor psikologis (mis. kecemasan, ketakutan, stres)"
+D.0076,penyebab,,Stimulus penglihatan tidak menyenangkan
+D.0076,penyebab,,Rasa makanan/minuman yang tidak enak
+D.0076,penyebab,,Aroma tidak sedap
+D.0076,penyebab,,Kehamilan
+D.0076,penyebab,,Mabuk perjalanan
+D.0076,penyebab,,Peningkatan tekanan intraorbital (mis. glaukoma)
+D.0076,penyebab,,Peningkatan tekanan intrakranial
+D.0076,penyebab,,Peningkatan tekanan intraabdominal (mis. keganasan intraabdomen)
+D.0076,penyebab,,"Tumor terlokalisasi (mis. neuroma akustik, tumor otak primer atau sekunder, metastasis tulang di dasar tengkorak)"
+D.0076,penyebab,,Peregangan kapsul limpa
+D.0076,penyebab,,Gangguan pankreas
+D.0076,penyebab,,Iritasi lambung
+D.0076,penyebab,,Distensi lambung
+D.0076,penyebab,,Gangguan pada esofagus
+D.0076,penyebab,,"Gangguan biokimiawi (mis. uremia, ketoasidosis diabetik)"
+D.0076,gejala_minor_objektif,,Pupil dilatasi
+D.0076,gejala_minor_objektif,,Takikardia
+D.0076,gejala_minor_objektif,,Diaforesis
+D.0076,gejala_minor_objektif,,Pucat
+D.0076,gejala_minor_objektif,,Saliva meningkat
+D.0076,gejala_minor_subjektif,,Sering menelan
+D.0076,gejala_minor_subjektif,,Sensasi panas/dingin
+D.0076,gejala_minor_subjektif,,Merasa asam di mulut
+D.0076,gejala_mayor_subjektif,,Tidak berminat makan
+D.0076,gejala_mayor_subjektif,,Merasa ingin muntah
+D.0076,gejala_mayor_subjektif,,Mengeluh mual
+D.0011,faktor_risiko,,Perubahan preload.
+D.0011,faktor_risiko,,Perubahan kontraktilitas.
+D.0011,faktor_risiko,,Perubahan irama jantung.
+D.0011,faktor_risiko,,Perubahan frekuensi jantung.
+D.0011,faktor_risiko,,Perubahan afterload.
+D.0011,kondisi_klinis,,Aritmia.
+D.0011,kondisi_klinis,,Atrial / ventricular septal defect.
+D.0011,kondisi_klinis,,"Gangguan katup jantung (stenosis / regirgitasi aorta, pulmonalis, trikuspidalis, atau mitralis)."
+D.0011,kondisi_klinis,,Sindrom koroner akut.
+D.0011,kondisi_klinis,,Gagal jantung kongestif
+D.0076,kondisi_klinis,,Glaukoma
+D.0076,kondisi_klinis,,Kanker
+D.0076,kondisi_klinis,,Tumor otak
+D.0076,kondisi_klinis,,Neuroma akustik
+D.0076,kondisi_klinis,,Penyakit Meniere
+D.0076,kondisi_klinis,,Tumor intraabdomen
+D.0076,kondisi_klinis,,Penyakit esofagus
+D.0076,kondisi_klinis,,Ulkus peptikum
+D.0076,kondisi_klinis,,Ketoasidosis diabetik
+D.0076,kondisi_klinis,,Uremia
+D.0076,kondisi_klinis,,Labirinitis
+D.0076,kondisi_klinis,,Meningitis
+D.0082,penyebab,,Kejadian hidup yang tidak diharapkan
+D.0082,penyebab,,Peningkatan ketergantungan dengan orang lain
+D.0082,penyebab,,Gangguan sosio-kultural
+D.0082,penyebab,,Pengasingan sosial
+D.0082,penyebab,,Pengasingan diri
+D.0082,penyebab,,Kesepian
+D.0082,penyebab,,Perubahan pola hidup
+D.0082,penyebab,,Kematian orang terdekat
+D.0082,penyebab,,Kondisi penyakit kronis
+D.0082,penyebab,,Menjelang ajal
+D.0087,penyebab,,Transisi perkembangan
+D.0087,penyebab,,Riwayat penolakan
+D.0087,penyebab,,Riwayat kehilangan
+D.0087,penyebab,,Kegagalan hidup berulang
+D.0087,penyebab,,Perilaku tidak konsisten dengan nilai
+D.0087,penyebab,,Ketidakadekuatan pemahaman
+D.0087,penyebab,,Perubahan peran sosial
+D.0087,penyebab,,Perubahan pada citra tubuh
+D.0087,gejala_minor_objektif,,Tidak mampu membuat keputusan
+D.0087,gejala_minor_objektif,,Pasif
+D.0087,gejala_minor_objektif,,Lesu dan tidak bergairah
+D.0087,gejala_minor_objektif,,Kontak mata kurang
+D.0087,gejala_minor_subjektif,,Sulit Konsentrasi
+D.0087,gejala_mayor_objektif,,Postur tubuh menunduk
+D.0087,gejala_mayor_objektif,,Berjalan menunduk
+D.0087,gejala_mayor_objektif,,Menolak berinteraksi dengan orang lain
+D.0087,gejala_mayor_objektif,,Berbicara pelan dan lirih
+D.0087,gejala_mayor_subjektif,,Menolak menilaian positif tentang diri sendiri
+D.0087,gejala_mayor_subjektif,,Melebih-lebihkan penilaian negatif tentang diri sendiri
+D.0087,gejala_mayor_subjektif,,Merasa malu/bersalah
+D.0087,gejala_mayor_subjektif,,"Menilai diri negatif (mis: tidak berguna, tidak tertolong)"
+D.0087,kondisi_klinis,,Pengalaman tidak menyenangkan
+D.0087,kondisi_klinis,,Demensia
+D.0087,kondisi_klinis,,Penyalahgunaan zat
+D.0087,kondisi_klinis,,Stroke
+D.0087,kondisi_klinis,,Kondisi baru terdaignosis (mis. diabetes melitus)
+D.0087,kondisi_klinis,,Kehamilan
+D.0087,kondisi_klinis,,Pembedahan
+D.0087,kondisi_klinis,,Cedera traumatis
+D.0082,gejala_minor_objektif,,Tidak berminat pada alam/literatur spiritual
+D.0082,gejala_minor_objektif,,Koping tidak efektif
+D.0082,gejala_minor_objektif,,"Tidak mampu berkreativitas (mis. menyanyi, mendengarkan musik, menulis)"
+D.0082,gejala_minor_objektif,,Menolak berinteraksi dengan orang terdekat/pemimpin spiritual
+D.0082,gejala_minor_subjektif,,Menyatakan telah diabaikan
+D.0082,gejala_minor_subjektif,,Merasa terasing
+D.0082,gejala_minor_subjektif,,Merasa bersalah
+D.0082,gejala_minor_subjektif,,Mengeluh tidak dapat menerima (kurang pasrah)
+D.0082,gejala_minor_subjektif,,Menyatakan hidupnya terasa tidak/kurang tenang
+D.0082,gejala_mayor_objektif,,Marah pada Tuhan
+D.0082,gejala_mayor_objektif,,Tidak mampu beribadah
+D.0082,gejala_mayor_subjektif,,Merasa menderita/tidak berdaya
+D.0082,gejala_mayor_subjektif,,Menyatakan hidupnya terasa tidak/kurang bermakna
+D.0082,gejala_mayor_subjektif,,Mempertanyakan makna/tujuan hidupnya
+D.0111,penyebab,,Ketidaktahuan menemukan sumber informasi
+D.0111,penyebab,,Kurang mampu mengingat
+D.0111,penyebab,,Kurang minat dalam belajar
+D.0111,penyebab,,Kurang terpapar informasi
+D.0111,penyebab,,Kekeliruan mengikuti anjuran
+D.0111,penyebab,,Gangguan fungsi kognitif
+D.0111,penyebab,,Keteratasan kognitif
+D.0082,kondisi_klinis,,Gangguan psikiatrik
+D.0082,kondisi_klinis,,Kemandulan
+D.0082,kondisi_klinis,,"Kelahiran mati, kematian janin, keguguran"
+D.0082,kondisi_klinis,,Sudden infant death syndrome (SIDS)
+D.0082,kondisi_klinis,,Kehilangan bagian tubuh
+D.0082,kondisi_klinis,,Retardasi mental
+D.0082,kondisi_klinis,,Penyakit terminal (mis. kanker)
+D.0082,kondisi_klinis,,"Penyakit kronis (mis. arthritis rheumatoid, sklerosis multipel)"
+D.0111,gejala_minor_objektif,,"Menunjukkan perilaku berlebihan (mis. apatis, bermusuhan, agitasi, histeria)"
+D.0111,gejala_minor_objektif,,Menjalani pemeriksaan yang tidak tepat
+D.0111,gejala_mayor_objektif,,Menunjukkan persepsi yang keliru terhadap masalah
+D.0111,gejala_mayor_objektif,,Menunjukkan perilaku tidak sesuai anjuran
+D.0111,gejala_mayor_subjektif,,Menunjukkan perilaku tidak sesuai anjuran
+D.0111,kondisi_klinis,,Penyakit kronis
+D.0111,kondisi_klinis,,Penyakit akut
+D.0111,kondisi_klinis,,Kondisi klinis yang baru dihadapi oleh klien
+D.0132,penyebab,,Penyalahgunaan zat/alkoho
+D.0132,penyebab,,Putus obat
+D.0132,penyebab,,Perubahan status mental
+D.0132,penyebab,,Konflik interpersonal
+D.0132,penyebab,,Stimulus lingkungan
+D.0132,penyebab,,Ketidakmampuan mengendalikan dorongan marah
+D.0132,gejala_minor_objektif,,Postur tubuh kaku
+D.0132,gejala_minor_objektif,,Wajah memerah
+D.0132,gejala_minor_objektif,,Rahang mengatup
+D.0132,gejala_minor_objektif,,Tangan mengepal
+D.0132,gejala_minor_objektif,,Mata melotot atau pandangan tajam
+D.0132,gejala_mayor_objektif,,Perilaku agresif/amuk
+D.0132,gejala_mayor_objektif,,Merusak lingkungan
+D.0132,gejala_mayor_objektif,,Melukai diri sendiri/orang lain
+D.0132,gejala_mayor_objektif,,Menyerang orang lain
+D.0132,gejala_mayor_subjektif,,Bicara ketus
+D.0132,gejala_mayor_subjektif,,Suara keras
+D.0132,gejala_mayor_subjektif,,Mengumpat dengan kata-kata kasar
+D.0132,gejala_mayor_subjektif,,Mengancam
+D.0132,kondisi_klinis,,Gangguan amnestik
+D.0132,kondisi_klinis,,Demensia
+D.0132,kondisi_klinis,,Delirium
+D.0132,kondisi_klinis,,Gangguan Tourette
+D.0132,kondisi_klinis,,Oppositional defiant disorder
+D.0132,kondisi_klinis,,Gangguan perilaku
+D.0132,kondisi_klinis,,Attetion deficit/hyperactivity disorder (ADHD)
+D.0141,faktor_risiko,,"Transfer panas (mis: volume tinggi infus yang tidak dihangatkan, irigasi > 2 liter yang tidak dihangatkan)"
+D.0141,faktor_risiko,,Suhu lingkungan rendah
+D.0141,faktor_risiko,,Komplikasi kardiovaskuler
+D.0141,faktor_risiko,,Neuropati diabetik
+D.0141,faktor_risiko,,Berat badan naik
+D.0141,faktor_risiko,,Suhu pra-operasi rendah (< 36°C)
+D.0141,faktor_risiko,,Skor American Society of Anestesiologist (ASA) > 1
+D.0141,faktor_risiko,,Kombinasi anestesi regional dan umum
+D.0141,faktor_risiko,,Prosedur pembedahan
+D.0141,kondisi_klinis,,Tindakan pembedahan
+D.0096,penyebab,,Ketidakpastian
+D.0096,penyebab,,Kerentanan personalitas
+D.0096,penyebab,,Krisis maturasional
+D.0096,penyebab,,Krisis situasional
+D.0096,penyebab,,Disfungsi sistem keluarga
+D.0096,penyebab,,Ketidakcukupan persiapan untuk menghadapi stresor
+D.0096,penyebab,,Ketidakteraturan atau kekacauan lingkungan
+D.0096,penyebab,,Ketidakadekuatan strategi koping
+D.0096,penyebab,,Ketidakadekuatan sistem pendukung
+D.0096,penyebab,,Ketidakpercayaan terhadap kemampuan diri mengatasi masalah
+D.0096,gejala_minor_objektif,,Partisipasi sosial kurang
+D.0096,gejala_minor_objektif,,Perilaku tidak asertif
+D.0096,gejala_minor_objektif,,Memanipulasi orang lain untuk memenuhi keinginannya sendiri
+D.0096,gejala_minor_objektif,,Penyalahgunaan zat
+D.0096,gejala_minor_subjektif,,Kekhawatiran kronis
+D.0096,gejala_minor_subjektif,,Tidak mampu memenuhi kebutuhan dasar
+D.0096,gejala_mayor_objektif,,Menggunakan mekanisme koping yang tidak sesuai
+D.0096,gejala_mayor_objektif,,Tidak mampu memenuhi peran yang diharapkan (sesuai usia)
+D.0096,gejala_mayor_subjektif,,Mengungkapkan tidak mampu mengatasi masalah
+D.0096,kondisi_klinis,,Putus zat
+D.0096,kondisi_klinis,,Intoksikasi zat
+D.0096,kondisi_klinis,,Gangguan amnestik
+D.0096,kondisi_klinis,,Demensia
+D.0096,kondisi_klinis,,Delirium
+D.0096,kondisi_klinis,,Gangguan kecemasan perpisahan
+D.0096,kondisi_klinis,,Oppositional Defiant Disorder
+D.0096,kondisi_klinis,,Gangguan perilaku
+D.0096,kondisi_klinis,,Attention Deficit/Hyperaktivity Disorder (ADHD)
+D.0096,kondisi_klinis,,Kondisi perawatan kritis
+D.0136,faktor_risiko,,Perubahan fungsi kognitif
+D.0136,faktor_risiko,,Perubahan fungsi psikomotor
+D.0136,faktor_risiko,,Malnutrisi
+D.0136,faktor_risiko,,Kegagalan mekanisme pertahanan tubuh
+D.0136,faktor_risiko,,Hipoksia jaringan
+D.0136,faktor_risiko,,Disfungsi biokimia
+D.0136,faktor_risiko,,Disfungsi autoimun
+D.0136,faktor_risiko,,Perubahan sensasi
+D.0136,faktor_risiko,,Perubahan orientasi afektif
+D.0136,faktor_risiko,,Ketidaknormalan profil darah
+D.0136,faktor_risiko,,Ketidakamanan transportasi
+D.0136,faktor_risiko,,Terpapar agen nosokomial
+D.0136,faktor_risiko,,Terpapar zat kimia toksik
+D.0136,faktor_risiko,,Terpapar patogen
+D.0136,kondisi_klinis,,Retardasi mental
+D.0136,kondisi_klinis,,Kelainan nervus vestibularis
+D.0136,kondisi_klinis,,Hipotensi
+D.0136,kondisi_klinis,,Penyakit Parkinson
+D.0136,kondisi_klinis,,Gangguan pendengaran
+D.0136,kondisi_klinis,,Gangguan penglihatan
+D.0136,kondisi_klinis,,Vertigo
+D.0136,kondisi_klinis,,Sinkop
+D.0136,kondisi_klinis,,Kejang
+D.0070,kondisi_klinis,,Status kesehatan ibu sehat
+D.0070,kondisi_klinis,,Status kesehatan janin sehat
+D.0070,gejala_mayor_subjektif,,Menyatakan keinginan untuk menerapkan gaya hidup yang tepat untuk persalinan
+D.0070,gejala_mayor_subjektif,,Menyatakan keinginan untuk menerapkan penatalaksanaan gejala ketidaknyamanan selama persalinan
+D.0070,gejala_mayor_subjektif,,Menyatakan rasa percaya diri menjalani persalinan
+D.0070,gejala_minor_objektif,,Menunjukkan perilaku proaktif selama persiapan persalinan
+D.0149,penyebab,,Efek agen farmakologis (mis: sedasi)
+D.0149,penyebab,,Berat badan ekstrem
+D.0149,penyebab,,Ketidakadekuatan suplai lemak subkutan
+D.0149,penyebab,,Suhu lingkungan ekstrem
+D.0149,penyebab,,Perubahan laju metabolisme
+D.0149,penyebab,,Peningkatan kebutuhan oksigen
+D.0149,penyebab,,Ketidaksesuaian pakaian untuk suhu lingkungan
+D.0149,penyebab,,Dehidrasi
+D.0149,penyebab,,Proses penuaan
+D.0149,penyebab,,Proses penyakit (mis: infeksi)
+D.0149,penyebab,,Fluktuasi suhu lingkungan
+D.0149,penyebab,,Stimulasi pusat termoregulasi hipotalamus
+D.0149,gejala_minor_objektif,,Dasar kuku sianotik
+D.0149,gejala_minor_objektif,,Kulit kemerahan.
+D.0149,gejala_minor_objektif,,Kejang
+D.0149,gejala_minor_objektif,,Takikardia.
+D.0149,gejala_minor_objektif,,Frekuensi nafas meningkat
+D.0149,gejala_minor_objektif,,Pucat.
+D.0149,gejala_minor_objektif,,Tekanan darah meningkat.
+D.0149,gejala_minor_objektif,,Pengisian kapiler >3 detik.
+D.0149,gejala_minor_objektif,,Piolereksi.
+D.0149,gejala_mayor_objektif,,Suhu tubuh fluktuatif
+D.0149,gejala_mayor_objektif,,Mengigil
+D.0149,gejala_mayor_objektif,,Kulit dingin/hangat
+D.0149,kondisi_klinis,,Trauma
+D.0149,kondisi_klinis,,Cedera otak akut
+D.0149,kondisi_klinis,,Pembedahan
+D.0149,kondisi_klinis,,Infeksi/spesis
+D.0149,kondisi_klinis,,Cedera medula spinalis
+D.0144,faktor_risiko,,Gesekan permukaan kulit
+D.0144,faktor_risiko,,Kulit bersisik
+D.0144,faktor_risiko,,Penurunan tebal lipatan kulit trisep
+D.0144,faktor_risiko,,Penekanan di atas tonjolan tulang
+D.0144,faktor_risiko,,Imobilisasi fisik
+D.0144,faktor_risiko,,"Efek agen farmakologis (mis: anestesi umum, vasopressor, antidepressant, norepinefrin)"
+D.0144,faktor_risiko,,Klasifikasi fungsional NYHA (New York Heart Association) ≥ 2
+D.0144,faktor_risiko,,Skor RAPS (Risk Assesment Pressure Score) rendah
+D.0144,faktor_risiko,,Ketidakadekuatan nutrisi
+D.0144,faktor_risiko,,Inkontinensia
+D.0144,faktor_risiko,,Hipertermi
+D.0144,faktor_risiko,,Riwayat trauma
+D.0144,faktor_risiko,,Riwayat luka tekan
+D.0144,faktor_risiko,,Riwayat stroke
+D.0144,faktor_risiko,,Fraktur tungkai
+D.0144,faktor_risiko,,Beran badan lebih
+D.0144,faktor_risiko,,Usia ≥ 65 tahun
+D.0144,faktor_risiko,,Periode imobilisasi yang lama diatas permukaan yang keras (mis: prosedur operasi ≥ 2 jam)
+D.0144,faktor_risiko,,Peningkatan suhu kulit 1 – 2°C
+D.0144,faktor_risiko,,Edema
+D.0144,faktor_risiko,,Kulit kering
+D.0144,faktor_risiko,,Dehidrasi
+D.0144,faktor_risiko,,Penurunan perfusi jaringan
+D.0144,faktor_risiko,,Penurunan oksigenasi jaringan
+D.0144,faktor_risiko,,Penurunan kadar albumin
+D.0144,faktor_risiko,,Penurunan mobilisasi
+D.0144,faktor_risiko,,Anemia
+D.0144,faktor_risiko,,Skor ASA (American in Sensation Anesthesiologist) ≥ 2
+D.0144,faktor_risiko,,Perubahan sensasi
+D.0144,faktor_risiko,,Perubahan fungsi kognitif
+D.0144,faktor_risiko,,Skor skala Braden Q ≤ 16 (anak) atau skor skala Braden < 18 (dewasa)
+D.0144,kondisi_klinis,,Imobilisasi
+D.0144,kondisi_klinis,,Cedera medula spinalis dan/atau kepala
+D.0144,kondisi_klinis,,Fraktur tungkai
+D.0144,kondisi_klinis,,Obesitas
+D.0144,kondisi_klinis,,Malnutrisi
+D.0144,kondisi_klinis,,Stroke
+D.0144,kondisi_klinis,,Trauma
+D.0144,kondisi_klinis,,Gagal jantung kongestif
+D.0144,kondisi_klinis,,Anemia
+D.0055,penyebab,,Tidak familiar dengan peralatan tidur
+D.0055,penyebab,,Ketiadaan teman tidur
+D.0055,penyebab,,Restraint fisik
+D.0055,penyebab,,Kurangnya privasi
+D.0055,penyebab,,Kurangnya kontrol tidur
+D.0055,penyebab,,"Hambatan lingkungan (mis. kelembapan lingkungan sekitar, suhu lingkungan, pencahayaan, kebisingan, bau tidak sedap, jadwal pemantauan/pemeriksaan/tindakan)"
+D.0055,gejala_minor_subjektif,,Mengeluh kemampuan beraktivitas menurun
+D.0055,gejala_mayor_subjektif,,Mengeluh istirahat tidak cukup
+D.0055,gejala_mayor_subjektif,,Mengeluh pola tidur berubah
+D.0055,gejala_mayor_subjektif,,Mengeluh tidak puas tidur
+D.0055,gejala_mayor_subjektif,,Mengeluh sering terjaga
+D.0055,gejala_mayor_subjektif,,Mengeluh sulit tidur
+D.0055,kondisi_klinis,,Kondisi pasca operasi
+D.0055,kondisi_klinis,,Periode pasca partum
+D.0055,kondisi_klinis,,Kehamilan
+D.0055,kondisi_klinis,,Penyakit paru obstruktif kronis
+D.0055,kondisi_klinis,,Kecemasan
+D.0055,kondisi_klinis,,Hypertirodisme
+D.0055,kondisi_klinis,,Nyeri/kolik
+D.0104,penyebab,,Saksi pembunuhan
+D.0104,penyebab,,Kecelakaan
+D.0104,penyebab,,Riwayat korban perilaku kekerasan
+D.0104,penyebab,,Peperangan
+D.0104,penyebab,,Bencana
+D.0035,faktor_risiko,,Keterlambatan pengeluaran fases (makonium)
+D.0035,faktor_risiko,,Usia kurang dari 7 hari
+D.0035,faktor_risiko,,Kesukitan transisi ke kehidupan ekstra uterin
+D.0035,faktor_risiko,,Pola makan tidak ditetapkan degan baik
+D.0035,faktor_risiko,,"Penuruann berat badan abnormal (>7-8% pada bayi baru lahir uang menyusu ASI, >15% pada bayi cukup bulan)"
+D.0035,kondisi_klinis,,Bayi prematur
+D.0035,kondisi_klinis,,Neonatus
+D.0104,gejala_minor_objektif,,"Merusak diri sendiri (mis. konsumsi alkohol, penggunaan zat, percobaan bunuh diri, tindakan kriminal)"
+D.0104,gejala_minor_objektif,,Tidur terganggu
+D.0104,gejala_minor_objektif,,Pola hidup terganggu
+D.0104,gejala_minor_objektif,,Waspada berlebihan
+D.0104,gejala_minor_objektif,,Sulit berkonsentrsi
+D.0104,gejala_minor_objektif,,Gangguan interpretasi realistis
+D.0104,gejala_minor_objektif,,Konfusi atau disosiasi
+D.0104,gejala_minor_objektif,,Minat berinteraksi dengan orang lain menurun
+D.0104,gejala_minor_subjektif,,Menyalahkan diri sendiri
+D.0104,gejala_minor_subjektif,,Tidak percaya pada orang lain
+D.0104,gejala_mayor_objektif,,"Menghindari aktivitas, tempat atau orang yang membangkitakn kejadian trauma"
+D.0104,gejala_mayor_objektif,,Ketakutan berulang
+D.0104,gejala_mayor_objektif,,Mimpi buruk berulang
+D.0104,gejala_mayor_objektif,,Memori masa lalu terganggu
+D.0104,gejala_mayor_subjektif,,Teringat kembali kejadian traumatis
+D.0104,gejala_mayor_subjektif,,Merasa cemas
+D.0104,gejala_mayor_subjektif,,Mengungkapkan secara berlebihan atau mengindari pembicaraan kejadian trauma
+D.0104,kondisi_klinis,,Cedera multiple (kecelakaan lalu lintas)
+D.0104,kondisi_klinis,,Korban peperangan
+D.0104,kondisi_klinis,,Korban kekerasan seksual
+D.0104,kondisi_klinis,,Multiple personality disorder
+D.0104,kondisi_klinis,,Korban Bencana alam
+D.0104,kondisi_klinis,,Post traumatic stress disorder (PTSD)
+D.0104,kondisi_klinis,,Korban kekerasan
+D.0064,penyebab,,Penyalahgunaan zat
+D.0064,penyebab,,Usia lebih dari 60 tahun
+D.0064,penyebab,,Fluktuasi siklus tidur-bangun
+D.0064,penyebab,,Demensia
+D.0064,penyebab,,Delerium
+D.0064,gejala_minor_subjektif,,Gelisah
+D.0064,gejala_minor_subjektif,,Halusinasi
+D.0064,gejala_minor_subjektif,,Salah persepsi
+D.0064,gejala_mayor_objektif,,Fluktuasi aktivitas psikomotorik
+D.0064,gejala_mayor_objektif,,Fluktuasi tingkat kesadaran
+D.0064,gejala_mayor_objektif,,Fluktuasi fungsi kognitif
+D.0064,gejala_mayor_subjektif,,Kurang motivasi untuk memulai/menyelesaikan perilaku terarah.
+D.0064,gejala_mayor_subjektif,,Kurang motivasi untuk memulai/menyelesaikan perilaku berorientasi tujuan
+D.0064,kondisi_klinis,,Delerium
+D.0064,kondisi_klinis,,Demensia
+D.0064,kondisi_klinis,,Penyalahgunaan zat
+D.0064,kondisi_klinis,,Penyakit Alzheimer
+D.0064,kondisi_klinis,,Stroke
+D.0064,kondisi_klinis,,Cedera kepala
+D.0010,faktor_risiko,,Trombosis paru (emboli paru).
+D.0010,faktor_risiko,,Trombosis jantung.
+D.0010,faktor_risiko,,Tension pneumothorax.
+D.0010,faktor_risiko,,Tamponade jantung.
+D.0010,faktor_risiko,,"Toksin (mis. keracunan, overdosis obat)."
+D.0010,faktor_risiko,,Asidosis.
+D.0010,faktor_risiko,,Hipoglikemia/hiperglikemia.
+D.0010,faktor_risiko,,Hipokalemia/hiperkalemia.
+D.0010,faktor_risiko,,Hipotermia.
+D.0010,faktor_risiko,,Hipoksia.
+D.0010,faktor_risiko,,Kekurangan volume cairan.
+D.0010,kondisi_klinis,,Emboli paru.
+D.0010,kondisi_klinis,,Tenggelam.
+D.0010,kondisi_klinis,,Overdosis.
+D.0010,kondisi_klinis,,Keracunan.
+D.0010,kondisi_klinis,,"Perdarahan (mis. perdarahan gastrointestinal, ruptur aorta, perdarahan intrakranial)."
+D.0010,kondisi_klinis,,Trauma.
+D.0010,kondisi_klinis,,Disritmia.
+D.0010,kondisi_klinis,,Miokarditis.
+D.0010,kondisi_klinis,,Kardiomiopati.
+D.0010,kondisi_klinis,,Gagal jantung.
+D.0010,kondisi_klinis,,Sindrom koroner akut.
+D.0010,kondisi_klinis,,Takikardia.
+D.0010,kondisi_klinis,,Bradikardia.
+D.0006,faktor_risiko,,"Ketidakmatangan koordinasi menghisap, menelan, dan bernapas"
+D.0006,faktor_risiko,,Efek agen farmakologis
+D.0006,faktor_risiko,,"Trauma/pembedahan leher, mulut, dan/atau wajah"
+D.0006,faktor_risiko,,Terpasang trakeostomi atau endotrakheal tube (ETT)
+D.0006,faktor_risiko,,Terpasang selang nasogastrik
+D.0006,faktor_risiko,,Perlambatan pengosongan lambung
+D.0006,faktor_risiko,,Sfingter esofagus bawah inkompeten
+D.0006,faktor_risiko,,Penurunan motilitas gastrointestinal
+D.0006,faktor_risiko,,Peningkatan tekanan intragastrik
+D.0006,faktor_risiko,,Peningkatan residu lambung
+D.0006,faktor_risiko,,Kerusakan mobilitas fisik
+D.0006,faktor_risiko,,Disfagia
+D.0006,faktor_risiko,,Gangguan menelan
+D.0006,faktor_risiko,,Penurunan refleks muntah dan/atau batuk
+D.0006,faktor_risiko,,Penurunan tingkat kesadaran
+D.0006,kondisi_klinis,,Prematuritas
+D.0006,kondisi_klinis,,Laringomalasia
+D.0006,kondisi_klinis,,Atresia esofagus
+D.0006,kondisi_klinis,,Labiopalatoskizis
+D.0006,kondisi_klinis,,Sklerosis multipel
+D.0006,kondisi_klinis,,Striktura esofagus
+D.0006,kondisi_klinis,,Fistula trakeoesofagus
+D.0006,kondisi_klinis,,Miestenia gravis
+D.0006,kondisi_klinis,,Pembesaran uterus
+D.0006,kondisi_klinis,,Keracunan obat dan alkohol
+D.0006,kondisi_klinis,,Penyakit parkinson
+D.0006,kondisi_klinis,,Guillain barre syndrome
+D.0006,kondisi_klinis,,Cedera medula spinalis
+D.0006,kondisi_klinis,,Stroke
+D.0006,kondisi_klinis,,Cedera kepala
+D.0013,faktor_risiko,,"Efek samping tindakan (cardiopulmunary bypass, anastesi, pembedahan lambung)"
+D.0013,faktor_risiko,,Usia >60 tahun
+D.0013,faktor_risiko,,Efek agen farmakologis
+D.0013,faktor_risiko,,Ketidakstabilan hemodinamik
+D.0013,faktor_risiko,,Hiperglikemia
+D.0013,faktor_risiko,,"Disfungsi gastrointestinal (mis. ulkus duodenum atau ulkus lambung, kolitis iskemik, pankreatitis iskemik)"
+D.0013,faktor_risiko,,"Disfungsi ginjal (mis. ginjal polikistik, stenosis arteri ginjal, gagal ginjal)"
+D.0013,faktor_risiko,,"Disfungsi hati (mis. sirosis, hepatitis)"
+D.0013,faktor_risiko,,Keabnormalan masa protombin dan/atau masa tromboplastin parsial
+D.0013,faktor_risiko,,Penurunan konsentrasi hemoglobin
+D.0013,faktor_risiko,,"Koagulopati (mis. anemia sel sabit, koagulopati intravaskuler diseminata)"
+D.0013,faktor_risiko,,Penurunan kinerja vertikel kiri
+D.0013,faktor_risiko,,Varises gastroesofagus
+D.0013,faktor_risiko,,Aneurisma aorta abdomen
+D.0013,faktor_risiko,,Sindroma kompartemen abdomen
+D.0013,faktor_risiko,,Trauma abdomen
+D.0013,faktor_risiko,,Perdarahan gastrointetinal akut
+D.0014,faktor_risiko,,"Kurang terpapar informasi tentang faktor risiko yang dapat diubah (misalnya merokok, gaya hidup kurang gerak, obesitas)"
+D.0014,faktor_risiko,,Riwayat penyakit kardiovaskuler pada keluarga
+D.0014,faktor_risiko,,Efek agen farmakologis
+D.0014,faktor_risiko,,Tamponade jantung
+D.0014,faktor_risiko,,Peningkatan protein C-reaktif
+D.0014,faktor_risiko,,Spasme arteri koroner
+D.0014,faktor_risiko,,Penyalahgunaan zat
+D.0014,faktor_risiko,,Pembedahan jantung
+D.0014,faktor_risiko,,Kekurangan volume cairan
+D.0014,faktor_risiko,,Hipoksia
+D.0014,faktor_risiko,,Hipoksemia
+D.0014,faktor_risiko,,Hiperglikemia
+D.0014,faktor_risiko,,Hiperlipidemia
+D.0014,faktor_risiko,,Hipertensi
+D.0013,kondisi_klinis,,Pembedahan Jantung
+D.0013,kondisi_klinis,,Anemia
+D.0013,kondisi_klinis,,Trauma abdomen
+D.0013,kondisi_klinis,,Sindroma kompartemen abdomen
+D.0013,kondisi_klinis,,Gagal ginjal
+D.0013,kondisi_klinis,,Stenosis arteri ginjal
+D.0013,kondisi_klinis,,Ginjal polikistik
+D.0013,kondisi_klinis,,Pankreatitis iskemik
+D.0013,kondisi_klinis,,Kolistik iskemik
+D.0013,kondisi_klinis,,Ulkus duodenum atau ulkus lambung
+D.0013,kondisi_klinis,,Koagulasi intravaskuler diseminita
+D.0013,kondisi_klinis,,Gagal jantung kongesif
+D.0013,kondisi_klinis,,Perdarahan gastrointestinal akut
+D.0013,kondisi_klinis,,Sirosis hepatis
+D.0013,kondisi_klinis,,Diabetes melitus
+D.0013,kondisi_klinis,,Aneurisma aorta abdomen
+D.0013,kondisi_klinis,,Varises gastroesofagus
+D.0014,kondisi_klinis,,Hipertensi
+D.0014,kondisi_klinis,,Diabetes Melitus
+D.0014,kondisi_klinis,,Sindrom koroner akut
+D.0014,kondisi_klinis,,Tamponade jantung
+D.0014,kondisi_klinis,,Bedah jantung
+D.0065,penyebab,,Demensia multi infark
+D.0065,penyebab,,Psikosis Korsakoff
+D.0065,penyebab,,"Cidera otak (mis: kerusakan kardiovaskular, penyakit neurologis, trauma, tumor)"
+D.0065,gejala_minor_objektif,,Gangguan otak organik
+D.0065,gejala_minor_subjektif,,Salah persepsi
+D.0065,gejala_mayor_objektif,,Respon terhadap stimulus berubah
+D.0065,gejala_mayor_objektif,,Fungsi sosial terganggu
+D.0065,gejala_mayor_objektif,,Interpretasi berubah
+D.0065,gejala_mayor_objektif,,Memori jangka pendek dan/atau panjang berubah
+D.0065,gejala_mayor_objektif,,Fungsi kognitif berubah progresif
+D.0065,gejala_mayor_subjektif,,Kurang motivasi untuk memulai/ menyelesaikan perilaku terarah
+D.0065,gejala_mayor_subjektif,,Kurang motivasi untuk memulai/menyelesaikan perilaku berorientasi tujuan
+D.0065,kondisi_klinis,,Demensia multi infark
+D.0065,kondisi_klinis,,Penyalahgunaan zat
+D.0065,kondisi_klinis,,Penyakit Alzheimer
+D.0065,kondisi_klinis,,Stroke
+D.0065,kondisi_klinis,,Tumor otak
+D.0065,kondisi_klinis,,Cedera kepala
+D.0057,penyebab,,Depresi
+D.0057,penyebab,,Stres—berlebihan
+D.0057,penyebab,,Peristiwa hidup negatif
+D.0057,penyebab,,Program perawatan/pengobatan jangka panjang
+D.0057,penyebab,,"Kondisi fisiologis (mis. penyakit kronis, penyakit terminal, anemia. malnutrisi, kehamilan)"
+D.0057,penyebab,,Gaya hidup monoton
+D.0057,penyebab,,Gangguan tidur
+D.0027,gejala_minor_objektif,,Berkeringat
+D.0027,gejala_minor_objektif,,Sulit bicara
+D.0027,gejala_minor_objektif,,Perilaku aneh
+D.0027,gejala_minor_objektif,,Kesadaran menurun
+D.0027,gejala_minor_objektif,,Gemetar
+D.0027,gejala_minor_objektif,,Jumlah urin meningkat
+D.0027,gejala_minor_subjektif,,Haus meningkat
+D.0027,gejala_minor_subjektif,,Mulut kering
+D.0027,gejala_minor_subjektif,,Mengeluh lapar
+D.0027,gejala_minor_subjektif,,Palpitasi
+D.0027,gejala_mayor_objektif,,Kadar glukosa dalam darah/urin rendah
+D.0027,gejala_mayor_objektif,,Gangguan koordinasi
+D.0027,gejala_mayor_subjektif,,Pusing
+D.0027,gejala_mayor_subjektif,,Mengantuk
+D.0027,gejala_mayor_objektif,,Kadar glukosa dalam darah/urin tinggi
+D.0027,gejala_mayor_subjektif,,Lelah atau lesu
+D.0057,gejala_minor_objektif,,Kebutuhan istirahat meningkat
+D.0057,gejala_minor_subjektif,,Libido menurun
+D.0057,gejala_minor_subjektif,,Merasa bersalah akibat tidak mampu menjalankan tanggung jawab
+D.0057,gejala_mayor_objektif,,Tampak lesu
+D.0057,gejala_mayor_objektif,,Tidak mampu mempertahankan aktivitas rutin
+D.0057,gejala_mayor_subjektif,,Mengeluh lelah
+D.0057,gejala_mayor_subjektif,,Merasa kurang tidur
+D.0057,gejala_mayor_subjektif,,Merasa energi tidak putih walaupun telah tidur
+D.0027,kondisi_klinis,,Nutrisi parenteral total
+D.0027,kondisi_klinis,,Penggunaan kortikosteroid
+D.0027,kondisi_klinis,,Diabetes gestasional
+D.0027,kondisi_klinis,,Hipoglikemia
+D.0027,kondisi_klinis,,Hiperglikemia
+D.0027,kondisi_klinis,,Ketoasidosis diabetik
+D.0027,kondisi_klinis,,Diabetes melitus
+D.0057,kondisi_klinis,,Menopause
+D.0057,kondisi_klinis,,Depresi
+D.0057,kondisi_klinis,,AIDS
+D.0057,kondisi_klinis,,Hipotiroidisme/Hipertirodisme
+D.0057,kondisi_klinis,,Kanker
+D.0057,kondisi_klinis,,Anemia
+D.0027,penyebab,,"Gangguan metabolik bawaan (mis. gangguan penyimpanan lisosomal, galaktosemia, gangguan penyimpanan glikogen) (Hipoglikemi)"
+D.0027,penyebab,,Tindakan pembedahan neoplasma (Hipoglikemia)
+D.0027,penyebab,,Efek agen farmakologis (Hipoglikemi)
+D.0027,penyebab,,Disfungsi ginjal kronis (Hipoglikemi)
+D.0027,penyebab,,Disfungsi hati (Hipoglikemi)
+D.0027,penyebab,,Endokrinopati (Hipoglikemi)
+D.0027,penyebab,,Hiperinsulinemia (Hipoglikemia)
+D.0027,penyebab,,Penggunaan insulin atau obat glikemik oral (Hipoglikemia)
+D.0027,penyebab,,Gangguan glukosa darah puasa (Hiperglikemia)
+D.0027,penyebab,,Gangguan toleransi glukosa darah (Hiperglikemia)
+D.0027,penyebab,,Resistensi insulin (Hiperglikemia)
+D.0027,penyebab,,Disfungsi pankreas (Hiperglikemia)
+D.0062,penyebab,,Ketidakadekuatan stimulasi intelektual
+D.0062,penyebab,,Gangguan srkulasi ke otak
+D.0062,penyebab,,Gangguan volume cairan dan/atau elektrolit
+D.0062,penyebab,,Proses penuaan
+D.0062,penyebab,,Hipoksia
+D.0062,penyebab,,"Gangguan neurologis (mis. EEG positif, cedera kepala, gangguan kejang)"
+D.0062,penyebab,,Efek agen farmakologis
+D.0062,penyebab,,Penyalahgunaan zat
+D.0062,penyebab,,"Faktor psikologis (mis. kecemasan, depresi, stres berlebihan, berduka, gangguan tidur)"
+D.0062,penyebab,,Distraksi lingkungan
+D.0062,gejala_mayor_subjektif,,Melaporkan pernah mengalami pengalaman lupa
+D.0062,gejala_mayor_subjektif,,Tidak mampu mempelajari keterampilan baru
+D.0062,gejala_mayor_subjektif,,Tidak mampu mengingat informasi faktual
+D.0062,gejala_mayor_subjektif,,Tidak mampu mengingat perilaku tertentu yang pernah dilakukan
+D.0062,gejala_mayor_subjektif,,Tidak mampu mengingat peristiwa
+D.0062,gejala_mayor_objektif,,Tidak mampu melakuakan kemampuan yang dipelajari sebelumnya
+D.0034,faktor_risiko,,Efek agen farmakologis
+D.0034,faktor_risiko,,Kekurangan intake cairan
+D.0034,faktor_risiko,,Evaporasi
+D.0034,faktor_risiko,,Kegagalan mekanisme regulasi
+D.0034,faktor_risiko,,Status hipermetabolik
+D.0034,faktor_risiko,,Kelebihan berat badan
+D.0034,faktor_risiko,,Usia lanjut
+D.0034,faktor_risiko,,Gangguan absorpsi cairan
+D.0034,faktor_risiko,,Kehilangan cairan secara aktif
+D.0034,kondisi_klinis,,Kolitis ulseratif
+D.0034,kondisi_klinis,,Diare
+D.0034,kondisi_klinis,,Muntah
+D.0034,kondisi_klinis,,Penyakit Crohn
+D.0034,kondisi_klinis,,AIDS
+D.0034,kondisi_klinis,,Luka bakar
+D.0034,kondisi_klinis,,Truma/perdarahan
+D.0034,kondisi_klinis,,Penyakit Addison
+D.0036,faktor_risiko,,Disfungsi intestinal
+D.0036,faktor_risiko,,Penyakit ginjal dan kelenjar
+D.0036,faktor_risiko,,Peradangan pancreas
+D.0036,faktor_risiko,,Obstruksi intestinal
+D.0036,faktor_risiko,,Asites
+D.0036,faktor_risiko,,Aferesis
+D.0036,faktor_risiko,,Luka bakar
+D.0036,faktor_risiko,,Trauma/perdarahan
+D.0036,faktor_risiko,,Prosedur pembedahan mayor
+D.0036,kondisi_klinis,,Luka bakar
+D.0036,kondisi_klinis,,Perdarahan
+D.0036,kondisi_klinis,,Penyakit ginjal dan kelenjar
+D.0036,kondisi_klinis,,Prosedur pembedahan mayor
+D.0037,faktor_risiko,,Disfungsi regulasi endokrin
+D.0037,faktor_risiko,,Disfungsi ginjal
+D.0037,faktor_risiko,,Muntah
+D.0037,faktor_risiko,,Diare
+D.0037,faktor_risiko,,Efek samping prosedur (mis: pembedahan)
+D.0037,faktor_risiko,,Gangguan mekanisme regulasi (mis: diabetes)
+D.0037,faktor_risiko,,Kelebihan volume cairan
+D.0037,faktor_risiko,,Ketidakseimbangan cairan (mis: dehidrasi dan intoksikasi air)
+D.0037,kondisi_klinis,,Anemia sel sabit
+D.0037,kondisi_klinis,,Luka bakar
+D.0037,kondisi_klinis,,Trauma multiple
+D.0037,kondisi_klinis,,Kanker
+D.0037,kondisi_klinis,,Cedera kepala
+D.0037,kondisi_klinis,,Pankreatitis
+D.0037,kondisi_klinis,,Gastroenteritis
+D.0037,kondisi_klinis,,Penyakit Chron
+D.0037,kondisi_klinis,,Diabetes melitus
+D.0037,kondisi_klinis,,Anoreksia nervosa
+D.0037,kondisi_klinis,,Gagal ginjal
+D.0062,gejala_minor_subjektif,,Lupa melakukan perilaku pada waktu yang telah dijadwalkan
+D.0062,gejala_minor_subjektif,,Merasa mudah lupa
+D.0062,kondisi_klinis,,Stroke
+D.0062,kondisi_klinis,,Cedera kepala
+D.0062,kondisi_klinis,,Kejang
+D.0062,kondisi_klinis,,Penyakit Alzheimer
+D.0062,kondisi_klinis,,Depresi
+D.0062,kondisi_klinis,,Intoksikasi alkohol
+D.0062,kondisi_klinis,,Penyalahgunaan zat
+D.0038,faktor_risiko,,Kurang dapat menerima diagnosis
+D.0038,faktor_risiko,,Penambahan berat badan
+D.0038,faktor_risiko,,Stress berlebihan
+D.0038,faktor_risiko,,Periode pertumbuhan cepat
+D.0038,faktor_risiko,,Kehamilan
+D.0038,faktor_risiko,,Manajemen medikasi tidak terkontrol
+D.0038,faktor_risiko,,Kurang patuh pada rencana manajemen diabetes
+D.0038,faktor_risiko,,Ketidaktepatan pemantauan glukosa darah
+D.0038,faktor_risiko,,Kurang terpapar informasi tentang manajemen diabetes
+D.0038,kondisi_klinis,,Nutrisi parenteral total (TPN)
+D.0038,kondisi_klinis,,Pengguanaan kortikosteroid
+D.0038,kondisi_klinis,,Diabetes gastasional
+D.0038,kondisi_klinis,,Hipoglikemia
+D.0038,kondisi_klinis,,Ketoasidosis diabetik
+D.0038,kondisi_klinis,,Diabetes melitus
+D.0079,gejala_mayor_subjektif,,Mengeluh nyeri
+D.0001,penyebab,,Spasme jalan nafas
+D.0001,penyebab,,Hipersekresi jalan nafas
+D.0001,penyebab,,Disfungsi neuromuskuler
+D.0001,penyebab,,Terpajan polutan
+D.0001,gejala_minor_objektif,,Pola napas berubah
+D.0001,gejala_mayor_objektif,,Batuk tidak produktif
+D.0140,faktor_risiko,,Efek agen farmakologis
+D.0140,faktor_risiko,,Kurang terpapar informasi tentang pencegahan hipotermia
+D.0140,faktor_risiko,,Berat badan lahir rendah
+D.0140,faktor_risiko,,Bayi baru lahir
+D.0140,faktor_risiko,,Penuaan
+D.0140,faktor_risiko,,Prematuritas
+D.0140,faktor_risiko,,Trauma
+D.0140,faktor_risiko,,"Transfer panas (mis: konduksi, konveksi, evaporasi, radiasi)"
+D.0140,faktor_risiko,,Tidak beraktivitas
+D.0140,faktor_risiko,,Terapi radiasi
+D.0140,faktor_risiko,,Penurunan laju metabolisme
+D.0140,faktor_risiko,,Pemakaian pakaian yang tipis
+D.0140,faktor_risiko,,Malnutrisi
+D.0140,faktor_risiko,,Suhu lingkungan rendah
+D.0140,faktor_risiko,,Kurangnya lapisan lemak subkutan
+D.0140,faktor_risiko,,Konsumsi alkohol
+D.0140,faktor_risiko,,Kerusakan hipotalamus
+D.0140,faktor_risiko,,Berat badan ekstrem
+D.0140,kondisi_klinis,,Kurang mobilitas fisik
+D.0140,kondisi_klinis,,Dehidrasi
+D.0140,kondisi_klinis,,Berat badan ekstrem
+D.0127,faktor_risiko,,Kekhawatiran menjalankan peran sebegai orang tua.
+D.0127,faktor_risiko,,Perpisahan antara ibi dan bayi/anak akibat hospitalisai.
+D.0127,faktor_risiko,,"Penghalang fisik (mis,inkubator, baby warmer)."
+D.0127,faktor_risiko,,Ketidakmampuan orang tua memenuhi kebutuhan bayi/anak
+D.0127,faktor_risiko,,Perawatan dalam ruang isolasi.
+D.0127,faktor_risiko,,Prematuritas.
+D.0127,faktor_risiko,,Penyalahgunaan zat.
+D.0127,faktor_risiko,,Konflik hubungan antara orang tua dan anak.
+D.0127,faktor_risiko,,Perilaku bayi tidak terkoordinasi.
+D.0127,kondisi_klinis,,Hospitalisasi.
+D.0127,kondisi_klinis,,Prematuritas.
+D.0127,kondisi_klinis,,Penyakit Kronis pada orang tua atau anak.
+D.0127,kondisi_klinis,,Retardasi mental.
+D.0127,kondisi_klinis,,Komplikasi maternal.
+D.0127,kondisi_klinis,,Sakit selama periode hamil dan melahirkan.
+D.0127,kondisi_klinis,,Post parfum blues.
