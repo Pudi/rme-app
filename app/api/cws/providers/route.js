@@ -1,7 +1,9 @@
 import { wlRoute, json } from '@/lib/wl-http';
-import * as C from '@/lib/cws';
+import { MENU } from '@/lib/cws';
+import { providers } from '@/lib/worklist';
+
 export const GET = wlRoute(async (req) => {
-  const search = req.nextUrl.searchParams.get('q') || '';
-  const items = await C.providers(search, 'ppa');
+  const search = new URL(req.url).searchParams.get('q') || '';
+  const items = await providers(search, 'ppa');
   return json({ items });
-}, [C.MENU.worklist]);
+}, [MENU.worklist]);
