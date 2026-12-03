@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Bell, LogOut, Hospital, GraduationCap, ChevronRight, Menu as MenuIcon, X, MessageCircle, CircleHelp, ShieldCheck, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { WhatsNew } from './help/HelpViews';
 import { notify, canNotify } from '@/lib/pwa-client';
 import { useToast, Badge } from './ui';
@@ -173,7 +173,6 @@ export default function Shell({ me, tree, perms, version, children }) {
           <div className="top">
             <div className="row" style={{ minWidth: 0, flexWrap: 'nowrap' }}>
               <button className="btn icon drawer-btn hb hb-menu" onClick={() => setDrawer(true)} aria-label="Buka menu"><MenuIcon size={19} /></button>
-              <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{me.nama}</b> <Badge>{me.group_nama}</Badge></div>
             </div>
             <div className="row" style={{ flexWrap: 'nowrap' }}>
               <Link className="btn icon hb hb-help" href="/help" aria-label="Panduan, FAQ & catatan rilis" title="Panduan & FAQ"><CircleHelp size={19} /></Link>
@@ -195,6 +194,7 @@ export default function Shell({ me, tree, perms, version, children }) {
                 )}
               </div>
               <OfflineBar userId={me.id} />
+              <span className="hb-role" title={`${me.nama} · ${me.group_nama}`}><ShieldCheck size={15} aria-hidden="true" /><span>{me.group_nama}</span></span>
               <button className="btn hb hb-out" onClick={logout} title="Keluar"><LogOut size={18} aria-hidden="true" /> <span className="hide-sm">Keluar</span></button>
             </div>
           </div>

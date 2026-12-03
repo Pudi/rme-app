@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { BadgeCheck, CircleAlert, Clock, Fingerprint, IdCard, Search, ShieldAlert } from 'lucide-react';
+import { BadgeCheck, CircleAlert, Clock, Fingerprint, IdCard, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/client';
 import { GENDER_LABEL, ageOf, parseNik } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
@@ -62,12 +62,11 @@ export function IdentifyMethods({ value, onChange, devices }) {
   const items = [
     ['ktp', IdCard, 'Scan KTP', devices?.ocr],
     ['bio', Fingerprint, 'Biometrik', devices?.biometric],
-    ['search', Search, 'Cari RM / NIK / IHS', true],
   ];
   return (
     <div className="rg-methods" role="tablist" aria-label="Metode identifikasi">
       {items.map(([k, I, label, ready]) => (
-        <button key={k} type="button" role="tab" aria-selected={value === k} className={`rg-method${value === k ? ' on' : ''}${k === 'search' ? ' wide' : ''}`} onClick={() => onChange(k)}>
+        <button key={k} type="button" role="tab" aria-selected={value === k} className={`rg-method${value === k ? ' on' : ''}`} onClick={() => onChange(value === k ? 'search' : k)}>
           <I size={26} aria-hidden="true" /><span>{label}</span>{k === 'ktp' && ready ? <small>kamera · OCR</small> : !ready && <small>perangkat belum terhubung</small>}
         </button>))}
     </div>
@@ -102,7 +101,7 @@ export function PatientSearch({ onResult, autoFocus, placeholder = 'NIK, No. RM,
   const isName = /[a-z]{3,}/i.test(qv) && !/^(RM-?|TMP-|P\d)/i.test(qv.trim());
   return (
     <form className="rg-search" onSubmit={go}>
-      <div className="rg-search-in"><Search size={18} aria-hidden="true" />
+      <div className="rg-search-in">
         <input value={qv} onChange={e => setQ(e.target.value)} placeholder={placeholder} aria-label="Cari pasien" autoFocus={autoFocus} /></div>
       {isName && <input type="date" value={birth} onChange={e => setBirth(e.target.value)} aria-label="Tanggal lahir (opsional)" title="Tanggal lahir (mempersempit kandidat)" className="rg-birth" />}
       <button className="btn primary" disabled={busy || !qv.trim()}>{busy ? 'Mencari…' : 'Cari'}</button>

@@ -2481,3 +2481,12 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 }
 /* Login: judul singkat "RME" (v0.42.3) */
 .auth-wrap .auth-brand h1 { font-size: 30px; letter-spacing: .22em; padding-left: .22em; line-height: 1.1 }
+/* Loket: tanpa ubin "Cari RM/NIK/IHS" & tanpa ikon di kolom cari; header: golongan user di kanan dekat Keluar (v0.42.4) */
+.rg-methods { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.rg-search-in input { padding-left: 14px }
+.top .hb-role { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 14px; max-width: 240px; font-size: 13px; font-weight: 600;
+  color: var(--brand); background: var(--brand-l); border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line)); white-space: nowrap }
+.top .hb-role span { overflow: hidden; text-overflow: ellipsis; min-width: 0 } .top .hb-role svg { flex: none }
+@media (max-width: 860px) { .top .hb-role { height: 40px; max-width: 150px; padding: 0 10px; font-size: 12px; border-radius: 13px } }
+@media (max-width: 420px) { .top .hb-role { max-width: 96px } .top .hb-role svg { display: none } }
+.rg-mode.on small { color: rgba(255,255,255,.85) }
