@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BedDouble, Check, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
+import { BedDouble, Check, History, LayoutDashboard, Handshake, Ambulance, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import Avatar from '../Avatar';
@@ -34,22 +34,23 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
   const dpjp = d.team.find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
   const activeTeam = d.team.filter(t => !t.valid_to);
   const bed = d.beds.find(b => b.status === 'active');
-  const badge = d.type === 'IGD' ? (e.esi ? <span className={`wl-badge esi-${e.esi}`}>ESI Level {e.esi}</span> : <span className="wl-badge esi-0">Belum triase</span>)
-    : <span className={`wl-badge b-${d.type}`}>{d.type === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}</span>;
+  const badge = d.type === 'IGD' ? (e.esi ? <span className={`wl-badge esi-${e.esi}`}><Ambulance size={13} />ESI Level {e.esi}</span> : <span className="wl-badge esi-0"><Ambulance size={13} />Belum triase</span>)
+    : <span className={`wl-badge b-${d.type}`}>{d.type === 'RI' ? <BedDouble size={13} /> : <Stethoscope size={13} />}{d.type === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}</span>;
   const closed = ['finished', 'done', 'cancelled'].includes(d.status);
   return (
     <aside ref={ref} className={`wl-panel${standalone ? ' standalone' : ''}`} aria-label={`Detail ${p.name}`}>
       {d.access.via === 'break_glass' && <div className="wl-bg-live"><ShieldAlert size={16} /> Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} WIB — seluruh aktivitas dicatat & direview.
         <button className="btn sm" onClick={async () => { await api(`/api/rme/break-glass/${d.access.session_id}`, 'POST', { action: 'revoke' }); toast('Sesi akses darurat diakhiri'); onClose?.(); }}>Akhiri sesi</button></div>}
       <header className="wl-p-h">
-        <PatientAvatar sex={p.sex} size={28} cls="wl-p-av" />
-        <div className="wl-p-id"><h3>{p.name}</h3><PatientIdLine p={p} /></div>
-        {badge}
+        <div className="wl-p-id">
+          <div className="wl-p-name"><PatientAvatar sex={p.sex} size={20} cls="wl-p-av" /><h3>{p.name}</h3></div>
+          <PatientIdLine p={p} end={badge} />
+        </div>
         {onClose && <button className="icon-btn" onClick={onClose} aria-label="Tutup panel"><X size={18} /></button>}
       </header>
       <div className="wl-tabbar">
         <nav className="wl-tabs" role="tablist">
-          {[['sum', 'Ringkasan'], ['team', <>Kolaborasi <span className="wl-tcount">{activeTeam.length}</span></>], ['hist', 'Riwayat']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+          {[['sum', LayoutDashboard, 'Ringkasan'], ['team', Handshake, <>Kolaborasi <span className="wl-tcount">{activeTeam.length}</span></>], ['hist', History, 'Riwayat']].map(([k, I, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="wl-tic"><I size={14} /></span>{l}</button>)}
         </nav>
         <Link href={`/rme/ehr/${id}`} className="wl-rme" title="Buka Rekam Medis Elektronik (EHR) pasien" aria-label="Buka RME pasien"><FileHeart size={15} /> RME</Link>
       </div>

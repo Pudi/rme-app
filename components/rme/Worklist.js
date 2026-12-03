@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, BedDouble, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutGrid, LayoutPanelLeft, Loader2, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
-import { TYPE, StatusPill, EsiBox, PayerPill, PatientAvatar, PatientIdLine, hm, dmy, dur, LAST_UNIT, store } from './common';
+import { TYPE, StatusPill, EsiBox, PayerPill, PatientAvatar, PatientIdLine, ageFull, rm7, hm, dmy, dur, LAST_UNIT, store } from './common';
 import EncounterPanel from './EncounterPanel';
 import BreakGlass from './BreakGlass';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
@@ -40,7 +41,16 @@ export default function Worklist() {
   useRealtime(['worklist', 'ehr', 'orders', 'bed'], () => load(), { wait: 1000 });
   useEffect(() => { const t = setTimeout(() => setF(x => (x.q === qText ? x : { ...x, q: qText, page: 1 })), 300); return () => clearTimeout(t); }, [qText]);
   useEffect(() => { setSel(null); setD(null); setF({ q: '', status: 'all', dpjp: '', esi: '', payer: '', page: 1 }); setQText(''); }, [unit]);
-  useEffect(() => { if (!printing) return; const t = setTimeout(() => { window.print(); setPrinting(null); }, 200); return () => clearTimeout(t); }, [printing]);
+  // Cetak: daftar dirender lewat portal ke <body>, dibersihkan setelah dialog cetak ditutup (afterprint).
+  // window.print() di Android/Safari tidak menunggu — jangan hapus data cetak segera setelah dipanggil.
+  useEffect(() => {
+    if (!printing) return;
+    const done = () => setPrinting(null);
+    window.addEventListener('afterprint', done);
+    const t = setTimeout(() => window.print(), 300);
+    const safety = setTimeout(done, 120000);
+    return () => { clearTimeout(t); clearTimeout(safety); window.removeEventListener('afterprint', done); };
+  }, [printing]);
 
   const set = p => setF(x => ({ ...x, ...p, page: p.page || 1 }));
   const [prep, setPrep] = useState(null);
@@ -207,12 +217,14 @@ function pageList(p, n) {
 }
 function PrintList({ d, title }) {
   const cols = HEAD[d.unit.type];
-  return (
-    <section className="wl-print" aria-hidden="true">
+  const who = r => <>{r.name}<br />RM {rm7(r.mrn) || '-'} • {r.sex} • {ageFull(r.birth_date) || `${r.age ?? '-'} th`}{r.nik ? <> • NIK {r.nik}</> : null}</>;
+  return createPortal(
+    <section className="wl-print">
       <h1>{title}</h1><p>Patient Worklist • dicetak {dmy(new Date())} {hm(new Date())} WIB • {d.items.length} pasien • dokumen rahasia</p>
       <table><thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{d.items.map((r, i) => (
-        <tr key={r.encounter_id}><td>{i + 1}</td>{d.unit.type === 'IGD' ? <><td>{r.name}<br />RM {r.mrn || '-'} • {r.sex}/{r.age ?? '-'} th</td><td>{r.esi || '-'}</td><td>{hm(r.arrival_at)}</td><td>{r.status_label}</td><td>{r.dpjp || '-'}</td><td>{r.payer}</td></>
-          : d.unit.type === 'RJ' ? <><td>{r.queue_number || '-'}</td><td>{r.name}<br />RM {r.mrn || '-'} / {r.age ?? '-'} th</td><td>{r.dpjp || '-'}</td><td>{hm(r.time)}</td><td>{r.status_label}</td><td>{r.payer}</td></>
-          : <><td>{r.name}<br />RM {r.mrn || '-'}</td><td>{r.room} / {r.bed}<br />Kelas {r.class_code}</td><td>{r.dpjp || '-'}</td><td>{r.los_days} hari</td><td>{r.status_label}</td><td>{r.payer}</td></>}</tr>))}</tbody></table>
-    </section>);
+        <tr key={r.encounter_id}><td>{i + 1}</td>{d.unit.type === 'IGD' ? <><td>{who(r)}</td><td>{r.esi || '-'}</td><td>{hm(r.arrival_at)}</td><td>{r.status_label}</td><td>{r.dpjp || '-'}</td><td>{r.payer}</td></>
+          : d.unit.type === 'RJ' ? <><td>{r.queue_number || '-'}</td><td>{who(r)}</td><td>{r.dpjp || '-'}</td><td>{hm(r.time)}</td><td>{r.status_label}</td><td>{r.payer}</td></>
+          : <><td>{who(r)}</td><td>{r.room} / {r.bed}<br />Kelas {r.class_code}</td><td>{r.dpjp || '-'}</td><td>{r.los_days} hari</td><td>{r.status_label}</td><td>{r.payer}</td></>}</tr>))}
+        {!d.items.length && <tr><td colSpan={cols.length}>Tidak ada pasien.</td></tr>}</tbody></table>
+    </section>, document.body);
 }

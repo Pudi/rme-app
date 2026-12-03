@@ -1023,7 +1023,11 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 .wl-mapchip small { font-weight: 400; color: var(--muted) } .wl-mapchip.off { opacity: .5; text-decoration: line-through } .wl-mapchip .icon-btn { width: 24px; height: 24px; min-height: 0 }
 .wl-print { display: none }
 @media print {
-  body:has(.wl-print) * { visibility: hidden } .wl-print, .wl-print * { visibility: visible } .wl-print { display: block; position: absolute; inset: 0; padding: 12px; color: #000; background: #fff }
+  /* daftar cetak berada langsung di <body> (portal): sembunyikan seluruh aplikasi, tampilkan hanya daftar */
+  html:has(body > .wl-print), body:has(> .wl-print) { height: auto !important; overflow: visible !important; background: #fff !important }
+  body:has(> .wl-print) > *:not(.wl-print) { display: none !important }
+  body > .wl-print { display: block; position: static; padding: 0; color: #000; background: #fff }
+  .wl-print p { font-size: 11px; margin: 2px 0 8px } .wl-print tr { break-inside: avoid }
   .wl-print table { width: 100%; border-collapse: collapse; font-size: 11px } .wl-print th, .wl-print td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top } .wl-print h1 { font-size: 16px; margin: 0 }
 }
 @media (max-width: 1200px) { .wl-main.split { grid-template-columns: 1fr } .wl-panel { position: static; max-height: none } .wl-main:has(.wl-hint) { grid-template-columns: 1fr } .wl-hint { display: none } }
@@ -2759,3 +2763,48 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
   .wl-tabbar .wl-tabs button { padding: 10px 7px; font-size: 13.5px } .wl-tcount { min-width: 18px; height: 18px; margin-left: 2px }
   .wl-rme { height: 30px; padding: 0 10px; font-size: 12px }
 }
+
+/* ===== Worklist: header panel sejajar, badge & tab ikon bergradasi senada tombol RME (wl-) — v0.45.1 ===== */
+.wl-p-h { align-items: flex-start }
+.wl-p-id { flex: 1 1 auto; min-width: 0 }
+.wl-p-name { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.wl-p-name h3 { margin: 0; line-height: 1.25 }
+.wl-p-h .wl-p-av { width: 36px; height: 36px; flex: none }
+.wl-p-id .wl-idl { margin-top: 8px; align-items: center }
+.wl-idl .i-end { margin-left: auto; padding: 0; border: 0; background: none }
+.wl-p-h .wl-badge { align-self: auto; margin-top: 0 }
+.wl-badge { display: inline-flex; align-items: center; gap: 5px; line-height: 1.4; border-radius: 999px }
+.wl-badge.b-RI, .wl-badge.b-RJ { background: var(--grad-primary, var(--brand)); box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 28%, transparent) }
+/* daftar: ikon pasien sejajar dengan baris nama */
+.wl-who { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start }
+.wl-who > .wl-av { width: 30px; height: 30px; margin-top: -4px }
+.wl-who > .wl-av svg { width: 16px; height: 16px }
+.wl-who b { line-height: 22px }
+.wl-idl .i-rm { letter-spacing: .03em }
+/* tab ikon: lencana gradasi seperti tombol RME */
+.wl-tabs button { display: inline-flex; align-items: center; gap: 7px }
+.wl-tic { width: 24px; height: 24px; border-radius: 8px; display: inline-grid; place-items: center; flex: none; color: #fff;
+  background: var(--grad-primary, var(--brand)); opacity: .55; transition: opacity .15s, transform .15s }
+.wl-tabs button:hover .wl-tic { opacity: .85 }
+.wl-tabs button.on .wl-tic { opacity: 1; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); transform: scale(1.05) }
+@media (max-width: 560px) {
+  .wl-tic { width: 20px; height: 20px; border-radius: 6px } .wl-tic svg { width: 12px; height: 12px }
+  .wl-tabbar .wl-tabs button { gap: 4px; padding: 10px 6px; font-size: 13px }
+  .wl-p-h { padding-right: 46px }
+}
+.wl-c h4 { display: flex; align-items: center; gap: 8px }
+.wl-c h4 > svg:first-child { box-sizing: content-box; padding: 5px; border-radius: 8px; color: #fff; background: var(--grad-primary, var(--brand)); flex: none }
+.wl-panel { container-type: inline-size }
+.wl-tic { opacity: .8 }
+@container (max-width: 520px) {
+  .wl-tabbar { gap: 6px; padding: 0 8px 0 4px }
+  .wl-tabbar .wl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 }
+  .wl-tabbar .wl-tabs button { flex-direction: column; gap: 3px; padding: 7px 2px 6px; font-size: 11.5px; line-height: 1.2; justify-content: center; min-width: 0 }
+  .wl-tabbar .wl-tcount { position: absolute; top: 3px; right: calc(50% - 26px); min-width: 16px; height: 16px; font-size: 10px; margin: 0 }
+  .wl-tabbar .wl-tabs button { position: relative }
+  .wl-tic { width: 22px; height: 22px } .wl-tic svg { width: 13px; height: 13px }
+  .wl-rme { height: 30px; padding: 0 10px; font-size: 12px }
+  .wl-idl .i-end .wl-badge { font-size: 11.5px; padding: 3px 10px }
+}
+.wl-idl .i-br { flex-basis: 100%; height: 0 }
+.wl-p-id .wl-idl { row-gap: 8px }

@@ -42,13 +42,17 @@ export const SEX_NAME = { L: 'Laki-laki', P: 'Perempuan' };
 /* Identitas pasien seragam (worklist & panel): ikon sesuai jenis kelamin, nama, No. RM, JK, usia lengkap, NIK (tersamar) */
 export const PatientAvatar = ({ sex, size = 18, cls = 'wl-av' }) => (
   <span className={`${cls} sx-${sex || 'u'}`} aria-hidden="true"><UserRound size={size} /></span>);
-export function PatientIdLine({ p }) {
+/* No. RM 7 digit: "RM-000023" → "0000023" */
+export const rm7 = m => { const d = String(m || '').replace(/\D/g, ''); return d ? d.slice(-7).padStart(7, '0') : ''; };
+export function PatientIdLine({ p, end }) {
   const a = ageFull(p.birth_date);
   return (
     <span className="wl-idl">
-      <span className="i-rm">{p.mrn ? `RM ${p.mrn}` : 'Identitas sementara'}</span>
+      <span className="i-rm" title={p.mrn ? `No. RM ${p.mrn}` : undefined}>{p.mrn ? `RM ${rm7(p.mrn)}` : 'Identitas sementara'}</span>
       {p.sex && p.sex !== '-' && <span className={`i-sx sx-${p.sex}`} title={SEX_NAME[p.sex]}>{p.sex === 'P' ? <Venus size={12} /> : <Mars size={12} />}{p.sex}</span>}
       {(a || p.age != null) && <span className="i-age" title={p.birth_date ? `Lahir ${dmy(p.birth_date)}` : undefined}><CalendarDays size={12} />{a || `${p.age} th`}</span>}
+      {end && <i className="i-br" aria-hidden="true" />}
       <span className={`i-nik${p.nik ? '' : ' none'}`} title="No. KTP/NIK (tersamar)"><IdCard size={12} />{p.nik || 'NIK –'}</span>
+      {end && <span className="i-end">{end}</span>}
     </span>);
 }
