@@ -24,6 +24,9 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [sbar, setSbar] = useState(EMPTY_SBAR);
   const [sbarId, setSbarId] = useState(null);
   const [savingSbar, setSavingSbar] = useState(false);
+  const [recipientId, setRecipientId] = useState(null);
+  const [providerOptions, setProviderOptions] = useState([]);
+  const [searchingProviders, setSearchingProviders] = useState(false);
   const [adimeId, setAdimeId] = useState(null);
   const [savingAdime, setSavingAdime] = useState(false);
   const [adime, setAdime] = useState(EMPTY_ADIME);
@@ -35,9 +38,17 @@ export default function ClinicalDocumentationWorkspace(props) {
     preview: [n.s, n.o, n.a, n.p].filter(Boolean).join(' · '),
   })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') })), ...(props.d.adime || []).map(n => ({ id:n.id, type:'ADIME', title:'Asuhan gizi', author:n.author_name || 'Ahli gizi', profession:'Gizi', at:n.signed_at || n.created_at, status:n.status, preview:[n.diagnosis?.text,n.intervention?.text].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar, props.d.adime]);
   const visibleDocs = filter === 'ALL' ? docs : docs.filter(x => x.type === filter);
-  const updateSbar = key => e => setSbar(x => ({ ...x, [key]: e.target.value }));
+  const updateSbar = key => e => { const value=e.target.value; setSbar(x => ({ ...x, [key]: value })); if(key==='recipient') { setRecipientId(null); searchProviders(value); } };
+  async function searchProviders(value) {
+    if (!value.trim()) { setProviderOptions([]); return; }
+    setSearchingProviders(true);
+    try { const result=await api('/api/cws/providers?q='+encodeURIComponent(value)); setProviderOptions(result.items || []); }
+    catch(e) { props.toast('Direktori tenaga kesehatan tidak dapat dimuat',e.message,'danger'); }
+    finally { setSearchingProviders(false); }
+  }
+  function chooseRecipient(person) { setRecipientId(person.id); setSbar(x=>({...x,recipient:person.nama})); setProviderOptions([]); }
   const updateAdime = key => e => setAdime(x => ({ ...x, [key]: e.target.value }));
-  const sbarValid = sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
+  const sbarValid = recipientId && sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
   const adimeValid = Object.values(adime).every(v => v.trim());
   async function saveAdime() {
     setSavingAdime(true);
@@ -47,7 +58,7 @@ export default function ClinicalDocumentationWorkspace(props) {
   async function saveSbar() {
     setSavingSbar(true);
     try {
-      const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
+      const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, recipient_user_id:recipientId, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
       setSbarId(result.id); props.toast('Draft SBAR tersimpan','Dokumentasi tersimpan sebagai draft.'); props.reload();
     } catch(e) { props.toast('Gagal menyimpan SBAR',e.message,'danger'); } finally { setSavingSbar(false); }
   }
@@ -88,7 +99,11 @@ export default function ClinicalDocumentationWorkspace(props) {
           <div className="cws-form-grid">
             <label className="cws-field"><span>Jenis komunikasi <b className="cws-required">*</b></span><select value={sbar.communication_type} onChange={updateSbar('communication_type')}><option>Konsultasi</option><option>Eskalasi kondisi</option><option>Serah terima</option><option>Kondisi kritis</option></select></label>
             <label className="cws-field"><span>Tingkat urgensi <b className="cws-required">*</b></span><select value={sbar.urgency} onChange={updateSbar('urgency')}><option value="routine">Rutin</option><option value="urgent">Segera</option><option value="high">Tinggi / emergensi</option></select></label>
-            <label className="cws-field cws-span-2"><span>Penerima / profesi tujuan <b className="cws-required">*</b></span><input value={sbar.recipient} onChange={updateSbar('recipient')} placeholder="Nama petugas atau unit tujuan" /></label>
+            <div className="cws-field cws-span-2 cws-recipient-picker"><label><span>Penerima / tenaga kesehatan tujuan <b className="cws-required">*</b></span><input value={sbar.recipient} onChange={updateSbar('recipient')} placeholder="Cari nama tenaga kesehatan aktif..." autoComplete="off" /></label>
+              {searchingProviders && <small>Mencari direktori tenaga kesehatan…</small>}
+              {providerOptions.length > 0 && <div className="cws-provider-options" role="listbox">{providerOptions.map(person=><button type="button" role="option" aria-selected={recipientId===person.id} key={person.id} onClick={()=>chooseRecipient(person)}><b>{person.nama}</b><small>{person.group_name || person.group_kode}</small></button>)}</div>}
+              <small>{recipientId ? 'Penerima terpilih dan terhubung ke akun RME.' : 'Pilih satu tenaga kesehatan aktif dari hasil pencarian; nama bebas tidak dapat dikirimi SBAR.'}</small>
+            </div>
             <Field label="S — Situation (kondisi saat ini)" value={sbar.situation} onChange={updateSbar('situation')} placeholder="Alasan komunikasi, kondisi akut, perubahan klinis..." required />
             <Field label="B — Background (latar belakang)" value={sbar.background} onChange={updateSbar('background')} placeholder="Diagnosis, riwayat relevan, terapi, alergi..." required />
             <Field label="A — Assessment (penilaian)" value={sbar.assessment} onChange={updateSbar('assessment')} placeholder="Hasil pengkajian dan interpretasi klinis pengirim..." required />
