@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { Activity, Apple, ClipboardList, Clock3, MessageSquareText, Send, ShieldCheck, Stethoscope } from 'lucide-react';
-import { fmtTime } from '@/lib/client';
+import { api, fmtTime } from '@/lib/client';
 import { Cppt } from './EhrClinical';
 
 const TYPES = [
@@ -22,19 +22,28 @@ function Field({ label, value, onChange, placeholder, rows = 3, required = false
 export default function ClinicalDocumentationWorkspace(props) {
   const [active, setActive] = useState('CPPT');
   const [sbar, setSbar] = useState(EMPTY_SBAR);
+  const [sbarId, setSbarId] = useState(null);
+  const [savingSbar, setSavingSbar] = useState(false);
   const [adime, setAdime] = useState(EMPTY_ADIME);
   const [filter, setFilter] = useState('ALL');
-  const docs = useMemo(() => (props.d.notes || []).map(n => ({
+  const docs = useMemo(() => [...(props.d.notes || []).map(n => ({
     id: n.id, type: 'CPPT', title: n.note_type === 'RESUME' ? 'Resume medis' : 'Catatan perkembangan pasien',
     author: n.author_name || 'Tenaga kesehatan', profession: n.profession || '-', at: n.signed_at || n.created_at,
     status: n.status === 'draft' ? 'Draft' : n.status === 'signed' ? 'Ditandatangani' : n.status,
     preview: [n.s, n.o, n.a, n.p].filter(Boolean).join(' · '),
-  })), [props.d.notes]);
+  })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar]);
   const visibleDocs = filter === 'ALL' ? docs : docs.filter(x => x.type === filter);
   const updateSbar = key => e => setSbar(x => ({ ...x, [key]: e.target.value }));
   const updateAdime = key => e => setAdime(x => ({ ...x, [key]: e.target.value }));
   const sbarValid = sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
   const adimeValid = Object.values(adime).every(v => v.trim());
+  async function saveSbar() {
+    setSavingSbar(true);
+    try {
+      const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
+      setSbarId(result.id); props.toast('Draft SBAR tersimpan','Dokumentasi tersimpan sebagai draft.'); props.reload();
+    } catch(e) { props.toast('Gagal menyimpan SBAR',e.message,'danger'); } finally { setSavingSbar(false); }
+  }
 
   return <div className="cws-workspace">
     <div className="cws-heading">
@@ -68,7 +77,7 @@ export default function ClinicalDocumentationWorkspace(props) {
         {active === 'CPPT' && <div className="cws-existing-cppt"><div className="cws-form-intro"><div><h3>Catatan Perkembangan Pasien Terintegrasi</h3><p>Form CPPT lama tetap digunakan agar riwayat dan proses tanda tangan yang sudah berjalan tidak berubah.</p></div><span className="cws-status-pill"><ShieldCheck size={14} /> Modul aktif</span></div><Cppt {...props} /></div>}
 
         {active === 'SBAR' && <div className="cws-form">
-          <div className="cws-form-intro"><div><h3>SBAR — Komunikasi Klinis</h3><p>Komunikasi terstruktur antarprofesi, konsultasi, eskalasi, dan serah terima.</p></div><span className="cws-status-pill pending">Rancangan UI</span></div>
+          <div className="cws-form-intro"><div><h3>SBAR — Komunikasi Klinis</h3><p>Komunikasi terstruktur antarprofesi, konsultasi, eskalasi, dan serah terima.</p></div><span className="cws-status-pill pending">UI + API draft</span></div>
           <div className="cws-form-grid">
             <label className="cws-field"><span>Jenis komunikasi <b className="cws-required">*</b></span><select value={sbar.communication_type} onChange={updateSbar('communication_type')}><option>Konsultasi</option><option>Eskalasi kondisi</option><option>Serah terima</option><option>Kondisi kritis</option></select></label>
             <label className="cws-field"><span>Tingkat urgensi <b className="cws-required">*</b></span><select value={sbar.urgency} onChange={updateSbar('urgency')}><option value="routine">Rutin</option><option value="urgent">Segera</option><option value="high">Tinggi / emergensi</option></select></label>
@@ -79,7 +88,7 @@ export default function ClinicalDocumentationWorkspace(props) {
             <Field label="R — Recommendation (rekomendasi)" value={sbar.recommendation} onChange={updateSbar('recommendation')} placeholder="Tindakan atau respons yang diminta..." required />
           </div>
           <div className="cws-workflow"><b>Alur komunikasi</b><div><span className="current">Draft</span><i>→</i><span>Sent</span><i>→</i><span>Acknowledged</span><i>→</i><span>In Progress</span><i>→</i><span>Completed</span></div></div>
-          <div className="cws-actions"><span>{sbarValid ? 'Kelengkapan form terpenuhi secara lokal.' : 'Lengkapi seluruh kolom wajib sebelum pengiriman.'}</span><button className="btn primary" disabled><Send size={15} /> Kirim SBAR (API belum tersedia)</button></div>
+          <div className="cws-actions"><span>{sbarValid ? 'Kelengkapan form terpenuhi secara lokal.' : 'Lengkapi seluruh kolom wajib sebelum pengiriman.'}</span><button className="btn primary" onClick={saveSbar} disabled={!sbarValid || savingSbar}><Send size={15} /> {savingSbar ? "Menyimpan…" : "Simpan draft SBAR"}</button></div>
         </div>}
 
         {active === 'ADIME' && <div className="cws-form">
