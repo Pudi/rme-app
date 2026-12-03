@@ -24,6 +24,8 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [sbar, setSbar] = useState(EMPTY_SBAR);
   const [sbarId, setSbarId] = useState(null);
   const [savingSbar, setSavingSbar] = useState(false);
+  const [sendingSbar, setSendingSbar] = useState(false);
+  const [sbarStatus, setSbarStatus] = useState('draft');
   const [recipientId, setRecipientId] = useState(null);
   const [providerOptions, setProviderOptions] = useState([]);
   const [searchingProviders, setSearchingProviders] = useState(false);
@@ -55,11 +57,20 @@ export default function ClinicalDocumentationWorkspace(props) {
     try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }
     catch(e) { props.toast('Gagal menyimpan ADIME',e.message,'danger'); } finally { setSavingAdime(false); }
   }
+  async function sendSbarNow() {
+    if (!sbarId) return;
+    setSendingSbar(true);
+    try {
+      const result=await api('/api/cws/encounters/'+props.id+'/sbar/'+sbarId+'/send','POST',{});
+      setSbarStatus(result.status); props.toast('SBAR berhasil dikirim','Penerima telah diberi notifikasi untuk meninjau komunikasi klinis.'); props.reload();
+    } catch(e) { props.toast('SBAR belum dapat dikirim',e.message,'danger'); }
+    finally { setSendingSbar(false); }
+  }
   async function saveSbar() {
     setSavingSbar(true);
     try {
       const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, recipient_user_id:recipientId, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
-      setSbarId(result.id); props.toast('Draft SBAR tersimpan','Dokumentasi tersimpan sebagai draft.'); props.reload();
+      setSbarId(result.id); setSbarStatus('draft'); props.toast('Draft SBAR tersimpan','Dokumentasi tersimpan sebagai draft.'); props.reload();
     } catch(e) { props.toast('Gagal menyimpan SBAR',e.message,'danger'); } finally { setSavingSbar(false); }
   }
 
@@ -110,7 +121,7 @@ export default function ClinicalDocumentationWorkspace(props) {
             <Field label="R — Recommendation (rekomendasi)" value={sbar.recommendation} onChange={updateSbar('recommendation')} placeholder="Tindakan atau respons yang diminta..." required />
           </div>
           <div className="cws-workflow"><b>Alur komunikasi</b><div><span className="current">Draft</span><i>→</i><span>Sent</span><i>→</i><span>Acknowledged</span><i>→</i><span>In Progress</span><i>→</i><span>Completed</span></div></div>
-          <div className="cws-actions"><span>{sbarValid ? 'Kelengkapan form terpenuhi secara lokal.' : 'Lengkapi seluruh kolom wajib sebelum pengiriman.'}</span><button className="btn primary" onClick={saveSbar} disabled={!sbarValid || savingSbar}><Send size={15} /> {savingSbar ? "Menyimpan…" : "Simpan draft SBAR"}</button></div>
+          <div className="cws-actions"><span>{sbarStatus==='sent' ? 'SBAR sudah dikirim; penerima harus melakukan acknowledgement.' : sbarValid ? 'Penerima terverifikasi dan seluruh kolom wajib terisi.' : 'Pilih penerima dari direktori dan lengkapi seluruh kolom wajib.'}</span><div className="cws-action-buttons"><button className="btn" onClick={saveSbar} disabled={!sbarValid || savingSbar || sbarStatus==='sent'}>{savingSbar ? "Menyimpan…" : "Simpan draft"}</button><button className="btn primary" onClick={sendSbarNow} disabled={!sbarId || sbarStatus!=='draft' || sendingSbar}><Send size={15} /> {sendingSbar ? "Mengirim…" : "Kirim SBAR"}</button></div></div>
         </div>}
 
         {active === 'ADIME' && <div className="cws-form">
