@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, BedDouble, ClipboardList, FileText, HeartPulse, Plus, ShieldCheck, Stethoscope } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, BedDouble, ClipboardList, FileText, HeartPulse, Plus, ShieldCheck, Stethoscope } from "lucide-react";
 
 const CASES = [
  {id:"SIM-RJ-001",name:"Pasien Demo A",age:42,sex:"L",service:"Rawat Jalan",unit:"Poli Penyakit Dalam",diagnosis:"Hipertensi (skenario)",events:[["08.00","Registrasi rawat jalan","Admisi"],["08.15","Asesmen awal dan TTV","Perawat"],["08.35","Konsultasi dan CPPT SOAP","Dokter"]]},
