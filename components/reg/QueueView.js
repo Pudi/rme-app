@@ -5,6 +5,7 @@ import { api, fmtTime } from '@/lib/client';
 import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import { useRegMaster } from './common';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 const CODE = 'svc.pendaftaran.mandiri.antrean';
 const ST = { waiting: ['gray', 'Menunggu'], called: ['warn', 'Dipanggil'], serving: ['', 'Dilayani'], done: ['ok', 'Selesai'], skipped: ['bad', 'Dilewati'], cancelled: ['gray', 'Batal'] };
@@ -20,7 +21,8 @@ export default function QueueView() {
   const [d, setD] = useState(null);
   useEffect(() => { if (master && !date) setDate(master.today); }, [master, date]);
   const load = useCallback((bg = false) => date && api(`/api/reg/queue?date=${date}&clinic=${clinic}`, 'GET', undefined, { background: bg }).then(setD).catch(e => toast('Gagal memuat', e.message, 'danger')), [date, clinic, toast]);
-  useEffect(() => { load(); const t = setInterval(() => load(true), 15000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(fallbackPoll(() => load(true)), 15000); return () => clearInterval(t); }, [load]);
+  useRealtime(['queue'], () => load(true), { wait: 300 });
 
   async function act(t, action) {
     try { await api(`/api/reg/queue/${t.queue_id}`, 'POST', { action }); if (action === 'call') toast(`Memanggil ${t.queue_number}`, t.clinic_name); load(); }

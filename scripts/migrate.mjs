@@ -8,6 +8,7 @@ import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
+import { applyRealtime } from './rt-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -1076,7 +1077,7 @@ try {
   }
   // Notifikasi lonceng (dan notifikasi perangkat bila diizinkan) untuk semua user aktif, sekali per versi baru
   if (newCurrent && hadReleases) {
-    const n = await db.query(`INSERT INTO notifications (user_id, level, title, message) SELECT id, 'info', $1, $2 FROM users WHERE active`,
+    const n = await db.query(`INSERT INTO notifications (user_id, level, title, message) SELECT id, 'info', $1, $2 FROM users, (SELECT set_config('rt.quiet', 'on', true)) _quiet WHERE active`,
       [`Aplikasi diperbarui ke v${newCurrent.version}`, `${newCurrent.title}. Muat ulang/perbarui aplikasi untuk menggunakan versi terbaru; ringkasan perubahan ada di Bantuan › Catatan Rilis.`]);
     console.log(`[migrate] Notifikasi pembaruan v${newCurrent.version} dikirim ke ${n.rowCount} user.`);
   }
@@ -1098,6 +1099,8 @@ try {
     }
   }
   if (changed) console.log(`[migrate] Konten bantuan: ${changed} artikel ditambah/diperbarui (aplikasi v${APP_VERSION}).`);
+  // v0.44: sinyal real-time (SSE) & antrean Web Push — trigger dipasang setelah semua tabel ada
+  await applyRealtime(db);
   console.log('[migrate] Selesai.');
 } finally {
   await db.end();

@@ -10,6 +10,8 @@ import OfflineBar from './OfflineBar';
 import Icon from './Icon';
 import { api, fmtTime, fmtDate } from '@/lib/client';
 import { menuHref } from '@/lib/abac';
+import { startRealtime, stopRealtime, useRealtime, realtimeOn } from '@/lib/realtime-client';
+import { ensurePush, unsubscribePush } from '@/lib/push-client';
 
 export const MeCtx = createContext(null);
 export const useMe = () => useContext(MeCtx)?.me;
@@ -104,6 +106,7 @@ export default function Shell({ me, tree, perms, version, children }) {
     }
   }, [me.must_change, pathname, router, toast]);
 
+  const pollRef = useRef(null);
   useEffect(() => {
     let alive = true;
     const poll = async () => {
@@ -121,13 +124,19 @@ export default function Shell({ me, tree, perms, version, children }) {
         lastMax.current = Math.max(lastMax.current, ...r.items.map(i => i.id), 1);
       } catch (e) { if (e.status === 401 && e.code !== 'AUTH-008') router.replace('/login?reason=idle'); } // AUTH-008 ditangani api() → /login?reason=replaced
     };
+    pollRef.current = poll;
     poll();
+    // Real-time (SSE) memberi sinyal seketika; polling hanya cadangan: 15 dtk bila SSE putus, 60 dtk bila tersambung.
     // Tidak polling saat aplikasi/tab tidak terlihat (hemat baterai, kuota & beban database); langsung segarkan saat kembali dibuka
-    const t = setInterval(() => { if (!document.hidden) poll(); }, 15000);
-    const onVis = () => { if (!document.hidden) poll(); };
+    let last = Date.now();
+    const t = setInterval(() => { if (document.hidden) return; if (realtimeOn() && Date.now() - last < 60000) return; last = Date.now(); poll(); }, 15000);
+    const onVis = () => { if (!document.hidden) { last = Date.now(); poll(); } };
     document.addEventListener('visibilitychange', onVis);
-    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
+    const stopRt = startRealtime();
+    ensurePush();
+    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', onVis); stopRt(); pollRef.current = null; };
   }, [router, toast]);
+  useRealtime(['notif', 'chat'], () => pollRef.current?.(), { wait: 250 });
 
   useEffect(() => {
     if (!bellOpen) return;
@@ -152,6 +161,8 @@ export default function Shell({ me, tree, perms, version, children }) {
       if (!confirm(`${w.pending} data klinis yang diinput saat offline BELUM terkirim ke server. Keluar sekarang akan MEMBUANG data tersebut.\n\nPilih "Batal" lalu sambungkan internet agar tersinkron otomatis. Tetap keluar?`)) return;
       await off.wipeOnLogout({ force: true });
     }
+    stopRealtime();
+    await unsubscribePush();
     await api('/api/auth/logout', 'POST');
     router.replace('/login'); router.refresh();
   }

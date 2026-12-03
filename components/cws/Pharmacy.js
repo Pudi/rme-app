@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Pill, RefreshCw, Search } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Farmasi: telaah resep (administratif, farmasetik, klinis — Permenkes 72/2016) → verifikasi/kembalikan → penyerahan */
 const TABS = [['ordered', 'Menunggu telaah'], ['verified', 'Siap diserahkan'], ['dispensed', 'Diserahkan (3 hari)'], ['cancelled', 'Batal/dikembalikan']];
@@ -13,7 +14,8 @@ export default function Pharmacy({ canWrite }) {
   const [rows, setRows] = useState(null);
   const [rev, setRev] = useState(null);
   const load = useCallback(() => api(`/api/cws/farmasi?status=${status}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setRows).catch(e => toast('Gagal', e.message, 'danger')), [status, term, toast]);
-  useEffect(() => { load(); const t = setInterval(() => document.visibilityState === 'visible' && load(), 30000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 30000); return () => clearInterval(t); }, [load]);
+  useRealtime(['pharmacy'], () => load(), { wait: 800 });
   const act = async (p, action, extra = {}) => { try { await api(`/api/cws/farmasi/${p.id}`, 'POST', { action, ...extra }); toast('Berhasil', { verify: 'Resep diverifikasi', reject: 'Resep dikembalikan ke dokter', dispense: 'Obat diserahkan' }[action]); setRev(null); load(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return (
     <div className="wl">

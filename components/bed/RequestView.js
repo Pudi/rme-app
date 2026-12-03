@@ -7,6 +7,7 @@ import { Modal, useToast } from '../ui';
 import { Panel } from '../nursing/common';
 import { CAP, CARE, CLASSES, Caps, DarkHero, ISO, PRIORITY, REQ_STATUS, auditLabel } from './common';
 import { EsiChip } from '../reg/IgdList';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 const FLOW = ['Validasi klinis', 'Matching', 'Reservasi', 'Konfirmasi bangsal', 'Alokasi'];
 const stepOf = s => ({ submitted: 2, reserved: 4, confirmed: 5, allocated: 6, cancelled: 0 }[s] ?? 0); // langkah yang sedang berjalan (6 = semua selesai)
@@ -22,7 +23,8 @@ export default function RequestView() {
   const [open, setOpen] = useState(params.get('id'));
   const load = useCallback(() => Promise.all([api(`/api/bed/requests${tab === 'open' ? '?open=1' : ''}`), api('/api/bed/dashboard', 'GET', undefined, { background: true })])
     .then(([r, d]) => { setRows(r); setCan(d.can || {}); }).catch(() => setRows([])), [tab]);
-  useEffect(() => { load(); const i = setInterval(load, 20000); return () => clearInterval(i); }, [load]);
+  useEffect(() => { load(); const i = setInterval(fallbackPoll(load), 20000); return () => clearInterval(i); }, [load]);
+  useRealtime(['bed'], () => load(), { wait: 800 });
 
   return (
     <div className="bm">

@@ -91,10 +91,27 @@ self.addEventListener('notificationclick', e => {
     await self.clients.openWindow(target);
   })());
 });
-/* Siap untuk Web Push (bila kunci VAPID dikonfigurasi di kemudian hari) */
+/* Web Push tanpa payload: isi diambil dari server (/api/rt/inbox) dengan cookie sesi — tidak ada data yang melewati server push pihak ketiga.
+   Bila aplikasi sedang terbuka & terlihat, cukup kabari halaman (toast di aplikasi), tanpa notifikasi OS ganda. */
 self.addEventListener('push', e => {
-  let d = {}; try { d = e.data?.json() || {}; } catch { d = { title: 'RME Notopuro', body: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'RME Notopuro', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/badge-72.png', tag: d.tag, data: { url: d.url || '/dashboard' } }));
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const vis = all.filter(w => w.visibilityState === 'visible');
+    if (vis.length) { vis.forEach(w => w.postMessage({ type: 'RT_PUSH' })); return; }
+    const opt = { icon: '/icons/icon-192.png', badge: '/icons/badge-72.png' };
+    try {
+      const r = await fetch('/api/rt/inbox', { credentials: 'same-origin', cache: 'no-store', headers: { 'x-rme-background': '1' } });
+      if (r.ok) {
+        const d = await r.json();
+        const shown = [];
+        for (const n of (d.items || [])) shown.push(self.registration.showNotification(n.title || 'RME Notopuro', { ...opt, body: n.message || '', tag: 'notif-' + n.id, data: { url: '/dashboard' } }));
+        if (d.chat > 0) shown.push(self.registration.showNotification('Pesan baru', { ...opt, body: d.chat + ' pesan belum dibaca', tag: 'chat', renotify: true, data: { url: '/chat' } }));
+        if (shown.length) { await Promise.all(shown); return; }
+        return; // sudah dibaca di perangkat lain / tidak ada yang baru
+      }
+    } catch { /* jaringan gagal: tampilkan notifikasi umum */ }
+    await self.registration.showNotification('RME Notopuro', { ...opt, body: 'Ada informasi baru. Ketuk untuk membuka.', tag: 'rt-generic', data: { url: '/dashboard' } });
+  })());
 });
 `;
 export function GET() {

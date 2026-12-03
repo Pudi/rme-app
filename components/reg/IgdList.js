@@ -6,6 +6,7 @@ import { ageOf } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
 import { SS_LABEL, openPrint, useRegMaster } from './common';
 import { LINE_LABEL, SepDialog, SkdpDialog, SwitchIgdDialog, printWithNotice } from './AdmissionTools';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Triase Emergency Severity Index (ESI) — label & warna konsisten di seluruh IGD */
 export const ESI = {
@@ -50,7 +51,8 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
   const [dlg, setDlg] = useState(null); // { kind: 'sep'|'skdp'|'igd', r }
   const master = useRegMaster();
   const load = useCallback(() => api(`/api/reg/registrations?channel=${igd ? 'igd_desk' : 'admission_desk'}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [igd]);
-  useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load, tick]);
+  useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 30000); return () => clearInterval(t); }, [load, tick]);
+  useRealtime(['worklist', 'queue'], () => load(), { wait: 800 });
   useEffect(() => { if (!menu) return; const h = () => setMenu(null); document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, [menu]);
 
   const active = (d?.rows || []).filter(r => r.registration_status !== 'cancelled');

@@ -114,7 +114,7 @@ export default function PwaManager({ version, build }) {
   async function askNotif() {
     const p = await Notification.requestPermission().catch(() => 'denied');
     setNotifAsk(false); ls.set(K.notifAsk, '1');
-    if (p === 'granted') { toast('Notifikasi aktif', 'Anda akan diberi tahu saat ada pembaruan & notifikasi sistem.', 'ok'); notify('Notifikasi RME aktif', 'Contoh notifikasi pembaruan sistem.', { tag: 'rme-test' }); }
+    if (p === 'granted') { import('@/lib/push-client').then(m => m.ensurePush()).catch(() => {}); toast('Notifikasi aktif', 'Anda akan diberi tahu saat ada pembaruan & notifikasi sistem.', 'ok'); notify('Notifikasi RME aktif', 'Contoh notifikasi pembaruan sistem.', { tag: 'rme-test' }); }
   }
 
   return (

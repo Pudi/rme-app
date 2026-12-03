@@ -5,6 +5,7 @@ import { ArrowRight, Building2, ClipboardPlus, MapPinned, RefreshCw } from 'luci
 import { api } from '@/lib/client';
 import { CARE, DarkHero, ESI_TAG, PRIORITY, REQ_STATUS, syncAgo, useClock } from './common';
 import { ESI } from '../reg/IgdList';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Room & Ward Command Center — kapasitas operasional, denah gedung bertingkat, antrean IGD, permintaan bed */
 export default function CommandCenter() {
@@ -13,7 +14,8 @@ export default function CommandCenter() {
   const [, force] = useState(0);
   const clock = useClock();
   const load = useCallback(() => api('/api/bed/dashboard', 'GET', undefined, { background: true }).then(setD).catch(() => setD(x => x || { error: true })), []);
-  useEffect(() => { load(); const i = setInterval(load, 20000); const t = setInterval(() => force(n => n + 1), 5000); return () => { clearInterval(i); clearInterval(t); }; }, [load]);
+  useEffect(() => { load(); const i = setInterval(fallbackPoll(load), 20000); const t = setInterval(() => force(n => n + 1), 5000); return () => { clearInterval(i); clearInterval(t); }; }, [load]);
+  useRealtime(['bed'], () => load(), { wait: 800 });
 
   const buildings = useMemo(() => {
     const m = new Map();

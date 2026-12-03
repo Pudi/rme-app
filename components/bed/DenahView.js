@@ -8,6 +8,7 @@ import { Modal, useToast } from '../ui';
 import { Panel } from '../nursing/common';
 import { CARE, CAP, Caps, DarkHero, ISO, Legend, STATUS, StatusText, syncAgo } from './common';
 import { EsiChip } from '../reg/IgdList';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Denah bed per gedung / lantai / bangsal (tampilan utama) + tabel alternatif aksesibilitas */
 export default function DenahView() {
@@ -23,7 +24,8 @@ export default function DenahView() {
   const wards = useMemo(() => (tree || []).flatMap(b => b.floors.flatMap(f => f.wards.filter(w => w.is_active).map(w => ({ ...w, building: b, floor: f })))), [tree]);
   useEffect(() => { if (!wardId && wards.length) router.replace(`/bed/denah?ward=${wards.find(w => w.n_beds)?.ward_id || wards[0].ward_id}`, { scroll: false }); }, [wardId, wards, router]);
   const load = useCallback(() => wardId && api(`/api/bed/ward/${wardId}`, 'GET', undefined, { background: true }).then(x => setD({ ...x, at: new Date().toISOString() })).catch(() => {}), [wardId]);
-  useEffect(() => { setD(null); load(); const i = setInterval(load, 20000); return () => clearInterval(i); }, [load]);
+  useEffect(() => { setD(null); load(); const i = setInterval(fallbackPoll(load), 20000); return () => clearInterval(i); }, [load]);
+  useRealtime(['bed'], () => load(), { wait: 800 });
 
   const rooms = useMemo(() => {
     const m = new Map();

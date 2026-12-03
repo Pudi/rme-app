@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Info, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api } from '@/lib/client';
 import { TYPE, LAST_UNIT, store, hm } from './common';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Halaman Pilih Layanan (FR-002/003): hanya unit sesuai mapping; angka memakai definisi yang sama dengan worklist */
 const CHIPS = {
@@ -15,7 +16,8 @@ export default function UnitSelect() {
   const [d, setD] = useState(null);
   const [last, setLast] = useState(null);
   const load = useCallback(() => api('/api/rme/units', 'GET', undefined, { background: true }).then(setD).catch(e => setD({ error: e.message })), []);
-  useEffect(() => { load(); setLast(store.get(LAST_UNIT)); const i = setInterval(load, 60000); return () => clearInterval(i); }, [load]);
+  useRealtime(['worklist'], () => load(), { wait: 3000 });
+  useEffect(() => { load(); setLast(store.get(LAST_UNIT)); const i = setInterval(fallbackPoll(load, 180000), 60000); return () => clearInterval(i); }, [load]);
   if (!d) return <p className="muted">Memuat…</p>;
   if (d.error) return <p className="nc-callout warn">{d.error}</p>;
   const groups = ['IGD', 'RJ', 'RI'].map(t => [t, d.units.filter(u => u.type === t)]).filter(([, l]) => l.length);

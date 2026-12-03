@@ -8,6 +8,7 @@ import { useToast } from '../ui';
 import { TYPE, StatusPill, EsiBox, PayerPill, hm, dmy, dur, LAST_UNIT, store } from './common';
 import EncounterPanel from './EncounterPanel';
 import BreakGlass from './BreakGlass';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 const PAGE = 10;
 export default function Worklist() {
@@ -32,7 +33,8 @@ export default function Worklist() {
     if (!unit) return;
     return api(`/api/rme/worklist?${qs}`, 'GET', undefined, { background: bgReq }).then(r => { setD(r); setErr(null); store.set(LAST_UNIT, unit); }).catch(e => setErr(e.message));
   }, [qs, unit]);
-  useEffect(() => { load(false); const i = setInterval(() => load(), 30000); return () => clearInterval(i); }, [load]);
+  useEffect(() => { load(false); const i = setInterval(fallbackPoll(() => load()), 30000); return () => clearInterval(i); }, [load]);
+  useRealtime(['worklist', 'ehr', 'orders', 'bed'], () => load(), { wait: 1000 });
   useEffect(() => { const t = setTimeout(() => setF(x => (x.q === qText ? x : { ...x, q: qText, page: 1 })), 300); return () => clearTimeout(t); }, [qText]);
   useEffect(() => { setSel(null); setD(null); setF({ q: '', status: 'all', dpjp: '', esi: '', payer: '', page: 1 }); setQText(''); }, [unit]);
   useEffect(() => { if (!printing) return; const t = setTimeout(() => { window.print(); setPrinting(null); }, 200); return () => clearTimeout(t); }, [printing]);

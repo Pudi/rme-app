@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Search, TestTube } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Worklist unit penunjang (Lab / Radiologi / Penunjang lain): terima order → sampel/pasien diterima → input hasil → validasi → (koreksi) */
 const OR_ST = { ordered: ['Order baru', 'st-wait'], accepted: ['Diterima', 'st-mon'], in_progress: ['Diproses', 'st-serve'], completed: ['Selesai', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
@@ -24,7 +25,8 @@ export default function DeptWorklist({ dept, depts }) {
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(null);
   const load = useCallback(() => api(`/api/cws/penunjang/${dept}?status=${status}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setD).catch(e => setD({ error: e.message })), [dept, status, term]);
-  useEffect(() => { load(); const t = setInterval(() => document.visibilityState === 'visible' && load(), 30000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 30000); return () => clearInterval(t); }, [load]);
+  useRealtime(['orders'], () => load(), { wait: 800 });
   const row = open && d?.rows?.find(r => r.id === open);
   return (
     <div className="wl">

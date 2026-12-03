@@ -10,6 +10,7 @@ import { Summary, Vitals, Cppt, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
 import { Discharge, Pathways, AiDrawer } from './EhrStatus';
 import { Assessments, allergyState, fallRisk } from './EhrAssessment';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Unified Clinical Workspace — EHR satu episode (tata letak mengikuti RME RTN: navigasi kiri, strip pasien, kartu snapshot) */
 const NAV = [
@@ -25,8 +26,10 @@ export default function Ehr({ id: propId }) {
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('sum');
   const [ai, setAi] = useState(false);
-  const load = useCallback(() => api(`/api/cws/encounters/${id}`).then(x => { setD(x); setError(null); }).catch(setError), [id]);
+  const load = useCallback(bg => api(`/api/cws/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
+  // Real-time: perubahan oleh PPA lain (TTV, CPPT, order, hasil, resep, tim) langsung tampil tanpa muat ulang halaman
+  useRealtime(['ehr', 'orders', 'pharmacy', 'worklist'], () => { if (!document.hidden) load(true); }, { ref: id, wait: 800 });
   useEffect(() => { const h = () => load(); window.addEventListener('rme-synced', h); window.addEventListener('online', h); return () => { window.removeEventListener('rme-synced', h); window.removeEventListener('online', h); }; }, [load]);
   useEffect(() => { const h = window.location.hash.slice(1); if (NAV.some(n => n[0] === h)) setTab(h); }, []);
   const go = t => { setTab(t); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };

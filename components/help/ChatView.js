@@ -8,6 +8,7 @@ import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from '../ui';
 import { useMe } from '../Shell';
 import { HelpTabs } from './HelpViews';
+import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Chat internal & Tanya Helpdesk IT. Pembaruan dengan polling (Vercel tidak memakai WebSocket). */
 export default function ChatView() {
@@ -25,7 +26,8 @@ export default function ChatView() {
 
   const load = useCallback(() => api(`/api/chat/conversations?tab=${tab}`, 'GET', undefined, { background: true })
     .then(d => { setList(d.items); setAgent(d.agent); }).catch(() => setList([])), [tab]);
-  useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 10000); return () => clearInterval(t); }, [load]);
+  useRealtime(['chat'], () => load());
 
   const title = c => (c.kind === 'HELPDESK' ? `#${c.id} ${c.subject}` : c.others || 'Percakapan');
   return (
@@ -85,7 +87,8 @@ function Conversation({ id, me, onBack, onChange }) {
       if (r.messages.length) { lastId.current = r.messages[r.messages.length - 1].id; setMsgs(m => (reset ? r.messages : [...m, ...r.messages])); onChange(); }
     } catch (e) { if (reset) toast('Gagal memuat', e.message, 'danger'); }
   }, [id, onChange, toast]);
-  useEffect(() => { poll(true); const t = setInterval(() => poll(false), 4000); return () => clearInterval(t); }, [poll]);
+  useEffect(() => { poll(true); const t = setInterval(fallbackPoll(() => poll(false), 30000), 4000); return () => clearInterval(t); }, [poll]);
+  useRealtime(['chat'], () => poll(false), { ref: id, wait: 150 });
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
 
   async function send(e) {
