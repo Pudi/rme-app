@@ -12,7 +12,7 @@ export function AuthBrand({ title = 'Selamat Datang', subtitle = 'Silakan masuk 
   return (
     <div className="auth-brand">
       <div className="auth-logo"><img src="/brand/logo-rsud.png" alt="Logo RSUD R.T. Notopuro Sidoarjo" width="84" height="84" /></div>
-      <h1>RME NOTOPURO</h1>
+      <h1>RME</h1>
       <div className="sub">RSUD R.T. Notopuro Sidoarjo</div>
       <h2>{title}</h2>
       <p>{subtitle}</p>

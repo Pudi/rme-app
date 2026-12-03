@@ -2479,3 +2479,5 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
   .slip-qr svg, .band-qr svg { -webkit-print-color-adjust: exact; print-color-adjust: exact }
   .doc { break-inside: auto }
 }
+/* Login: judul singkat "RME" (v0.42.3) */
+.auth-wrap .auth-brand h1 { font-size: 30px; letter-spacing: .22em; padding-left: .22em; line-height: 1.1 }
