@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Activity, Apple, ClipboardList, Clock3, MessageSquareText, Send, ShieldCheck, Stethoscope } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Cppt } from './EhrClinical';
@@ -36,6 +36,10 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [sbarReplies, setSbarReplies] = useState({});
   const [sbarOutcomes, setSbarOutcomes] = useState({});
   const [busySbarAction, setBusySbarAction] = useState(null);
+  const [sbarInbox, setSbarInbox] = useState([]);
+  useEffect(() => {
+    api('/api/cws/sbar/inbox').then(result=>setSbarInbox(result.items||[])).catch(()=>setSbarInbox([]));
+  }, [props.id]);
   const docs = useMemo(() => [...(props.d.notes || []).map(n => ({
     id: n.id, type: 'CPPT', title: n.note_type === 'RESUME' ? 'Resume medis' : 'Catatan perkembangan pasien',
     author: n.author_name || 'Tenaga kesehatan', profession: n.profession || '-', at: n.signed_at || n.created_at,
@@ -58,11 +62,13 @@ export default function ClinicalDocumentationWorkspace(props) {
   async function sbarAction(item, action) {
     const key=item.id+':'+action; setBusySbarAction(key);
     try {
-      const url='/api/cws/encounters/'+props.id+'/sbar/'+item.id+'/'+action;
+      const url='/api/cws/encounters/'+(item.encounter_id||props.id)+'/sbar/'+item.id+'/'+action;
       const body=action==='acknowledge'?{response:sbarReplies[item.id]||''}:action==='complete'?{outcome:sbarOutcomes[item.id]||''}:{};
       const result=await api(url,'POST',body);
       props.toast('Status SBAR diperbarui','Status komunikasi sekarang: '+result.status+'.');
       props.reload();
+      if(action==='acknowledge') setSbarInbox(x=>x.filter(row=>row.id!==item.id));
+      else setSbarInbox(x=>x.map(row=>row.id===item.id?{...row,status:result.status}:row));
     } catch(e) { props.toast('Aksi SBAR gagal',e.message,'danger'); }
     finally { setBusySbarAction(null); }
   }
@@ -95,6 +101,15 @@ export default function ClinicalDocumentationWorkspace(props) {
       <div className="cws-episode"><span>Episode</span><b>{props.d.encounter.encounter_number}</b></div>
     </div>
 
+    {sbarInbox.length>0 && <section className="cws-inbox">
+      <div className="cws-panel-title"><div><MessageSquareText size={16}/><b>Inbox SBAR Saya</b></div><span>{sbarInbox.length} komunikasi aktif</span></div>
+      {sbarInbox.map(item=><article className="cws-inbox-item" key={item.id}>
+        <div><b>{item.patient_name || 'Pasien'} · {item.encounter_number}</b><small>{item.communication_type} · {item.urgency} · dari {item.author_name || 'Tenaga kesehatan'}</small><p>{item.situation}</p></div>
+        {item.status==='sent' && <><textarea rows={2} value={sbarReplies[item.id]||''} onChange={e=>setSbarReplies(x=>({...x,[item.id]:e.target.value}))} placeholder="Respons acknowledgement..." /><button className="btn sm primary" disabled={!!busySbarAction} onClick={()=>sbarAction(item,'acknowledge')}>Acknowledge</button></>}
+        {item.status==='acknowledged' && <button className="btn sm primary" disabled={!!busySbarAction} onClick={()=>sbarAction(item,'start')}>Mulai tindak lanjut</button>}
+        {item.status==='in_progress' && <><textarea rows={2} value={sbarOutcomes[item.id]||''} onChange={e=>setSbarOutcomes(x=>({...x,[item.id]:e.target.value}))} placeholder="Hasil tindak lanjut..." /><button className="btn sm primary" disabled={!!busySbarAction || !(sbarOutcomes[item.id]||'').trim()} onClick={()=>sbarAction(item,'complete')}>Selesaikan</button></>}
+      </article>)}
+    </section>}
     <div className="cws-layout">
       <aside className="cws-timeline">
         <div className="cws-panel-title"><div><Clock3 size={16} /> <b>Timeline Klinis</b></div><span>{docs.length} catatan</span></div>
