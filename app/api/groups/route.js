@@ -9,7 +9,9 @@ export const GET = authed(async () => json(await q(`
     (SELECT COUNT(*)::int FROM users u WHERE u.group_id = g.id) AS jumlah_user,
     (SELECT COUNT(*)::int FROM users u WHERE u.group_id = g.id AND u.password_hash IS NULL) AS belum_aktif,
     (SELECT COUNT(*)::int FROM role_menu_permissions p WHERE p.group_id = g.id AND p.can_read) AS menu_baca,
-    (SELECT COUNT(*)::int FROM role_menu_permissions p WHERE p.group_id = g.id AND p.can_write) AS menu_tulis
+    (SELECT COUNT(*)::int FROM role_menu_permissions p WHERE p.group_id = g.id AND p.can_write) AS menu_tulis,
+    (SELECT COUNT(*)::int FROM users u WHERE u.group_id = g.id AND u.active AND u.last_login > now() - interval '7 days') AS aktif_7h,
+    (SELECT COUNT(*)::int FROM menus m WHERE m.kind = 'PAGE' AND NOT m.is_public) AS total_menu
   FROM user_groups g ORDER BY g.is_system DESC, g.nama`)), MENU);
 
 // Golongan baru; hak akses diatur di Hak Akses Menu (opsional disalin dari golongan lain)

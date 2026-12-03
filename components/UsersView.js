@@ -22,7 +22,7 @@ function lastSeen(s) {
   return [t, d <= 7 ? 'recent' : d <= 30 ? 'mid' : 'old'];
 }
 
-export default function UsersView() {
+export default function UsersView({ initialGroup = '' }) {
   const toast = useToast();
   const { write: canWrite } = useCan('master.iam.users');
   const { read: canAccess } = useCan('master.iam.access');
@@ -30,7 +30,7 @@ export default function UsersView() {
   const [units, setUnits] = useState([]);
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
-  const [groupId, setGroupId] = useState('');
+  const [groupId, setGroupId] = useState(initialGroup);
   const [act, setAct] = useState('');
   const [sort, setSort] = useState('nama');
   const [page, setPage] = useState(1);
