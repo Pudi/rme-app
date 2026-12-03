@@ -1,9 +1,10 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BedDouble, ClipboardList, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
+import { BedDouble, Check, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
+import Avatar from '../Avatar';
 import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, hm, dmy, dur } from './common';
 
 const CLASS_NAME = { EMER: 'IGD', AMB: 'Rawat Jalan', IMP: 'Rawat Inap' };
@@ -129,51 +130,130 @@ function StatusActions({ d, setStatus, setModal }) {
   return <button className="btn sm" onClick={() => setStatus({ discharge_plan: !d.state.discharge_plan }, d.state.discharge_plan ? 'Rencana pulang dibatalkan' : 'Ditandai rencana pulang')}>{d.state.discharge_plan ? 'Batalkan rencana pulang' : 'Tandai rencana pulang'}</button>;
 }
 
+const ROLE_META = {
+  PRIMARY_DPJP: { icon: Crown, desc: 'Penanggung jawab utama (1 per episode)' },
+  CONSULTANT: { icon: MessagesSquare, desc: 'Dokter yang dimintai konsultasi' },
+  ATTENDING: { icon: Stethoscope, desc: 'Dokter yang ikut merawat' },
+  PPA: { icon: Users, desc: 'Perawat, bidan, apoteker, gizi, dll.' },
+};
+const REASON_HINT = ['Jadwal jaga', 'Serah terima shift', 'Permintaan konsul', 'Rujukan internal'];
+const CARE_HINT = ['Perawat penanggung jawab', 'Bidan penanggung jawab', 'Apoteker klinis', 'Ahli gizi'];
+const END_HINT = ['Pergantian shift', 'Konsul selesai', 'Pindah unit', 'Salah input'];
+const Chips = ({ items, onPick }) => <div className="tm-chips">{items.map(x => <button key={x} type="button" onClick={() => onPick(x)}>{x}</button>)}</div>;
+
+/* Tab Tim & DPJP: kartu DPJP utama, anggota tim aktif, dan formulir penugasan bertahap (peran → tenaga → keterangan opsional). */
 function TeamTab({ d, id, onDone }) {
   const toast = useToast();
   const [f, setF] = useState(null);
-  const [opts, setOpts] = useState([]);
+  const [opts, setOpts] = useState(null);
   const [end, setEnd] = useState(null);
+  const [busy, setBusy] = useState(false);
   const closed = ['finished', 'done', 'cancelled'].includes(d.status);
+  const can = d.can?.assign && !closed;
   useEffect(() => {
     if (!f) return;
+    setOpts(null);
     const t = setTimeout(() => api(`/api/rme/providers?kind=${f.assignment_role === 'PPA' ? 'ppa' : 'doctor'}&q=${encodeURIComponent(f.search || '')}`, 'GET', undefined, { background: true }).then(setOpts).catch(() => setOpts([])), 250);
     return () => clearTimeout(t);
   }, [f?.assignment_role, f?.search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const active = d.team.filter(t => !t.valid_to);
+  const dpjp = active.find(t => t.assignment_role === 'PRIMARY_DPJP');
+  const others = active.filter(t => t !== dpjp);
+  const open = role => setF({ assignment_role: role || (dpjp ? 'CONSULTANT' : 'PRIMARY_DPJP'), sel: null, search: '', care_role: '', reason: '' });
   async function save() {
-    try { await api(`/api/rme/encounters/${id}/assignments`, 'POST', f); onDone('Penugasan disimpan'); setF(null); }
-    catch (e) { toast('Gagal', e.message, 'danger'); }
+    setBusy(true);
+    try {
+      await api(`/api/rme/encounters/${id}/assignments`, 'POST', { assignment_role: f.assignment_role, user_id: f.sel.id, care_role: f.care_role, reason: f.reason });
+      onDone(`${f.sel.nama} ditetapkan sebagai ${ROLE[f.assignment_role]}`); setF(null);
+    } catch (e) { toast('Gagal menyimpan', e.message, 'danger'); }
+    setBusy(false);
   }
   async function stop() {
+    setBusy(true);
     try { await api(`/api/rme/assignments/${end.assignment_id}`, 'PATCH', { reason: end.reason }); onDone('Penugasan diakhiri'); setEnd(null); }
     catch (e) { toast('Gagal', e.message, 'danger'); }
+    setBusy(false);
   }
-  const active = d.team.filter(t => !t.valid_to);
-  return <>
-    {!active.length && <p className="muted">Belum ada DPJP atau anggota tim yang ditetapkan untuk episode ini.</p>}
-    <ul className="wl-team">{active.map(t => (
-      <li key={t.assignment_id} className={t.assignment_role === 'PRIMARY_DPJP' ? 'dpjp' : ''}>
-        <span className="wl-av"><UserRound size={16} /></span>
-        <div><b>{t.nama}</b><small>{ROLE[t.assignment_role]}{t.care_role ? ` • ${t.care_role}` : ''} • {t.group_name}</small><small className="muted">Sejak {dmy(t.valid_from)} {hm(t.valid_from)} • {t.reason}</small></div>
-        {d.can?.assign && !closed && <button className="icon-btn" title="Akhiri penugasan" aria-label={`Akhiri penugasan ${t.nama}`} onClick={() => setEnd({ ...t, reason: '' })}><UserMinus size={15} /></button>}
-      </li>))}</ul>
-    {d.can?.assign && !closed && !f && <div className="row"><button className="btn primary sm" onClick={() => setF({ assignment_role: active.some(t => t.assignment_role === 'PRIMARY_DPJP') ? 'CONSULTANT' : 'PRIMARY_DPJP', user_id: null, search: '', care_role: '', reason: '' })}><Plus size={14} /> Tambah penugasan</button></div>}
-    {f && <section className="wl-c wide wl-assign">
-      <h4><Stethoscope size={16} /> Penugasan baru</h4>
-      <label>Peran</label>
-      <div className="bm-choices">{Object.entries(ROLE).map(([k, l]) => <button key={k} type="button" className={f.assignment_role === k ? 'on' : ''} onClick={() => setF({ ...f, assignment_role: k, user_id: null })}>{l}</button>)}</div>
-      {f.assignment_role === 'PRIMARY_DPJP' && active.some(t => t.assignment_role === 'PRIMARY_DPJP') && <p className="nc-callout warn small">DPJP utama saat ini akan diakhiri dan digantikan (histori tetap tersimpan).</p>}
-      <label htmlFor="wl-prov">{f.assignment_role === 'PPA' ? 'Tenaga kesehatan' : 'Dokter'}</label>
-      <input id="wl-prov" value={f.search} onChange={ev => setF({ ...f, search: ev.target.value, user_id: null })} placeholder="Cari nama…" autoComplete="off" />
-      <div className="wl-opts">{opts.map(o => <button key={o.id} type="button" className={f.user_id === o.id ? 'on' : ''} onClick={() => setF({ ...f, user_id: o.id, search: o.nama })}>{o.nama} <small>{o.group_name}</small></button>)}
-        {!opts.length && <span className="muted small">Tidak ada hasil.</span>}</div>
-      {f.assignment_role === 'PPA' && <><label htmlFor="wl-cr">Peran dalam tim</label><input id="wl-cr" value={f.care_role} onChange={ev => setF({ ...f, care_role: ev.target.value })} placeholder="mis. Perawat penanggung jawab, Ahli gizi" /></>}
-      <label htmlFor="wl-rs">Alasan / dasar penugasan *</label>
-      <input id="wl-rs" value={f.reason} onChange={ev => setF({ ...f, reason: ev.target.value })} placeholder="mis. Jadwal jaga, serah terima shift, permintaan konsul" />
-      <div className="row"><button className="btn" onClick={() => setF(null)}>Batal</button><button className="btn primary" disabled={!f.user_id || f.reason.trim().length < 5} onClick={save}>Simpan penugasan</button></div>
-    </section>}
-    {end && <Modal title={`Akhiri penugasan ${end.nama}`} onClose={() => setEnd(null)} footer={<><button className="btn" onClick={() => setEnd(null)}>Batal</button><button className="btn danger" disabled={end.reason.trim().length < 5} onClick={stop}>Akhiri</button></>}>
-      <label htmlFor="wl-er">Alasan *</label><input id="wl-er" value={end.reason} onChange={ev => setEnd({ ...end, reason: ev.target.value })} placeholder="mis. Pergantian shift, konsul selesai" />
+  const since = t => `Sejak ${dmy(t.valid_from)} ${hm(t.valid_from)}`;
+  const EndBtn = ({ t }) => can && <button className="icon-btn tm-end" title="Akhiri penugasan" aria-label={`Akhiri penugasan ${t.nama}`} onClick={() => setEnd({ ...t, reason: '' })}><UserMinus size={16} /></button>;
+
+  if (f) {
+    const replacing = f.assignment_role === 'PRIMARY_DPJP' && dpjp;
+    return <section className="tm-form" aria-label="Penugasan baru">
+      <header className="tm-fh"><b><Stethoscope size={17} /> Penugasan baru</b><button className="icon-btn" aria-label="Batal" title="Batal" onClick={() => setF(null)}><X size={16} /></button></header>
+      <div className="tm-step"><span className="tm-n">1</span><b>Pilih peran</b></div>
+      <div className="tm-roles" role="radiogroup" aria-label="Peran penugasan">{Object.entries(ROLE).map(([k, l]) => {
+        const M = ROLE_META[k]; const I = M.icon;
+        return <button key={k} type="button" role="radio" aria-checked={f.assignment_role === k} className={f.assignment_role === k ? 'on' : ''} onClick={() => setF({ ...f, assignment_role: k, sel: k === 'PPA' || f.assignment_role === 'PPA' ? null : f.sel })}>
+          <span className="tm-ri"><I size={18} /></span><span><b>{l}</b><small>{M.desc}</small></span>{f.assignment_role === k && <Check size={16} className="tm-ok" />}</button>;
+      })}</div>
+      {replacing && <p className="tm-note"><Info size={15} /> DPJP utama saat ini (<b>{dpjp.nama}</b>) akan otomatis diakhiri dan digantikan. Histori tetap tersimpan.</p>}
+
+      <div className="tm-step"><span className="tm-n">2</span><b>Pilih {f.assignment_role === 'PPA' ? 'tenaga kesehatan' : 'dokter'}</b></div>
+      {f.sel ? <div className="tm-picked">
+        <Avatar user={f.sel} size={40} /><span><b>{f.sel.nama}</b><small>{f.sel.group_name}</small></span>
+        <button type="button" className="btn sm" onClick={() => setF({ ...f, sel: null })}>Ganti</button></div>
+        : <>
+          <div className="tm-search"><Search size={16} aria-hidden="true" /><input value={f.search} onChange={ev => setF({ ...f, search: ev.target.value })} placeholder="Ketik nama untuk mencari…" autoComplete="off" aria-label="Cari nama" autoFocus /></div>
+          <div className="tm-list" role="listbox" aria-label="Hasil pencarian">
+            {opts === null ? <p className="tm-empty">Memuat…</p> : !opts.length ? <p className="tm-empty">Tidak ada nama yang cocok.</p>
+              : opts.map(o => {
+                const taken = active.some(t => t.user_id === o.id && t.assignment_role === f.assignment_role);
+                return <button key={o.id} type="button" role="option" aria-selected="false" disabled={taken} onClick={() => setF({ ...f, sel: o })}>
+                  <Avatar user={o} size={34} /><span><b>{o.nama}</b><small>{taken ? `Sudah ${ROLE[f.assignment_role]}` : o.group_name}</small></span><ChevronRight size={16} className="tm-go" /></button>;
+              })}
+          </div></>}
+
+      <div className="tm-step"><span className="tm-n">3</span><b>Keterangan</b> <span className="tm-opt">opsional</span></div>
+      {f.assignment_role === 'PPA' && <div className="tm-field">
+        <label htmlFor="tm-cr">Peran dalam tim</label>
+        <input id="tm-cr" value={f.care_role} maxLength={60} onChange={ev => setF({ ...f, care_role: ev.target.value })} placeholder="mis. Perawat penanggung jawab" />
+        <Chips items={CARE_HINT} onPick={x => setF({ ...f, care_role: x })} /></div>}
+      <div className="tm-field">
+        <label htmlFor="tm-rs">Alasan / dasar penugasan</label>
+        <input id="tm-rs" value={f.reason} maxLength={300} onChange={ev => setF({ ...f, reason: ev.target.value })} placeholder="Boleh dikosongkan" />
+        <Chips items={REASON_HINT} onPick={x => setF({ ...f, reason: x })} /></div>
+
+      <div className="tm-bar">
+        <span className="tm-sum">{f.sel ? <><b>{f.sel.nama}</b> → {ROLE[f.assignment_role]}</> : 'Belum ada nama dipilih'}</span>
+        <button className="btn" onClick={() => setF(null)}>Batal</button>
+        <button className="btn primary" disabled={!f.sel || busy} onClick={save}><Check size={15} /> {busy ? 'Menyimpan…' : 'Simpan'}</button>
+      </div>
+    </section>;
+  }
+
+  return <div className="tm">
+    {dpjp ? <div className="tm-dpjp">
+      <Avatar user={{ ...dpjp, id: dpjp.user_id }} size={52} />
+      <div className="tm-who"><span className="tm-tag"><Crown size={12} /> DPJP Utama</span><b>{dpjp.nama}</b><small>{dpjp.group_name} · {since(dpjp)}</small>{dpjp.reason && <small className="tm-why">{dpjp.reason}</small>}</div>
+      {can && <button className="btn sm" onClick={() => open('PRIMARY_DPJP')}>Ganti</button>}
+      <EndBtn t={dpjp} />
+    </div> : <div className="tm-blank">
+      <span className="tm-ri"><Crown size={20} /></span>
+      <div><b>Belum ada DPJP utama</b><small>Tetapkan dokter penanggung jawab pelayanan untuk episode ini.</small></div>
+      {can && <button className="btn primary sm" onClick={() => open('PRIMARY_DPJP')}><Plus size={14} /> Tetapkan DPJP</button>}
+    </div>}
+
+    <div className="tm-head"><b>Anggota tim</b><span className="tm-count">{others.length}</span>
+      {can && <button className="btn sm" onClick={() => open(dpjp ? 'CONSULTANT' : 'PRIMARY_DPJP')}><Plus size={14} /> Tambah penugasan</button>}</div>
+    {!others.length ? <p className="tm-empty">Belum ada konsulen, dokter pendamping, atau PPA.</p>
+      : <ul className="tm-team">{others.map(t => {
+        const I = ROLE_META[t.assignment_role]?.icon || UserRound;
+        return <li key={t.assignment_id}>
+          <Avatar user={{ ...t, id: t.user_id }} size={40} />
+          <div className="tm-who"><b>{t.nama}</b>
+            <span className={`tm-role r-${t.assignment_role}`}><I size={12} /> {ROLE[t.assignment_role]}{t.care_role ? ` · ${t.care_role}` : ''}</span>
+            <small>{t.group_name} · {since(t)}{t.reason ? ` · ${t.reason}` : ''}</small></div>
+          <EndBtn t={t} />
+        </li>;
+      })}</ul>}
+    {closed && <p className="tm-empty">Episode sudah selesai — penugasan tidak dapat diubah.</p>}
+
+    {end && <Modal title="Akhiri penugasan" onClose={() => setEnd(null)} footer={<><button className="btn" onClick={() => setEnd(null)}>Batal</button><button className="btn danger" disabled={busy} onClick={stop}><UserMinus size={15} /> Akhiri</button></>}>
+      <div className="tm-picked"><Avatar user={{ ...end, id: end.user_id }} size={40} /><span><b>{end.nama}</b><small>{ROLE[end.assignment_role]}</small></span></div>
+      <div className="tm-field"><label htmlFor="tm-er">Alasan <span className="tm-opt">opsional</span></label>
+        <input id="tm-er" value={end.reason} maxLength={300} onChange={ev => setEnd({ ...end, reason: ev.target.value })} placeholder="Boleh dikosongkan" />
+        <Chips items={END_HINT} onPick={x => setEnd({ ...end, reason: x })} /></div>
       <p className="muted small">Penugasan tidak dihapus; waktu berakhir & alasan disimpan sebagai histori.</p></Modal>}
-  </>;
+  </div>;
 }
