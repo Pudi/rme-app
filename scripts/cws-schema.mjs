@@ -192,6 +192,27 @@ CREATE TABLE IF NOT EXISTS cws.sbar_event (
   occurred_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ix_cws_sbar_event ON cws.sbar_event (sbar_id, occurred_at);
+
+-- v0.20: ADIME asuhan gizi; JSONB menyimpan snapshot terstruktur per tahap.
+CREATE TABLE IF NOT EXISTS cws.adime_document (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  encounter_id uuid NOT NULL REFERENCES reg.encounter(encounter_id),
+  patient_id uuid NOT NULL REFERENCES reg.patient(patient_id),
+  assessment jsonb NOT NULL DEFAULT '{}'::jsonb,
+  diagnosis jsonb NOT NULL DEFAULT '{}'::jsonb,
+  intervention jsonb NOT NULL DEFAULT '{}'::jsonb,
+  monitoring jsonb NOT NULL DEFAULT '{}'::jsonb,
+  evaluation jsonb NOT NULL DEFAULT '{}'::jsonb,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','signed','amended','entered-in-error')),
+  version smallint NOT NULL DEFAULT 1,
+  supersedes_id uuid REFERENCES cws.adime_document(id),
+  amend_reason text,
+  author_id integer REFERENCES users(id) ON DELETE SET NULL,
+  signed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_cws_adime_enc ON cws.adime_document (encounter_id, created_at DESC);
 `;
 
 /* Status pasien (contoh RME RTN) → kode HL7 discharge-disposition (dipakai SATUSEHAT) & cara pulang e-Klaim INA-CBG */
