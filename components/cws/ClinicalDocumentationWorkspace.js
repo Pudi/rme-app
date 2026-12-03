@@ -69,7 +69,7 @@ export default function ClinicalDocumentationWorkspace(props) {
       const result=await api(url,'POST',body);
       props.toast('Status SBAR diperbarui','Status komunikasi sekarang: '+result.status+'.');
       props.reload();
-      if(action==='acknowledge') setSbarInbox(x=>x.filter(row=>row.id!==item.id));
+      if(result.status==='completed') setSbarInbox(x=>x.filter(row=>row.id!==item.id));
       else setSbarInbox(x=>x.map(row=>row.id===item.id?{...row,status:result.status}:row));
     } catch(e) { props.toast('Aksi SBAR gagal',e.message,'danger'); }
     finally { setBusySbarAction(null); }
