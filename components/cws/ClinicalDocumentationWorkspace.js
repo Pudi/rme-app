@@ -33,12 +33,15 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [savingAdime, setSavingAdime] = useState(false);
   const [adime, setAdime] = useState(EMPTY_ADIME);
   const [filter, setFilter] = useState('ALL');
+  const [sbarReplies, setSbarReplies] = useState({});
+  const [sbarOutcomes, setSbarOutcomes] = useState({});
+  const [busySbarAction, setBusySbarAction] = useState(null);
   const docs = useMemo(() => [...(props.d.notes || []).map(n => ({
     id: n.id, type: 'CPPT', title: n.note_type === 'RESUME' ? 'Resume medis' : 'Catatan perkembangan pasien',
     author: n.author_name || 'Tenaga kesehatan', profession: n.profession || '-', at: n.signed_at || n.created_at,
     status: n.status === 'draft' ? 'Draft' : n.status === 'signed' ? 'Ditandatangani' : n.status,
     preview: [n.s, n.o, n.a, n.p].filter(Boolean).join(' · '),
-  })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') })), ...(props.d.adime || []).map(n => ({ id:n.id, type:'ADIME', title:'Asuhan gizi', author:n.author_name || 'Ahli gizi', profession:'Gizi', at:n.signed_at || n.created_at, status:n.status, preview:[n.diagnosis?.text,n.intervention?.text].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar, props.d.adime]);
+  })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, recipient:n.recipient_user_name || n.recipient_name, recipientId:n.recipient_user_id, response:n.recipient_response, outcome:n.follow_up_outcome, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') })), ...(props.d.adime || []).map(n => ({ id:n.id, type:'ADIME', title:'Asuhan gizi', author:n.author_name || 'Ahli gizi', profession:'Gizi', at:n.signed_at || n.created_at, status:n.status, preview:[n.diagnosis?.text,n.intervention?.text].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar, props.d.adime]);
   const visibleDocs = filter === 'ALL' ? docs : docs.filter(x => x.type === filter);
   const updateSbar = key => e => { const value=e.target.value; setSbar(x => ({ ...x, [key]: value })); if(key==='recipient') { setRecipientId(null); searchProviders(value); } };
   async function searchProviders(value) {
@@ -52,6 +55,17 @@ export default function ClinicalDocumentationWorkspace(props) {
   const updateAdime = key => e => setAdime(x => ({ ...x, [key]: e.target.value }));
   const sbarValid = recipientId && sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
   const adimeValid = Object.values(adime).every(v => v.trim());
+  async function sbarAction(item, action) {
+    const key=item.id+':'+action; setBusySbarAction(key);
+    try {
+      const url='/api/cws/encounters/'+props.id+'/sbar/'+item.id+'/'+action;
+      const body=action==='acknowledge'?{response:sbarReplies[item.id]||''}:action==='complete'?{outcome:sbarOutcomes[item.id]||''}:{};
+      const result=await api(url,'POST',body);
+      props.toast('Status SBAR diperbarui','Status komunikasi sekarang: '+result.status+'.');
+      props.reload();
+    } catch(e) { props.toast('Aksi SBAR gagal',e.message,'danger'); }
+    finally { setBusySbarAction(null); }
+  }
   async function saveAdime() {
     setSavingAdime(true);
     try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }
@@ -91,7 +105,14 @@ export default function ClinicalDocumentationWorkspace(props) {
           <span className="cws-dot" />
           <article><div className="cws-doc-meta"><b>{item.type}</b><span>{item.status}</span></div>
             <h4>{item.title}</h4><p>{item.preview || 'Tidak ada ringkasan teks.'}</p>
-            <small>{item.author} · {item.profession}</small><time>{item.at ? fmtTime(item.at) : '-'}</time>
+            <small>{item.author} · {item.profession}{item.type==='SBAR' && item.recipient ? ' · Tujuan: '+item.recipient : ''}</small><time>{item.at ? fmtTime(item.at) : '-'}</time>
+            {item.type==='SBAR' && <div className="cws-sbar-actions">
+              {item.status==='sent' && <><textarea rows={2} value={sbarReplies[item.id]||''} onChange={e=>setSbarReplies(x=>({...x,[item.id]:e.target.value}))} placeholder="Respons penerima / acknowledgement..." /><button className="btn sm primary" disabled={!!busySbarAction} onClick={()=>sbarAction(item,'acknowledge')}>{busySbarAction===item.id+':acknowledge'?'Memproses…':'Acknowledge'}</button></>}
+              {item.status==='acknowledged' && <button className="btn sm primary" disabled={!!busySbarAction} onClick={()=>sbarAction(item,'start')}>Mulai tindak lanjut</button>}
+              {item.status==='in_progress' && <><textarea rows={2} value={sbarOutcomes[item.id]||''} onChange={e=>setSbarOutcomes(x=>({...x,[item.id]:e.target.value}))} placeholder="Hasil tindak lanjut klinis..." /><button className="btn sm primary" disabled={!!busySbarAction || !(sbarOutcomes[item.id]||'').trim()} onClick={()=>sbarAction(item,'complete')}>{busySbarAction===item.id+':complete'?'Memproses…':'Selesaikan'}</button></>}
+              {item.status==='completed' && <small>Hasil: {item.outcome || 'Tindak lanjut selesai'}</small>}
+              {item.status==='acknowledged' && item.response && <small>Respons: {item.response}</small>}
+            </div>}
           </article>
         </li>)}</ol> : <div className="cws-empty"><Clock3 size={22} /><b>Belum ada dokumentasi {filter === 'ALL' ? 'klinis' : filter}</b><span>Dokumentasi baru akan tampil di sini setelah tersimpan melalui layanan klinis.</span></div>}
       </aside>
