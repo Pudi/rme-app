@@ -163,6 +163,58 @@ ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL
 CREATE TABLE IF NOT EXISTS cws.specimen_type (
   code varchar(20) PRIMARY KEY, system varchar(60) NOT NULL DEFAULT 'http://snomed.info/sct', display text NOT NULL, display_id text NOT NULL,
   container varchar(60) NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, verified boolean NOT NULL DEFAULT false, sort integer NOT NULL DEFAULT 0);
+
+
+-- UCW: SBAR communication and ADIME nutrition documentation
+CREATE TABLE IF NOT EXISTS cws.sbar_document (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  encounter_id uuid NOT NULL REFERENCES reg.encounter(encounter_id),
+  patient_id uuid NOT NULL REFERENCES reg.patient(patient_id),
+  communication_type varchar(24) NOT NULL CHECK (communication_type IN ('consultation','escalation','handover','critical')),
+  urgency varchar(12) NOT NULL CHECK (urgency IN ('routine','urgent','high')),
+  recipient_name text NOT NULL,
+  recipient_user_id integer REFERENCES users(id) ON DELETE SET NULL,
+  situation text NOT NULL, background text NOT NULL, assessment text NOT NULL, recommendation text NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','acknowledged','in_progress','completed','cancelled')),
+  recipient_response text, follow_up_outcome text,
+  author_id integer REFERENCES users(id) ON DELETE SET NULL,
+  sent_at timestamptz, acknowledged_by integer REFERENCES users(id) ON DELETE SET NULL, acknowledged_at timestamptz,
+  started_by integer REFERENCES users(id) ON DELETE SET NULL, started_at timestamptz,
+  completed_by integer REFERENCES users(id) ON DELETE SET NULL, completed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_cws_sbar_enc ON cws.sbar_document (encounter_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS ix_cws_sbar_recipient ON cws.sbar_document (recipient_user_id, status) WHERE status IN ('sent','acknowledged','in_progress');
+CREATE TABLE IF NOT EXISTS cws.sbar_event (
+  id bigserial PRIMARY KEY, sbar_id uuid NOT NULL REFERENCES cws.sbar_document(id),
+  encounter_id uuid NOT NULL REFERENCES reg.encounter(encounter_id),
+  actor_id integer REFERENCES users(id) ON DELETE SET NULL,
+  event_type varchar(24) NOT NULL, detail jsonb,
+  occurred_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_cws_sbar_event ON cws.sbar_event (sbar_id, occurred_at);
+
+-- v0.20: ADIME asuhan gizi; JSONB menyimpan snapshot terstruktur per tahap.
+CREATE TABLE IF NOT EXISTS cws.adime_document (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  encounter_id uuid NOT NULL REFERENCES reg.encounter(encounter_id),
+  patient_id uuid NOT NULL REFERENCES reg.patient(patient_id),
+  assessment jsonb NOT NULL DEFAULT '{}'::jsonb,
+  diagnosis jsonb NOT NULL DEFAULT '{}'::jsonb,
+  intervention jsonb NOT NULL DEFAULT '{}'::jsonb,
+  monitoring jsonb NOT NULL DEFAULT '{}'::jsonb,
+  evaluation jsonb NOT NULL DEFAULT '{}'::jsonb,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','signed','amended','entered-in-error')),
+  version smallint NOT NULL DEFAULT 1,
+  supersedes_id uuid REFERENCES cws.adime_document(id),
+  amend_reason text,
+  author_id integer REFERENCES users(id) ON DELETE SET NULL,
+  signed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_cws_adime_enc ON cws.adime_document (encounter_id, created_at DESC);
+
 `;
 
 /* Status pasien (contoh RME RTN) → kode HL7 discharge-disposition (dipakai SATUSEHAT) & cara pulang e-Klaim INA-CBG */
