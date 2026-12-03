@@ -23,7 +23,7 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [active, setActive] = useState('CPPT');
   const [sbar, setSbar] = useState(EMPTY_SBAR);
   const [sbarId, setSbarId] = useState(null);
-  const [savingSbar, setSavingSbar] = useState(false);
+  const [savingSbar, setSavingSbar] = useState(false);\n  const [adimeId, setAdimeId] = useState(null);\n  const [savingAdime, setSavingAdime] = useState(false);
   const [adime, setAdime] = useState(EMPTY_ADIME);
   const [filter, setFilter] = useState('ALL');
   const docs = useMemo(() => [...(props.d.notes || []).map(n => ({
@@ -31,13 +31,13 @@ export default function ClinicalDocumentationWorkspace(props) {
     author: n.author_name || 'Tenaga kesehatan', profession: n.profession || '-', at: n.signed_at || n.created_at,
     status: n.status === 'draft' ? 'Draft' : n.status === 'signed' ? 'Ditandatangani' : n.status,
     preview: [n.s, n.o, n.a, n.p].filter(Boolean).join(' · '),
-  })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar]);
+  })), ...(props.d.sbar || []).map(n => ({ id:n.id, type:'SBAR', title:'Komunikasi klinis — '+n.communication_type, author:n.author_name || 'Tenaga kesehatan', profession:'SBAR', at:n.sent_at || n.created_at, status:n.status, preview:[n.situation,n.recommendation].filter(Boolean).join(' · ') })), ...(props.d.adime || []).map(n => ({ id:n.id, type:'ADIME', title:'Asuhan gizi', author:n.author_name || 'Ahli gizi', profession:'Gizi', at:n.signed_at || n.created_at, status:n.status, preview:[n.diagnosis?.text,n.intervention?.text].filter(Boolean).join(' · ') }))], [props.d.notes, props.d.sbar, props.d.adime]);
   const visibleDocs = filter === 'ALL' ? docs : docs.filter(x => x.type === filter);
   const updateSbar = key => e => setSbar(x => ({ ...x, [key]: e.target.value }));
   const updateAdime = key => e => setAdime(x => ({ ...x, [key]: e.target.value }));
   const sbarValid = sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
   const adimeValid = Object.values(adime).every(v => v.trim());
-  async function saveSbar() {
+  async function saveAdime() {\n    setSavingAdime(true);\n    try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }\n    catch(e) { props.toast('Gagal menyimpan ADIME',e.message,'danger'); } finally { setSavingAdime(false); }\n  }\n  async function saveSbar() {
     setSavingSbar(true);
     try {
       const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
@@ -92,7 +92,7 @@ export default function ClinicalDocumentationWorkspace(props) {
         </div>}
 
         {active === 'ADIME' && <div className="cws-form">
-          <div className="cws-form-intro"><div><h3>ADIME — Asuhan Gizi</h3><p>Dokumentasi proses asuhan gizi oleh ahli gizi sesuai kewenangan klinis.</p></div><span className="cws-status-pill pending">Rancangan UI</span></div>
+          <div className="cws-form-intro"><div><h3>ADIME — Asuhan Gizi</h3><p>Dokumentasi proses asuhan gizi oleh ahli gizi sesuai kewenangan klinis.</p></div><span className="cws-status-pill pending">UI + API draft</span></div>
           <div className="cws-adime-list">
             <Field label="A — Assessment (pengkajian gizi)" value={adime.assessment} onChange={updateAdime('assessment')} placeholder="Antropometri, riwayat asupan, pemeriksaan fisik, laboratorium, kondisi klinis..." required rows={4} />
             <Field label="D — Diagnosis gizi" value={adime.diagnosis} onChange={updateAdime('diagnosis')} placeholder="Pilih/masukkan diagnosis gizi dan etiologi serta tanda/gejala..." required />
@@ -100,7 +100,7 @@ export default function ClinicalDocumentationWorkspace(props) {
             <Field label="M — Monitoring" value={adime.monitoring} onChange={updateAdime('monitoring')} placeholder="Parameter, target, frekuensi pemantauan, toleransi asupan..." required />
             <Field label="E — Evaluation (evaluasi)" value={adime.evaluation} onChange={updateAdime('evaluation')} placeholder="Capaian target, respons pasien, revisi rencana asuhan..." required />
           </div>
-          <div className="cws-actions"><span>{adimeValid ? 'Seluruh komponen ADIME sudah terisi secara lokal.' : 'A–D–I–M–E wajib dilengkapi sebelum tanda tangan.'}</span><button className="btn primary" disabled><ShieldCheck size={15} /> Tanda tangan (API belum tersedia)</button></div>
+          <div className="cws-actions"><span>{adimeValid ? 'Seluruh komponen ADIME sudah terisi secara lokal.' : 'A–D–I–M–E wajib dilengkapi sebelum tanda tangan.'}</span><button className="btn primary" onClick={saveAdime} disabled={!adimeValid || savingAdime}><ShieldCheck size={15} /> {savingAdime ? "Menyimpan…" : "Simpan draft ADIME"}</button></div>
         </div>}
       </section>
     </div>
