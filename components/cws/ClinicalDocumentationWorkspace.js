@@ -31,6 +31,8 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [searchingProviders, setSearchingProviders] = useState(false);
   const [adimeId, setAdimeId] = useState(null);
   const [savingAdime, setSavingAdime] = useState(false);
+  const [signingAdime, setSigningAdime] = useState(false);
+  const [adimeStatus, setAdimeStatus] = useState('draft');
   const [adime, setAdime] = useState(EMPTY_ADIME);
   const [filter, setFilter] = useState('ALL');
   const [sbarReplies, setSbarReplies] = useState({});
@@ -74,8 +76,17 @@ export default function ClinicalDocumentationWorkspace(props) {
   }
   async function saveAdime() {
     setSavingAdime(true);
-    try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }
+    try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); setAdimeStatus('draft'); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }
     catch(e) { props.toast('Gagal menyimpan ADIME',e.message,'danger'); } finally { setSavingAdime(false); }
+  }
+  async function signAdimeNow() {
+    if (!adimeId) return;
+    setSigningAdime(true);
+    try {
+      const result=await api('/api/cws/encounters/'+props.id+'/adime/'+adimeId+'/sign','POST',{});
+      setAdimeStatus(result.status); props.toast('ADIME ditandatangani','Tanda tangan tercatat pada akun ahli gizi.'); props.reload();
+    } catch(e) { props.toast('Tanda tangan ADIME gagal',e.message,'danger'); }
+    finally { setSigningAdime(false); }
   }
   async function sendSbarNow() {
     if (!sbarId) return;
@@ -169,7 +180,7 @@ export default function ClinicalDocumentationWorkspace(props) {
             <Field label="M — Monitoring" value={adime.monitoring} onChange={updateAdime('monitoring')} placeholder="Parameter, target, frekuensi pemantauan, toleransi asupan..." required />
             <Field label="E — Evaluation (evaluasi)" value={adime.evaluation} onChange={updateAdime('evaluation')} placeholder="Capaian target, respons pasien, revisi rencana asuhan..." required />
           </div>
-          <div className="cws-actions"><span>{adimeValid ? 'Seluruh komponen ADIME sudah terisi secara lokal.' : 'A–D–I–M–E wajib dilengkapi sebelum tanda tangan.'}</span><button className="btn primary" onClick={saveAdime} disabled={!adimeValid || savingAdime}><ShieldCheck size={15} /> {savingAdime ? "Menyimpan…" : "Simpan draft ADIME"}</button></div>
+          <div className="cws-actions"><span>{adimeStatus==='signed' ? 'ADIME sudah ditandatangani dan tidak dapat diubah.' : adimeValid ? 'Lengkapi dan simpan draft sebelum tanda tangan ahli gizi.' : 'A–D–I–M–E wajib dilengkapi sebelum tanda tangan.'}</span><div className="cws-action-buttons"><button className="btn" onClick={saveAdime} disabled={!adimeValid || savingAdime || adimeStatus==='signed'}>{savingAdime ? "Menyimpan…" : "Simpan draft ADIME"}</button><button className="btn primary" onClick={signAdimeNow} disabled={!adimeId || !adimeValid || signingAdime || adimeStatus==='signed'}><ShieldCheck size={15} /> {signingAdime ? "Menandatangani…" : "Tanda tangani"}</button></div></div>
         </div>}
       </section>
     </div>
