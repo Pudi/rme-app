@@ -17,9 +17,9 @@ export const GET = authed(async req => {
     uid ? q(`SELECT unit_key FROM wl.user_unit_membership WHERE user_id = $1 AND status = 'active' AND (valid_to IS NULL OR valid_to >= current_date)`, [uid]) : [],
   ]);
   const options = [
-    ...units.map(u => (u.instalasi ? { key: `u:${u.id}`, kind: 'unit', group: u.instalasi, title: u.instalasi, sub: u.nama }
-      : { key: `u:${u.id}`, kind: 'unit', group: JENIS[u.jenis] || 'Unit Kerja', title: u.nama, sub: u.kode })),
-    ...care.map(u => ({ key: `wl:${u.key}`, kind: 'care', type: u.type, group: INST[u.type], title: INST[u.type], sub: u.type === 'IGD' ? u.name : u.type === 'RJ' ? u.name.replace(/^Poli\s+/, 'Poli ') : u.name, hint: u.sub })),
+    ...units.map(u => (u.instalasi ? { key: `u:${u.id}`, kind: 'unit', group: u.instalasi, title: u.instalasi, sub: u.nama, kode: u.kode, nama: u.nama, instalasi: u.instalasi }
+      : { key: `u:${u.id}`, kind: 'unit', group: JENIS[u.jenis] || 'Unit Kerja', title: u.nama, sub: u.kode, kode: u.kode, nama: u.nama, instalasi: '' })),
+    ...care.map(u => ({ key: `wl:${u.key}`, kind: 'care', type: u.type, group: INST[u.type], title: `Worklist · ${INST[u.type]}`, sub: u.type === 'IGD' ? u.name : u.type === 'RJ' ? u.name.replace(/^Poli\s+/, 'Poli ') : u.name, hint: u.sub, unit: { key: u.key, type: u.type, name: u.name, care_type: u.care_type || null } })),
   ];
   return json({ options, selected: [...cur.map(r => `u:${r.unit_id}`), ...mem.map(r => `wl:${r.unit_key}`)] });
 }, 'master.iam.users');

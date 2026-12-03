@@ -2690,3 +2690,14 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
   .as-btns { margin-left: 0; width: 100% } .as-btns .btn { flex: 1; justify-content: center }
   .as-bar { margin: 0 -14px -14px; padding: 10px 14px }
 }
+
+/* ===== Pratinjau Pilih Layanan di Penempatan unit (up-prev) — v0.44.1 ===== */
+.up-prev { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); min-width: 0; }
+.up-prev > b { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.up-prev ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
+.up-prev li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; font-size: .88rem; min-width: 0; }
+.up-prev li small { grid-column: 2; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.up-tag { grid-row: span 2; font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand); }
+.up-tag.igd { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.up-tag.ri { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.up-prev .warn-t { color: var(--warn); margin: 8px 0 0; }

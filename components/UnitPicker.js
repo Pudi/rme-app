@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { Building2, ClipboardList, Search, Send, Star, Trash2 } from 'lucide-react';
+import { Building2, ClipboardList, Search, Send, Star, Trash2, MonitorCheck } from 'lucide-react';
+import { matchUnits } from '@/lib/unit-match';
 
 /* Daftar ganda penempatan unit: kiri tersedia (tambah), kanan terpakai (hapus), satu pencarian untuk keduanya. */
 export default function UnitPicker({ options, selected, onChange }) {
@@ -36,6 +37,23 @@ export default function UnitPicker({ options, selected, onChange }) {
         <Panel title="Unit Terpakai" list={used} cls="used" />
       </div>
       <p className="muted small"><Building2 size={12} /> Unit kerja → atribut hak akses (ABAC) · <ClipboardList size={12} /> Poli/bangsal/IGD → unit worklist Rekam Medis (Pilih Layanan).</p>
+      <ServicePreview options={options} used={used} />
+    </div>
+  );
+}
+
+/* Pratinjau: unit yang akan tampil di menu Pilih Layanan (aturan sama dengan server, lib/unit-match.js) */
+const VIA = { mapping: 'dipilih langsung', unit_kerja: 'dari unit kerja', umum: 'kode unit umum' };
+function ServicePreview({ options, used }) {
+  const all = useMemo(() => options.filter(o => o.kind === 'care' && o.unit).map(o => o.unit), [options]);
+  const res = matchUnits(all, used.filter(o => o.kind === 'unit'), used.filter(o => o.kind === 'care').map(o => o.unit?.key));
+  const generic = res.some(u => u.via === 'umum');
+  return (
+    <div className="up-prev">
+      <b><MonitorCheck size={15} /> Tampil di Pilih Layanan ({res.length})</b>
+      {res.length ? <ul>{res.map(u => <li key={u.key} title={u.from ? `${VIA[u.via]}: ${u.from}` : VIA[u.via]}><span className={`up-tag ${u.type.toLowerCase()}`}>{u.type}</span>{u.name}<small>{u.from ? `${VIA[u.via]}: ${u.from}` : VIA[u.via]}</small></li>)}</ul>
+        : <p className="muted small">Belum ada. User tidak dapat membuka worklist/EHR kecuali ditambahkan ke tim asuhan pasien. Tambahkan poli/bangsal/IGD (ikon <ClipboardList size={12} />) atau unit kerja yang namanya sama dengan bangsal/poli.</p>}
+      {generic && <p className="small warn-t">Kode unit umum membuka <b>semua</b> bangsal/poli sejenis. Pilih bangsal/poli spesifik agar sesuai penempatan.</p>}
     </div>
   );
 }
