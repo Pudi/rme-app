@@ -1,4 +1,5 @@
 'use client';
+import { AsmSummary } from './EhrAssessment';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Bot, CheckCircle2, FilePen, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
@@ -31,6 +32,7 @@ export function Summary({ d, go }) {
         <div className="snap-ews"><EwsBadge v={v} />{v?.ews_level && <span className="muted small">{NEWS2_LEVEL[v.ews_level].response}</span>}
           <button className="btn sm" onClick={() => go('ttv')}>Input TTV</button></div>
       </section>
+      <AsmSummary d={d} go={go} />
       <section className="ehr-card">
         <header><h3>Diagnosa</h3><button className="link" onClick={() => go('dx')}>Kelola</button></header>
         {primary ? <p><span className="code">{primary.code}</span> <b>{primary.display}</b> <span className="pill-mini">utama</span></p> : <p className="muted">Diagnosa utama belum ditetapkan.</p>}

@@ -163,6 +163,28 @@ ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL
 CREATE TABLE IF NOT EXISTS cws.specimen_type (
   code varchar(20) PRIMARY KEY, system varchar(60) NOT NULL DEFAULT 'http://snomed.info/sct', display text NOT NULL, display_id text NOT NULL,
   container varchar(60) NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, verified boolean NOT NULL DEFAULT false, sort integer NOT NULL DEFAULT 0);
+-- v0.43: Pengkajian (Dynamic Assessment, blueprint 5.3) — form terversi, simpan bertahap (draft → final), koreksi = versi baru
+CREATE TABLE IF NOT EXISTS cws.assessment (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  encounter_id uuid NOT NULL REFERENCES reg.encounter(encounter_id), patient_id uuid NOT NULL REFERENCES reg.patient(patient_id),
+  form_code varchar(30) NOT NULL, form_version varchar(20) NOT NULL, data jsonb NOT NULL DEFAULT '{}',
+  score numeric(6,1), level varchar(20), summary text NOT NULL DEFAULT '', completeness smallint NOT NULL DEFAULT 0,
+  status varchar(20) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','final','amended','entered-in-error')),
+  version smallint NOT NULL DEFAULT 1, supersedes_id uuid REFERENCES cws.assessment(id), amend_reason text,
+  profession varchar(30) NOT NULL DEFAULT '', author_id integer REFERENCES users(id) ON DELETE SET NULL,
+  finalized_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS ix_cws_asm_enc ON cws.assessment (encounter_id, form_code, created_at DESC);
+
+-- v0.43: Alergi & intoleransi (AllergyIntolerance) — melekat pada pasien, lintas kunjungan; tidak dihapus, hanya dinonaktifkan
+CREATE TABLE IF NOT EXISTS cws.allergy (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  patient_id uuid NOT NULL REFERENCES reg.patient(patient_id), encounter_id uuid REFERENCES reg.encounter(encounter_id),
+  category varchar(12) NOT NULL CHECK (category IN ('obat','makanan','lingkungan','lainnya','nka')),
+  substance varchar(200) NOT NULL, reaction varchar(300) NOT NULL DEFAULT '', severity varchar(10) CHECK (severity IS NULL OR severity IN ('ringan','sedang','berat')),
+  status varchar(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive','entered-in-error')),
+  recorded_by integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now(),
+  ended_by integer REFERENCES users(id) ON DELETE SET NULL, ended_at timestamptz, end_reason text);
+CREATE INDEX IF NOT EXISTS ix_cws_allergy_patient ON cws.allergy (patient_id) WHERE status = 'active';
 `;
 
 /* Status pasien (contoh RME RTN) → kode HL7 discharge-disposition (dipakai SATUSEHAT) & cara pulang e-Klaim INA-CBG */

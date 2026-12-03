@@ -4,6 +4,7 @@ import { Activity, AlertTriangle, BarChart3, Bookmark, Bug, CheckCircle2, Chevro
 import { DEPTS } from '@/lib/pm';
 import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
+import { allergyState } from './EhrAssessment';
 import { LineChart, PairBars, RankBars } from './Charts';
 
 const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Terverifikasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
@@ -75,6 +76,8 @@ export function Prescriptions({ d, id, reload, toast, can }) {
   return (
     <div className="ehr-split">
       <div className="ehr-stack">
+        {(() => { const al = allergyState(d); return <p className={`as-al ${al.kind} as-rx`}>{al.kind === 'none' ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
+          <span>{al.kind === 'unknown' ? 'Riwayat alergi belum dikaji — tanyakan sebelum meresepkan (menu Pengkajian).' : al.text}</span></p>; })()}
         {can.order && <section className="ehr-card">
           <header><h3>Resep baru</h3><div className="row">
             <label className="check"><input type="checkbox" checked={opt.cito} onChange={e => setOpt(o => ({ ...o, cito: e.target.checked }))} /> Cito</label>

@@ -2613,3 +2613,80 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 @media(max-width:1100px){.ucwl-workspace{grid-template-columns:250px minmax(0,1fr)}.ucwl-pro .ucwl-grid{grid-template-columns:minmax(0,1fr)}.ucwl-pro .ucwl-side{grid-template-columns:repeat(2,minmax(0,1fr))}.ucwl-pro .ucwl-side .ucwl-card:first-child{grid-column:auto}}
 @media(max-width:760px){.ucwl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ucwl-workspace{grid-template-columns:minmax(0,1fr)}.ucwl-queue{position:static}.ucwl-queue-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.ucwl-queue-item{border-color:var(--line)}.ucwl-vitals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ucwl-pro .ucwl-head{flex-direction:column}.ucwl-queue-list{grid-template-columns:minmax(0,1fr)}.ucwl-profession{align-items:stretch;flex-direction:column}.ucwl-profession-hint{padding:0}.ucwl-pro .ucwl-side{grid-template-columns:minmax(0,1fr)}.ucwl-editor-actions .ucwl-primary{width:100%}.ucwl-kpi{padding:11px}.ucwl-kpi>b{font-size:25px}}
+/* ===== Pengkajian (Dynamic Assessment) & Alergi — EHR v0.43.0 ===== */
+.as-chip { cursor: pointer; font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px }
+.as-chip.yes { background: color-mix(in srgb, var(--danger) 14%, var(--card)); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); font-weight: 700 }
+.as-chip.none { background: color-mix(in srgb, var(--ok) 12%, var(--card)); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)) }
+.as-chip.unknown { background: color-mix(in srgb, var(--warn) 14%, var(--card)); color: var(--ink); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)) }
+.as-chip.fall { background: #facc15; color: #422006; border-color: #eab308; font-weight: 700 }
+.as-al { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; border: 1px solid var(--line) }
+.as-al svg { flex: none; margin-top: 2px }
+.as-al.yes { color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, var(--card)); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); font-weight: 600 }
+.as-al.none { color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--card)) }
+.as-al.unknown { background: color-mix(in srgb, var(--warn) 12%, var(--card)); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)) } .as-al.unknown svg { color: var(--warn) }
+.as-sum { display: grid; gap: 6px; margin-top: 10px } .as-sum li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13.5px }
+.as-lv { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--bg); border: 1px solid var(--line); color: var(--ink) }
+.as-lv.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 9%, var(--card)) }
+.as-lv.warn { color: #a16207; border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); background: color-mix(in srgb, var(--warn) 12%, var(--card)) }
+.as-lv.bad { color: #fff; border-color: var(--danger); background: var(--danger) }
+.as-lv.big { font-size: 13px; padding: 5px 12px }
+.as-tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: var(--bg) }
+.as-st .as-tag { margin-left: 0 } .as-tag.draft { color: #a16207; border-color: color-mix(in srgb, var(--warn) 50%, var(--line)) } .as-tag.ok { color: var(--ok) }
+.as-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px }
+.as-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); min-width: 0 }
+.as-card.done { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)) }
+.as-card .btn { margin-top: auto; justify-content: center; min-height: 36px }
+.as-ch { display: flex; gap: 10px; align-items: center; min-width: 0 } .as-ch > div { display: grid; min-width: 0 } .as-ch b { font-size: 14px } .as-ch small { color: var(--muted); font-size: 12px }
+.as-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent) }
+.as-st { display: grid; gap: 4px; justify-items: start } .as-st small { font-size: 11.5px }
+.as-more { margin: 10px 0 8px; font-size: 13px }
+.as-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.as-hi { border: 1px solid var(--line); border-radius: 12px; overflow: hidden } .as-hi.amended { opacity: .65 } .as-hi.draft { border-style: dashed }
+.as-hh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; padding: 10px 12px; border: 0; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.as-hh > span:first-child { flex: 1 1 200px } .as-hh:hover { background: var(--bg) }
+.as-hb { padding: 4px 12px 12px; border-top: 1px solid var(--line) }
+.as-hb dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0 } .as-hb dl > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 10px; font-size: 13px }
+.as-hb dt { color: var(--muted) } .as-hb dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+/* editor */
+.as-eh { justify-content: flex-start !important; flex-wrap: nowrap !important } .as-eh > div { min-width: 0 } .as-eh h3 { margin: 0 }
+.as-sec { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 14px; margin: 0 0 12px; display: grid; gap: 12px; min-width: 0 }
+.as-sec legend { padding: 0 6px; font-weight: 700; font-size: 13.5px; color: var(--brand) }
+.as-f { display: grid; gap: 6px; font-size: 13.5px; font-weight: 600; min-width: 0 } .as-f > span { font-weight: 600 }
+.as-f input, .as-f textarea, .as-f select { font-weight: 400; width: 100% }
+.as-req { color: var(--danger); font-style: normal; margin-left: 3px }
+.as-opts { display: flex; flex-wrap: wrap; gap: 6px }
+.as-opts button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; max-width: 100% }
+.as-opts button:hover { border-color: color-mix(in srgb, var(--brand) 50%, var(--line)) }
+.as-opts button.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--card)); font-weight: 700 }
+.as-opts.sc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px } .as-opts.sc button { justify-content: space-between; width: 100% }
+.as-opts.sc b { flex: none; min-width: 30px; padding: 1px 8px; border-radius: 8px; text-align: center; font-size: 12px; background: var(--bg); border: 1px solid var(--line) }
+.as-opts.sc button.on b { background: var(--brand); color: #fff; border-color: var(--brand) }
+.as-scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px }
+.as-scale button { display: grid; place-items: center; gap: 2px; min-height: 44px; padding: 4px 0; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer }
+.as-scale button i { font-style: normal; font-size: 18px; line-height: 1 }
+.as-scale .s0 { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)) } .as-scale .s1 { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)) }
+.as-scale .s2 { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)) } .as-scale .s3 { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)) }
+.as-scale button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.as-guide { display: grid; gap: 3px; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 12.5px }
+.as-reason { display: grid; gap: 6px; font-weight: 600; font-size: 13.5px; margin-bottom: 12px } .as-reason em { color: var(--danger); font-style: normal; font-size: 12px }
+.as-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 -16px -14px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--card); border-radius: 0 0 var(--radius) var(--radius) }
+.as-prog { display: grid; gap: 4px; min-width: 140px; font-size: 12px; color: var(--muted) } .as-prog i { display: block; height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden } .as-prog em { display: block; height: 100%; background: var(--brand); transition: width .2s }
+.as-btns { display: flex; gap: 8px; margin-left: auto }
+.as-miss { flex-basis: 100%; color: var(--muted); font-size: 12px }
+/* alergi */
+.as-alc.yes { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)) } .as-alc.yes h3 { color: var(--danger) }
+.as-alist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.as-alist li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); border-left-width: 4px; min-width: 0 }
+.as-alist li > div { flex: 1; display: grid; min-width: 0 } .as-alist small { font-size: 12px } .as-alist b { overflow-wrap: anywhere }
+.as-alist li.sv-berat { border-left-color: var(--danger) } .as-alist li.sv-sedang { border-left-color: var(--warn) } .as-alist li.sv-ringan, .as-alist li.sv-x { border-left-color: #f59e0b } .as-alist li.nka { border-left-color: var(--ok) }
+.as-cat { flex: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line) }
+.as-alf { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line) }
+.as-alg { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .8fr); gap: 10px }
+.as-rx { margin-bottom: 0 }
+@media (max-width: 700px) {
+  .as-alg { grid-template-columns: minmax(0, 1fr) }
+  .as-scale { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .as-hb dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  .as-btns { margin-left: 0; width: 100% } .as-btns .btn { flex: 1; justify-content: center }
+  .as-bar { margin: 0 -14px -14px; padding: 10px 14px }
+}

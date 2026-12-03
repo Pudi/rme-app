@@ -2,17 +2,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Bot, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { PayerPill, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Cppt, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
 import { Discharge, Pathways, AiDrawer } from './EhrStatus';
+import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 
 /* Unified Clinical Workspace — EHR satu episode (tata letak mengikuti RME RTN: navigasi kiri, strip pasien, kartu snapshot) */
 const NAV = [
-  ['sum', 'Snapshot Klinis', LayoutDashboard], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'CPPT / SOAP', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
+  ['sum', 'Snapshot Klinis', LayoutDashboard], ['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'CPPT / SOAP', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
   ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['status', 'Status Pasien', LogOut], ['log', 'Timeline & Log', FileClock],
 ];
 export default function Ehr({ id: propId }) {
@@ -38,9 +39,10 @@ export default function Ehr({ id: propId }) {
   const dpjp = d.team.find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
   const los = e.arrival_at ? Math.max(0, Math.round((Date.now() - new Date(e.arrival_at)) / 60000)) : null;
   const ctx = { d, id, reload: load, toast, go, can: d.can };
+  const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
   const badge = { cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
-    status: d.discharge && !d.discharge.revoked_at ? '✓' : null, cp: d.pathway_suggestions.length ? 'baru' : null };
+    status: d.discharge && !d.discharge.revoked_at ? '✓' : null, asm: (d.assessments || []).filter(a => a.status === 'draft').length || null, cp: d.pathway_suggestions.length ? 'baru' : null };
   return (
     <div className="ehr">
       <header className="ehr-head">
@@ -56,6 +58,8 @@ export default function Ehr({ id: propId }) {
             {los != null && <span className="chip">LOS {dur(los)}</span>}
             <PayerPill code={e.payer_code} label={e.payer} />
             <span className="chip muted">{e.encounter_number}</span>
+            <button type="button" className={`chip as-chip ${al.kind}`} onClick={() => go('asm')} title="Buka Pengkajian & Alergi">{al.kind === 'yes' && <AlertTriangle size={12} />}{al.text}</button>
+            {fall && <button type="button" className="chip as-chip fall" onClick={() => go('asm')}><PersonStanding size={12} /> Risiko jatuh tinggi</button>}
           </div>
         </div>
         <div className="ehr-actions">
@@ -78,6 +82,7 @@ export default function Ehr({ id: propId }) {
         </nav>
         <main className="ehr-main">
           {tab === 'sum' && <Summary {...ctx} />}
+          {tab === 'asm' && <Assessments {...ctx} />}
           {tab === 'ttv' && <Vitals {...ctx} />}
           {tab === 'cppt' && <Cppt {...ctx} openAi={() => setAi(true)} />}
           {tab === 'dx' && <Diagnoses {...ctx} />}
