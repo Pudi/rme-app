@@ -123,7 +123,7 @@ export function Vitals({ d, id, reload, toast, can }) {
 
 /* ---------- CPPT ---------- */
 const NOTE_TYPE = { CPPT: 'CPPT', ASSESSMENT: 'Pengkajian awal', RESUME: 'Resume', HANDOVER: 'Serah terima' };
-export function Cppt({ d, id, reload, toast, can, openAi }) {
+export function Cppt({ d, id, reload, toast, can, openAi, listOnly }) {
   const draft = d.notes.find(n => n.status === 'draft');
   const [f, setF] = useState(draft || { s: '', o: '', a: '', p: '', instruction: '', note_type: 'CPPT' });
   const [amend, setAmend] = useState(null);
@@ -138,7 +138,7 @@ export function Cppt({ d, id, reload, toast, can, openAi }) {
   const act = async (n, action, extra = {}) => { try { await api(`/api/cws/notes/${n.id}`, 'POST', { action, ...extra }); toast('Berhasil'); setAmend(null); reload(); if (action === 'delete') setF({ s: '', o: '', a: '', p: '', instruction: '', note_type: 'CPPT' }); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return (
     <div className="ehr-stack">
-      {can.cppt && <section className="ehr-card">
+      {can.cppt && !listOnly && <section className="ehr-card">
         <header><h3>{f.id ? 'Lanjutkan draft CPPT' : 'Tulis CPPT'}</h3>
           <div className="row"><select value={f.note_type} onChange={set('note_type')} aria-label="Jenis catatan">{Object.entries(NOTE_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             <button className="btn sm" onClick={openAi}><Bot size={14} /> Draf AI</button></div></header>

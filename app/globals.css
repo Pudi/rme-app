@@ -2808,3 +2808,132 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 }
 .wl-idl .i-br { flex-basis: 100%; height: 0 }
 .wl-p-id .wl-idl { row-gap: 8px }
+
+/* ===== EHR header ringkas & navigasi 3 menu (eh2-) — v0.46.0 ===== */
+.ehr-head.eh2 { gap: 10px; padding: 8px 12px; flex-wrap: nowrap; align-items: center }
+.eh2-av { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; background: var(--grad-primary) }
+.eh2-av.sx-P { background: linear-gradient(135deg, #db2777, #f472b6) } .eh2-av.sx-L { background: linear-gradient(135deg, #1d4ed8, #0ea5e9) }
+.eh2 .ehr-id { min-width: 0; flex: 1 }
+.eh2 .ehr-id h2 { font-size: 16px; margin: 0 0 3px; line-height: 1.2; flex-wrap: nowrap }
+.eh2-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.eh2-chips { display: flex; flex-wrap: wrap; gap: 4px 5px }
+.eh2-chips .chip { font-size: 11.5px; padding: 1px 8px; line-height: 1.6 }
+.eh2-acts { display: flex; gap: 6px; flex: none; align-self: flex-start }
+.eh2-ic { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--brand); display: grid; place-items: center; cursor: pointer; transition: transform .15s, box-shadow .15s }
+.eh2-ic:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(29, 78, 216, .6) }
+.eh2-ic.ai { background: var(--grad-primary); color: #fff; border-color: transparent }
+.eh2-more { position: relative; display: flex; flex-direction: column }
+.eh2-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 14px 32px -12px rgba(15, 23, 42, .35); display: flex; flex-direction: column; gap: 2px; min-width: 200px }
+@media (max-width: 1100px) {
+  .ehr-nav { overflow: visible; flex-wrap: wrap }
+  .ehr-nav > button, .eh2-more { flex: 1 1 0; min-width: 0 }
+  .ehr-nav > button, .eh2-more > button { justify-content: center; font-size: 12.5px; padding: 8px 6px }
+  .ehr-nav > button span, .eh2-more > button span { flex: none; overflow: hidden; text-overflow: ellipsis }
+  .eh2-menu { left: auto; right: 0 }
+}
+@media (max-width: 560px) {
+  .eh2-av { width: 34px; height: 34px; border-radius: 10px }
+  .eh2-ic { width: 34px; height: 34px }
+  .ehr-head.eh2 .icon-btn { width: 32px; height: 32px }
+  .ehr-nav > button, .eh2-more > button { flex-direction: column; gap: 2px; font-size: 11px }
+  .ehr-nav > button em, .eh2-more > button em { position: absolute; transform: translate(14px, -10px) }
+  .ehr-nav > button, .eh2-more > button { position: relative }
+}
+
+/* ===== Workspace SOAP (sp-) — v0.46.0 ===== */
+.sp { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.sp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px }
+.sp-bar-t { display: flex; align-items: center; gap: 8px } .sp-bar-t b { font-size: 16px; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent }
+.sp-kind, .sp-draft { font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: var(--grad-soft); color: var(--brand); border: 1px solid var(--line) }
+.sp-draft { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn) }
+.sp-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap }
+.sp-type { height: 34px; padding: 0 8px; font-size: 12.5px; border-radius: 9px; max-width: 150px }
+.sp-act { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--brand); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .15s, background .15s }
+.sp-act:hover:not(:disabled):not(.on) { background: var(--grad-soft); transform: translateY(-1px) }
+.sp-act.on { background: var(--danger); color: #fff; border-color: transparent; animation: sp-pulse 1.2s infinite }
+.sp-act.danger { color: var(--danger) }
+.sp-act:disabled { opacity: .4; cursor: not-allowed }
+@keyframes sp-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--danger) 20%, transparent) } }
+.sp-sec { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; border-left: 4px solid var(--sp-c, var(--brand)) }
+.sp-s { --sp-c: #2563eb } .sp-o { --sp-c: #0891b2 } .sp-a { --sp-c: #7c3aed } .sp-p { --sp-c: #0f9f6e }
+.sp-sec > header { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.sp-letter { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff; flex: none; background: linear-gradient(135deg, var(--sp-c), color-mix(in srgb, var(--sp-c) 55%, #fff)) }
+.sp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2 } .sp-t small { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sp-sec textarea { width: 100%; min-width: 0; resize: vertical; font: inherit; font-size: 14px }
+.sp-files { display: flex; flex-wrap: wrap; gap: 6px } .sp-file { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--brand); text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sp-adv { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 9px; background: var(--grad-soft); overflow-wrap: anywhere }
+.sp-save { position: sticky; bottom: 8px; z-index: 4; display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; box-shadow: 0 10px 26px -14px rgba(15, 23, 42, .45) }
+.sp-save .muted { flex: 1; min-width: 160px } .sp-save .btn { display: inline-flex; gap: 6px; align-items: center; min-height: 36px }
+/* A: diagnosa */
+.sp-dx { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.sp-chips { display: flex; flex-wrap: wrap; gap: 6px }
+.sp-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 4px 3px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); max-width: 100%; min-width: 0 }
+.sp-chip b { color: var(--brand) } .sp-chip.pri { border-color: var(--brand); background: var(--grad-soft) } .sp-chip.proc b { color: #0891b2 } .sp-chip.nurse b { color: #7c3aed }
+.sp-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none } .sp-chip button:hover { background: var(--line); color: var(--danger) }
+.sp-dx-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.sp-seg { flex: none } .sp-seg button { min-height: 32px }
+.sp-search { flex: 1 1 220px; min-width: 0; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; background: var(--card); color: var(--muted) }
+.sp-search input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; height: 34px; font: inherit; font-size: 13.5px; color: var(--ink); padding: 0 }
+.sp-x { border: 0; background: none; color: var(--muted); cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50% } .sp-x:hover { background: var(--bg) }
+.sp-rank { height: 34px; font-size: 12.5px; border-radius: 9px }
+.sp-pick { list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.sp-pick button, .sp-hist-pick.row { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); min-height: 36px }
+.sp-pick button:hover, .sp-hist-pick:hover { background: var(--grad-soft) }
+.sp-pick .code, .sp-hist-pick .code { font-weight: 700; color: var(--brand); min-width: 54px; flex: none }
+.sp-pick button span:nth-child(2), .sp-hist-pick .grow { flex: 1; min-width: 0 }
+/* P perawat */
+.sp-np { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) }
+.sp-np-c { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--bg); min-width: 0 }
+.sp-np-c header { display: flex; gap: 6px; align-items: center; min-width: 0 } .sp-np-c header b { color: #7c3aed } .sp-np-c header span { flex: 1; min-width: 0; font-size: 13px; font-weight: 600 }
+.sp-np-b p { margin: 4px 0 0; font-size: 12.5px; overflow-wrap: anywhere } .sp-np-b small { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em }
+.sp-np-empty { margin: 0 }
+.sp-plan-g h4 { margin: 10px 0 6px } .sp-plan-t { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px } .sp-plan-t.on { border-color: var(--brand); background: var(--grad-soft) }
+.sp-plan-h { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; cursor: pointer } .sp-plan-h b { color: var(--brand) }
+.sp-plan-t ul { list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 3px }
+.sp-plan-t li label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer }
+.sp-at { font-size: 10.5px; padding: 0 6px; border-radius: 99px; background: var(--line); color: var(--muted); flex: none; text-transform: capitalize }
+.sp-impl, .sp-adv-f label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; margin-top: 8px } .sp-inline-mic { display: inline-flex; align-self: flex-start }
+.sp-impl textarea, .sp-adv-f textarea { font: inherit; font-weight: 400; width: 100% }
+/* Riwayat & browser */
+.sp-hist { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow: auto; margin-top: 8px }
+.sp-hist-i, .sp-hist-pick { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--card); text-align: left; font: inherit; color: var(--ink); cursor: default }
+.sp-hist-pick { cursor: pointer } .sp-hist-pick p, .sp-hist-i p { margin: 4px 0 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere }
+.sp-hist-i header, .sp-hist-pick header { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px } .sp-hist-i time, .sp-hist-pick time { margin-left: auto; color: var(--muted); font-size: 11.5px }
+.sp-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 8px; scrollbar-width: thin }
+.sp-tabs button { display: inline-flex; gap: 6px; align-items: center; border: 0; background: none; padding: 6px 10px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; color: var(--ink); min-height: 36px }
+.sp-tabs button.on { background: var(--grad-primary); color: #fff; font-weight: 600 }
+.sp-tic { width: 24px; height: 24px; border-radius: 8px; display: inline-grid; place-items: center; color: #fff; background: var(--grad-primary) } .sp-tabs button.on .sp-tic { background: rgba(255, 255, 255, .22) }
+.sp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px }
+.sp-pk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer }
+.sp-pk b { font-size: 12.5px; grid-column: 1 } .sp-pk span:not(.sp-pk-i) { grid-column: 1; font-size: 13px; overflow-wrap: anywhere }
+.sp-pk-i { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--grad-soft); color: var(--brand) }
+.sp-pk:hover { border-color: var(--brand) } .sp-pk.done { border-color: var(--ok) } .sp-pk.done .sp-pk-i { background: var(--ok); color: #fff } .sp-pk.wait { cursor: default; opacity: .75 }
+.sp-asm { margin-top: 10px }
+.sp-embed { min-width: 0 }
+.sp-files-up .row { display: flex; gap: 8px; flex-wrap: wrap } .sp-files-up .row input { min-width: 0; flex: 1 1 200px } .sp-files-up label.btn { display: inline-flex; gap: 6px; align-items: center; cursor: pointer }
+.sp-gallery { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); margin-top: 10px }
+.sp-gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0 }
+.sp-gallery img, .sp-pdf { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 12px }
+.sp-gallery figcaption { padding: 6px 8px 0; font-size: 12px; display: flex; flex-direction: column; min-width: 0 } .sp-gallery figcaption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .sp-gallery figcaption small { color: var(--muted) }
+.sp-gallery .sp-acts { padding: 6px 8px; justify-content: flex-end }
+.sp-sched { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)) } .sp-sched label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600 } .sp-sched .span2 { grid-column: 1 / -1 }
+.sp-letters li { font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--line) }
+@media (max-width: 560px) {
+  .sp-sec { padding: 8px 10px } .sp-t small { display: none }
+  .sp-sched { grid-template-columns: minmax(0, 1fr) }
+  .sp-save .muted { display: none } .sp-save .btn { flex: 1 1 auto; justify-content: center }
+}
+/* v0.46.0 — penyempurnaan header & bar SOAP */
+.eh2 .ehr-id h2 { display: flex; align-items: center; gap: 8px }
+.eh2-av { width: 28px; height: 28px; border-radius: 9px }
+.sp-bar .sp-acts { flex-wrap: nowrap } .sp-bar .sp-type { width: auto; min-width: 0 }
+@media (max-width: 560px) {
+  .eh2-av { width: 26px; height: 26px; border-radius: 8px }
+  .eh2 .ehr-id h2 { font-size: 15px }
+  .eh2-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent) } .eh2-chips::-webkit-scrollbar { display: none }
+  .eh2-chips .chip { white-space: nowrap; flex: none }
+  .sp-save { flex-wrap: nowrap; padding: 6px 8px; gap: 6px } .sp-save .btn { flex: 1 1 auto; padding: 0 8px; font-size: 13px }
+  .sp-save .sp-del { flex: none; width: 38px; padding: 0; justify-content: center } .sp-del span { display: none }
+  .sp-dx-bar .sp-rank { flex: none }
+  .sp-bar { padding: 6px 10px }
+}

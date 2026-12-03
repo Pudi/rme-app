@@ -1,4 +1,5 @@
 'use client';
+import { createPortal } from 'react-dom';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 /* ---------- Toast ---------- */
@@ -51,7 +52,8 @@ export function Modal({ title, onClose, children, footer, wide }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
-  return (
+  // portal ke <body>: dialog selalu di atas header lengket/kartu yang membentuk stacking context
+  const node = (
     <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className={`modal has-body${wide ? ' xl' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
         <div className="modal-head"><h3>{title}</h3></div>
@@ -61,6 +63,7 @@ export function Modal({ title, onClose, children, footer, wide }) {
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? node : createPortal(node, document.body);
 }
 
 /* ---------- Badge ---------- */

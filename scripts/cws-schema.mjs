@@ -185,6 +185,19 @@ CREATE TABLE IF NOT EXISTS cws.allergy (
   recorded_by integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now(),
   ended_by integer REFERENCES users(id) ON DELETE SET NULL, ended_at timestamptz, end_reason text);
 CREATE INDEX IF NOT EXISTS ix_cws_allergy_patient ON cws.allergy (patient_id) WHERE status = 'active';
+-- v0.46: lampiran klinis (foto/berkas) per episode — disimpan terkompresi di DB (maks 3 MB), tidak dikirim ke pihak ketiga
+CREATE TABLE IF NOT EXISTS cws.attachment (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), encounter_id uuid NOT NULL, patient_id uuid NOT NULL,
+  title varchar(200) NOT NULL, mime varchar(80) NOT NULL, size_bytes integer NOT NULL, data bytea NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'active', uploaded_by integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS ix_cws_attach_enc ON cws.attachment (encounter_id, created_at DESC);
+-- v0.46: asuhan keperawatan per episode (SDKI → SLKI luaran → SIKI intervensi → implementasi)
+CREATE TABLE IF NOT EXISTS cws.nursing_care (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), encounter_id uuid NOT NULL, patient_id uuid NOT NULL,
+  sdki_code varchar(20) NOT NULL, sdki_name text NOT NULL, outcomes jsonb NOT NULL DEFAULT '[]', interventions jsonb NOT NULL DEFAULT '[]',
+  implementation text NOT NULL DEFAULT '', status varchar(20) NOT NULL DEFAULT 'active', author_id integer REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), resolved_at timestamptz);
+CREATE INDEX IF NOT EXISTS ix_cws_nc_enc ON cws.nursing_care (encounter_id) WHERE status = 'active';
 `;
 
 /* Status pasien (contoh RME RTN) → kode HL7 discharge-disposition (dipakai SATUSEHAT) & cara pulang e-Klaim INA-CBG */
