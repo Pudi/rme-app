@@ -1,5 +1,5 @@
 'use client';
-import { Ambulance, BedDouble, Stethoscope } from 'lucide-react';
+import { Ambulance, BedDouble, CalendarDays, IdCard, Mars, Stethoscope, UserRound, Venus } from 'lucide-react';
 
 export const TYPE = {
   IGD: { label: 'Instalasi Gawat Darurat', short: 'IGD', icon: Ambulance, cls: 't-igd' },
@@ -26,3 +26,29 @@ export const dmy = s => (s ? new Date(s).toLocaleDateString('id-ID', { day: '2-d
 export const dur = m => (m == null ? '' : m < 60 ? `${m} mnt` : `${Math.floor(m / 60)} j ${m % 60} mnt`);
 export const LAST_UNIT = 'rme.lastUnit';
 export const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* abaikan */ } } };
+
+/* Usia lengkap: "45 th 3 bln 12 hr" (bayi: "0 th 2 bln 5 hr") */
+export function ageFull(b) {
+  if (!b) return null;
+  const d = new Date(b), n = new Date();
+  if (isNaN(d)) return null;
+  let y = n.getFullYear() - d.getFullYear(), m = n.getMonth() - d.getMonth(), dd = n.getDate() - d.getDate();
+  if (dd < 0) { m--; dd += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return `${y} th ${m} bln ${dd} hr`;
+}
+export const SEX_NAME = { L: 'Laki-laki', P: 'Perempuan' };
+
+/* Identitas pasien seragam (worklist & panel): ikon sesuai jenis kelamin, nama, No. RM, JK, usia lengkap, NIK (tersamar) */
+export const PatientAvatar = ({ sex, size = 18, cls = 'wl-av' }) => (
+  <span className={`${cls} sx-${sex || 'u'}`} aria-hidden="true"><UserRound size={size} /></span>);
+export function PatientIdLine({ p }) {
+  const a = ageFull(p.birth_date);
+  return (
+    <span className="wl-idl">
+      <span className="i-rm">{p.mrn ? `RM ${p.mrn}` : 'Identitas sementara'}</span>
+      {p.sex && p.sex !== '-' && <span className={`i-sx sx-${p.sex}`} title={SEX_NAME[p.sex]}>{p.sex === 'P' ? <Venus size={12} /> : <Mars size={12} />}{p.sex}</span>}
+      {(a || p.age != null) && <span className="i-age" title={p.birth_date ? `Lahir ${dmy(p.birth_date)}` : undefined}><CalendarDays size={12} />{a || `${p.age} th`}</span>}
+      <span className={`i-nik${p.nik ? '' : ' none'}`} title="No. KTP/NIK (tersamar)"><IdCard size={12} />{p.nik || 'NIK –'}</span>
+    </span>);
+}

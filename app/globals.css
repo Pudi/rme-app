@@ -2701,3 +2701,61 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 .up-tag.igd { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
 .up-tag.ri { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
 .up-prev .warn-t { color: var(--warn); margin: 8px 0 0; }
+
+/* ===== Worklist: toolbar ikon, identitas pasien, tab Kolaborasi + tombol RME (wl-) — v0.45.0 ===== */
+.wl-tools { gap: 6px; align-items: center; margin-left: auto }
+.wl-ib { position: relative; width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--wl-blue, var(--brand));
+  display: inline-grid; place-items: center; cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, transform .1s; flex: none }
+.wl-ib:hover:not(:disabled):not(.on) { background: var(--grad-soft, var(--bg)); border-color: var(--wl-blue, var(--brand)) }
+.wl-ib:active:not(:disabled) { transform: scale(.95) }
+.wl-ib:disabled { opacity: .5; cursor: default }
+.wl-ib.on { background: var(--wl-blue, var(--brand)); border-color: var(--wl-blue, var(--brand)); color: #fff }
+.wl-ib.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)) }
+.wl-ib.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); border-color: var(--danger) }
+.wl-ib .spin { animation: wl-spin .9s linear infinite } @keyframes wl-spin { to { transform: rotate(360deg) } }
+.wl-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--card) }
+.wl-ib-b { position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 8px; background: var(--wl-blue, var(--brand)); color: #fff; white-space: nowrap }
+.wl-tsep { width: 1px; height: 24px; background: var(--line); margin: 0 2px }
+.wl-sbar { flex-wrap: nowrap } .wl-sbar .wl-search { flex: 1 1 auto; min-width: 0 }
+.wl-adv { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end }
+.wl-adv label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); flex: 1 1 160px; min-width: 0 }
+.wl-adv select { width: 100%; min-width: 0 }
+/* identitas pasien */
+.wl-av.sx-L, .wl-p-av.sx-L { background: color-mix(in srgb, #2563eb 14%, transparent); color: #2563eb }
+.wl-av.sx-P, .wl-p-av.sx-P { background: color-mix(in srgb, #db2777 14%, transparent); color: #db2777 }
+.wl-p-av.sx-L, .wl-p-av.sx-P { background-image: none }
+.wl-idl { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; min-width: 0 }
+.wl-idl > span { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; line-height: 1.5; padding: 0 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--ink, inherit); white-space: nowrap; font-weight: 500 }
+.wl-idl svg { flex: none; opacity: .75 }
+.wl-idl .i-rm { font-weight: 700; color: var(--wl-blue, var(--brand)); font-variant-numeric: tabular-nums }
+.wl-idl .i-sx.sx-L { color: #2563eb } .wl-idl .i-sx.sx-P { color: #db2777 }
+.wl-idl .i-nik { font-variant-numeric: tabular-nums } .wl-idl .i-nik.none { color: var(--muted) }
+.wl-p-id .wl-idl > span { font-size: 12.5px }
+/* tab panel + tombol RME ramping sejajar */
+.wl-tabbar { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-right: 14px; min-width: 0 }
+.wl-tabbar .wl-tabs { border-bottom: 0; flex: 1 1 auto; min-width: 0 }
+.wl-tcount { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 10px; font-size: 11px; font-weight: 700; background: var(--bg); color: inherit }
+.wl-tabs button.on .wl-tcount { background: var(--wl-blue, var(--brand)); color: #fff }
+.wl-rme { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .06em;
+  text-decoration: none; color: #fff; background: var(--grad-primary, var(--brand)); box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 30%, transparent) }
+.wl-rme:hover { filter: brightness(1.07) }
+@media (max-width: 760px) {
+  .wl-head { flex-wrap: wrap } .wl-tools { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: wrap }
+  .wl-tools .wl-tsep, .wl-tools .wl-view-t { display: none }
+  .wl-ib { width: 38px; height: 38px }
+}
+@media (max-width: 560px) { .wl-tabbar { padding-right: 10px } .wl-tabs button { padding: 10px 9px } }
+
+.wl-ib.on:hover { filter: brightness(1.08) }
+.wl-queue { white-space: nowrap }
+.wl-p-h { position: relative; padding-right: 52px } .wl-p-h > .icon-btn { position: absolute; top: 12px; right: 10px }
+.wl-p-h .wl-badge { align-self: flex-start; margin-top: 4px }
+@media (max-width: 760px) {
+  .wl-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 6px }
+  .wl-tools .wl-ib { width: 100%; min-width: 34px }
+}
+@media (max-width: 560px) {
+  .wl-tabbar { gap: 6px; padding-left: 6px } .wl-tabbar .wl-tabs { padding: 0; gap: 0 }
+  .wl-tabbar .wl-tabs button { padding: 10px 7px; font-size: 13.5px } .wl-tcount { min-width: 18px; height: 18px; margin-left: 2px }
+  .wl-rme { height: 30px; padding: 0 10px; font-size: 12px }
+}

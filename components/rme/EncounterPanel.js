@@ -5,10 +5,10 @@ import { BedDouble, Check, ChevronRight, ClipboardList, Crown, Info, MessagesSqu
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import Avatar from '../Avatar';
-import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, hm, dmy, dur } from './common';
+import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, PatientAvatar, PatientIdLine, hm, dmy, dur } from './common';
 
 const CLASS_NAME = { EMER: 'IGD', AMB: 'Rawat Jalan', IMP: 'Rawat Inap' };
-/* Panel detail episode (7.5): konteks episode aktif, DPJP & tim, penempatan bed, riwayat. Setiap pembukaan diaudit server. */
+/* Panel detail episode (7.5): konteks episode aktif, kolaborasi (DPJP & tim), penempatan bed, riwayat. Setiap pembukaan diaudit server. */
 export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
   const toast = useToast();
   const [d, setD] = useState(null);
@@ -42,15 +42,17 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
       {d.access.via === 'break_glass' && <div className="wl-bg-live"><ShieldAlert size={16} /> Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} WIB — seluruh aktivitas dicatat & direview.
         <button className="btn sm" onClick={async () => { await api(`/api/rme/break-glass/${d.access.session_id}`, 'POST', { action: 'revoke' }); toast('Sesi akses darurat diakhiri'); onClose?.(); }}>Akhiri sesi</button></div>}
       <header className="wl-p-h">
-        <span className="wl-p-av" aria-hidden="true"><UserRound size={30} /></span>
-        <div className="wl-p-id"><h3>{p.name}</h3><p>{p.mrn ? `RM ${p.mrn}` : 'Identitas sementara'} <span>{p.sex} / {p.age ?? '-'} th</span> <span>{dmy(p.birth_date)}</span></p></div>
+        <PatientAvatar sex={p.sex} size={28} cls="wl-p-av" />
+        <div className="wl-p-id"><h3>{p.name}</h3><PatientIdLine p={p} /></div>
         {badge}
-        <Link href={`/rme/ehr/${id}`} className="btn primary sm wl-ehr-btn"><FileHeart size={15} /> Buka EHR</Link>
         {onClose && <button className="icon-btn" onClick={onClose} aria-label="Tutup panel"><X size={18} /></button>}
       </header>
-      <nav className="wl-tabs" role="tablist">
-        {[['sum', 'Ringkasan'], ['team', `Tim & DPJP (${activeTeam.length})`], ['hist', 'Riwayat']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </nav>
+      <div className="wl-tabbar">
+        <nav className="wl-tabs" role="tablist">
+          {[['sum', 'Ringkasan'], ['team', <>Kolaborasi <span className="wl-tcount">{activeTeam.length}</span></>], ['hist', 'Riwayat']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        </nav>
+        <Link href={`/rme/ehr/${id}`} className="wl-rme" title="Buka Rekam Medis Elektronik (EHR) pasien" aria-label="Buka RME pasien"><FileHeart size={15} /> RME</Link>
+      </div>
       <div className="wl-p-body">
         {tab === 'sum' && <>
           <div className="wl-cards">
@@ -67,7 +69,7 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
               </dl>
             </section>
             <section className="wl-c"><h4><ShieldCheck size={16} /> Penjamin</h4><dl><dt>Jenis</dt><dd><PayerPill code={e.payer_code} label={e.payer} /></dd>{d.type === 'IGD' && e.arrival_source && <><dt>Asal datang</dt><dd>{e.arrival_source}</dd></>}</dl></section>
-            <section className="wl-c"><h4><Users size={16} /> DPJP / Tim</h4>
+            <section className="wl-c"><h4><Users size={16} /> Kolaborasi (DPJP / Tim)</h4>
               {dpjp ? <><p className="wl-c-main">{dpjp.nama}</p><small className="muted">Dokter Penanggung Jawab Pelayanan</small></> : <p className="t-warn">DPJP utama belum ditetapkan</p>}
               {activeTeam.filter(t => t !== dpjp).length > 0 && <ul className="wl-mini-team">{activeTeam.filter(t => t !== dpjp).map(t => <li key={t.assignment_id}>{t.nama} <small>{t.care_role || ROLE[t.assignment_role]}</small></li>)}</ul>}
               {d.can?.assign && !closed && <button className="btn sm" onClick={() => setTab('team')}><Stethoscope size={13} /> Kelola penugasan</button>}</section>
@@ -141,7 +143,7 @@ const CARE_HINT = ['Perawat penanggung jawab', 'Bidan penanggung jawab', 'Apotek
 const END_HINT = ['Pergantian shift', 'Konsul selesai', 'Pindah unit', 'Salah input'];
 const Chips = ({ items, onPick }) => <div className="tm-chips">{items.map(x => <button key={x} type="button" onClick={() => onPick(x)}>{x}</button>)}</div>;
 
-/* Tab Tim & DPJP: kartu DPJP utama, anggota tim aktif, dan formulir penugasan bertahap (peran → tenaga → keterangan opsional). */
+/* Tab Kolaborasi (DPJP & tim): kartu DPJP utama, anggota tim aktif, dan formulir penugasan bertahap (peran → tenaga → keterangan opsional). */
 function TeamTab({ d, id, onDone }) {
   const toast = useToast();
   const [f, setF] = useState(null);

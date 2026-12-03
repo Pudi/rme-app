@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutPanelLeft, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
+import { ArrowLeft, BedDouble, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutGrid, LayoutPanelLeft, Loader2, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
-import { TYPE, StatusPill, EsiBox, PayerPill, hm, dmy, dur, LAST_UNIT, store } from './common';
+import { TYPE, StatusPill, EsiBox, PayerPill, PatientAvatar, PatientIdLine, hm, dmy, dur, LAST_UNIT, store } from './common';
 import EncounterPanel from './EncounterPanel';
 import BreakGlass from './BreakGlass';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
@@ -21,6 +21,9 @@ export default function Worklist() {
   const [f, setF] = useState({ q: '', status: 'all', dpjp: '', esi: '', payer: '', page: 1 });
   const [qText, setQText] = useState('');
   const [adv, setAdv] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [spin, setSpin] = useState(false);
+  const searchRef = useRef(null);
   const [sel, setSel] = useState(null);
   const [view, setView] = useState('split');
   const [bg, setBg] = useState(false);
@@ -85,14 +88,18 @@ export default function Worklist() {
         <span className="wl-head-ic"><T.icon size={26} /></span>
         <div className="wl-head-t"><h2>{title} <span className="wl-unit-badge">Unit Aktif</span></h2>
           <p>Patient Worklist – {activeCount} {d.unit.type === 'RJ' ? 'Pasien Hari Ini' : 'Pasien Aktif'}{d.unit.sub ? <span className="muted"> · {d.unit.sub}</span> : null}</p></div>
-        <div className="wl-head-act">
-          <Link className="btn" href="/rme"><LayoutPanelLeft size={15} /> Ganti unit</Link>
-          <button className="btn" onClick={() => load(false)}><RefreshCw size={15} /> Refresh</button>
-          <button className="btn" onClick={prefetch} disabled={!!prep || d._offline} title="Simpan data pasien di halaman ini ke perangkat (terenkripsi, 24 jam) agar EHR bisa dibuka saat offline"><CloudDownload size={15} /> {prep ? `Menyiapkan ${prep}…` : 'Siapkan offline'}</button>
-          {d.unit.type === 'RI' && <Link className="btn" href={`/bed/denah?ward=${d.unit.ward_id}`}>Denah Bed</Link>}
-          <button className="btn" onClick={print}><Printer size={15} /> Cetak List</button>
-          <a className="btn" href={`/api/rme/worklist?${qs}&format=csv`}><Download size={15} /> Ekspor</a>
-          {d.can?.breakglass && <button className="btn wl-bg-btn" onClick={() => setBg(true)}><Lock size={15} /> Emergency Break Glass</button>}
+        <div className="wl-head-act wl-tools" role="toolbar" aria-label="Aksi worklist">
+          <Tool icon={Search} label="Cari pasien" on={searchOpen || !!f.q} onClick={() => { setSearchOpen(o => !o || !!qText); setTimeout(() => searchRef.current?.focus(), 30); }} />
+          <Tool icon={SlidersHorizontal} label="Filter" on={adv} dot={f.status !== 'all' || !!f.esi || !!f.dpjp || !!f.payer} onClick={() => setAdv(a => !a)} />
+          <span className="wl-tsep" aria-hidden="true" />
+          <Tool icon={spin ? Loader2 : RefreshCw} spin={spin} label={`Refresh (diperbarui ${hm(d.synced_at)} WIB)`} onClick={async () => { setSpin(true); await load(false); setSpin(false); }} />
+          <Tool icon={prep ? Loader2 : CloudDownload} spin={!!prep} label={prep ? `Menyiapkan offline ${prep}` : 'Siapkan offline: simpan data pasien di halaman ini ke perangkat (terenkripsi, 24 jam)'} badge={prep} disabled={!!prep || d._offline} onClick={prefetch} />
+          <Tool icon={Printer} label="Cetak list" onClick={print} />
+          <Tool icon={Download} label="Ekspor CSV" href={`/api/rme/worklist?${qs}&format=csv`} />
+          {d.unit.type === 'RI' && <Tool icon={BedDouble} label="Denah bed" href={`/bed/denah?ward=${d.unit.ward_id}`} link />}
+          <Tool icon={view === 'split' ? Rows3 : LayoutPanelLeft} label={view === 'split' ? 'Tampilan daftar penuh' : 'Tampilan daftar + panel detail'} cls="wl-view-t" onClick={() => setView(v => (v === 'split' ? 'table' : 'split'))} />
+          <Tool icon={LayoutGrid} label="Ganti unit" href="/rme" link />
+          {d.can?.breakglass && <Tool icon={Lock} label="Emergency Break Glass" cls="danger" onClick={() => setBg(true)} />}
         </div>
       </header>
 
@@ -116,21 +123,18 @@ export default function Worklist() {
         </>}
       </div>
 
-      {/* Filter (FR-011: dibatasi cakupan unit) */}
-      <div className="wl-filter">
-        <label className="wl-search"><Search size={16} /><input value={qText} onChange={e => setQText(e.target.value)} placeholder={d.unit.type === 'RI' ? 'Cari pasien (nama / No. RM / kamar / bed)…' : 'Cari pasien (nama / No. RM / No. Register)…'} aria-label="Cari pasien" /></label>
-        {d.unit.type === 'IGD' && <select value={f.esi} onChange={e => set({ esi: e.target.value })} aria-label="Filter ESI"><option value="">Semua ESI</option>{[1, 2, 3, 4, 5].map(l => <option key={l} value={l}>ESI Level {l}</option>)}<option value="none">Belum triase</option></select>}
-        <select value={f.status} onChange={e => set({ status: e.target.value })} aria-label="Filter status"><option value="all">Semua Status</option><option value="active">Aktif saja</option>{Object.entries(d.status_labels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <select value={f.dpjp} onChange={e => set({ dpjp: e.target.value })} aria-label="Filter dokter"><option value="">{d.unit.type === 'RJ' ? 'Semua Dokter' : 'Semua DPJP'}</option><option value="__none">DPJP belum ditetapkan</option>{d.doctors.map(x => <option key={x}>{x}</option>)}</select>
-        <button className={`btn${adv ? ' on' : ''}`} onClick={() => setAdv(a => !a)} aria-expanded={adv}><SlidersHorizontal size={15} /> Filter Lanjutan</button>
-        <div className="seg wl-view" role="group" aria-label="Tampilan">
-          <button className={view === 'split' ? 'on' : ''} onClick={() => setView('split')} title="Daftar + panel detail" aria-label="Daftar dengan panel detail"><LayoutPanelLeft size={16} /></button>
-          <button className={view === 'table' ? 'on' : ''} onClick={() => setView('table')} title="Daftar penuh" aria-label="Daftar penuh"><Rows3 size={16} /></button></div>
-      </div>
-      {adv && <div className="wl-adv">
+      {/* Pencarian & filter (FR-011: dibatasi cakupan unit) — dibuka dari ikon toolbar */}
+      {(searchOpen || f.q) && <div className="wl-filter wl-sbar">
+        <label className="wl-search"><Search size={16} /><input ref={searchRef} value={qText} onChange={e => setQText(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQText(''); setSearchOpen(false); } }} placeholder={d.unit.type === 'RI' ? 'Cari nama / No. RM / kamar / bed…' : 'Cari nama / No. RM / No. Register…'} aria-label="Cari pasien" /></label>
+        <button className="icon-btn" onClick={() => { setQText(''); setSearchOpen(false); }} aria-label="Tutup pencarian" title="Tutup pencarian"><X size={16} /></button>
+      </div>}
+      {adv && <div className="wl-filter wl-adv">
+        {d.unit.type === 'IGD' && <label>ESI <select value={f.esi} onChange={e => set({ esi: e.target.value })}><option value="">Semua ESI</option>{[1, 2, 3, 4, 5].map(l => <option key={l} value={l}>ESI Level {l}</option>)}<option value="none">Belum triase</option></select></label>}
+        <label>Status <select value={f.status} onChange={e => set({ status: e.target.value })}><option value="all">Semua Status</option><option value="active">Aktif saja</option>{Object.entries(d.status_labels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+        <label>{d.unit.type === 'RJ' ? 'Dokter' : 'DPJP'} <select value={f.dpjp} onChange={e => set({ dpjp: e.target.value })}><option value="">Semua</option><option value="__none">DPJP belum ditetapkan</option>{d.doctors.map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Penjamin <select value={f.payer} onChange={e => set({ payer: e.target.value })}><option value="">Semua</option><option value="BPJS">BPJS Kesehatan</option><option value="UMUM">Umum</option><option value="ASURANSI">Asuransi lain</option><option value="PERUSAHAAN">Perusahaan</option></select></label>
-        <button className="btn sm" onClick={() => { setQText(''); setF({ q: '', status: 'all', dpjp: '', esi: '', payer: '', page: 1 }); }}><X size={13} /> Reset filter</button>
-        <span className="muted small">Diperbarui {hm(d.synced_at)} WIB · otomatis tiap 30 detik</span>
+        <button className="btn sm" onClick={() => { setQText(''); setF({ q: '', status: 'all', dpjp: '', esi: '', payer: '', page: 1 }); }}><X size={13} /> Reset</button>
+        <span className="muted small">Diperbarui {hm(d.synced_at)} WIB · real-time</span>
       </div>}
 
       <div className={`wl-main${split ? ' split' : ''}`}>
@@ -146,7 +150,7 @@ export default function Worklist() {
           </footer>
         </section>
         {split && <EncounterPanel key={sel} id={sel} onClose={() => setSel(null)} onChanged={() => load(false)} />}
-        {view === 'split' && !sel && d.items.length > 0 && <aside className="wl-hint"><UserRound size={30} /><p>Pilih pasien untuk melihat ringkasan episode, DPJP & tim, serta riwayat penempatan.</p><small>Setiap pembukaan data pasien tercatat di jejak audit.</small></aside>}
+        {view === 'split' && !sel && d.items.length > 0 && <aside className="wl-hint"><UserRound size={30} /><p>Pilih pasien untuk melihat ringkasan episode, kolaborasi (DPJP & tim), serta riwayat.</p><small>Setiap pembukaan data pasien tercatat di jejak audit.</small></aside>}
       </div>
 
       {bg && <BreakGlass onClose={() => setBg(false)} onStarted={encId => { setBg(false); router.push(`/rme/worklist?encounter=${encId}`); }} />}
@@ -160,9 +164,17 @@ const HEAD = {
   RJ: ['No', 'Antrean', 'Pasien', 'Dokter', 'Waktu', 'Status', 'Penjamin'],
   RI: ['No', 'Pasien', 'Kamar / Bed', 'DPJP', 'LOS', 'Status', 'Penjamin'],
 };
-const Who = ({ r, sub = true }) => (
-  <span className="wl-who"><span className="wl-av" aria-hidden="true"><UserRound size={16} /></span>
-    <span><b>{r.name}</b>{sub && <small>{r.mrn ? `RM ${r.mrn}` : 'Identitas sementara'} • {r.sex}{r.age != null ? ` / ${r.age} th` : ''}</small>}</span></span>);
+const Who = ({ r }) => (
+  <span className="wl-who"><PatientAvatar sex={r.sex} />
+    <span><b>{r.name}</b><PatientIdLine p={r} /></span></span>);
+/* Tombol ikon toolbar (label tetap tersedia untuk pembaca layar & tooltip) */
+function Tool({ icon: I, label, onClick, href, link, on, dot, badge, spin, disabled, cls = '' }) {
+  const c = `wl-ib ${cls}${on ? ' on' : ''}`;
+  const inner = <><I size={18} className={spin ? 'spin' : undefined} />{dot && <i className="wl-dot" />}{badge && <small className="wl-ib-b">{badge}</small>}</>;
+  if (href && link) return <Link className={c} href={href} title={label} aria-label={label}>{inner}</Link>;
+  if (href) return <a className={c} href={href} title={label} aria-label={label}>{inner}</a>;
+  return <button type="button" className={c} onClick={onClick} disabled={disabled} title={label} aria-label={label} aria-pressed={on === undefined ? undefined : !!on}>{inner}</button>;
+}
 function Row({ r, no, type, on, onClick }) {
   const cells = type === 'IGD' ? [
     <Who key="p" r={r} />, <EsiBox key="e" l={r.esi} />,
