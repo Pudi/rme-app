@@ -58,19 +58,9 @@ try {
     SELECT x.username, x.nama_tampil, g.id, NULL, true, x.sdm_id, x.billing_id, x.gelar_depan, x.gelar_belakang, ARRAY(SELECT jsonb_array_elements_text(x.roles))
     FROM jsonb_to_recordset($1::jsonb) AS x(username text, nama_tampil text, "group" text, sdm_id int, billing_id int, gelar_depan text, gelar_belakang text, roles jsonb)
     JOIN user_groups g ON g.kode = x."group" ON CONFLICT DO NOTHING RETURNING id`, [J(create)]) : [];
-  // 4) aktivasi password default (hanya akun pegawai SIMRS yang BELUM punya password): wajib ganti saat login pertama
-  let activated = 0;
-  const act = P.activation;
-  if (act?.default_password && act.default_password.length >= 6) {
-    const days = Math.min(Math.max(Number(act.valid_days) || 7, 1), 30);
-    // satu hash untuk semua akun: password awalnya memang sama & wajib diganti; menghindari ribuan scrypt saat build
-    const r = await Q(`UPDATE users SET password_hash = $1, must_change = true, temp_password_expires = now() + make_interval(days => $2), updated_at = now()
-      WHERE password_hash IS NULL AND active AND sdm_pegawai_id = ANY($3::int[]) RETURNING id, username`, [hashPassword(act.default_password), days, P.staff.map(x => x.sdm_id)]);
-    activated = r.length;
-    if (r.length) await Q(`INSERT INTO login_log (user_id, username, method, success, event_type, status, reason)
-      SELECT x.id, x.username, 'ADMIN', true, 'ACCOUNT_ACTIVATED_DEFAULT', 'SUCCESS', $2 FROM jsonb_to_recordset($1::jsonb) AS x(id int, username text)`,
-      [J(r), `aktivasi massal password default saat impor pegawai SIMRS (berlaku ${days} hari, wajib ganti)`]);
-  }
+  // 4) Akun baru tetap tanpa password. Aktivasi harus dilakukan melalui alur aktivasi akun
+  // individual yang diaudit; jangan menetapkan satu password default ke banyak akun.
+  const activated = 0;
   const sum = { golongan_baru: newGroups, unit_baru: un.length, akun_baru: made.length, akun_ditautkan: link.length, akun_diaktivasi: activated };
   await Q(`INSERT INTO notifications (user_id, level, title, message) VALUES (NULL, 'info', 'Impor pegawai & unit SIMRS', $1)`,
     [`${made.length} akun pegawai dibuat, ${activated} diaktivasi dengan password default (wajib ganti saat login pertama), ${link.length} akun ditautkan, ${newGroups} golongan baru, ${un.length} unit baru. Tinjau golongan "Superadmin SIMRS" & hak golongan baru di menu Golongan/Role.`]);
