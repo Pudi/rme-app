@@ -23,7 +23,9 @@ export default function ClinicalDocumentationWorkspace(props) {
   const [active, setActive] = useState('CPPT');
   const [sbar, setSbar] = useState(EMPTY_SBAR);
   const [sbarId, setSbarId] = useState(null);
-  const [savingSbar, setSavingSbar] = useState(false);\n  const [adimeId, setAdimeId] = useState(null);\n  const [savingAdime, setSavingAdime] = useState(false);
+  const [savingSbar, setSavingSbar] = useState(false);
+  const [adimeId, setAdimeId] = useState(null);
+  const [savingAdime, setSavingAdime] = useState(false);
   const [adime, setAdime] = useState(EMPTY_ADIME);
   const [filter, setFilter] = useState('ALL');
   const docs = useMemo(() => [...(props.d.notes || []).map(n => ({
@@ -37,7 +39,12 @@ export default function ClinicalDocumentationWorkspace(props) {
   const updateAdime = key => e => setAdime(x => ({ ...x, [key]: e.target.value }));
   const sbarValid = sbar.recipient.trim() && sbar.situation.trim() && sbar.background.trim() && sbar.assessment.trim() && sbar.recommendation.trim();
   const adimeValid = Object.values(adime).every(v => v.trim());
-  async function saveAdime() {\n    setSavingAdime(true);\n    try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }\n    catch(e) { props.toast('Gagal menyimpan ADIME',e.message,'danger'); } finally { setSavingAdime(false); }\n  }\n  async function saveSbar() {
+  async function saveAdime() {
+    setSavingAdime(true);
+    try { const result = await api('/api/cws/encounters/'+props.id+'/adime','POST',{ ...(adimeId ? {id:adimeId} : {}), ...adime }); setAdimeId(result.id); props.toast('Draft ADIME tersimpan','Dokumentasi asuhan gizi tersimpan sebagai draft.'); props.reload(); }
+    catch(e) { props.toast('Gagal menyimpan ADIME',e.message,'danger'); } finally { setSavingAdime(false); }
+  }
+  async function saveSbar() {
     setSavingSbar(true);
     try {
       const result = await api('/api/cws/encounters/'+props.id+'/sbar','POST',{ ...(sbarId ? {id:sbarId} : {}), communication_type:({Konsultasi:'consultation','Eskalasi kondisi':'escalation','Serah terima':'handover','Kondisi kritis':'critical'})[sbar.communication_type], urgency:sbar.urgency, recipient_name:sbar.recipient, situation:sbar.situation, background:sbar.background, assessment:sbar.assessment, recommendation:sbar.recommendation });
