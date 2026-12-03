@@ -11,7 +11,9 @@
     "db:purge-face": "node scripts/purge-face-data.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
     "cts:seed": "node scripts/cts-seed.mjs",
-    "db:setup:production": "node scripts/migrate.mjs && node scripts/cts-seed.mjs && node scripts/nursing-seed.mjs && node scripts/staff-seed.mjs"
+    "db:seed:terminology": "node scripts/cts-seed.mjs",
+    "db:seed:nursing": "node scripts/nursing-seed.mjs",
+    "db:seed:staff": "node scripts/staff-seed.mjs"
   },
   "engines": {
     "node": ">=20"
