@@ -1023,7 +1023,7 @@ button.wl-tr:hover { background: var(--bg) } .wl-tr.on { background: var(--wl-bl
 .wl-mapchip small { font-weight: 400; color: var(--muted) } .wl-mapchip.off { opacity: .5; text-decoration: line-through } .wl-mapchip .icon-btn { width: 24px; height: 24px; min-height: 0 }
 .wl-print { display: none }
 @media print {
-  body * { visibility: hidden } .wl-print, .wl-print * { visibility: visible } .wl-print { display: block; position: absolute; inset: 0; padding: 12px; color: #000; background: #fff }
+  body:has(.wl-print) * { visibility: hidden } .wl-print, .wl-print * { visibility: visible } .wl-print { display: block; position: absolute; inset: 0; padding: 12px; color: #000; background: #fff }
   .wl-print table { width: 100%; border-collapse: collapse; font-size: 11px } .wl-print th, .wl-print td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top } .wl-print h1 { font-size: 16px; margin: 0 }
 }
 @media (max-width: 1200px) { .wl-main.split { grid-template-columns: 1fr } .wl-panel { position: static; max-height: none } .wl-main:has(.wl-hint) { grid-template-columns: 1fr } .wl-hint { display: none } }
@@ -2468,3 +2468,14 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 .gr-f { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px } .gr-f .btn { flex: 1; justify-content: center }
 .gr-prev .gr-mono { width: 40px; height: 40px }
 @media (max-width: 600px) { .gr-grid { grid-template-columns: minmax(0, 1fr) } .gr-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) } }
+/* Halaman cetak (/cetak): pas 1 halaman di semua perangkat, termasuk Simpan PDF dari ponsel (v0.42.2) */
+@media print {
+  html, body { height: auto !important; min-height: 0 !important; background: #fff !important }
+  .print-page { min-height: 0 !important; display: block !important; padding: 0 !important; margin: 0 auto }
+  .print-page > * { margin: 0 auto; break-inside: avoid; page-break-inside: avoid }
+  body:has(.print-page) [class^="pwa-"], body:has(.print-page) .toast, body:has(.print-page) .toasts { display: none !important }
+  .slip { width: 80mm; max-width: 100% }
+  .band { width: 190mm; max-width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .slip-qr svg, .band-qr svg { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .doc { break-inside: auto }
+}
