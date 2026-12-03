@@ -39,6 +39,7 @@ export const MENUS = [
   ['svc.rekam_medis', 'Rekam Medis', 'GROUP', 'ACTIVE', null, 'FileHeart', PWL],
   ['svc.rekam_medis.layanan', 'Pilih Layanan', 'PAGE', 'ACTIVE', '/rme', 'PanelsTopLeft', PWL],
   ['svc.rekam_medis.worklist', 'Worklist Pasien', 'PAGE', 'ACTIVE', '/rme/worklist', 'Users', PWL],
+  ['svc.rekam_medis.ucw', 'Unified Clinical Workspace', 'PAGE', 'ACTIVE', '/rme/ucw-lab', 'PanelsTopLeft', UCW],
   // hak di dalam halaman worklist (tidak tampil di sidebar)
   ['svc.rekam_medis.worklist.status', 'Ubah Status Pelayanan', 'PAGE', 'ACTIVE', '/rme/worklist', 'Activity', PWL],
   ['svc.rekam_medis.worklist.assign', 'Penugasan DPJP & PPA', 'PAGE', 'ACTIVE', '/rme/worklist', 'Stethoscope', PWL],
@@ -140,7 +141,7 @@ export const PUBLIC_MENUS = ['home', 'account.security'];
 
 // Pemetaan hak lama (golongan.permissions) -> kode menu, dipakai sekali saat migrasi
 export const LEGACY = {
-  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist', 'svc.rekam_medis.worklist.status', 'svc.rekam_medis.worklist.assign', 'svc.rekam_medis.worklist.breakglass'], resep: ['svc.resep'], lab: ['svc.penunjang_medis.lab_pk', 'svc.penunjang_medis.lab_pa', 'svc.penunjang_medis.mikro'],
+  pendaftaran: ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'], rekam_medis: ['svc.rekam_medis.layanan', 'svc.rekam_medis.worklist', 'svc.rekam_medis.ucw', 'svc.rekam_medis.worklist.status', 'svc.rekam_medis.worklist.assign', 'svc.rekam_medis.worklist.breakglass'], resep: ['svc.resep'], lab: ['svc.penunjang_medis.lab_pk', 'svc.penunjang_medis.lab_pa', 'svc.penunjang_medis.mikro'],
   radiologi: ['svc.penunjang_medis.rad'], kasir: ['svc.kasir'], laporan: ['svc.laporan'],
   master_user: ['master.iam.users', 'master.iam.roles', 'master.iam.access', 'master.iam.policies', 'master.iam.menus', 'master.iam.recovery', 'master.iam.audit', 'master.services.units'],
   akses_ppds: ['master.iam.ppds'],
