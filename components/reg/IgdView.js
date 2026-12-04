@@ -148,7 +148,7 @@ export default function IgdView() {
         </section>
       </>}
 
-      {scan && <KtpScanner onClose={() => setScan(false)} onResult={onKtp} />}
+      {scan && <KtpScanner mpi onClose={() => setScan(false)} onResult={onKtp} />}
       <IgdList tick={tick} canWrite={write} />
       <ConflictDialog conflict={conflict} onClose={() => setConflict(null)} onUse={['MERGED', 'DUP_NIK', 'POSSIBLE_DUP'].includes(conflict?.code) ? p => { setPatient(p); setNewP(null); setConflict(null); } : null}
         onConfirm={() => create({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {})} />

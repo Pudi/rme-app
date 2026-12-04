@@ -113,7 +113,7 @@ export default function LoketView() {
           {method === 'ktp' && !patient && !newP && <div className="rg-scanbox">
             <p>Arahkan kamera ke e-KTP. Teks dibaca di perangkat ini (OCR), lalu NIK dicari di data pasien. Hasil OCR wajib dicocokkan dengan KTP asli.</p>
             <button className="btn rg-go" onClick={() => setScan(true)}><Camera size={18} /> Buka Kamera & Scan KTP</button></div>}
-          {scan && <KtpScanner onClose={() => setScan(false)} onResult={onKtp} />}
+          {scan && <KtpScanner mpi onClose={() => setScan(false)} onResult={onKtp} />}
           {!patient && !newP && <>
             <PatientSearch autoFocus onResult={(r, qv) => { setResult({ ...r, q: qv }); }} />
             {result && <div className="rg-results">
