@@ -2960,3 +2960,73 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
 .ktp-mpi-ok { display: inline-flex; gap: 4px; align-items: center; color: var(--ok); font-weight: 600; font-size: 12.5px }
 .ktp-mpi .link { align-self: flex-start }
 .conf.mpi { background: color-mix(in srgb, var(--brand) 14%, transparent); color: var(--brand) }
+
+/* ===== Papan CPPT (cp-) & dikte suara (sp-mic) — v0.46.4 ===== */
+.sp-mic { position: relative; display: inline-flex }
+.sp-live { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: max-content; max-width: min(320px, 78vw); display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #0f172a; color: #fff; font-size: 12.5px; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); overflow-wrap: anywhere }
+.sp-live i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex: none; animation: sp-pulse 1.2s infinite }
+.cp { --p-dokter: #2563eb; --p-perawat: #d97706; --p-farmasi: #059669; --p-gizi: #0d9488; --p-lain: #7c3aed; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.cp .p-dokter { --pc: var(--p-dokter) } .cp .p-perawat { --pc: var(--p-perawat) } .cp .p-farmasi { --pc: var(--p-farmasi) } .cp .p-gizi { --pc: var(--p-gizi) } .cp .p-lain { --pc: var(--p-lain) }
+.cp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px }
+.cp-head h3 { margin: 0; font-size: 17px; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent }
+.cp-tabs { margin-right: auto } .cp-tabs em, .cp-pend em { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 4px; padding: 0 6px; border-radius: 99px; background: var(--line); color: var(--ink) }
+.cp-tabs button.on em { background: rgba(255, 255, 255, .25); color: #fff }
+.cp-printall { display: inline-flex; gap: 6px; align-items: center }
+.cp-filter { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px }
+.cp-filter label, .cp-f { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); min-width: 0 } .cp-f small { font-size: 11.5px }
+.cp-filter select { height: 34px; font-size: 13px; min-width: 150px; max-width: 100% }
+.cp-pend { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--card)); color: var(--warn); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer }
+.cp-pend.on { background: var(--warn); color: #fff } .cp-pend.on em { background: rgba(255, 255, 255, .3); color: #fff }
+.cp-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto }
+.cp-legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; color: #fff; background: var(--pc) }
+.cp-legend i, .cp-gh i { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .9 }
+.cp-group { display: flex; flex-direction: column; gap: 8px }
+.cp-gh { margin: 4px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--pc) } .cp-gh i { background: var(--pc) } .cp-gh small { color: var(--muted); font-weight: 500 }
+.cp-list { display: flex; flex-direction: column; gap: 10px }
+.cp-card { border: 1.5px solid color-mix(in srgb, var(--pc) 55%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--pc) 5%, var(--card)); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative }
+.cp-card:not(.ok):not(.stale)::before { content: ''; position: absolute; left: -1.5px; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--warn) }
+.cp-card.ok { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 25%, transparent) }
+.cp-card.stale { opacity: .6 }
+.cp-card > header { display: flex; gap: 10px; align-items: flex-start; min-width: 0 }
+.cp-no { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; font-weight: 800; font-size: 13px; background: var(--pc) }
+.cp-t { flex: 1; min-width: 0 } .cp-t1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .cp-t1 b { font-size: 14.5px }
+.cp-type { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; color: #fff; background: var(--pc) }
+.cp-tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted) } .cp-tag.warn { color: var(--warn); border-color: var(--warn) }
+.cp-t2 { font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere } .cp-who { color: var(--ink); font-weight: 600 }
+.cp-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.cp-b { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: transform .12s }
+.cp-b:hover { transform: translateY(-1px) } .cp-b.copy { background: #16a34a; border-color: #16a34a; color: #fff } .cp-b.view { background: var(--brand); border-color: var(--brand); color: #fff } .cp-b.print { background: #0e7490; border-color: #0e7490; color: #fff }
+.cp-info { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.cp-info > div { background: var(--card); border: 1px solid color-mix(in srgb, var(--pc) 25%, var(--line)); border-radius: 10px; padding: 7px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px }
+.cp-info small { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px } .cp-info small::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pc) }
+.cp-info b { overflow-wrap: anywhere; display: inline-flex; gap: 5px; align-items: center } .cp-info .mono { font-size: 12px; color: var(--muted) }
+.cp-u { display: flex; gap: 7px; align-items: center; min-width: 0 } .cp-av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--pc) }
+.cp-val.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)) } .cp-val.ok b { color: var(--ok) } .cp-val span { font-size: 11.5px; color: var(--muted) }
+.cp-val .wait { color: var(--warn) }
+.cp-soap { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.cp-k { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; min-width: 0; display: flex; gap: 8px }
+.cp-k b { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; color: #fff; background: var(--brand) }
+.cp-k.k-o b { background: #0891b2 } .cp-k.k-a b { background: #7c3aed } .cp-k.k-p b { background: #0f9f6e } .cp-k.k-i { grid-column: 1 / -1 } .cp-k.k-i b { width: auto; padding: 0 6px; background: #64748b }
+.cp-k p { margin: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0 }
+.cp-soap.clamp .cp-k p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.cp-card > footer { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap } .cp-card > footer .muted { margin-right: auto }
+.cp-validate { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; display: inline-flex; gap: 6px; align-items: center }
+.cp-card > footer .btn { display: inline-flex; gap: 6px; align-items: center; min-height: 34px }
+.cp-empty { text-align: center; color: var(--muted); padding: 18px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--card); margin: 0 }
+.cp-full .cp-soap { grid-template-columns: minmax(0, 1fr) } .cp-full .cp-k p { font-size: 15px }
+.cp.embedded .cp-head { position: sticky; top: -1px; z-index: 2 }
+.cp-print { display: none }
+@media print {
+  html:has(body > .cp-print), body:has(> .cp-print) { height: auto !important; overflow: visible !important; background: #fff !important }
+  body:has(> .cp-print) > *:not(.cp-print) { display: none !important }
+  body > .cp-print { display: block; color: #000; background: #fff }
+  .cp-print h1 { font-size: 16px; margin: 0 } .cp-print p { font-size: 11px; margin: 2px 0 8px }
+  .cp-print table { width: 100%; border-collapse: collapse; font-size: 11px } .cp-print th, .cp-print td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top } .cp-print tr { break-inside: avoid }
+}
+@media (max-width: 900px) { .cp-info { grid-template-columns: repeat(2, minmax(0, 1fr)) } .cp-legend { margin-left: 0 } }
+@media (max-width: 560px) {
+  .cp-soap { grid-template-columns: minmax(0, 1fr) }
+  .cp-card > header { flex-wrap: wrap } .cp-acts { width: 100%; justify-content: stretch } .cp-b { flex: 1 1 0; justify-content: center; padding: 0 4px } .cp-b span { font-size: 11px }
+  .cp-filter label, .cp-f { flex: 1 1 140px } .cp-filter select { min-width: 0; width: 100% }
+  .cp-printall { margin-left: auto }
+}

@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppWindow, CalendarPlus, Check, ClipboardCheck, Copy, FilePen, FileText, FlaskConical, HeartPulse, History, ImagePlus, Mic, MicOff, Paperclip, Pill, Plus, Search, Stethoscope, Trash2, X } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
-import { Modal } from '../ui';
+import { Modal, useToast } from '../ui';
+import { CpptBoard } from './CpptBoard';
 import { useVoice, voiceSupported } from '@/lib/voice';
 import { FORM } from '@/lib/assessment-forms';
 import { Assessments } from './EhrAssessment';
@@ -24,9 +25,10 @@ const resultText = (o, it) => { const r = it.result; if (!r) return null; const 
 const Act = ({ icon: I, label, onClick, on, disabled, danger }) => (
   <button type="button" className={`sp-act${on ? ' on' : ''}${danger ? ' danger' : ''}`} onClick={onClick} disabled={disabled} title={label} aria-label={label} aria-pressed={on === undefined ? undefined : !!on}><I size={16} /></button>);
 function MicBtn({ onText }) {
-  const v = useVoice(onText);
-  const ok = useMemo(() => voiceSupported(), []);
-  return <Act icon={v.on ? MicOff : Mic} on={v.on} label={ok ? (v.on ? 'Hentikan dikte suara' : 'Dikte suara (voice to text)') : 'Dikte suara belum didukung browser ini (gunakan Chrome/Edge)'} disabled={!ok} onClick={v.toggle} />;
+  const toast = useToast();
+  const v = useVoice(onText, msg => toast('Dikte suara', msg, 'warn'));
+  return <span className="sp-mic"><Act icon={v.on ? MicOff : Mic} on={v.on} label={v.on ? 'Hentikan dikte suara' : 'Dikte suara (voice to text)'} onClick={v.toggle} />
+    {v.on && <span className="sp-live" role="status" aria-live="polite"><i />{v.interim || 'Mendengarkan… silakan bicara'}</span>}</span>;
 }
 function Sec({ letter, title, sub, actions, children }) {
   return (
@@ -50,12 +52,16 @@ export function Soap(ctx) {
   useEffect(() => { loadHist(); }, [loadHist]);
   const prevNotes = (hist?.notes || []).filter(n => n.encounter_id !== id);
 
+  function copyNote(n, label) {
+    if ((f.s || f.o || f.a || f.p) && !confirm('Isian SOAP saat ini akan diganti dengan SOAP yang disalin. Lanjutkan?')) return;
+    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: n.instruction || '' }));
+    toast('SOAP disalin', `${label || `Dari ${n.author_name}`} (${fmtTime(n.signed_at || n.created_at)}) — sesuaikan dengan kondisi saat ini.`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   function copyLast() {
     const n = hist?.last;
     if (!n) return toast('Belum ada SOAP kunjungan lalu', 'Pasien belum memiliki CPPT bertanda tangan di kunjungan sebelumnya.', 'warn');
-    if ((f.s || f.o || f.a || f.p) && !confirm('Isian SOAP saat ini akan diganti dengan SOAP kunjungan terakhir. Lanjutkan?')) return;
-    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: n.instruction || '' }));
-    toast('SOAP disalin', `Dari kunjungan ${n.encounter_number} (${fmtTime(n.signed_at || n.created_at)}) — sesuaikan dengan kondisi hari ini.`);
+    copyNote(n, `Dari kunjungan ${n.encounter_number}`);
   }
   async function save(sign) {
     let body = { ...f };
@@ -124,8 +130,10 @@ export function Soap(ctx) {
         <button className="btn primary" disabled={busy} onClick={() => save(true)}><FilePen size={15} /> Tanda tangani</button>
       </div>}
 
+      <CpptBoard {...ctx} history={hist} onCopy={can.cppt ? n => copyNote(n) : null} />
+
       {modal === 'asmS' && <Modal title="Pengkajian awal" wide onClose={() => setModal(null)}><Assessments {...ctx} /></Modal>}
-      {modal === 'cppt' && <CpptHistory d={d} prev={prevNotes} onClose={() => setModal(null)} />}
+      {modal === 'cppt' && <Modal title="Riwayat CPPT / SOAP" wide onClose={() => setModal(null)}><CpptBoard {...ctx} history={hist} initialTab={prevNotes.length && !d.notes.some(n => n.status !== 'draft') ? 'history' : 'aktif'} onCopy={n => { copyNote(n); setModal(null); }} embedded /></Modal>}
       {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
       {modal === 'histA' && <DxHistory {...ctx} kind={kind} hist={hist} onClose={() => setModal(null)} />}
       {modal === 'browseO' && <BrowseO {...ctx} onInsert={t => add('o')(t)} onClose={() => setModal(null)} />}
@@ -255,18 +263,6 @@ function NursePlan({ d, id, reload, toast, can, onInsert }) {
 }
 
 /* ===== Riwayat ===== */
-function CpptHistory({ d, prev, onClose }) {
-  const [scope, setScope] = useState('now');
-  const now = d.notes.filter(n => n.status !== 'draft');
-  const list = scope === 'now' ? now : prev;
-  return (
-    <Modal title="Riwayat CPPT / SOAP" wide onClose={onClose}>
-      <div className="seg sp-seg"><button className={scope === 'now' ? 'on' : ''} onClick={() => setScope('now')}>Kunjungan ini ({now.length})</button><button className={scope === 'prev' ? 'on' : ''} onClick={() => setScope('prev')}>Kunjungan lalu ({prev.length})</button></div>
-      <div className="sp-hist">{list.map(n => <article key={n.id} className="sp-hist-i"><header><b>{n.author_name}</b><span className="pill-mini">{n.profession || n.author_group}</span>{n.encounter_number && <span className="pill-mini">{n.encounter_number}{n.clinic ? ` · ${n.clinic}` : ''}</span>}<time>{fmtTime(n.signed_at || n.created_at)}</time></header>
-        {['s', 'o', 'a', 'p'].map(k => n[k] && <p key={k}><b>{k.toUpperCase()}:</b> {n[k]}</p>)}{n.instruction && <p><b>Advice:</b> {n.instruction}</p>}</article>)}
-        {!list.length && <p className="muted">Belum ada catatan.</p>}</div>
-    </Modal>);
-}
 function TextHistory({ k, d, notes, onPick, onClose }) {
   const items = [...(k === 'o' ? d.vitals.slice(0, 10).map(v => ({ id: `v${v.id}`, at: v.measured_at, who: v.recorded_by_name, tag: 'TTV', text: vitalText(v) })) : []),
     ...[...d.notes.filter(n => n.status !== 'draft'), ...notes].filter(n => n[k]).slice(0, 30).map(n => ({ id: n.id, at: n.signed_at || n.created_at, who: n.author_name, tag: n.encounter_number || 'Kunjungan ini', text: n[k] }))];

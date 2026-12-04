@@ -6,9 +6,10 @@ import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, PersonStanding, FileCloc
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
-import { Summary, Vitals, Cppt, Diagnoses, Timeline } from './EhrClinical';
+import { Summary, Vitals, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
 import { Soap } from './EhrSoap';
+import { CpptBoard } from './CpptBoard';
 import { Discharge, Pathways, AiDrawer } from './EhrStatus';
 import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
@@ -99,7 +100,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'sum' && <Summary {...ctx} />}
           {tab === 'asm' && <Assessments {...ctx} />}
           {tab === 'ttv' && <Vitals {...ctx} />}
-          {tab === 'cppt' && <Cppt {...ctx} listOnly />}
+          {tab === 'cppt' && <CpptBoard {...ctx} />}
           {tab === 'dx' && <Diagnoses {...ctx} />}
           {tab === 'rx' && <Prescriptions {...ctx} />}
           {tab === 'pen' && <Services {...ctx} />}

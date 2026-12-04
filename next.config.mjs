@@ -10,7 +10,7 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'same-origin' },
           // Kamera hanya untuk domain sendiri (scan KTP, diproses di browser); WebAuthn untuk halaman ini sendiri
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(), publickey-credentials-get=(self), publickey-credentials-create=(self)' },
         ],
       },
     ];
