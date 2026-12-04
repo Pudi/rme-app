@@ -3044,3 +3044,74 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
   .rx-cart td input { width: 100%; min-width: 0 } .rx-cart .qty input { width: 64px }
   .rx-split .row.end { flex-wrap: wrap } .rx-split .row.end .btn { flex: 1 1 auto; justify-content: center }
 }
+
+/* ===== Farmasi — Verifikasi Resep (fx-) v0.47.0 ===== */
+.fx { display: grid; gap: 14px; min-width: 0 }
+.fx .rg-head .btn small { margin-left: 4px; font-size: 11.5px }
+.fx-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.fx-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0 } .fx-tools .kp-search { flex: 1 1 280px; margin: 0; min-width: 0 }
+.fx-tools .seg { max-width: 100%; overflow-x: auto } .fx-tools .seg button { flex: none }
+.fx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; align-items: start }
+.fx-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 12px 18px; display: grid; gap: 10px; position: relative; overflow: hidden; min-width: 0; transition: box-shadow .15s, transform .15s }
+.fx-card:hover { box-shadow: 0 8px 22px rgba(15,23,42,.07) }
+.fx-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--c, var(--line)) }
+.fx-card.s-ordered { --c: var(--warn) } .fx-card.s-verified { --c: var(--brand) } .fx-card.s-dispensed { --c: var(--ok) } .fx-card.s-cancelled { --c: var(--danger) }
+.fx-card.cito { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); --c: var(--danger); background: linear-gradient(180deg, color-mix(in srgb, var(--danger) 5%, var(--card)), var(--card) 90px) }
+.fx-skel { min-height: 220px; background: linear-gradient(90deg, var(--card), var(--band), var(--card)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite } @keyframes fxSk { to { background-position: -200% 0 } }
+.fx-head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; min-width: 0 }
+.fx-pt { display: flex; gap: 10px; align-items: center; min-width: 0 } .fx-pt .wl-av { flex: none; width: 36px; height: 36px }
+.fx-pt-id { display: grid; min-width: 0 } .fx-pt-id b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fx-pt-id small { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--muted); font-size: 12px } .fx-pt-id small span + span::before { content: '·'; margin-right: 8px }
+.fx-rm { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text, inherit); letter-spacing: .02em }
+.fx-no { display: grid; justify-items: end; gap: 4px; flex: none; text-align: right } .fx-no code { font-size: 12px; color: var(--muted) }
+.fx-flags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end }
+.fx-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--band); color: var(--muted); border: 1px solid transparent; white-space: nowrap }
+.fx-chip.bad { background: var(--danger-l); color: var(--danger) } .fx-chip.warn { background: var(--warn-l); color: var(--warn) } .fx-chip.info { background: var(--brand-l); color: var(--brand) }
+.fx-chip.wait { background: var(--band); color: var(--muted) } .fx-chip.wait.warn { background: var(--warn-l); color: var(--warn) } .fx-chip.wait.bad { background: var(--danger-l); color: var(--danger) }
+.fx-chip.btnish { cursor: pointer; min-height: 30px; border-color: var(--line); background: var(--card) } .fx-chip.btnish.on { border-color: var(--danger); color: var(--danger); background: var(--danger-l) }
+.fx-meta { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 } .fx-meta .fx-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+.fx-dx, .fx-note { margin: 0; font-size: 13px; display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere }
+.fx-dx span, .fx-note span { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600 }
+.fx-note { padding: 8px 10px; border-radius: 10px; background: var(--band) } .fx-note.bad { background: var(--danger-l); color: var(--danger) } .fx-note.bad span { color: inherit; opacity: .8 }
+.fx-alg { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; padding: 6px 10px; border-radius: 10px }
+.fx-alg.bad { background: var(--danger-l); color: var(--danger) } .fx-alg.ok { background: var(--ok-l); color: var(--ok) } .fx-alg.none { background: var(--warn-l); color: var(--warn) } .fx-alg svg { flex: none }
+.fx-items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; counter-reset: fx }
+.fx-items li { counter-increment: fx; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 10px 8px 34px; position: relative; font-size: 13.5px }
+.fx-items li + li { border-top: 1px solid var(--line) }
+.fx-items li::before { content: counter(fx); position: absolute; left: 10px; top: 9px; width: 18px; height: 18px; border-radius: 50%; background: var(--brand-l); color: var(--brand); font-size: 11px; font-weight: 700; display: grid; place-items: center }
+.fx-items li.hit { background: color-mix(in srgb, var(--danger) 6%, transparent) }
+.fx-it-n { min-width: 0; overflow-wrap: anywhere } .fx-it-q { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+.fx-it-s { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere } .fx-it-s:not(:has(.muted:only-child)) { color: inherit }
+.fx-it-w { grid-column: 1 / -1; display: flex; gap: 4px; align-items: center; color: var(--danger); font-size: 12px; font-weight: 600 }
+.fx-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px dashed var(--line) }
+.fx-act { display: flex; gap: 6px; margin-left: auto }
+.fx .fx-trail, .fx-detail .fx-trail { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 } .fx-foot .fx-trail li, .fx-detail .fx-trail li { padding-right: 8px } .fx-foot .fx-trail li::after, .fx-detail .fx-trail li::after { display: none } .fx-trail small { overflow-wrap: anywhere }
+.fx-detail { display: grid; gap: 10px } .fx-detail .fx-trail { padding-top: 10px; border-top: 1px dashed var(--line) }
+.fx-trail { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; min-width: 0 }
+.fx-trail li { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--muted); padding-right: 22px; position: relative }
+.fx-trail li:not(:last-child)::after { content: ''; position: absolute; right: 6px; top: 8px; width: 10px; height: 2px; background: var(--line) }
+.fx-trail i { flex: none; width: 10px; height: 10px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--line); background: var(--card) }
+.fx-trail li.done i { background: var(--ok); border-color: var(--ok) } .fx-trail li.bad i { background: var(--danger); border-color: var(--danger) }
+.fx-trail li.done { color: inherit } .fx-trail span { display: grid } .fx-trail small { color: var(--muted); font-size: 11px }
+.fx-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted) } .fx-empty b { color: inherit }
+/* Modal telaah */
+.fx-rev { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start }
+.fx-rev-rx { display: grid; gap: 10px; min-width: 0 } .fx-rev-rx .nc-callout { margin: 0 }
+.fx-rev-ck { display: grid; gap: 10px; min-width: 0; position: sticky; top: 0; padding: 14px; border-radius: var(--radius); background: var(--band) }
+.fx-ck-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .fx-ck-h .btn { margin-left: auto }
+.fx-prog { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden } .fx-prog i { display: block; height: 100%; background: var(--ok); transition: width .25s }
+label.fx-ck { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; min-height: 44px; transition: border-color .15s, background .15s; margin: 0 }
+label.fx-ck input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--ok) }
+.fx-ck span { display: grid; gap: 2px; flex: 1; min-width: 0 } .fx-ck small { color: var(--muted); font-size: 12px; font-weight: 400 }
+.fx-ck > svg { flex: none; color: var(--ok) } .fx-ck.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--card)) }
+.modal .fx-ck + .fx-ck { margin-top: 8px }
+.fx-lbl { display: grid; gap: 4px; font-size: 13px; font-weight: 600 } .fx-lbl textarea, .fx-lbl input { font-weight: 400 }
+.modal .fx-items, .modal .fx-lbl { margin: 10px 0 }
+.fx-reasons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .fx-reasons small { width: 100% }
+@media (max-width: 900px) { .fx-rev { grid-template-columns: minmax(0, 1fr) } .fx-rev-ck { position: static } }
+@media (max-width: 640px) {
+  .fx-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } .fx-kpi .um-k:first-child { grid-column: auto }
+  .fx-hide-sm { display: none }
+  .fx-head { flex-direction: column } .fx-no { justify-items: start; text-align: left } .fx-flags { justify-content: flex-start }
+  .fx-act { width: 100%; margin: 0 } .fx-act .btn { flex: 1; justify-content: center; min-height: 40px }
+}
