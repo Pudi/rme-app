@@ -39,7 +39,7 @@ export const MENUS = [
   ['svc.rekam_medis', 'Rekam Medis', 'GROUP', 'ACTIVE', null, 'FileHeart', PWL],
   ['svc.rekam_medis.layanan', 'Pilih Layanan', 'PAGE', 'ACTIVE', '/rme', 'PanelsTopLeft', PWL],
   ['svc.rekam_medis.worklist', 'Worklist Pasien', 'PAGE', 'ACTIVE', '/rme/worklist', 'Users', PWL],
-  ['svc.rekam_medis.ucw', 'Unified Clinical Workspace', 'PAGE', 'ACTIVE', '/rme/ucw-lab', 'PanelsTopLeft', UCW],
+  ['svc.rekam_medis.ucw', 'Unified Clinical Workspace', 'PAGE', 'HIDDEN', '/rme/ucw-lab', 'PanelsTopLeft', UCW],
   // hak di dalam halaman worklist (tidak tampil di sidebar)
   ['svc.rekam_medis.worklist.status', 'Ubah Status Pelayanan', 'PAGE', 'ACTIVE', '/rme/worklist', 'Activity', PWL],
   ['svc.rekam_medis.worklist.assign', 'Penugasan DPJP & PPA', 'PAGE', 'ACTIVE', '/rme/worklist', 'Stethoscope', PWL],

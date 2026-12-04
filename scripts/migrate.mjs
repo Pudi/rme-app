@@ -902,6 +902,14 @@ try {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) ON CONFLICT (code) DO NOTHING`,
       [code, parent, label, kind, status, path, icon, doc, (order += 10), PUBLIC_MENUS.includes(code)]);
   }
+  // v0.46.5: menu simulasi "Unified Clinical Workspace" disembunyikan (SOAP asli ada di RME/EHR pasien).
+  // Sekali saja (penanda di app_migration_marks) agar admin tetap bisa menampilkannya lagi lewat Manajemen Menu.
+  await db.query(`CREATE TABLE IF NOT EXISTS app_migration_marks (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  const hideUcw = await db.query(`INSERT INTO app_migration_marks (key) VALUES ('v0.46.5-hide-ucw-lab') ON CONFLICT DO NOTHING RETURNING key`);
+  if (hideUcw.rows.length) {
+    await db.query(`UPDATE menus SET status = 'HIDDEN', updated_at = now() WHERE code = 'svc.rekam_medis.ucw' AND status <> 'HIDDEN'`);
+    console.log('[migrate] Menu Unified Clinical Workspace (simulasi) disembunyikan.');
+  }
   if (regWasPage) {
     // Hak lama pada "Pendaftaran Pasien" diteruskan ke halaman operasional (merge & integrasi tetap khusus)
     const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'];
