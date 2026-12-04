@@ -9,6 +9,7 @@ import KtpScanner from './KtpScanner';
 import IgdList from './IgdList';
 import { GuardPanel, LINE_LABEL, PrintSetupButton, SepDialog, SkdpDialog, SwitchIgdDialog, ackMissing, printWithNotice, useGuard } from './AdmissionTools';
 import { ConflictDialog, DeviceNotice, IdentifyMethods, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
+import { rm7 } from '@/lib/mrn';
 
 const CODE = 'svc.pendaftaran.loket';
 const STEPS = ['Identifikasi Pasien', 'Data Pasien', 'Kunjungan', 'Selesai'];
@@ -208,7 +209,7 @@ function Done({ r, onNew, master }) {
           <div className="rg-queue"><small>No. Antrean</small><b>{r.queue_number}</b><span>{r.clinic}</span></div>
           <dl className="rg-kv">
             <dt>Pasien</dt><dd><b>{d.patient.full_name}</b></dd>
-            <dt>No. RM</dt><dd>{r.mrn}{r.new_patient && <Badge kind="ok">baru</Badge>}</dd>
+            <dt>No. RM</dt><dd>{rm7(r.mrn)}{r.new_patient && <Badge kind="ok">baru</Badge>}</dd>
             <dt>Registrasi</dt><dd className="mono">{r.registration_number}</dd>
             <dt>Kunjungan</dt><dd className="mono">{r.encounter_number}</dd>
             <dt>Tanggal</dt><dd>{r.service_date} · {d.payer_name} · {LINE_LABEL[d.service_line] || ''}</dd>

@@ -6,6 +6,7 @@ import { Badge, InfoTip, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import Notice from '../Notice';
 import { SS_KIND, SS_LABEL } from './common';
+import { rm7 } from '@/lib/mrn';
 
 const CODE = 'master.mdi.satusehat';
 
@@ -45,7 +46,7 @@ export default function IntegrationView() {
             {d?.rows.map(r => (
               <tr key={r.integration_id}>
                 <td className="main-cell"><b>{r.resource_type}</b> <span className="muted small">{r.operation}</span><div className="muted small mono">{r.endpoint_code}</div></td>
-                <td data-label="Data lokal">{r.patient_name}<div className="muted small">{r.mrn}{r.encounter_number ? ` · ${r.encounter_number}` : ''}</div></td>
+                <td data-label="Data lokal">{r.patient_name}<div className="muted small">{rm7(r.mrn)}{r.encounter_number ? ` · ${r.encounter_number}` : ''}</div></td>
                 <td data-label="Status"><Badge kind={SS_KIND[r.status]}>{SS_LABEL[r.status] || r.status}</Badge>{r.external_resource_id && <div className="small mono">{r.external_resource_id}</div>}</td>
                 <td data-label="Percobaan" className="small">{r.attempt_count}{r.next_retry_at && <div className="muted">ulang {fmtTime(r.next_retry_at)}</div>}</td>
                 <td data-label="Keterangan" className="small wrap"><span>{r.last_error_code && <code>{r.last_error_code}</code>} {r.last_error_message || '-'}<div className="muted">dibuat {fmtTime(r.created_at)} · korelasi {r.correlation_id.slice(0, 8)}</div></span></td>

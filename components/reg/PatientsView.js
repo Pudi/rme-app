@@ -6,6 +6,7 @@ import { api, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import { PatientCard, PatientForm, PatientSearch, VERIF, fmtDob, openPrint } from './common';
+import { rm7 } from '@/lib/mrn';
 
 const CHANNEL = { admission_desk: 'Loket', igd_desk: 'IGD', kiosk: 'Mandiri', web: 'Web', mobile: 'Mobile', integration: 'Integrasi' };
 const ENC_ST = { planned: 'Direncanakan', arrived: 'Hadir', 'in-progress': 'Dilayani', finished: 'Selesai', cancelled: 'Batal' };
@@ -114,7 +115,7 @@ function PatientDetail({ id, canWrite, onClose, onMerge }) {
         </li>))}
         {!d.history.length && <li className="muted small">Belum ada kunjungan.</li>}</ul>
       {d.merges.length > 0 && <><h4>Riwayat penggabungan</h4>
-        <ul className="concept-list">{d.merges.map(m => <li key={m.merge_id} className="small">{fmtTime(m.merged_at)} · {m.merged_name} → <b>{m.survivor_name}</b> ({m.survivor_mrn}) · {m.reason_code} · oleh {m.approved_by_nama}<div className="muted">{m.reason_text}</div></li>)}</ul></>}
+        <ul className="concept-list">{d.merges.map(m => <li key={m.merge_id} className="small">{fmtTime(m.merged_at)} · {m.merged_name} → <b>{m.survivor_name}</b> ({rm7(m.survivor_mrn)}) · {m.reason_code} · oleh {m.approved_by_nama}<div className="muted">{m.reason_text}</div></li>)}</ul></>}
     </Modal>
   );
 }
@@ -136,9 +137,9 @@ function MergeDialog({ init, onClose }) {
     if (survivor && merged) api(`/api/reg/merge?survivor=${survivor.patient_id}&merged=${merged.patient_id}`).then(setPv).catch(e => setPv({ error: e.message }));
   }, [survivor, merged]);
   async function run() {
-    if (!confirm(`Gabungkan "${merged.full_name}" ke "${survivor.full_name}" (${survivor.mrn})? Tindakan ini diaudit.`)) return;
+    if (!confirm(`Gabungkan "${merged.full_name}" ke "${survivor.full_name}" (${rm7(survivor.mrn)})? Tindakan ini diaudit.`)) return;
     setBusy(true);
-    try { await api('/api/reg/merge', 'POST', { survivor_id: survivor.patient_id, merged_id: merged.patient_id, ...reason }); toast('Data pasien digabung', `${merged.full_name} → ${survivor.mrn}`); onClose(); }
+    try { await api('/api/reg/merge', 'POST', { survivor_id: survivor.patient_id, merged_id: merged.patient_id, ...reason }); toast('Data pasien digabung', `${merged.full_name} → ${rm7(survivor.mrn)}`); onClose(); }
     catch (e) { toast('Gagal menggabungkan', e.message, 'danger'); }
     setBusy(false);
   }
@@ -159,7 +160,7 @@ function MergeDialog({ init, onClose }) {
       </div>
       {pv?.error && <p className="field-err">{pv.error}</p>}
       {pv && !pv.error && <div className="rg-note">
-        <div><b>Pratinjau dampak:</b> {pv.impact.registrations} registrasi dan {pv.impact.encounters} kunjungan tetap tercatat dan akan tampil di riwayat {pv.survivor.mrn}.
+        <div><b>Pratinjau dampak:</b> {pv.impact.registrations} registrasi dan {pv.impact.encounters} kunjungan tetap tercatat dan akan tampil di riwayat {rm7(pv.survivor.mrn)}.
           {pv.impact.identifiers > 0 && ` ${pv.impact.identifiers} identifier (NIK/IHS/BPJS) dipindahkan bila survivor belum memilikinya.`} Data yang digabung berstatus “merged” (tidak dihapus).
           {pv.conflicts.length > 0 && <p className="field-err">Konflik identitas: {pv.conflicts.join(', ')} berbeda — tidak dapat digabung.</p>}</div></div>}
       <div className="rg-form">

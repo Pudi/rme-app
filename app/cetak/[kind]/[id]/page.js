@@ -7,6 +7,7 @@ import { controlLetter } from '@/lib/admission';
 import { REG_MENUS } from '@/lib/reg-http';
 import { GENDER_LABEL } from '@/lib/nik';
 import PrintNow from './PrintNow';
+import { rm7 } from '@/lib/mrn';
 
 export const metadata = { title: 'Cetak - RME NOTOPURO' };
 const fmtD = d => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '-');
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }) {
   await audit(user.id, kind === 'gelang' ? 'PRINT_WRISTBAND' : 'PRINT_RECEIPT', { patientId: r.patient_id, resourceType: 'registration', resourceId: r.registration_id });
   const code = kind === 'gelang' ? r.encounter_number : r.registration_number;
   const qr = await QRCode.toString(code, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
-  const idLine = p.mrn || p.temp_id;
+  const idLine = rm7(p.mrn) || p.temp_id;
 
   return (
     <main className="print-page">
@@ -60,7 +61,7 @@ export default async function Page({ params, searchParams }) {
           <div className="band-txt">
             <small>RSUD R.T. NOTOPURO</small>
             <b>{p.full_name}</b>
-            <span>{p.temp_id ? `ID SEMENTARA : ${p.temp_id}` : `RM : ${p.mrn}`}</span>
+            <span>{p.temp_id ? `ID SEMENTARA : ${p.temp_id}` : `RM : ${rm7(p.mrn)}`}</span>
             <span>{p.temp_id && p.patient_status === 'temporary' ? (p.birth_date ? `Perkiraan usia ±${new Date().getFullYear() - Number(p.birth_date.slice(0, 4))} th · ` : '') : p.birth_date ? `Tgl Lahir : ${fmtD(p.birth_date)} · ` : ''}{GENDER_LABEL[p.gender_code] || ''}</span>
             <span>{r.encounter_class === 'EMER' ? 'IGD' : 'KUNJ'} : {r.encounter_number}</span>
             <span>Tgl : {fmtD(r.service_date)} {fmtT(r.period_start || r.created_at)}</span>
@@ -80,7 +81,7 @@ async function Sep({ r, user, printer }) {
   const p = r.patient;
   const card = await revealIdentifier(r.patient_id, 'BPJS');
   await audit(user.id, 'PRINT_SEP', { patientId: r.patient_id, resourceType: 'registration', resourceId: r.registration_id });
-  const rows = [['No. SEP', r.sep_number || 'BELUM TERBIT'], ['Tgl. SEP', fmtD(r.sep_at || r.service_date)], ['No. Kartu', card || '-'], ['No. RM', p.mrn],
+  const rows = [['No. SEP', r.sep_number || 'BELUM TERBIT'], ['Tgl. SEP', fmtD(r.sep_at || r.service_date)], ['No. Kartu', card || '-'], ['No. RM', rm7(p.mrn)],
     ['Nama Peserta', p.full_name], ['Tgl. Lahir', `${fmtD(p.birth_date)} · ${GENDER_LABEL[p.gender_code] || ''}`], ['Sub/Spesialis', r.visit_type === 'emergency' ? 'IGD' : r.clinic_name],
     ['Jenis Rawat', r.visit_type === 'inpatient' ? 'Rawat Inap' : 'Rawat Jalan'], ['Layanan', LINE[r.service_line] || '-'], ['Kelas Hak', r.bpjs_class ? `Kelas ${r.bpjs_class}` : '-'],
     ['No. Rujukan', r.referral_number || (r.skdp_number ? `SKDP ${r.skdp_number}` : '-')], ['Catatan', r.notes || '-']];
@@ -115,7 +116,7 @@ async function Skdp({ id, user, printer }) {
         <div className="doc-no"><div><small>Nomor</small><b>{l.letter_number}</b>{l.bpjs_number && <span>No. V-Claim: {l.bpjs_number}</span>}</div><div className="slip-qr" dangerouslySetInnerHTML={{ __html: qr }} /></div>
         <p>Yang bertanda tangan di bawah ini menerangkan bahwa pasien:</p>
         <dl className="doc-kv">
-          {[['Nama', p?.full_name], ['No. RM', p?.mrn], ['Tgl. Lahir', fmtD(p?.birth_date)], ['Diagnosa', l.diagnosis || '-'], ['Kunjungan asal', `${l.source_clinic || '-'} · ${fmtD(l.source_date)}${l.sep_number ? ` · SEP ${l.sep_number}` : ''}`]]
+          {[['Nama', p?.full_name], ['No. RM', rm7(p?.mrn)], ['Tgl. Lahir', fmtD(p?.birth_date)], ['Diagnosa', l.diagnosis || '-'], ['Kunjungan asal', `${l.source_clinic || '-'} · ${fmtD(l.source_date)}${l.sep_number ? ` · SEP ${l.sep_number}` : ''}`]]
             .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '-'}</dd></div>)}
         </dl>
         <p>{l.kind === 'spri' ? 'Perlu dirawat inap mulai tanggal' : 'Masih dalam perawatan dan dijadwalkan kontrol kembali pada'}:</p>

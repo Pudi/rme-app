@@ -6,6 +6,7 @@ import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import { useRegMaster } from './common';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
+import { rm7 } from '@/lib/mrn';
 
 const CODE = 'svc.pendaftaran.mandiri.antrean';
 const ST = { waiting: ['gray', 'Menunggu'], called: ['warn', 'Dipanggil'], serving: ['', 'Dilayani'], done: ['ok', 'Selesai'], skipped: ['bad', 'Dilewati'], cancelled: ['gray', 'Batal'] };
@@ -50,7 +51,7 @@ export default function QueueView() {
             {d?.rows.map(t => (
               <tr key={t.queue_id} className={t.status === 'called' ? 'rg-called' : ''}>
                 <td className="main-cell"><span className="rg-qno">{t.queue_number}</span></td>
-                <td data-label="Pasien"><b>{t.full_name}</b><div className="muted small">{t.mrn} · {t.registration_channel === 'kiosk' ? 'mandiri' : 'loket'}</div></td>
+                <td data-label="Pasien"><b>{t.full_name}</b><div className="muted small">{rm7(t.mrn)} · {t.registration_channel === 'kiosk' ? 'mandiri' : 'loket'}</div></td>
                 <td data-label="Poli">{t.clinic_name}</td>
                 <td data-label="Status"><Badge kind={ST[t.status]?.[0]}>{ST[t.status]?.[1] || t.status}</Badge></td>
                 <td data-label="Waktu" className="small">Ambil {fmtTime(t.issued_at).split(', ').pop()}{t.called_at && <div className="muted">Panggil {fmtTime(t.called_at).split(', ').pop()}</div>}</td>

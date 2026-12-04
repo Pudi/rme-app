@@ -1,5 +1,6 @@
 'use client';
 import { Ambulance, BedDouble, CalendarDays, IdCard, Mars, Stethoscope, UserRound, Venus } from 'lucide-react';
+import { rm7 } from '@/lib/mrn';
 
 export const TYPE = {
   IGD: { label: 'Instalasi Gawat Darurat', short: 'IGD', icon: Ambulance, cls: 't-igd' },
@@ -43,7 +44,7 @@ export const SEX_NAME = { L: 'Laki-laki', P: 'Perempuan' };
 export const PatientAvatar = ({ sex, size = 18, cls = 'wl-av' }) => (
   <span className={`${cls} sx-${sex || 'u'}`} aria-hidden="true"><UserRound size={size} /></span>);
 /* No. RM 7 digit: "RM-000023" → "0000023" */
-export const rm7 = m => { const d = String(m || '').replace(/\D/g, ''); return d ? d.slice(-7).padStart(7, '0') : ''; };
+export { rm7 };
 export function PatientIdLine({ p, end }) {
   const a = ageFull(p.birth_date);
   return (

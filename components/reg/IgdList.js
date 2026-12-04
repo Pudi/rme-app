@@ -7,6 +7,7 @@ import { Modal, useToast } from '../ui';
 import { SS_LABEL, openPrint, useRegMaster } from './common';
 import { LINE_LABEL, SepDialog, SkdpDialog, SwitchIgdDialog, printWithNotice } from './AdmissionTools';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
+import { rm7 } from '@/lib/mrn';
 
 /* Triase Emergency Severity Index (ESI) — label & warna konsisten di seluruh IGD */
 export const ESI = {
@@ -117,7 +118,7 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                   <div className="igd-name">{temp ? (g === 'm' ? 'Mr. X' : g === 'f' ? 'Mr. Y' : 'Pasien X') : r.full_name}</div>
                   <div className="igd-sub">
                     <b>{g === 'm' ? 'L' : g === 'f' ? 'P' : '?'}</b>
-                    {temp ? <span className="igd-tmp">{r.temp_id}</span> : <span>{r.mrn}</span>}
+                    {temp ? <span className="igd-tmp">{r.temp_id}</span> : <span>{rm7(r.mrn)}</span>}
                     {age != null && <span>{temp ? `±${age} th` : `${age} th`}</span>}
                     {!temp && r.birth_date && <span>{r.birth_date}</span>}
                   </div>

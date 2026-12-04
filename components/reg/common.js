@@ -4,6 +4,7 @@ import { BadgeCheck, CircleAlert, Clock, Fingerprint, IdCard, ShieldAlert } from
 import { api } from '@/lib/client';
 import { GENDER_LABEL, ageOf, parseNik } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
+import { rm7 } from '@/lib/mrn';
 
 export function useRegMaster() {
   const [m, setM] = useState(null);
@@ -37,7 +38,7 @@ export function PatientCard({ p, actions, compact }) {
       <div className="rg-pbody">
         <div className="rg-pname">{p.full_name}</div>
         <dl className="rg-kv">
-          <dt>RM</dt><dd><b>{p.mrn || p.temp_id || '-'}</b></dd>
+          <dt>RM</dt><dd><b>{rm7(p.mrn) || p.temp_id || '-'}</b></dd>
           <dt>Tgl Lahir</dt><dd>{dobAge(p.birth_date)}</dd>
           <dt>NIK</dt><dd className="mono">{p.nik_masked || '-'}</dd>
           <dt>JK</dt><dd>{GENDER_LABEL[p.gender_code] || '-'}</dd>

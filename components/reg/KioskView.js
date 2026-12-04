@@ -6,6 +6,7 @@ import { GENDER_LABEL } from '@/lib/nik';
 import { useToast } from '../ui';
 import { PatientForm, fmtDob, openPrint, useRegMaster } from './common';
 import KtpScanner from './KtpScanner';
+import { rm7 } from '@/lib/mrn';
 
 /* Pendaftaran Mandiri (kiosk/web): pasien lama = NIK/No.RM + tanggal lahir (dua faktor), data tersamarkan.
    Pasien baru tercatat "menunggu verifikasi loket". Layar kembali ke awal otomatis setelah selesai. */
@@ -91,7 +92,7 @@ export default function KioskView() {
           <dt>Nama</dt><dd>{found.display.name}</dd>
           <dt>Tgl Lahir</dt><dd>{fmtDob(found.display.birth_date)}</dd>
           <dt>Jenis Kelamin</dt><dd>{GENDER_LABEL[found.display.gender_code]}</dd>
-          <dt>No. RM</dt><dd>{found.display.mrn}</dd>
+          <dt>No. RM</dt><dd>{rm7(found.display.mrn)}</dd>
         </dl>
         {found.display.ihs && <p className="kiosk-ok">✓ Data sesuai SATUSEHAT</p>}
         <div className="kiosk-row"><button className="kiosk-btn ghost" onClick={reset}>Bukan Saya</button><button className="kiosk-btn" onClick={() => setScreen('layanan')}>Data Benar</button></div>
@@ -131,7 +132,7 @@ export default function KioskView() {
         <p>Nomor Antrean Anda</p>
         <div className="kiosk-num">{ticket.queue_number}</div>
         <p><b>{ticket.clinic}</b> · {fmtDob(ticket.service_date)}</p>
-        <p className="kiosk-hint">No. RM {ticket.mrn}{ticket.new_patient ? ' (baru — verifikasi identitas di loket)' : ''}</p>
+        <p className="kiosk-hint">No. RM {rm7(ticket.mrn)}{ticket.new_patient ? ' (baru — verifikasi identitas di loket)' : ''}</p>
         <div className="kiosk-row"><button className="kiosk-btn ghost" onClick={() => openPrint('bukti', ticket.registration_id)}>Cetak Bukti</button><button className="kiosk-btn" onClick={reset}>Selesai</button></div>
         <p className="kiosk-hint">Layar kembali ke awal otomatis.</p>
       </div>}

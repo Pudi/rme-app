@@ -8,6 +8,7 @@ import KtpScanner from './KtpScanner';
 import { PrintSetupButton, printWithNotice } from './AdmissionTools';
 import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, useRegMaster } from './common';
 import IgdList, { ESI } from './IgdList';
+import { rm7 } from '@/lib/mrn';
 
 const CODE = 'svc.pendaftaran.igd';
 const STEPS = ['Identifikasi', 'Data Minimal', 'Gelang Pasien', 'Selesai'];
@@ -80,10 +81,10 @@ export default function IgdView() {
           <div>
             <h3>Kunjungan IGD dibuat</h3>
             <div className="rg-done-grid">
-              <div className="rg-queue igd"><small>Kunjungan</small><b className="mono">{done.encounter_number}</b><span>{done.temp_id || done.mrn}</span></div>
+              <div className="rg-queue igd"><small>Kunjungan</small><b className="mono">{done.encounter_number}</b><span>{done.temp_id || rm7(done.mrn)}</span></div>
               <dl className="rg-kv">
                 <dt>Pasien</dt><dd><b>{done.detail.patient.full_name}</b></dd>
-                <dt>Identitas</dt><dd>{done.temp_id ? <Badge kind="bad">sementara · {done.temp_id}</Badge> : done.mrn}</dd>
+                <dt>Identitas</dt><dd>{done.temp_id ? <Badge kind="bad">sementara · {done.temp_id}</Badge> : rm7(done.mrn)}</dd>
                 <dt>Asal</dt><dd>{done.detail.arrival_source}</dd>
                 <dt>SATUSEHAT</dt><dd><Badge kind={SS_KIND[done.detail.ss_status] || 'gray'}>{SS_LABEL[done.detail.ss_status] || 'Pending'}</Badge> <span className="muted small">tidak memblokir pelayanan</span></dd>
               </dl>

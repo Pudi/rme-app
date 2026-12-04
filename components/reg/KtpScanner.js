@@ -6,6 +6,7 @@ import { LOW_CONF } from '@/lib/ktp-parse';
 import { scanKtp } from '@/lib/ktp-ocr';
 import { parseNik, GENDER_LABEL } from '@/lib/nik';
 import { Modal } from '../ui';
+import { rm7 } from '@/lib/mrn';
 
 /* Scan e-KTP dengan kamera (FR-002): kamera → potong area kartu → OCR di browser (Tesseract, bahasa Indonesia)
    → kandidat data + confidence → dikoreksi & dikonfirmasi petugas/pasien. Foto tidak diunggah/disimpan. */
@@ -191,7 +192,7 @@ export default function KtpScanner({ onClose, onResult, title = 'Scan KTP', conf
               : match.match === 'nik_near' ? 'NIK hasil baca tidak ditemukan, tetapi ada pasien dengan NIK beda 1 digit (kemungkinan salah baca):'
               : 'NIK tidak ditemukan. Ada pasien terdaftar dengan nama mirip & tanggal lahir sama — cocokkan NIK pada KTP:'}</p>
             {match.candidates.map(c => <div key={c.patient_id} className={`ktp-mpi-c${from?.patient_id === c.patient_id ? ' on' : ''}`}>
-              <div><b>{c.full_name}</b><small>{c.mrn || c.temp_id} · lahir {c.birth_date} · {GENDER_LABEL[c.gender_code] || '-'}{c.nik ? ` · NIK ${c.nik}` : c.nik_masked ? ` · NIK ${c.nik_masked}` : ''}{c.name_score ? ` · kemiripan nama ${c.name_score}%` : ''}</small></div>
+              <div><b>{c.full_name}</b><small>{rm7(c.mrn) || c.temp_id} · lahir {c.birth_date} · {GENDER_LABEL[c.gender_code] || '-'}{c.nik ? ` · NIK ${c.nik}` : c.nik_masked ? ` · NIK ${c.nik_masked}` : ''}{c.name_score ? ` · kemiripan nama ${c.name_score}%` : ''}</small></div>
               {from?.patient_id === c.patient_id ? <span className="ktp-mpi-ok"><CheckCircle2 size={15} /> Dipakai</span>
                 : <button type="button" className="btn sm" onClick={() => applyMpi(c)}>Pakai data ini</button>}
             </div>)}
