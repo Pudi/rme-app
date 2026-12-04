@@ -1162,7 +1162,7 @@ label.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 
 .ehr-split { display: grid; grid-template-columns: 1fr 330px; gap: 14px; align-items: start }
 .ehr-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-width: 0 }
 .ehr-card > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap } .ehr-card h3 { margin: 0; font-size: 15.5px; display: flex; gap: 6px; align-items: center } .ehr-card h4 { margin: 10px 0 6px; font-size: 13.5px }
-.ehr-card.side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 110px); overflow: auto }
+.ehr-card.ehr-side { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 110px); overflow: auto }
 .ehr-card.snap { background: linear-gradient(135deg, var(--brand) 0%, #2563eb 100%); color: #fff; border: 0 } .ehr-card.snap small { color: rgba(255,255,255,.8) }
 .ttv-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px }
 .ttv-tile { background: rgba(255,255,255,.14); border-radius: 12px; padding: 10px; display: flex; flex-direction: column } .ttv-tile span { font-size: 12px; opacity: .85 } .ttv-tile b { font-size: 22px; line-height: 1.2 } .ttv-tile small { font-size: 11px; opacity: .9 } .ehr-card.snap .ttv-tile.warn small, .ehr-card.snap .ttv-tile.bad small { color: inherit }
@@ -1225,7 +1225,7 @@ label.svc { display: flex; gap: 8px; align-items: center; margin: 0; padding: 7p
 .ch-rank .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ch-rank .tr { background: var(--bg); border-radius: 4px; height: 10px; overflow: hidden } .ch-rank .tr i { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0 } .ch-rank b { text-align: right }
 
 @media (max-width: 1100px) { .ehr-body { grid-template-columns: 1fr } .ehr-nav { position: static; flex-direction: row; overflow-x: auto; flex-wrap: nowrap } .ehr-nav button { white-space: nowrap } .ehr-nav-sec, .ehr-dpjp { display: none }
-  .ehr-split { grid-template-columns: 1fr } .ehr-card.side { position: static; max-height: none } .ch-grid { grid-template-columns: 1fr 1fr } .ttv-tiles { grid-template-columns: repeat(3, 1fr) } .form-grid.g6 { grid-template-columns: repeat(3, 1fr) } }
+  .ehr-split { grid-template-columns: 1fr } .ehr-card.ehr-side { position: static; max-height: none } .ch-grid { grid-template-columns: 1fr 1fr } .ttv-tiles { grid-template-columns: repeat(3, 1fr) } .form-grid.g6 { grid-template-columns: repeat(3, 1fr) } }
 @media (max-width: 700px) { .ehr-grid, .two-col, .checklist, .soap-form { grid-template-columns: 1fr } .ehr-grid .snap, .soap-form .span2 { grid-column: auto } .ch-grid { grid-template-columns: 1fr } .form-grid.g3, .form-grid.g6 { grid-template-columns: 1fr 1fr }
   .form-grid .span2, .form-grid .span3 { grid-column: span 2 } .cat-tiles { grid-template-columns: repeat(2, 1fr) } .wl-stats { grid-template-columns: 1fr 1fr } .ehr-head { position: static } .timeline li { grid-template-columns: 1fr } .ehr-actions { width: 100% } }
 
@@ -3029,4 +3029,18 @@ button.mm-tg:hover { background: var(--band) } .mm-tg svg { transition: transfor
   .cp-card > header { flex-wrap: wrap } .cp-acts { width: 100%; justify-content: stretch } .cp-b { flex: 1 1 0; justify-content: center; padding: 0 4px } .cp-b span { font-size: 11px }
   .cp-filter label, .cp-f { flex: 1 1 140px } .cp-filter select { min-width: 0; width: 100% }
   .cp-printall { margin-left: auto }
+}
+/* v0.46.6 — panel Obat/Pemeriksaan di ponsel tampil di atas daftar (sebelumnya ikut tersembunyi karena kelas .side milik sidebar) */
+@media (max-width: 1100px) { .ehr-split.rx-split > .ehr-side { order: -1 } }
+@media (max-width: 1100px) { .ehr-split { grid-template-columns: minmax(0, 1fr) } .ehr-split > * { min-width: 0 } }
+@media (max-width: 640px) {
+  .rx-split .ehr-card header { flex-wrap: wrap; gap: 6px } .rx-split .ehr-card header .row { flex-wrap: wrap }
+  .rx-cart, .rx-cart tbody { display: block } .rx-cart thead { display: none }
+  .rx-cart tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding: 10px 0; border-top: 1px solid var(--line) }
+  .rx-cart td { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; min-width: 0; grid-column: 1 / -1 }
+  .rx-cart td::before { content: attr(data-label); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+  .rx-cart td.rx-c-name { grid-column: 1; font-weight: 600 } .rx-cart td.rx-c-del { grid-column: 2; grid-row: 1 }
+  .rx-cart td.rx-c-name::before, .rx-cart td.rx-c-del::before { display: none }
+  .rx-cart td input { width: 100%; min-width: 0 } .rx-cart .qty input { width: 64px }
+  .rx-split .row.end { flex-wrap: wrap } .rx-split .row.end .btn { flex: 1 1 auto; justify-content: center }
 }

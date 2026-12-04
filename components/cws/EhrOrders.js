@@ -74,7 +74,7 @@ export function Prescriptions({ d, id, reload, toast, can }) {
   }
   const cancel = async p => { const reason = prompt(`Batalkan resep ${p.number}? Alasan:`); if (!reason) return; try { await api(`/api/cws/prescriptions/${p.id}`, 'POST', { reason }); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return (
-    <div className="ehr-split">
+    <div className="ehr-split rx-split">
       <div className="ehr-stack">
         {(() => { const al = allergyState(d); return <p className={`as-al ${al.kind} as-rx`}>{al.kind === 'none' ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
           <span>{al.kind === 'unknown' ? 'Riwayat alergi belum dikaji — tanyakan sebelum meresepkan (menu Pengkajian).' : al.text}</span></p>; })()}
@@ -83,13 +83,13 @@ export function Prescriptions({ d, id, reload, toast, can }) {
             <label className="check"><input type="checkbox" checked={opt.cito} onChange={e => setOpt(o => ({ ...o, cito: e.target.checked }))} /> Cito</label>
             <label className="check"><input type="checkbox" checked={opt.kind === 'pulang'} onChange={e => setOpt(o => ({ ...o, kind: e.target.checked ? 'pulang' : 'regular' }))} /> Obat pulang</label>
             <label className="check"><input type="checkbox" checked={opt.kind === 'plan'} onChange={e => setOpt(o => ({ ...o, kind: e.target.checked ? 'plan' : 'regular' }))} /> Plan</label></div></header>
-          {!cart.length ? <p className="muted">Pilih obat dari panel kanan atau gunakan template.</p> : <div className="tbl-wrap"><table className="tbl">
+          {!cart.length ? <p className="muted">Pilih obat dari panel Obat (cari formularium) atau gunakan Template.</p> : <div className="tbl-wrap"><table className="tbl rx-cart">
             <thead><tr><th>Obat</th><th style={{ width: 90 }}>Jumlah</th><th>Aturan pakai (signa)</th><th>Catatan</th><th /></tr></thead>
-            <tbody>{cart.map((x, i) => <tr key={x.drug_id || i}><td>{x.high_alert && <span className="ha" title="High alert — double check">HA</span>}{x.narcotic && <span className="ha nk" title="Narkotika/psikotropika">N</span>} {x.name}<small className="muted"> {x.route}</small></td>
-              <td><div className="qty"><button className="icon-btn" onClick={() => upd(i, 'qty', Math.max(1, Number(x.qty) - 1))} aria-label="Kurangi"><Minus size={12} /></button><input type="number" value={x.qty} onChange={e => upd(i, 'qty', e.target.value)} aria-label="Jumlah" /><button className="icon-btn" onClick={() => upd(i, 'qty', Number(x.qty) + 1)} aria-label="Tambah"><Plus size={12} /></button></div><small className="muted">{x.unit}</small></td>
-              <td><input value={x.signa} onChange={e => upd(i, 'signa', e.target.value)} placeholder="3 x 1 tab sesudah makan" list="signa-list" /></td>
-              <td><input value={x.note || ''} onChange={e => upd(i, 'note', e.target.value)} /></td>
-              <td><button className="icon-btn" onClick={() => setCart(c => c.filter((_, j) => j !== i))} aria-label="Hapus"><X size={14} /></button></td></tr>)}</tbody></table>
+            <tbody>{cart.map((x, i) => <tr key={x.drug_id || i}><td className="rx-c-name">{x.high_alert && <span className="ha" title="High alert — double check">HA</span>}{x.narcotic && <span className="ha nk" title="Narkotika/psikotropika">N</span>} {x.name}<small className="muted"> {x.route}</small></td>
+              <td data-label="Jumlah"><div className="qty"><button className="icon-btn" onClick={() => upd(i, 'qty', Math.max(1, Number(x.qty) - 1))} aria-label="Kurangi"><Minus size={12} /></button><input type="number" value={x.qty} onChange={e => upd(i, 'qty', e.target.value)} aria-label="Jumlah" /><button className="icon-btn" onClick={() => upd(i, 'qty', Number(x.qty) + 1)} aria-label="Tambah"><Plus size={12} /></button></div><small className="muted">{x.unit}</small></td>
+              <td data-label="Aturan pakai"><input value={x.signa} onChange={e => upd(i, 'signa', e.target.value)} placeholder="3 x 1 tab sesudah makan" list="signa-list" /></td>
+              <td data-label="Catatan"><input value={x.note || ''} onChange={e => upd(i, 'note', e.target.value)} placeholder="opsional" /></td>
+              <td className="rx-c-del"><button className="icon-btn" onClick={() => setCart(c => c.filter((_, j) => j !== i))} aria-label="Hapus"><X size={14} /></button></td></tr>)}</tbody></table>
             <datalist id="signa-list">{['1 x 1', '2 x 1', '3 x 1', '4 x 1', '3 x 1 sesudah makan', '1 x 1 malam', 'k/p bila demam', 'k/p bila nyeri', 'tiap 8 jam IV', 'tiap 12 jam IV', 'tiap 24 jam IV'].map(s => <option key={s} value={s} />)}</datalist></div>}
           {cart.some(x => x.high_alert) && <p className="nc-callout warn"><AlertTriangle size={15} /> Terdapat obat <b>high alert</b>: lakukan double check independen saat pemberian.</p>}
           <label>Catatan untuk farmasi<input value={opt.note} onChange={e => setOpt(o => ({ ...o, note: e.target.value }))} /></label>
@@ -107,7 +107,7 @@ export function Prescriptions({ d, id, reload, toast, can }) {
           {!d.prescriptions.length && <p className="muted">Belum ada resep.</p>}
         </section>
       </div>
-      <aside className="ehr-card side">
+      <aside className="ehr-card ehr-side">
         <div className="seg" role="tablist">{[['obat', 'Obat'], ['tpl', 'Template'], ['stat', 'Grafik']].map(([k, l]) => <button key={k} role="tab" aria-selected={side === k} className={side === k ? 'on' : ''} onClick={() => setSide(k)}>{l}</button>)}</div>
         {side === 'obat' && <><div className="search-box"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari obat formularium…" /></div>
           <ul className="pick-list">{drugs.map(dr => <li key={dr.id}><button disabled={!can.order} onClick={() => add(dr)}>{dr.high_alert && <span className="ha">HA</span>}<span><b>{dr.name}</b><small className="muted">{dr.form} · {dr.route}{!dr.verified && ' · perlu verifikasi'}</small></span><Plus size={14} /></button></li>)}</ul></>}
@@ -186,7 +186,7 @@ export function Services({ d, id, reload, toast, can }) {
               {!shown.length && <div className="bm-empty"><FlaskConical size={32} /><p>Tidak ada item {D[1]} yang cocok.</p></div>}</div>
           </>}
         </section>
-        <aside className="ehr-card side">
+        <aside className="ehr-card ehr-side">
           <h4>Keranjang order ({sel.length})</h4>
           {DEPTS.filter(([k]) => selIn(k)).map(([k, short]) => <div key={k}><small className="muted"><b>{short}</b></small>
             <ul className="plain">{sel.filter(c => DEPTS.find(x => x[0] === k)[3].includes(byCode[c]?.category)).map(c => <li key={c} className="cart-li">{byCode[c]?.name}<button className="icon-btn" onClick={() => toggle(c)} aria-label="Hapus"><X size={12} /></button></li>)}</ul></div>)}
