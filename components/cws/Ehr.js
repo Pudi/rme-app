@@ -60,7 +60,7 @@ export default function Ehr({ id: propId }) {
         <div className="ehr-id">
           <h2><PatientAvatar sex={p.sex} size={16} cls="eh2-av" /><span className="eh2-name">{tmp ? tmp[1] : p.name}</span>{p.temporary && <span className="wl-badge esi-0">Identitas sementara</span>}</h2>
           <div className="eh2-chips">
-            {tmp ? <span className="chip"><b>ID</b> {tmp[2]}</span> : <span className="chip" title={`No. RM ${p.mrn || '-'}`}><b>RM</b> {rm7(p.mrn) || '-'}</span>}
+            {tmp ? <span className="chip"><b>ID</b> {tmp[2]}</span> : <span className="chip" title="No. RM"><b>{rm7(p.mrn) || '-'}</b></span>}
             <span className="chip">{SEX_NAME[p.sex] || '-'} · {ageFull(p.birth_date) || `${p.age ?? '?'} th`}</span>
             <span className="chip"><b>{d.type === 'IGD' ? 'IGD' : d.type === 'RI' ? 'RI' : 'RJ'}</b> {bed ? `${bed.ward} · ${bed.room}/${bed.bed}` : e.clinic || ''}</span>
             {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}

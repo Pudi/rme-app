@@ -49,7 +49,7 @@ export function PatientIdLine({ p, end }) {
   const a = ageFull(p.birth_date);
   return (
     <span className="wl-idl">
-      <span className="i-rm" title={p.mrn ? `No. RM ${p.mrn}` : undefined}>{p.mrn ? `RM ${rm7(p.mrn)}` : 'Identitas sementara'}</span>
+      <span className="i-rm" title="No. RM">{p.mrn ? rm7(p.mrn) : 'Identitas sementara'}</span>
       {p.sex && p.sex !== '-' && <span className={`i-sx sx-${p.sex}`} title={SEX_NAME[p.sex]}>{p.sex === 'P' ? <Venus size={12} /> : <Mars size={12} />}{p.sex}</span>}
       {(a || p.age != null) && <span className="i-age" title={p.birth_date ? `Lahir ${dmy(p.birth_date)}` : undefined}><CalendarDays size={12} />{a || `${p.age} th`}</span>}
       {end && <i className="i-br" aria-hidden="true" />}

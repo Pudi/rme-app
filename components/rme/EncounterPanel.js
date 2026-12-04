@@ -35,7 +35,7 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
   const activeTeam = d.team.filter(t => !t.valid_to);
   const bed = d.beds.find(b => b.status === 'active');
   const badge = d.type === 'IGD' ? (e.esi ? <span className={`wl-badge esi-${e.esi}`}><Ambulance size={13} />ESI Level {e.esi}</span> : <span className="wl-badge esi-0"><Ambulance size={13} />Belum triase</span>)
-    : <span className={`wl-badge b-${d.type}`}>{d.type === 'RI' ? <BedDouble size={13} /> : <Stethoscope size={13} />}{d.type === 'RI' ? 'Rawat Inap' : 'Rawat Jalan'}</span>;
+    : null; // RJ/RI: label layanan tidak ditampilkan (sudah jelas dari worklist); IGD tetap menampilkan level ESI
   const closed = ['finished', 'done', 'cancelled'].includes(d.status);
   return (
     <aside ref={ref} className={`wl-panel${standalone ? ' standalone' : ''}`} aria-label={`Detail ${p.name}`}>

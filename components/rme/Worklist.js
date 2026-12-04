@@ -217,7 +217,7 @@ function pageList(p, n) {
 }
 function PrintList({ d, title }) {
   const cols = HEAD[d.unit.type];
-  const who = r => <>{r.name}<br />RM {rm7(r.mrn) || '-'} • {r.sex} • {ageFull(r.birth_date) || `${r.age ?? '-'} th`}{r.nik ? <> • NIK {r.nik}</> : null}</>;
+  const who = r => <>{r.name}<br />{rm7(r.mrn) || '-'} • {r.sex} • {ageFull(r.birth_date) || `${r.age ?? '-'} th`}{r.nik ? <> • NIK {r.nik}</> : null}</>;
   return createPortal(
     <section className="wl-print">
       <h1>{title}</h1><p>Patient Worklist • dicetak {dmy(new Date())} {hm(new Date())} WIB • {d.items.length} pasien • dokumen rahasia</p>
