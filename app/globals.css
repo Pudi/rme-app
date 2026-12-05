@@ -3170,3 +3170,131 @@ label.fx-ck input { width: 18px; height: 18px; margin-top: 2px; flex: none; acce
   .pr-id b { white-space: normal }
   .form-grid.pr-form { grid-template-columns: minmax(0, 1fr) } .form-grid.pr-form > * { grid-column: auto }
 }
+
+/* ===== Pendaftaran Mandiri / Kiosk (kq-) v0.49.0 ===== */
+.kq { --kq: var(--dk-blue); --kq2: #0ea5a4; max-width: 760px; margin: 0 auto; background: var(--card); border-radius: 24px; border: 1px solid var(--line); overflow: hidden; min-height: 72vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px -30px rgba(15,23,42,.35) }
+.kq-loading { align-items: center; justify-content: center; gap: 10px; flex-direction: row; color: var(--muted) }
+.kq-top { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 22px; color: #fff; background: linear-gradient(120deg, var(--kq), #2563eb 45%, var(--kq2)); background-size: 200% 200%; animation: kqGrad 14s ease infinite }
+@keyframes kqGrad { 0%, 100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+.kq-blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); filter: blur(2px); pointer-events: none; animation: kqFloat 9s ease-in-out infinite }
+.kq-blob.b1 { width: 140px; height: 140px; top: -60px; right: 18%; } .kq-blob.b2 { width: 90px; height: 90px; bottom: -40px; left: 30%; animation-delay: -3s } .kq-blob.b3 { width: 60px; height: 60px; top: 10px; left: -20px; animation-delay: -6s }
+@keyframes kqFloat { 0%, 100% { transform: translate(0, 0) scale(1) } 50% { transform: translate(14px, 10px) scale(1.12) } }
+.kq-brand { position: relative; display: flex; align-items: center; gap: 10px } .kq-brand > span:last-child { display: grid; line-height: 1.2 } .kq-brand small { opacity: .85; font-size: 13px }
+.kq-logo { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.18); animation: kqBeat 2.4s ease-in-out infinite }
+@keyframes kqBeat { 0%, 100% { transform: scale(1) } 12% { transform: scale(1.12) } 24% { transform: scale(1) } 36% { transform: scale(1.08) } }
+.kq-clock { position: relative; display: grid; text-align: right; line-height: 1.15 } .kq-clock b { font-size: 24px; font-variant-numeric: tabular-nums } .kq-clock small { opacity: .85; font-size: 12.5px }
+/* Langkah */
+.kq-steps { padding: 14px 22px 4px; position: relative }
+.kq-bar { position: absolute; left: calc(22px + 16px); right: calc(22px + 16px); top: 30px; height: 4px; border-radius: 9px; background: var(--line) }
+.kq-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--kq), var(--kq2)); transition: width .5s cubic-bezier(.2,.8,.2,1) }
+.kq-steps ol { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; position: relative }
+.kq-steps li { display: grid; justify-items: center; gap: 4px; min-width: 64px; color: var(--muted); font-size: 12.5px; font-weight: 600 }
+.kq-steps li span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 2px solid var(--line); font-weight: 800; transition: all .3s }
+.kq-steps li.on { color: var(--kq) } .kq-steps li.on span { border-color: var(--kq); color: var(--kq); box-shadow: 0 0 0 6px color-mix(in srgb, var(--kq) 15%, transparent); animation: kqPulse 2s ease-in-out infinite }
+.kq-steps li.done span { background: var(--ok); border-color: var(--ok); color: #fff } .kq-steps li.done { color: var(--ok) }
+@keyframes kqPulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--kq) 6%, transparent) } }
+/* Pesan */
+.kq-msg { margin: 14px 22px 0; padding: 12px 14px; border-radius: 14px; background: var(--danger-l); color: var(--danger); font-weight: 600; animation: kqShake .45s ease }
+@keyframes kqShake { 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) } }
+/* Isi & transisi */
+.kq-body { padding: 22px; flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.kq-fwd { animation: kqInR .38s cubic-bezier(.2,.8,.2,1) both } .kq-body.kq-back { animation: kqInL .38s cubic-bezier(.2,.8,.2,1) both }
+@keyframes kqInR { from { opacity: 0; transform: translateX(28px) } } @keyframes kqInL { from { opacity: 0; transform: translateX(-28px) } }
+.kq-body h2 { margin: 2px 0 0; font-size: 26px } .kq-lead { margin: 0 0 4px; color: var(--muted); font-size: 16px }
+button.kq-back { align-self: flex-start; background: none; border: 0; color: var(--kq); font: inherit; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; padding: 6px 10px 6px 0; min-height: 44px; border-radius: 10px; transition: transform .15s }
+button.kq-back:hover { transform: translateX(-3px) }
+/* Beranda */
+.kq-hero { text-align: center; padding: 8px 0 6px } .kq-hero h1 { margin: 4px 0 2px; font-size: 38px; background: linear-gradient(90deg, var(--kq), var(--kq2)); -webkit-background-clip: text; background-clip: text; color: transparent } .kq-hero p { margin: 0; color: var(--muted); font-size: 17px }
+.kq-wave { display: inline-block; font-size: 40px; transform-origin: 70% 70%; animation: kqWave 2.4s ease-in-out infinite }
+@keyframes kqWave { 0%, 60%, 100% { transform: rotate(0) } 10%, 30% { transform: rotate(16deg) } 20% { transform: rotate(-8deg) } 40% { transform: rotate(-4deg) } 50% { transform: rotate(10deg) } }
+.kq-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px }
+.kq-tile { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 6px; text-align: center; padding: 26px 14px 22px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; animation: kqUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) * 80ms); transition: transform .2s, box-shadow .2s, border-color .2s }
+.kq-tile::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.35), transparent 60%); opacity: 0; transition: opacity .3s }
+.kq-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -16px rgba(29,78,216,.45); border-color: var(--kq) } .kq-tile:hover::after { opacity: 1 } .kq-tile:active { transform: scale(.97) }
+.kq-tile b { font-size: 23px } .kq-tile > span:not(.kq-ico) { color: var(--muted); font-size: 15px }
+.kq-tile.primary { background: linear-gradient(140deg, var(--kq), #3b82f6); border-color: transparent; color: #fff } .kq-tile.primary > span:not(.kq-ico) { color: rgba(255,255,255,.88) }
+.kq-ico { width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; background: var(--dk-blue-l); color: var(--kq); margin-bottom: 4px; transition: transform .3s }
+.kq-tile.primary .kq-ico { background: rgba(255,255,255,.18); color: #fff } .kq-tile:hover .kq-ico { transform: scale(1.08) rotate(-4deg) }
+.kq-go { position: absolute; right: 14px; top: 50%; transform: translate(-6px, -50%); opacity: 0; transition: all .25s } .kq-tile:hover .kq-go { opacity: .9; transform: translate(0, -50%) }
+@keyframes kqUp { from { opacity: 0; transform: translateY(18px) } }
+.kq-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 8px 0 2px } .kq-or::before, .kq-or::after { content: ''; flex: 1; height: 1px; background: var(--line) }
+.kq-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.kq-mini button { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: 14.5px; cursor: pointer; animation: kqUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) * 80ms); transition: transform .2s, border-color .2s, background .2s }
+.kq-mini button span { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--dk-blue-l); color: var(--kq); transition: transform .3s }
+.kq-mini button:hover { transform: translateY(-3px); border-color: var(--kq) } .kq-mini button:hover span { transform: rotate(-8deg) scale(1.08) } .kq-mini button:active { transform: scale(.96) }
+.kq-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; color: var(--muted); font-size: 13px } .kq-note svg { color: var(--ok) }
+/* Form */
+.kq-form { display: flex; flex-direction: column; gap: 8px } .kq-body label { font-weight: 700; margin: 8px 0 0 }
+.kq-scan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: left; padding: 14px 16px; border-radius: 18px; border: 2px dashed color-mix(in srgb, var(--kq) 45%, var(--line)); background: color-mix(in srgb, var(--kq) 5%, var(--card)); color: var(--ink); font: inherit; cursor: pointer; transition: transform .2s, border-color .2s, background .2s }
+.kq-scan > span { grid-row: span 2; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--kq); color: #fff; animation: kqBeat 3s ease-in-out infinite }
+.kq-scan b { font-size: 18px } .kq-scan small { color: var(--muted); font-size: 13.5px } .kq-scan > svg { grid-row: 1 / span 2; grid-column: 3; color: var(--kq); transition: transform .2s }
+.kq-scan:hover { border-style: solid; transform: translateY(-2px) } .kq-scan:hover > svg { transform: translateX(4px) } .kq-scan:active { transform: scale(.98) }
+.kq-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); transition: border-color .2s, box-shadow .2s; min-width: 0 }
+.kq-field:focus-within { border-color: var(--kq); box-shadow: 0 0 0 5px color-mix(in srgb, var(--kq) 14%, transparent) } .kq-field > svg { color: var(--muted); flex: none }
+.kq-field input, .kq-field .kiosk-input { border: 0 !important; box-shadow: none !important; background: transparent; padding: 0; flex: 1; min-width: 0; outline: none }
+.kq-field.k-ok { border-color: var(--ok) } .kq-field.k-ok > svg { color: var(--ok) } .kq-field.k-warn { border-color: var(--warn) }
+.kq-field.sm { min-height: 46px; border-width: 1px; border-radius: 12px } .kq-field.sm input { font-size: 15px; min-height: 44px }
+.kq-hint { color: var(--muted); font-size: 13.5px; animation: kqFade .25s ease both } .kq-hint.k-ok { color: var(--ok); font-weight: 600 } .kq-hint.k-warn { color: var(--warn); font-weight: 600 } .kq-hint.k-info { color: var(--kq) }
+@keyframes kqFade { from { opacity: 0; transform: translateY(-3px) } }
+.kq-btn { position: relative; overflow: hidden; min-height: 62px; margin-top: 12px; border-radius: 18px; border: 0; background: linear-gradient(120deg, var(--kq), #3b82f6); color: #fff; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; display: inline-flex; gap: 10px; align-items: center; justify-content: center; box-shadow: 0 14px 30px -14px rgba(29,78,216,.7); transition: transform .15s, box-shadow .2s, opacity .2s }
+.kq-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-100%); animation: kqShine 3.2s ease-in-out infinite }
+@keyframes kqShine { 60%, 100% { transform: translateX(100%) } }
+.kq-btn:hover:not([disabled]) { transform: translateY(-2px) } .kq-btn:active:not([disabled]) { transform: scale(.98) }
+.kq-btn[disabled] { opacity: .5; cursor: default; box-shadow: none } .kq-btn[disabled]::before { display: none }
+.kq-btn.ghost { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: none } .kq-btn.ghost::before { display: none } .kq-btn.ghost:hover { border-color: var(--kq) }
+.kq-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.kq-spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; display: inline-block; animation: kqRot .8s linear infinite } @keyframes kqRot { to { transform: rotate(360deg) } }
+/* Konfirmasi */
+.kq-card { border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--kq) 5%, var(--card)), var(--card)); animation: kqUp .45s cubic-bezier(.2,.8,.2,1) both }
+.kq-card-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap } .kq-card-h > div { display: grid; flex: 1; min-width: 0 } .kq-card-h b { font-size: 22px; overflow-wrap: anywhere } .kq-card-h small { color: var(--muted); font-size: 15px }
+.kq-av { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: var(--dk-blue-l); color: var(--kq) } .kq-av.g-female { background: var(--kr-l); color: var(--kr) }
+.kq-rm { font-weight: 800; color: var(--ink); letter-spacing: .04em; font-variant-numeric: tabular-nums }
+.kq-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--ok-l); color: var(--ok); font-weight: 700; font-size: 13px }
+.kq-kv { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px } .kq-kv div { padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); min-width: 0 }
+.kq-kv dt { color: var(--muted); font-size: 12.5px } .kq-kv dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; overflow-wrap: anywhere }
+/* Pasien baru */
+.kq-panel { border: 1px solid var(--line); border-radius: 18px; padding: 6px 16px 14px }
+.kiosk-body label.kq-consent, .kq-body label.kq-consent { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 2px solid var(--line); font-weight: 500; cursor: pointer; transition: border-color .2s, background .2s }
+.kq-consent input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--ok) } .kq-consent.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--card)) }
+/* Layanan */
+.kq-group { display: grid; gap: 8px; margin-top: 6px; min-width: 0 } .kq-gl { font-weight: 800; font-size: 15px } .kq-gl em { font-style: normal; color: var(--kq); font-weight: 700 }
+.kq-choice { display: grid; gap: 10px } .kq-choice.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)) } .kq-choice.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)) } .kq-choice.wrap { display: flex; flex-wrap: wrap }
+.kq-choice button, .kq-choice .kq-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 8px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; transition: all .2s; margin: 0 }
+.kq-choice.c2 button { flex-direction: row; gap: 8px } .kq-choice.sm button { min-height: 46px; font-size: 14px; border-width: 1px; border-radius: 12px }
+.kq-choice button small, .kq-date small { font-weight: 500; font-size: 12.5px; color: var(--muted) }
+.kq-choice button:hover, .kq-date:hover { border-color: var(--kq) } .kq-choice button:active { transform: scale(.97) }
+.kq-choice button.on, .kq-date.on { border-color: var(--kq); background: var(--dk-blue-l); color: var(--kq); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kq) 12%, transparent) } .kq-choice button.on small { color: var(--kq) }
+.kq-date input { border: 0; padding: 0; min-height: 0; font-size: 13px; background: transparent; width: 100%; text-align: center; color: inherit }
+.kq-poli-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center } .kq-poli-tools .kq-choice { min-width: 220px }
+.kq-poli { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding: 4px 4px 6px; margin: 0 -4px }
+.kq-poli button { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 14px 8px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; animation: kqUp .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) * 25ms); transition: transform .2s, border-color .2s, background .2s }
+.kq-poli button span { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--dk-blue-l); color: var(--kq); transition: all .25s }
+.kq-poli button:hover { transform: translateY(-2px); border-color: var(--kq) } .kq-poli button:active { transform: scale(.97) }
+.kq-poli button.on { border-color: var(--kq); background: var(--dk-blue-l); color: var(--kq) } .kq-poli button.on span { background: var(--kq); color: #fff; transform: scale(1.08) }
+.kq-sticky { position: sticky; bottom: 0; padding: 8px 0 2px; background: linear-gradient(transparent, var(--card) 30%); margin-top: 4px } .kq-sticky .kq-btn { width: 100% }
+/* Selesai */
+.kq-done { position: relative; display: grid; justify-items: center; text-align: center; gap: 8px }
+.kq-check { width: 88px; height: 88px; margin-top: 4px } .kq-check circle { fill: none; stroke: var(--ok); stroke-width: 3; stroke-dasharray: 152; stroke-dashoffset: 152; animation: kqDraw .6s ease forwards }
+.kq-check path { fill: none; stroke: var(--ok); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: kqDraw .4s .5s ease forwards } @keyframes kqDraw { to { stroke-dashoffset: 0 } }
+.kq-done h2 { color: var(--ok) }
+.kq-ticket { position: relative; width: min(100%, 420px); padding: 18px 18px 14px; border-radius: 22px; border: 2px dashed color-mix(in srgb, var(--kq) 40%, var(--line)); background: linear-gradient(180deg, var(--dk-blue-l), var(--card)); animation: kqUp .5s .3s cubic-bezier(.2,.8,.2,1) both }
+.kq-ticket::before, .kq-ticket::after { content: ''; position: absolute; top: 58%; width: 22px; height: 22px; border-radius: 50%; background: var(--card); border: 2px dashed color-mix(in srgb, var(--kq) 40%, var(--line)) } .kq-ticket::before { left: -13px } .kq-ticket::after { right: -13px }
+.kq-ticket small { color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 12.5px } .kq-ticket p { margin: 2px 0 } .kq-ticket b { font-size: 18px }
+.kq-num { font-size: 92px; font-weight: 900; line-height: 1; margin: 6px 0; background: linear-gradient(120deg, var(--kq), var(--kq2)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: kqPop .6s .6s cubic-bezier(.3,1.6,.5,1) both }
+@keyframes kqPop { from { transform: scale(.3); opacity: 0 } }
+.kq-rmline { color: var(--muted); font-size: 14px } .kq-rmline em { font-style: normal; color: var(--warn) }
+.kq-done .kq-row { width: min(100%, 460px) }
+.kq-timer { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-top: 4px } .kq-timer svg { width: 30px; height: 30px; transform: rotate(-90deg) }
+.kq-timer circle { fill: none; stroke-width: 3.5; stroke: var(--line) } .kq-timer circle + circle { stroke: var(--kq); stroke-dasharray: 100; transition: stroke-dashoffset 1s linear }
+.kq-confetti { position: absolute; inset: -20px 0 auto; height: 0; pointer-events: none }
+.kq-confetti i { position: absolute; top: 0; left: calc(5% + var(--i) * 5.2%); width: 8px; height: 14px; border-radius: 2px; background: hsl(calc(var(--i) * 47) 80% 58%); opacity: 0; animation: kqFall 2.6s calc(var(--i) * 70ms) ease-in forwards }
+@keyframes kqFall { 0% { opacity: 0; transform: translateY(-10px) rotate(0) } 10% { opacity: 1 } 100% { opacity: 0; transform: translateY(380px) rotate(calc(var(--i) * 60deg + 240deg)) } }
+@media (max-width: 560px) {
+  .kq { border-radius: 18px } .kq-top { padding: 14px 16px } .kq-clock { text-align: left } .kq-clock b { font-size: 20px }
+  .kq-body { padding: 16px } .kq-steps { padding: 12px 16px 2px } .kq-bar { left: 48px; right: 48px; top: 28px } .kq-steps li { min-width: 56px; font-size: 11.5px }
+  .kq-hero h1 { font-size: 30px } .kq-tiles, .kq-row { grid-template-columns: minmax(0, 1fr) } .kq-tile { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; column-gap: 14px; padding: 16px 40px 16px 16px }
+  .kq-tile .kq-ico { grid-row: span 2; width: 60px; height: 60px; margin: 0 } .kq-tile b { font-size: 20px } .kq-go { opacity: .7; transform: translate(0, -50%) }
+  .kq-mini button { font-size: 13px } .kq-kv { grid-template-columns: minmax(0, 1fr) } .kq-choice.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kq-poli-tools { grid-template-columns: minmax(0, 1fr) } .kq-poli-tools .kq-choice { min-width: 0 } .kq-poli { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 420px } .kq-num { font-size: 76px }
+}
+@media (prefers-reduced-motion: reduce) { .kq *, .kq *::before, .kq *::after, .kq-top { animation: none !important; transition: none !important } .kq-check circle, .kq-check path { stroke-dashoffset: 0 } }
