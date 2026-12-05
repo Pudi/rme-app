@@ -7,7 +7,7 @@ export const GET = bedRoute(async (req, { params, showPatient }) => {
 }, [MENU.denah, MENU.ops, MENU.ward, MENU.dashboard]);
 
 /* Aksi bed sesuai kewenangan:
-   bangsal (svc.bed.denah.ward): place_igd, discharge, transfer_request, transfer_accept, transfer_reject
+   ruangan (svc.bed.denah.ward): place_igd, discharge, transfer_request, transfer_accept, transfer_reject
    IPSRS   (svc.bed.denah.ops) : clean_done, maint_open, maint_close */
 export const POST = bedRoute(async (req, { params, user, can }) => {
   const b = await req.json();

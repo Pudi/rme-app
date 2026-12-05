@@ -34,7 +34,7 @@ export const MENUS = [
   ['svc.bed.request', 'Permintaan Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ClipboardList', RWM],
   // hak di dalam halaman (tidak tampil di sidebar)
   ['svc.bed.request.allocate', 'Reservasi & Alokasi Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ShieldCheck', RWM],
-  ['svc.bed.denah.ward', 'Konfirmasi Bangsal, Transfer & Pulang', 'PAGE', 'ACTIVE', '/bed/denah', 'Hospital', RWM],
+  ['svc.bed.denah.ward', 'Konfirmasi Ruangan, Transfer & Pulang', 'PAGE', 'ACTIVE', '/bed/denah', 'Hospital', RWM],
   ['svc.bed.denah.ops', 'Cleaning & Maintenance (IPSRS)', 'PAGE', 'ACTIVE', '/bed/denah', 'Settings', RWM],
   ['svc.rekam_medis', 'Rekam Medis', 'GROUP', 'ACTIVE', null, 'FileHeart', PWL],
   ['svc.rekam_medis.layanan', 'Pilih Layanan', 'PAGE', 'ACTIVE', '/rme', 'PanelsTopLeft', PWL],

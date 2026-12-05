@@ -37,14 +37,14 @@ export default function CommandCenter() {
 
   return (
     <div className="bm">
-      <DarkHero title="Room & Ward Command Center" sub="RSUD R.T. Notopuro • Gedung / Lantai / Bangsal / Kamar / Bed"
+      <DarkHero title="Room & Ward Command Center" sub="RSUD R.T. Notopuro • Gedung / Lantai / Ruangan / Kamar / Bed"
         right={<><span className="bm-live"><i aria-hidden="true" /> LIVE • {clock} WIB</span><button className="bm-sync" onClick={load} title="Muat ulang"><RefreshCw size={14} /> {syncAgo(d.synced_at)}</button></>} />
 
       {!total ? (
         <section className="bm-empty">
           <MapPinned size={40} aria-hidden="true" />
           <h3>Belum ada data gedung & bed</h3>
-          <p>Inventaris gedung, lantai, bangsal, kamar, dan bed wajib diverifikasi fisik oleh IPSRS & Kepala Ruang, lalu dimasukkan di <b>Master Data Integration › Lokasi & Ruangan</b>.</p>
+          <p>Inventaris gedung, lantai, ruangan, kamar, dan bed wajib diverifikasi fisik oleh IPSRS & Kepala Ruang, lalu dimasukkan di <b>Master Data Integration › Lokasi & Ruangan</b>.</p>
           {d.can?.master && <Link className="btn primary" href="/master/lokasi">Buka Master Lokasi</Link>}
         </section>
       ) : <>
@@ -58,7 +58,7 @@ export default function CommandCenter() {
 
         <div className="bm-grid">
           <section className="bm-card">
-            <header><h3>Denah gedung & bangsal</h3>
+            <header><h3>Denah gedung & ruangan</h3>
               {buildings.length > 1 && <div className="seg">{buildings.map(b => <button key={b.id} className={cur?.id === b.id ? 'on' : ''} onClick={() => setBld(b.id)}><Building2 size={14} /> {b.name}</button>)}</div>}</header>
             <div className="bm-floors">
               {cur?.floors.slice().reverse().map(f => (

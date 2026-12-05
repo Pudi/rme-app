@@ -4,7 +4,7 @@ import { allUnits } from '@/lib/worklist';
 
 /* Pilihan penempatan unit untuk form user:
    - u:<id>        unit kerja (master units → atribut ABAC)
-   - wl:<unit_key> unit layanan worklist (IGD, poli, bangsal → wl.user_unit_membership)
+   - wl:<unit_key> unit layanan worklist (IGD, poli, ruangan → wl.user_unit_membership)
    ?user_id= → sekalian mengembalikan pilihan aktif user tersebut */
 const INST = { IGD: 'Instalasi Gawat Darurat', RJ: 'Instalasi Rawat Jalan', RI: 'Instalasi Rawat Inap' };
 const JENIS = { PELAYANAN: 'Unit Kerja · Pelayanan', PENUNJANG: 'Unit Kerja · Penunjang', ADMINISTRASI: 'Unit Kerja · Administrasi' };

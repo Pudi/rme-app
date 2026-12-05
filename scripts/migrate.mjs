@@ -910,6 +910,14 @@ try {
     await db.query(`UPDATE menus SET status = 'HIDDEN', updated_at = now() WHERE code = 'svc.rekam_medis.ucw' AND status <> 'HIDDEN'`);
     console.log('[migrate] Menu Unified Clinical Workspace (simulasi) disembunyikan.');
   }
+  // v0.51.0: Struktur lokasi sesuai RS & SATUSEHAT (Gedung bu → Lantai lvl → Ruangan wa → Kamar ro → Bed bd).
+  // ID Location SATUSEHAT per tingkat (aditif); istilah "Bangsal" diganti "Ruangan" — label menu hanya diubah bila belum diubah admin.
+  await db.query(`ALTER TABLE rwm.building ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
+    ALTER TABLE rwm.floor ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
+    ALTER TABLE rwm.ward ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
+    ALTER TABLE rwm.room ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
+    ALTER TABLE rwm.bed ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
+    UPDATE menus SET label = 'Konfirmasi Ruangan, Transfer & Pulang', updated_at = now() WHERE code = 'svc.bed.denah.ward' AND label = 'Konfirmasi Bangsal, Transfer & Pulang';`);
   if (regWasPage) {
     // Hak lama pada "Pendaftaran Pasien" diteruskan ke halaman operasional (merge & integrasi tetap khusus)
     const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'];
@@ -924,7 +932,7 @@ try {
     console.log('[migrate] Menu Pendaftaran Pasien diaktifkan; hak akses lama diteruskan ke sub-menu.');
   }
   if (bedNew) {
-    // Hak awal (sekali saat menu dibuat): admisi mengalokasikan; perawat konfirmasi bangsal/pulang; dokter mengajukan
+    // Hak awal (sekali saat menu dibuat): admisi mengalokasikan; perawat konfirmasi ruangan/pulang; dokter mengajukan
     const G = { PENDAFTARAN: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.request.allocate', 1]],
       PERAWAT: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.denah.ward', 1]],
       BIDAN: [['svc.bed.dashboard', 0], ['svc.bed.denah', 0], ['svc.bed.request', 1], ['svc.bed.denah.ward', 1]],

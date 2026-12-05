@@ -150,7 +150,7 @@ export default function Worklist() {
       <div className={`wl-main${split ? ' split' : ''}`}>
         <section className="wl-list" aria-label="Daftar pasien">
           <div className={`wl-tr wl-th c-${d.unit.type}`}>{HEAD[d.unit.type].map(h => <span key={h}>{h}</span>)}</div>
-          {!d.items.length && <p className="wl-empty">{f.q || f.status !== 'all' || f.esi || f.dpjp ? 'Tidak ada pasien yang cocok dengan filter.' : d.unit.type === 'RI' ? 'Belum ada pasien dirawat di bangsal ini.' : 'Belum ada pasien hari ini.'}</p>}
+          {!d.items.length && <p className="wl-empty">{f.q || f.status !== 'all' || f.esi || f.dpjp ? 'Tidak ada pasien yang cocok dengan filter.' : d.unit.type === 'RI' ? 'Belum ada pasien dirawat di ruangan ini.' : 'Belum ada pasien hari ini.'}</p>}
           {d.items.map((r, i) => <Row key={r.encounter_id} r={r} no={(d.page - 1) * d.limit + i + 1} type={d.unit.type} on={sel === r.encounter_id} onClick={() => setSel(sel === r.encounter_id ? null : r.encounter_id)} />)}
           <footer className="wl-pager">
             <span>Menampilkan {d.total ? (d.page - 1) * d.limit + 1 : 0} – {Math.min(d.page * d.limit, d.total)} dari {d.total} pasien</span>

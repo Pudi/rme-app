@@ -9,7 +9,7 @@ import { CAP, CARE, CLASSES, Caps, DarkHero, ISO, PRIORITY, REQ_STATUS, auditLab
 import { EsiChip } from '../reg/IgdList';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
-const FLOW = ['Validasi klinis', 'Matching', 'Reservasi', 'Konfirmasi bangsal', 'Alokasi'];
+const FLOW = ['Validasi klinis', 'Matching', 'Reservasi', 'Konfirmasi ruangan', 'Alokasi'];
 const stepOf = s => ({ submitted: 2, reserved: 4, confirmed: 5, allocated: 6, cancelled: 0 }[s] ?? 0); // langkah yang sedang berjalan (6 = semua selesai)
 
 /* Bed Request & Clinical Matching (IGD → rawat inap, hybrid allocation) */
@@ -43,7 +43,7 @@ export default function RequestView() {
               <span className={`bm-proc s-${r.status}`}>{REQ_STATUS[r.status]}</span></div>
             <div className="bm-req-name">{r.patient_status === 'temporary' ? 'Pasien tidak dikenal' : r.full_name} <span className="mono muted small">{r.encounter_number}</span></div>
             <div className="muted small">{CARE[r.target_care_type]}{r.needs?.length ? ` • ${r.needs.map(n => CAP[n]?.label).join(', ')}` : ''}{r.isolation_need !== 'none' ? ` • ${ISO[r.isolation_need]}` : ''} • DPJP {r.dpjp_name}</div>
-            {(r.reservation || r.assignment) && <div className="bm-req-bed">{r.assignment ? `Teralokasi: ${r.assignment.ward} ${r.assignment.bed}` : `${r.reservation.ward} ${r.reservation.bed} · ${r.reservation.status === 'confirmed' ? 'bangsal siap' : 'menunggu konfirmasi'}`}</div>}
+            {(r.reservation || r.assignment) && <div className="bm-req-bed">{r.assignment ? `Teralokasi: ${r.assignment.ward} ${r.assignment.bed}` : `${r.reservation.ward} ${r.reservation.bed} · ${r.reservation.status === 'confirmed' ? 'ruangan siap' : 'menunggu konfirmasi'}`}</div>}
           </button></li>))}
       </ul>
       {form && <RequestForm init={form} onClose={() => { setForm(null); router.replace('/bed/permintaan', { scroll: false }); }} onSaved={id => { setForm(null); load(); setOpen(id); }} />}
@@ -138,8 +138,8 @@ function RequestPanel({ id, can, onClose, onChanged }) {
       {row?.reservation && <section className="bm-resv">
         <div><b>{row.reservation.building} / Lt {row.reservation.level} / {row.reservation.ward} · {row.reservation.bed}</b>
           <div className="muted small"><Clock3 size={13} /> berlaku sampai {fmtTime(row.reservation.expires_at)}{row.reservation.override_reason ? ` · override: ${row.reservation.override_reason}` : ''}</div></div>
-        <div className="row">{row.reservation.status === 'active' && can.ward && <button className="btn primary" onClick={() => res('confirm', 'Bangsal siap menerima')}>Konfirmasi bangsal siap</button>}
-          {row.reservation.status === 'active' && !can.ward && <span className="muted small">Menunggu konfirmasi bangsal tujuan</span>}
+        <div className="row">{row.reservation.status === 'active' && can.ward && <button className="btn primary" onClick={() => res('confirm', 'Ruangan siap menerima')}>Konfirmasi ruangan siap</button>}
+          {row.reservation.status === 'active' && !can.ward && <span className="muted small">Menunggu konfirmasi ruangan tujuan</span>}
           {row.reservation.status === 'confirmed' && (can.allocate || can.ward) && <button className="btn primary" onClick={() => res('allocate', 'Pasien dialokasikan')}>Alokasikan & pindahkan</button>}
           {(can.allocate || can.ward) && <button className="btn" onClick={() => { const x = prompt('Alasan melepas reservasi:'); if (x) res('release', 'Reservasi dilepas', { reason: x }); }}>Lepas</button>}</div>
       </section>}
@@ -148,7 +148,7 @@ function RequestPanel({ id, can, onClose, onChanged }) {
       {r.status === 'submitted' && <section className="nc-sec">
         <h4>Rekomendasi bed ({d.total} lolos kriteria keselamatan)</h4>
         {d.excludedTotal > 0 && <div className="bm-excl">{Object.entries(d.excluded).map(([k, n]) => <span key={k}>{n} × {k}</span>)}</div>}
-        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> Tidak ada bed yang lolos hard constraints. Koordinasikan dengan bangsal/IPSRS atau tinjau kebutuhan.</div>}
+        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> Tidak ada bed yang lolos hard constraints. Koordinasikan dengan ruangan/IPSRS atau tinjau kebutuhan.</div>}
         <ol className="bm-cands">{d.candidates.map((c, i) => (
           <li key={c.bed_id} className={i === 0 ? 'is-best' : ''}>
             <div className="bm-cand-h"><span className="bm-rank">{i + 1}</span><div style={{ flex: 1, minWidth: 0 }}><b>{c.building_name} / Lt {c.level} / {c.ward_name} · {c.label}</b>

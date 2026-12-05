@@ -7,7 +7,7 @@ import { InfoTip, Modal, useToast } from '../ui';
 import { CARE } from './common';
 
 /* Impor register ruangan (xlsx/csv: Kode Ruangan, Nama Gedung, Lantai, Nama Ruangan, Penanggung Jawab)
-   → Gedung & Lantai, Unit/Instalasi (dari jabatan PJ), register ruang, dan usulan bangsal/kamar/bed. */
+   → Gedung & Lantai, Unit/Instalasi (dari jabatan PJ), register ruang, dan usulan ruangan/kamar/bed. */
 const nf = n => (n ?? 0).toLocaleString('id-ID');
 const NOTE = { kode_tidak_valid: 'Kode tidak sesuai format RTN-Gxx-Lxx-Rxxx', kode_ganda: 'Kode ganda (dilewati)', lantai_tidak_cocok: 'Kolom lantai berbeda dengan kode Lxx',
   nama_ganda: 'Nama ruang sama pada gedung & lantai yang sama (cek fisik)', tanpa_pj: 'Belum ada penanggung jawab', gedung_berbeda: 'Nama gedung berbeda untuk kode yang sama' };
@@ -59,7 +59,7 @@ export default function RegisterImportDialog({ onClose, onDone }) {
     ['mutu', `Catatan mutu (${noteList.reduce((a, [, v]) => a + v.length, 0)})`, ShieldCheck]] : [];
   return (
     <Modal wide title={<span className="row" style={{ gap: 8 }}><FileSpreadsheet size={20} /> Impor register ruangan
-      <InfoTip>Unggah berkas register ruangan (.xlsx/.csv) berkolom <b>Kode Ruangan, Nama Gedung, Lantai, Nama Ruangan, Penanggung Jawab</b>. Kode format <code>RTN-Gxx-Lxx-Rxxx</code> menjadi dasar Gedung (Gxx) dan Lantai (Lxx). Jabatan PJ dipetakan ke Unit/Instalasi. Ruang rawat diusulkan menjadi bangsal → kamar → bed. Data yang sudah ada tidak ditimpa dan impor aman diulang.</InfoTip></span>}
+      <InfoTip>Unggah berkas register ruangan (.xlsx/.csv) berkolom <b>Kode Ruangan, Nama Gedung, Lantai, Nama Ruangan, Penanggung Jawab</b>. Kode format <code>RTN-Gxx-Lxx-Rxxx</code> menjadi dasar Gedung (Gxx) dan Lantai (Lxx). Jabatan PJ dipetakan ke Unit/Instalasi. Ruang rawat diusulkan menjadi ruangan → kamar → bed. Data yang sudah ada tidak ditimpa dan impor aman diulang.</InfoTip></span>}
       onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>{done ? 'Tutup' : 'Batal'}</button>
         {!done && <button className="btn primary" disabled={!plan || !sum?.spaces || busy} onClick={run}><Upload size={16} /> {busy ? 'Mengimpor…' : 'Impor sekarang'}</button>}</>}>
@@ -75,17 +75,17 @@ export default function RegisterImportDialog({ onClose, onDone }) {
         <h4 className="si-h">Hasil impor <span className="muted small">({(done.ms / 1000).toFixed(1)} dtk)</span></h4>
         <div className="si-stats">
           {[['Gedung baru', done.summary.gedung_baru], ['Lantai baru', done.summary.lantai_baru], ['Ruang baru', done.summary.ruang_baru], ['Ruang diperbarui', done.summary.ruang_diperbarui],
-            ['Unit baru', done.summary.unit_baru], ['Unit dicocokkan', done.summary.unit_cocok], ['Bangsal baru', done.summary.bangsal_baru], ['Kamar baru', done.summary.kamar_baru], ['Bed baru', done.summary.bed_baru]]
+            ['Unit baru', done.summary.unit_baru], ['Unit dicocokkan', done.summary.unit_cocok], ['Ruangan baru', done.summary.bangsal_baru], ['Kamar baru', done.summary.kamar_baru], ['Bed baru', done.summary.bed_baru]]
             .map(([l, v]) => <div key={l}><b>{nf(v)}</b><small>{l}</small></div>)}
         </div>
         {done.summary.unit_dilewati > 0 && <p className="si-warn"><CircleAlert size={15} /><span>{done.summary.unit_dilewati} unit tidak dibuat karena Anda tidak memiliki hak ubah menu Unit/Instalasi. Ruang terkait tetap tercatat dengan jabatan PJ-nya.</span></p>}
-        <p className="si-info"><ShieldCheck size={16} /><span>Bangsal hasil impor berstatus <b>belum diverifikasi fisik</b>. Cocokkan jumlah bed per kamar dengan IPSRS & Kepala Ruang, lalu verifikasi di tab Struktur Lokasi sebelum go-live.</span></p>
+        <p className="si-info"><ShieldCheck size={16} /><span>Ruangan hasil impor berstatus <b>belum diverifikasi fisik</b>. Cocokkan jumlah bed per kamar dengan IPSRS & Kepala Ruang, lalu verifikasi di tab Struktur Lokasi sebelum go-live.</span></p>
       </>}
       {plan && !done && <>
         <div className="rr-tabs" role="tablist">{TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><I size={15} /> {l}</button>)}</div>
         {tab === 'ringkas' && <>
           <div className="si-stats">
-            {[['Ruang', sum.spaces], ['Gedung', sum.buildings], ['Lantai', sum.floors], ['Unit/Instalasi', sum.units], ['Bangsal usulan', incl.length], ['Kamar rawat', incl.reduce((a, w) => a + w.rooms.length, 0)], ['Bed usulan', bedsPlanned]]
+            {[['Ruang', sum.spaces], ['Gedung', sum.buildings], ['Lantai', sum.floors], ['Unit/Instalasi', sum.units], ['Ruangan usulan', incl.length], ['Kamar rawat', incl.reduce((a, w) => a + w.rooms.length, 0)], ['Bed usulan', bedsPlanned]]
               .map(([l, v]) => <div key={l}><b>{nf(v)}</b><small>{l}</small></div>)}
           </div>
           <h4 className="si-h">Kategori ruang</h4>
@@ -112,7 +112,7 @@ export default function RegisterImportDialog({ onClose, onDone }) {
           <p className="si-info"><BedDouble size={16} /><span>Berkas tidak memuat jumlah bed. Angka bed/kamar di bawah adalah <b>usulan</b> per jenis perawatan — sesuaikan dengan kondisi fisik. Isi 0 untuk membuat kamar tanpa bed. Bed hanya dibuat untuk kamar baru.</span></p>
           <div className="row rr-bulk"><button className="btn sm" onClick={() => plan.wards.forEach(w => setW(w.key, { include: true }))}>Pilih semua</button>
             <button className="btn sm" onClick={() => plan.wards.forEach(w => setW(w.key, { include: false }))}>Kosongkan</button>
-            <span className="muted small">{nf(incl.length)} bangsal · {nf(incl.reduce((a, w) => a + w.rooms.length, 0))} kamar · <b>{nf(bedsPlanned)} bed</b></span></div>
+            <span className="muted small">{nf(incl.length)} ruangan · {nf(incl.reduce((a, w) => a + w.rooms.length, 0))} kamar · <b>{nf(bedsPlanned)} bed</b></span></div>
           <div className="rr-wards">{plan.wards.map(w => (
             <div key={w.key} className={`rr-ward${w.include ? '' : ' off'}`}>
               <label className="rr-wh"><input type="checkbox" checked={w.include} onChange={e => setW(w.key, { include: e.target.checked })} />

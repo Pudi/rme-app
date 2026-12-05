@@ -18,7 +18,7 @@ export const CAP = {
 export const ISO = { none: 'Tanpa isolasi', contact: 'Isolasi kontak', droplet: 'Isolasi droplet', airborne: 'Isolasi airborne (tekanan negatif)' };
 export const CLASSES = ['VVIP', 'VIP', 'I', 'II', 'III'];
 export const PRIORITY = { 1: ['Emergensi', 'Resusitasi / mengancam nyawa'], 2: ['Urgen', 'Perlu segera, kondisi berisiko'], 3: ['Semi-urgen', 'Stabil, rawat inap hari ini'], 4: ['Elektif', 'Terjadwal / dapat menunggu'] };
-export const REQ_STATUS = { submitted: 'Menunggu matching', reserved: 'Direservasi', confirmed: 'Bangsal siap', allocated: 'Teralokasi', cancelled: 'Dibatalkan' };
+export const REQ_STATUS = { submitted: 'Menunggu matching', reserved: 'Direservasi', confirmed: 'Ruangan siap', allocated: 'Teralokasi', cancelled: 'Dibatalkan' };
 export const ESI_TAG = { 1: ['EMERGENCY', 'esi-1'], 2: ['URGENT', 'esi-2'], 3: ['PRIORITY', 'esi-3'], 4: ['STANDARD', 'esi-4'], 5: ['STANDARD', 'esi-5'] };
 
 export const StatusText = ({ s }) => <span className={`bs-text ${STATUS[s]?.cls}`}>{STATUS[s]?.label || s}</span>;
@@ -52,7 +52,7 @@ export function Legend() {
 
 export const AUDIT_LABEL = {
   REQUEST_SUBMIT: 'Permintaan diajukan', RESERVE: 'Bed direservasi', RESERVE_OVERRIDE: 'Bed direservasi (override rekomendasi)',
-  RESERVATION_CONFIRM: 'Bangsal konfirmasi siap', RESERVATION_RELEASE: 'Reservasi dilepas', ALLOCATE: 'Pasien dialokasikan',
+  RESERVATION_CONFIRM: 'Ruangan konfirmasi siap', RESERVATION_RELEASE: 'Reservasi dilepas', ALLOCATE: 'Pasien dialokasikan',
   PLACE_IGD: 'Ditempatkan di bed IGD', DISCHARGE: 'Pasien keluar • bed ke cleaning', CLEANING_DONE: 'Cleaning selesai',
   TRANSFER_REQUEST: 'Transfer diajukan', TRANSFER_ACCEPT: 'Transfer diterima', TRANSFER_REJECT: 'Transfer ditolak',
   MAINTENANCE_OPEN: 'Maintenance dibuka', MAINTENANCE_CLOSE: 'Maintenance selesai', BED_CLOSE: 'Bed ditutup',

@@ -47,7 +47,7 @@ export default function BreakGlass({ onClose, onStarted }) {
         <label htmlFor="bg-r">Alasan *</label>
         <select id="bg-r" value={f.reason_code} onChange={e => setF({ ...f, reason_code: e.target.value })}><option value="">Pilih alasan…</option>{Object.entries(BG_REASON).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <label htmlFor="bg-t">Penjelasan kebutuhan klinis *</label>
-        <textarea id="bg-t" rows={3} value={f.reason_text} onChange={e => setF({ ...f, reason_text: e.target.value })} placeholder="mis. Pasien henti napas di bangsal, perlu riwayat alergi & obat (min. 15 karakter)" />
+        <textarea id="bg-t" rows={3} value={f.reason_text} onChange={e => setF({ ...f, reason_text: e.target.value })} placeholder="mis. Pasien henti napas di ruangan, perlu riwayat alergi & obat (min. 15 karakter)" />
         <label>Durasi akses</label>
         <div className="seg">{[15, 30, 60].map(m => <button key={m} type="button" className={f.duration === m ? 'on' : ''} onClick={() => setF({ ...f, duration: m })}>{m} menit</button>)}</div>
         <label htmlFor="bg-p">Konfirmasi identitas (kata sandi Anda) *</label>
