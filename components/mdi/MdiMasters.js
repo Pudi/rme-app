@@ -7,7 +7,7 @@ import { parseCsv, toCsv, download } from '../cws/csv';
 
 /* Master Data Integration — Wilayah, MSI (Fasilitas Kesehatan), Organisasi, Tenaga Kesehatan sesuai aturan SATUSEHAT Kemenkes */
 const LEVEL = { 1: 'Provinsi', 2: 'Kabupaten/Kota', 3: 'Kecamatan', 4: 'Kelurahan/Desa' };
-function Integ({ s }) {
+export function Integ({ s }) {
   if (!s) return null;
   return <div className="integ-pill-row"><span className={`integ-pill ${s.credentialed ? 'ok' : 'warn'}`}>{s.credentialed ? <CloudDownload size={14} /> : <AlertTriangle size={14} />}
     {s.credentialed ? <>SATUSEHAT terhubung · <b>{s.env}</b></> : <>SATUSEHAT belum terhubung · <b>{s.env}</b></>}
@@ -153,58 +153,5 @@ export function OrganizationMaster({ canWrite }) {
         <label>Telepon<input value={ed.phone ?? ''} onChange={set('phone')} /></label><label>Email<input value={ed.email ?? ''} onChange={set('email')} /></label>
         <label className="span2">ID Organization SATUSEHAT<input value={ed.satusehat_id ?? ''} onChange={set('satusehat_id')} placeholder="diisi otomatis setelah terdaftar / tarik dari SATUSEHAT" /></label></div>
       <label className="check"><input type="checkbox" checked={ed.is_active !== false} onChange={set('is_active')} /> Aktif</label></Modal>}
-  </div>;
-}
-
-/* ================= Tenaga Kesehatan ================= */
-const IHS = { pending: ['Belum dicek', ''], found: ['Terverifikasi', 'ok'], not_found: ['Tidak ditemukan', 'bad'], multiple: ['Ganda', 'warn'], error: ['Gagal', 'warn'], no_nik: ['NIK kosong', 'warn'] };
-export function PractitionerMaster({ canWrite }) {
-  const toast = useToast();
-  const [f, setF] = useState({ q: '', profession: '', ihs: '', sip: '' }); const [rows, setRows] = useState(null); const [meta, setMeta] = useState(null); const [ed, setEd] = useState(null); const [sel, setSel] = useState([]); const [busy, setBusy] = useState(false);
-  const load = useCallback(() => api(`/api/mdi/practitioners?${new URLSearchParams(f)}`).then(setRows).catch(e => toast('Gagal', e.message, 'danger')), [f, toast]);
-  const loadMeta = useCallback(() => api('/api/mdi/practitioners?meta=1', 'GET', undefined, { background: true }).then(setMeta).catch(() => {}), []);
-  useEffect(() => { const h = setTimeout(load, 250); return () => clearTimeout(h); }, [load]);
-  useEffect(() => { loadMeta(); }, [loadMeta]);
-  const P = meta?.professions || {}; const s = meta?.stats;
-  const save = async () => { try { await api('/api/mdi/practitioners', 'POST', ed); toast('Tersimpan', ed.name); setEd(null); load(); loadMeta(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const lookup = async ids => { setBusy(true); try { const r = await api('/api/mdi/practitioners', 'POST', { action: 'ihs_lookup', ids }); toast('Pencarian IHS selesai', `${r.found} ditemukan, ${r.not_found} tidak ditemukan, ${r.no_nik} tanpa NIK, ${r.error} gagal`); setSel([]); load(); loadMeta(); } catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); } };
-  const manual = async () => { const v = prompt('Nomor IHS praktisi (dari portal SATUSEHAT):'); if (!v) return; try { await api('/api/mdi/practitioners', 'POST', { action: 'ihs_manual', id: ed.id, ihs: v }); toast('Nomor IHS disimpan'); setEd(null); load(); loadMeta(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const set = k => e => setEd(x => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const F = (k, l, p = {}) => <label>{l}<input value={ed[k] ?? ''} onChange={set(k)} {...p} /></label>;
-  return <div className="wl">
-    <div className="rg-head"><div><h2><UserRound size={22} /> Tenaga Kesehatan (Practitioner)</h2><p className="muted">Data nakes untuk SATUSEHAT: <b>Nomor IHS praktisi dicari dengan NIK</b> (tidak dibuat lokal; nakes harus terdaftar di SISDMK/SATUSEHAT). NIK disimpan terenkripsi dan hanya ditampilkan tersamar. Nomor IHS DPJP dipakai otomatis saat Encounter dikirim. STR berlaku seumur hidup dan SIP 5 tahun (UU 17/2023).</p></div></div>
-    <Integ s={meta?.status} />
-    <div className="wl-stats al-stats">{[['Nakes aktif', s?.total, 'st-serve'], ['IHS terverifikasi', s ? `${s.ihs}/${s.total}` : null, 'st-done'], ['Tanpa NIK', s?.no_nik, 'st-wait'], ['SIP kedaluwarsa', s?.sip_expired, 'st-cancel'], ['SIP ≤ 90 hari', s?.sip_90, 'st-mon']].map(([l, v, c]) =>
-      <div key={l} className={`wl-stat ${c}`}><span>{l}</span><b>{v ?? '–'}</b></div>)}</div>
-    <div className="row wl-filters">
-      <div className="search-box grow"><Search size={15} /><input value={f.q} onChange={e => setF(x => ({ ...x, q: e.target.value }))} placeholder="Cari nama, NIP, STR, SIP, IHS, atau NIK lengkap…" /></div>
-      <select value={f.profession} onChange={e => setF(x => ({ ...x, profession: e.target.value }))} aria-label="Profesi"><option value="">Semua profesi</option>{Object.entries(P).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <select value={f.ihs} onChange={e => setF(x => ({ ...x, ihs: e.target.value }))} aria-label="Status IHS"><option value="">Status IHS: semua</option>{Object.entries(IHS).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select>
-      <select value={f.sip} onChange={e => setF(x => ({ ...x, sip: e.target.value }))} aria-label="SIP"><option value="">SIP: semua</option><option value="expired">Kedaluwarsa</option><option value="90">≤ 90 hari</option><option value="none">Belum ada SIP</option></select>
-      {canWrite && <><button className="btn" disabled={!sel.length || busy} onClick={() => lookup(sel)}><CloudDownload size={15} /> Cari IHS ({sel.length})</button>
-        <button className="btn primary" onClick={() => setEd({ profession: 'dokter', is_active: true, str_lifetime: true })}><Plus size={15} /> Nakes</button></>}
-    </div>
-    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr>{canWrite && <th><input type="checkbox" aria-label="Pilih semua" checked={!!rows?.length && sel.length === Math.min(50, rows.length)} onChange={e => setSel(e.target.checked ? (rows || []).slice(0, 50).map(r => r.id) : [])} /></th>}<th>Nama</th><th>Profesi</th><th>NIK</th><th>STR</th><th>SIP</th><th>Nomor IHS</th><th>Unit kerja</th></tr></thead>
-      <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={e => canWrite && e.target.type !== 'checkbox' && setEd({ ...r, birth_date: r.birth_date?.slice(0, 10), str_valid_until: r.str_valid_until?.slice(0, 10), sip_valid_until: r.sip_valid_until?.slice(0, 10) })}>
-        {canWrite && <td><input type="checkbox" checked={sel.includes(r.id)} onChange={e => setSel(x => (e.target.checked ? [...x, r.id].slice(0, 50) : x.filter(y => y !== r.id)))} aria-label={`Pilih ${r.name}`} /></td>}
-        <td><b>{r.name}</b><small className="muted block">{r.nip ? `NIP ${r.nip}` : r.username || ''}</small></td><td className="small">{P[r.profession] || r.profession}{r.specialty && <small className="muted block">{r.specialty}</small>}</td>
-        <td className="small">{r.nik_masked || <span className="muted">–</span>}</td><td className="small">{r.str_number || '–'}{r.str_number && <small className="muted block">{r.str_lifetime ? 'Seumur hidup' : fmtDate(r.str_valid_until)}</small>}</td>
-        <td className="small">{r.sip_number || '–'}{r.sip_valid_until && <small className="block">{r.sip_days < 0 ? <span className="pill-mini bad">Kedaluwarsa</span> : r.sip_days <= 90 ? <span className="pill-mini warn">{r.sip_days} hari</span> : fmtDate(r.sip_valid_until)}</small>}</td>
-        <td className="small">{r.ihs_number ? <code>{r.ihs_number}</code> : ''} <span className={`pill-mini ${IHS[r.ihs_status][1]}`} title={r.ihs_message || ''}>{IHS[r.ihs_status][0]}</span></td><td className="small">{r.organization_name || '–'}</td></tr>)}
-        {rows && !rows.length && <tr><td colSpan={8} className="muted">Tidak ada data.</td></tr>}</tbody></table></div>
-    {rows?.length >= 2000 && <p className="muted small">Menampilkan 2.000 baris pertama — persempit dengan pencarian/filter.</p>}
-    {ed && <Modal wide title={ed.id ? ed.name : 'Tenaga kesehatan baru'} onClose={() => setEd(null)} footer={<>{ed.id && <><button className="btn" disabled={busy} onClick={() => lookup([ed.id])}><CloudDownload size={14} /> Cari IHS</button><button className="btn" onClick={manual}>Isi IHS manual</button></>}
-      <button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" onClick={save}>Simpan</button></>}>
-      <div className="form-grid g3"><label className="span2">Nama lengkap dengan gelar<input value={ed.name ?? ''} onChange={set('name')} /></label>
-        <label>Profesi<select value={ed.profession} onChange={set('profession')}>{Object.entries(P).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>NIK {ed.nik_masked && <small className="muted">(tersimpan: {ed.nik_masked})</small>}<input value={ed.nik ?? ''} onChange={set('nik')} inputMode="numeric" maxLength={16} placeholder={ed.nik_masked ? 'isi hanya untuk mengganti' : '16 digit'} autoComplete="off" /></label>
-        <label>Jenis kelamin<select value={ed.gender || ''} onChange={set('gender')}><option value="">—</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label>{F('birth_date', 'Tanggal lahir', { type: 'date' })}
-        {F('specialty', 'Spesialisasi / kompetensi')}{F('str_number', 'Nomor STR')}
-        <label>Masa berlaku STR<select value={ed.str_lifetime === false ? 'date' : 'life'} onChange={e => setEd(x => ({ ...x, str_lifetime: e.target.value === 'life' }))}><option value="life">Seumur hidup</option><option value="date">Bertanggal</option></select></label>
-        {ed.str_lifetime === false ? F('str_valid_until', 'STR berlaku s.d.', { type: 'date' }) : <span />}{F('sip_number', 'Nomor SIP')}{F('sip_valid_until', 'SIP berlaku s.d.', { type: 'date' })}
-        <label className="span2">Unit kerja (Organisasi)<select value={ed.organization_id || ''} onChange={set('organization_id')}><option value="">—</option>{(meta?.orgs || []).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label></div>
-      <label className="check"><input type="checkbox" checked={ed.is_active !== false} onChange={set('is_active')} /> Aktif</label>
-      {ed.ihs_message && <p className="nc-callout warn small"><AlertTriangle size={15} /><span>{ed.ihs_message}{ed.ihs_checked_at ? ` · dicek ${fmtTime(ed.ihs_checked_at)}` : ''}</span></p>}
-    </Modal>}
   </div>;
 }

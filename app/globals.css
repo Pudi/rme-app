@@ -3115,3 +3115,58 @@ label.fx-ck input { width: 18px; height: 18px; margin-top: 2px; flex: none; acce
   .fx-head { flex-direction: column } .fx-no { justify-items: start; text-align: left } .fx-flags { justify-content: flex-start }
   .fx-act { width: 100%; margin: 0 } .fx-act .btn { flex: 1; justify-content: center; min-height: 40px }
 }
+
+/* ===== Master Tenaga Kesehatan (pr-) v0.48.0 ===== */
+.pr .um-head h2 { display: flex; align-items: center; gap: 6px } .pr .um-head .row { flex-wrap: wrap; justify-content: flex-end } .pr .integ-pill-row { margin: 0 }
+.pr-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; min-width: 0 }
+.pr-chips button { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; color: var(--muted); transition: border-color .15s, background .15s, color .15s }
+.pr-chips button:hover { border-color: var(--brand); color: var(--ink) } .pr-chips button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.pr-chips button i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 65% 48%) } .pr-chips em { font-style: normal; font-weight: 500; opacity: .75; font-size: 12px }
+.pr-chips button.on { background: var(--brand); border-color: var(--brand); color: #fff } .pr-chips button.on i { background: #fff }
+.pr-active { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.pr-tag { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--brand-l); color: var(--brand) }
+.pr-row { display: grid; grid-template-columns: 28px minmax(240px, 2.3fr) minmax(200px, 1.8fr) minmax(150px, 1.1fr) minmax(130px, 1fr) 44px; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); animation: alIn .3s ease both; animation-delay: calc(var(--i) * 15ms); min-width: 0 }
+.pr-row:not(:has(.pr-ck)) { grid-template-columns: minmax(240px, 2.3fr) minmax(200px, 1.8fr) minmax(150px, 1.1fr) minmax(130px, 1fr) 44px }
+.pr-row:last-child { border-bottom: 0 } article.pr-row:hover { background: var(--bg) } .pr-row.sel { background: color-mix(in srgb, var(--brand) 6%, var(--card)) }
+.pr-row.off .pr-who { opacity: .6 } .pr-row.um-th { padding-block: 10px }
+.pr-skel { min-height: 68px; background: linear-gradient(90deg, var(--card), var(--band), var(--card)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.pr-ck { display: grid; place-items: center } .pr-ck input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand) }
+.pr-who { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: center; min-width: 0; cursor: pointer; border-radius: 10px } .pr-who:disabled { cursor: default } .pr-who:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px }
+.pr-who:not(:disabled):hover .pr-id b { color: var(--brand) }
+.pr-av { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; font-size: 14px; letter-spacing: .02em; background: hsl(var(--h) 80% 94%); color: hsl(var(--h) 60% 34%) } .pr-av.lg { width: 52px; height: 52px; font-size: 17px; border-radius: 16px }
+@media (prefers-color-scheme: dark) { .pr-av { background: hsl(var(--h) 40% 20%); color: hsl(var(--h) 70% 80%) } }
+.pr-id { display: grid; gap: 2px; min-width: 0 } .pr-id b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s }
+.pr-id small { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 12px; min-width: 0 } .pr-id small svg { vertical-align: -1px }
+.pr-prof { font-weight: 700; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: hsl(var(--h) 80% 95%); color: hsl(var(--h) 55% 32%) }
+@media (prefers-color-scheme: dark) { .pr-prof { background: hsl(var(--h) 45% 18%); color: hsl(var(--h) 70% 78%) } }
+.pr-warn { color: var(--warn); font-weight: 600 }
+.pr-leg { display: grid; gap: 5px; min-width: 0 }
+.pr-doc { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; min-width: 0 } .pr-doc > svg { flex: none; margin-top: 2px } .pr-doc > span { min-width: 0; overflow-wrap: anywhere }
+.pr-doc b { font-size: 11px; color: var(--muted); margin-right: 2px } .pr-doc small { display: block; font-size: 11.5px }
+.pr-doc.ok > svg, .pr-doc.ok small { color: var(--ok) } .pr-doc.warn > svg, .pr-doc.warn small { color: var(--warn); font-weight: 600 } .pr-doc.bad > svg, .pr-doc.bad small { color: var(--danger); font-weight: 600 } .pr-doc.none { color: var(--faint) }
+.pr-ihs { display: grid; gap: 4px; justify-items: start; min-width: 0 } .pr-ihs code { font-size: 11.5px; overflow-wrap: anywhere }
+.pr-pill { font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap }
+.pr-pill.t-ok { background: var(--ok-l); color: var(--ok) } .pr-pill.t-warn { background: var(--warn-l); color: var(--warn) } .pr-pill.t-bad { background: var(--danger-l); color: var(--danger) } .pr-pill.t-gray { background: var(--band); color: var(--muted) }
+.pr-org { display: flex; gap: 5px; align-items: flex-start; font-size: 12.5px; min-width: 0; overflow-wrap: anywhere } .pr-org svg { flex: none; margin-top: 2px; color: var(--muted) }
+/* Form */
+.pr-fhead { display: flex; gap: 12px; align-items: center; margin-bottom: 12px } .pr-fh-pills { display: flex; gap: 6px; margin-top: 4px }
+.pr-ftabs { margin-bottom: 6px; max-width: 100%; overflow-x: auto } .pr-ftabs button { display: inline-flex; align-items: center; gap: 6px; flex: none }
+.pr-inline { display: flex; gap: 8px; align-items: center; font-weight: 400 } .pr-inline input { flex: 1; min-width: 0 } .pr-inline .btn { flex: none }
+.modal label.pr-switch { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-weight: 400 }
+.pr-switch input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--ok) } .pr-switch span { display: grid; gap: 2px } .pr-switch small { color: var(--muted); font-size: 12px }
+.pr-ss { display: grid; gap: 12px; padding-top: 6px } .pr-ss > .btn { justify-self: start }
+.pr-ss-card { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--band) } .pr-ss-card > div { display: grid; gap: 2px } .pr-ss-card code { font-size: 14px }
+.pr-ss-card.t-ok { background: var(--ok-l); color: var(--ok) } .pr-ss-card.t-warn { background: var(--warn-l); color: var(--warn) } .pr-ss-card.t-bad { background: var(--danger-l); color: var(--danger) }
+@media (max-width: 1180px) { .pr-row { grid-template-columns: 28px minmax(220px, 2fr) minmax(190px, 1.6fr) minmax(140px, 1fr) 44px } .pr-row:not(:has(.pr-ck)) { grid-template-columns: minmax(220px, 2fr) minmax(190px, 1.6fr) minmax(140px, 1fr) 44px } .pr-org, .pr-row.um-th > span:nth-last-child(2) { display: none } }
+@media (max-width: 760px) {
+  .pr .um-head .row { justify-content: flex-start }
+  .pr-row.um-th { display: none }
+  .pr-row, .pr-row:not(:has(.pr-ck)) { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 12px }
+  .pr-row:has(.pr-ck) { grid-template-columns: 24px minmax(0, 1fr) auto }
+  .pr-ck { grid-row: 1; grid-column: 1; align-self: start; margin-top: 12px } .pr-who { grid-row: 1; grid-column: 1 } .pr-row .um-act { grid-row: 1; grid-column: 2; align-self: start }
+  .pr-row:has(.pr-ck) .pr-who { grid-column: 2 } .pr-row:has(.pr-ck) .um-act { grid-column: 3 }
+  .pr-leg, .pr-ihs, .pr-org { grid-column: 1 / -1 } .pr-row:has(.pr-ck) .pr-leg, .pr-row:has(.pr-ck) .pr-ihs, .pr-row:has(.pr-ck) .pr-org { grid-column: 2 / -1 }
+  .pr-org { display: flex } .pr-leg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } .pr-ihs { display: flex; flex-wrap: wrap; align-items: center }
+  .pr-id b { white-space: normal }
+  .form-grid.pr-form { grid-template-columns: minmax(0, 1fr) } .form-grid.pr-form > * { grid-column: auto }
+}
