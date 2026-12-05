@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Ambulance, CalendarClock, Clock3, FileCheck2, Link2, MoreVertical, Printer, RefreshCw, Search, Tag, User, XCircle } from 'lucide-react';
+import { Ambulance, CalendarClock, Clock3, FileCheck2, Link2, MonitorSmartphone, MoreVertical, Printer, RefreshCw, Search, Tag, User, UserCheck, XCircle } from 'lucide-react';
 import { api } from '@/lib/client';
 import { ageOf } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
@@ -32,6 +32,11 @@ const payerKind = (c, g) => (g === 'jkn' || c === 'BPJS' ? 'bpjs' : c === 'UMUM'
 // Status antrean (mode loket) — ringkasan & label
 const QS = { waiting: 'Menunggu', called: 'Dipanggil', serving: 'Dilayani', done: 'Selesai', skipped: 'Dilewati' };
 const VISIT = { outpatient: 'Rawat Jalan', control: 'Kontrol', emergency: 'IGD', inpatient: 'Rawat Inap', other: 'Lainnya' };
+// Kanal pendaftaran mandiri (kiosk/web/mobile): tampil di Loket Admisi untuk verifikasi identitas & check-in
+const SELF = { kiosk: 'Kiosk', web: 'Web', mobile: 'Mobile' };
+const LOKET_CHANNELS = 'admission_desk,kiosk,web,mobile';
+const jktDate = (add = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date(Date.now() + add * 86400000));
+const fmtDay = d => new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
 const queueKey = n => { const m = String(n || '').match(/^([A-Z]+)-(\d+)$/); return m ? [m[1], Number(m[2])] : ['~', 9999]; };
 
 /* Daftar kunjungan hari ini berbentuk kartu pasien.
@@ -50,24 +55,36 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
   const [reason, setReason] = useState('');
   const [menu, setMenu] = useState(null);
   const [dlg, setDlg] = useState(null); // { kind: 'sep'|'skdp'|'igd', r }
+  const [date, setDate] = useState(() => jktDate());
+  const [src, setSrc] = useState('all');
+  const [checkin, setCheckin] = useState(null); const [idOk, setIdOk] = useState(false);
+  const today = jktDate();
   const master = useRegMaster();
-  const load = useCallback(() => api(`/api/reg/registrations?channel=${igd ? 'igd_desk' : 'admission_desk'}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [igd]);
+  const load = useCallback(() => api(`/api/reg/registrations?channel=${igd ? 'igd_desk' : LOKET_CHANNELS}${igd ? '' : `&date=${date}`}`, 'GET', undefined, { background: true }).then(setD).catch(() => {}), [igd, date]);
   useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 30000); return () => clearInterval(t); }, [load, tick]);
   useRealtime(['worklist', 'queue'], () => load(), { wait: 800 });
   useEffect(() => { if (!menu) return; const h = () => setMenu(null); document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, [menu]);
 
-  const active = (d?.rows || []).filter(r => r.registration_status !== 'cancelled');
+  const isSelf = r => !!SELF[r.registration_channel];
+  const srcOk = r => src === 'all' || (src === 'self' ? isSelf(r) : !isSelf(r));
+  const srcCount = useMemo(() => { const x = (d?.rows || []).filter(r => r.registration_status !== 'cancelled'); return { all: x.length, self: x.filter(isSelf).length, desk: x.filter(r => !isSelf(r)).length, pending: x.filter(r => isSelf(r) && !r.arrival_at).length }; }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const active = (d?.rows || []).filter(r => r.registration_status !== 'cancelled' && srcOk(r));
   const keyOf = r => (igd ? String(r.triage_level || 0) : (r.queue_status || 'waiting'));
   const counts = useMemo(() => active.filter(r => !poli || r.clinic_name === poli).reduce((a, r) => { a[keyOf(r)] = (a[keyOf(r)] || 0) + 1; return a; }, {}), [active, poli]); // eslint-disable-line react-hooks/exhaustive-deps
   const clinics = useMemo(() => [...new Set((d?.rows || []).map(r => r.clinic_name).filter(Boolean))].sort(), [d]);
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
-    let x = (d?.rows || []).filter(r => (lv === 'all' || (r.registration_status !== 'cancelled' && keyOf(r) === lv)) && (!poli || r.clinic_name === poli)
+    let x = (d?.rows || []).filter(r => srcOk(r) && (lv === 'all' || (r.registration_status !== 'cancelled' && keyOf(r) === lv)) && (!poli || r.clinic_name === poli)
       && (!s || [r.full_name, r.mrn, r.temp_id, r.encounter_number, r.registration_number, r.queue_number].some(v => v?.toLowerCase().includes(s))));
     if (sort === 'esi') x = [...x].sort((a, b) => (a.triage_level || 9) - (b.triage_level || 9) || new Date(a.created_at) - new Date(b.created_at));
     if (sort === 'queue') x = [...x].sort((a, b) => { const [pa, na] = queueKey(a.queue_number); const [pb, nb] = queueKey(b.queue_number); return pa.localeCompare(pb) || na - nb; });
     return x;
-  }, [d, q, lv, sort, poli]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [d, q, lv, sort, poli, src]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function doCheckin() {
+    try { await api(`/api/reg/registrations/${checkin.registration_id}`, 'POST', { action: 'checkin', identity_verified: true }); toast('Check-in berhasil', `${checkin.full_name} · ${checkin.queue_number || ''}`); setCheckin(null); setIdOk(false); load(); }
+    catch (e) { toast('Gagal check-in', e.message, 'danger'); }
+  }
 
   async function setLevel(level) {
     try { await api(`/api/reg/registrations/${triage.registration_id}`, 'POST', { action: 'triage', level }); toast(`Triase ESI ${level}`, triage.full_name); setTriage(null); load(); }
@@ -82,9 +99,19 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
   return (
     <section className="rg-card igd-list">
       <header className="igd-list-head">
-        <div><h3>{igd ? 'Kunjungan IGD hari ini' : 'Pendaftaran loket hari ini'}</h3><span className="muted small">{active.length} pasien aktif{d.rows.length > active.length ? ` · ${d.rows.length - active.length} dibatalkan` : ''}</span></div>
+        <div><h3>{igd ? 'Kunjungan IGD hari ini' : date === today ? 'Pendaftaran hari ini' : `Pendaftaran ${fmtDay(date)}`}</h3><span className="muted small">{active.length} pasien aktif{d.rows.filter(srcOk).length > active.length ? ` · ${d.rows.filter(srcOk).length - active.length} dibatalkan` : ''}{!igd && srcCount.pending > 0 && date === today ? ` · ${srcCount.pending} mandiri belum check-in` : ''}</span></div>
         <button className="btn sm" onClick={load}><RefreshCw size={14} /> Muat ulang</button>
       </header>
+
+      {!igd && <div className="lk-bar">
+        <div className="lk-days" role="group" aria-label="Tanggal layanan">
+          {[['Hari ini', 0], ['Besok', 1], ['Lusa', 2]].map(([l, n]) => <button key={n} type="button" className={date === jktDate(n) ? 'on' : ''} aria-pressed={date === jktDate(n)} onClick={() => setDate(jktDate(n))}>{l}</button>)}
+          <input type="date" value={date} onChange={e => e.target.value && setDate(e.target.value)} aria-label="Pilih tanggal layanan" />
+        </div>
+        <div className="seg lk-src" role="tablist" aria-label="Sumber pendaftaran">
+          {[['all', 'Semua', srcCount.all], ['desk', 'Loket', srcCount.desk], ['self', 'Mandiri', srcCount.self]].map(([k, l, n]) => <button key={k} role="tab" aria-selected={src === k} className={src === k ? 'on' : ''} onClick={() => setSrc(k)}>{k === 'self' && <MonitorSmartphone size={14} aria-hidden="true" />} {l} <b>{n}</b></button>)}
+        </div>
+      </div>}
 
       <div className={`igd-summary${igd ? '' : ' qs'}`} role="group" aria-label={igd ? 'Filter triase' : 'Filter status antrean'}>
         <button className={lv === 'all' ? 'on' : ''} onClick={() => setLv('all')}><b>{Object.values(counts).reduce((a, b) => a + b, 0)}</b><span>Semua</span></button>
@@ -103,13 +130,14 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
         </div>
       </div>
 
-      {!rows.length && <p className="muted igd-empty">{d.rows.length ? 'Tidak ada kunjungan yang cocok dengan filter.' : (igd ? 'Belum ada kunjungan IGD hari ini.' : 'Belum ada pendaftaran loket hari ini.')}</p>}
+      {!rows.length && <p className="muted igd-empty">{d.rows.length ? 'Tidak ada kunjungan yang cocok dengan filter.' : (igd ? 'Belum ada kunjungan IGD hari ini.' : date === today ? 'Belum ada pendaftaran hari ini (loket maupun mandiri).' : `Belum ada pendaftaran untuk ${fmtDay(date)}.`)}</p>}
       <ul className="igd-cards">
         {rows.map(r => {
           const temp = r.patient_status === 'temporary' || r.temporary_identity;
           const g = r.gender_code === 'male' ? 'm' : r.gender_code === 'female' ? 'f' : 'u';
           const age = ageOf(r.birth_date);
           const cancelled = r.registration_status === 'cancelled';
+          const self = isSelf(r); const needIn = !igd && self && !cancelled && !r.arrival_at;
           return (
             <li key={r.registration_id} className={`igd-card g-${g}${cancelled ? ' off' : ''}`}>
               <div className="igd-card-top">
@@ -126,6 +154,7 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                 <div className="igd-more">
                   <button className="icon-btn" aria-label={`Aksi ${r.encounter_number}`} onClick={e => { e.stopPropagation(); setMenu(menu === r.registration_id ? null : r.registration_id); }}><MoreVertical size={18} /></button>
                   {menu === r.registration_id && <ul role="menu" onClick={e => e.stopPropagation()}>
+                    {needIn && canWrite && r.service_date === today && <li><button role="menuitem" onClick={() => { setMenu(null); setIdOk(false); setCheckin(r); }}><UserCheck size={15} /> Check-in & verifikasi identitas</button></li>}
                     <li><button role="menuitem" onClick={() => { setMenu(null); printWithNotice(toast, 'gelang', r.registration_id); }}><Tag size={15} /> Cetak gelang</button></li>
                     {!igd && <li><button role="menuitem" onClick={() => { setMenu(null); openPrint('bukti', r.registration_id); }}><Printer size={15} /> Cetak bukti pendaftaran</button></li>}
                     {r.payer_group === 'jkn' && !cancelled && r.link_type !== 'internal_referral' && !r.sep_number && canWrite && <li><button role="menuitem" onClick={() => { setMenu(null); setDlg({ kind: 'sep', r }); }}><FileCheck2 size={15} /> Buat / catat SEP</button></li>}
@@ -143,6 +172,9 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                     {!cancelled && <span className={`q-st qs-${r.queue_status || 'waiting'}`}>{QS[r.queue_status] || 'Menunggu'}</span>}
                     <span className="q-poli">{r.clinic_name}</span></>}
                 {cancelled && <span className="igd-badge cancel">Dibatalkan</span>}
+                {!igd && self && <span className="lk-self" title="Didaftarkan pasien sendiri melalui pendaftaran mandiri"><MonitorSmartphone size={12} aria-hidden="true" /> Mandiri · {SELF[r.registration_channel]}</span>}
+                {needIn && <span className="ag-chip warn">{r.verification_status === 'verified' ? 'Belum check-in' : 'Identitas belum diverifikasi'}</span>}
+                {!igd && self && !cancelled && r.arrival_at && <span className="ag-chip ok"><UserCheck size={12} aria-hidden="true" /> Hadir</span>}
                 {!igd && r.service_line === 'eksekutif' && <span className="ag-chip l-eksekutif">{LINE_LABEL.eksekutif}</span>}
                 <span className={`igd-payer p-${payerKind(r.payer_code, r.payer_group)}`}>{r.payer_name || 'Penjamin belum diisi'}</span>
                 {r.payer_group === 'jkn' && !cancelled && (r.sep_number ? <span className="ag-chip ok" title={r.sep_number}>SEP ✓</span>
@@ -156,6 +188,8 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
                   : <><span>{VISIT[r.visit_type] || r.visit_type}</span><span className="mono">{r.registration_number}</span></>}
                 <span title="Status integrasi SATUSEHAT">SATUSEHAT: {SS_LABEL[r.ss_status] || '-'}</span>
               </div>
+              {needIn && canWrite && (r.service_date === today ? <button className="btn sm primary lk-in" onClick={() => { setIdOk(false); setCheckin(r); }}><UserCheck size={15} /> Check-in & verifikasi</button>
+                : <p className="muted small lk-note">Check-in dapat dilakukan pada tanggal layanan.</p>)}
               <div className="igd-time"><Clock3 size={14} aria-hidden="true" /><span title={new Date(r.created_at).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' })}>{when(r.created_at)}</span>{!cancelled && (igd || ['waiting', 'called'].includes(r.queue_status || 'waiting')) && ago(r.created_at) && <span className="igd-ago">{ago(r.created_at)}</span>}</div>
             </li>);
         })}
@@ -170,6 +204,18 @@ export default function IgdList({ tick, canWrite, mode = 'igd' }) {
       {dlg?.kind === 'sep' && master && <SepDialog reg={dlg.r} vclaim={master.vclaim} onClose={() => setDlg(null)} onDone={load} />}
       {dlg?.kind === 'skdp' && master && <SkdpDialog reg={dlg.r} master={master} onClose={() => setDlg(null)} />}
       {dlg?.kind === 'igd' && master && <SwitchIgdDialog reg={dlg.r} master={master} onClose={() => setDlg(null)} onDone={load} />}
+      {checkin && <Modal title="Check-in pendaftaran mandiri" onClose={() => setCheckin(null)}
+        footer={<><button className="btn" onClick={() => setCheckin(null)}>Batal</button><button className="btn primary" disabled={!idOk} onClick={doCheckin}><UserCheck size={16} /> Check-in</button></>}>
+        <dl className="lk-dl">
+          <div><dt>Nama</dt><dd><b>{checkin.full_name}</b></dd></div>
+          <div><dt>No. RM</dt><dd>{rm7(checkin.mrn)}</dd></div>
+          <div><dt>Tanggal lahir</dt><dd>{checkin.birth_date || '-'}</dd></div>
+          <div><dt>Poli · antrean</dt><dd>{checkin.clinic_name} · <b>{checkin.queue_number || '-'}</b></dd></div>
+          <div><dt>Penjamin</dt><dd>{checkin.payer_name}</dd></div>
+        </dl>
+        {checkin.payer_group === 'jkn' && <p className="small muted">Penjamin BPJS: pastikan rujukan/SKDP sesuai, lalu buat SEP dari menu kartu setelah check-in.</p>}
+        <label className="rg-check"><input type="checkbox" checked={idOk} onChange={e => setIdOk(e.target.checked)} /> Identitas telah dicocokkan dengan dokumen asli (KTP/KK/kartu)</label>
+      </Modal>}
       {cancel && <Modal title={`Batalkan ${cancel.encounter_number}?`} onClose={() => setCancel(null)}
         footer={<><button className="btn" onClick={() => setCancel(null)}>Kembali</button><button className="btn danger" disabled={reason.trim().length < 5} onClick={doCancel}>Batalkan kunjungan</button></>}>
         <p>Registrasi, kunjungan, dan job SATUSEHAT yang belum terkirim akan berstatus batal (tidak dihapus).</p>

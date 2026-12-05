@@ -3402,3 +3402,18 @@ button.kq-back:hover { transform: translateX(-3px) }
   .lx-path li:nth-child(2) { margin-left: 8px } .lx-path li:nth-child(3) { margin-left: 16px }
   .lx-st small { font-size: 11px }
 }
+
+/* ===== Loket Admisi: pendaftaran mandiri & check-in (lk-) v0.51.1 ===== */
+.lk-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 12px }
+.lk-days { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0 }
+.lk-days button { min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer }
+.lk-days button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.lk-days input { min-height: 36px; width: auto; max-width: 170px; padding: 0 10px; border-radius: 99px }
+.lk-src button { display: inline-flex; gap: 5px; align-items: center } .lk-src b { font-size: 12px; opacity: .8 }
+.lk-self { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; color: #7c3aed; background: color-mix(in srgb, #7c3aed 13%, transparent) }
+@media (prefers-color-scheme: dark) { .lk-self { color: #c4b5fd } }
+.lk-in { justify-self: start; margin-top: 2px; min-height: 36px }
+.lk-note { margin: 0 }
+.lk-dl { display: grid; gap: 6px; margin: 0 0 12px } .lk-dl > div { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 10px; font-size: 14px }
+.lk-dl dt { color: var(--muted) } .lk-dl dd { margin: 0; overflow-wrap: anywhere }
+@media (max-width: 640px) { .lk-bar { flex-direction: column; align-items: stretch } .lk-src { width: 100% } .lk-src button { flex: 1; justify-content: center } }
