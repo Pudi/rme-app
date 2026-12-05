@@ -3417,3 +3417,74 @@ button.kq-back:hover { transform: translateX(-3px) }
 .lk-dl { display: grid; gap: 6px; margin: 0 0 12px } .lk-dl > div { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 10px; font-size: 14px }
 .lk-dl dt { color: var(--muted) } .lk-dl dd { margin: 0; overflow-wrap: anywhere }
 @media (max-width: 640px) { .lk-bar { flex-direction: column; align-items: stretch } .lk-src { width: 100% } .lk-src button { flex: 1; justify-content: center } }
+
+/* ===== Unit / Instalasi (un-) v0.51.2 — palet populer beranimasi ===== */
+.un { --un-p: #4f46e5; --un-p2: #06b6d4; --un-s: #0d9488; --un-s2: #84cc16; --un-a: #f59e0b; --un-a2: #f43f5e; --un-o: #8b5cf6; --un-o2: #ec4899; --un-all: #2563eb; --un-all2: #7c3aed }
+@media (prefers-color-scheme: dark) { .un { --un-p: #818cf8; --un-p2: #22d3ee; --un-s: #2dd4bf; --un-s2: #a3e635; --un-a: #fbbf24; --un-a2: #fb7185; --un-o: #a78bfa; --un-o2: #f472b6; --un-all: #60a5fa; --un-all2: #a78bfa } }
+.un .t-p { --c1: var(--un-p); --c2: var(--un-p2) } .un .t-s { --c1: var(--un-s); --c2: var(--un-s2) } .un .t-a { --c1: var(--un-a); --c2: var(--un-a2) } .un .t-o { --c1: var(--un-o); --c2: var(--un-o2) } .un .t-all { --c1: var(--un-all); --c2: var(--un-all2) }
+.un-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 6px 0 16px }
+.un-kpi { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 14px; min-height: 84px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  animation: un-rise .5s var(--ease-pop, cubic-bezier(.2, .9, .3, 1.2)) both; transition: transform .25s, box-shadow .25s, border-color .25s }
+.un-kpi:nth-child(2) { animation-delay: .05s } .un-kpi:nth-child(3) { animation-delay: .1s } .un-kpi:nth-child(4) { animation-delay: .15s } .un-kpi:nth-child(5) { animation-delay: .2s }
+.un-kpi::before { content: ''; position: absolute; inset: auto -30% -60% auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c2) 35%, transparent), transparent 70%); animation: un-float 6s ease-in-out infinite; pointer-events: none }
+.un-kpi::after { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c1)); background-size: 200% 100%; animation: un-flow 4s linear infinite }
+.un-kpi:hover { transform: translateY(-3px); box-shadow: 0 12px 26px -16px color-mix(in srgb, var(--c1) 70%, transparent); border-color: color-mix(in srgb, var(--c1) 45%, var(--line)) }
+.un-kpi.on { border-color: var(--c1); background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 12%, var(--card)), color-mix(in srgb, var(--c2) 10%, var(--card))); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c1) 18%, transparent) }
+.un-kic { position: relative; flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); background-size: 160% 160%; animation: un-shift 5s ease infinite; box-shadow: 0 6px 14px -6px var(--c1) }
+.un-kt { position: relative; display: grid; min-width: 0 } .un-kt b { font-size: 24px; line-height: 1.1; letter-spacing: -.02em; color: var(--c1) } .un-kt span { font-weight: 700; font-size: 13.5px } .un-kt small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.un-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto auto; gap: 10px; align-items: center; margin-bottom: 10px }
+.un-tools .kp-search { margin: 0 } .un-tools .seg button { display: inline-flex; gap: 5px; align-items: center }
+.un-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px }
+.un-tag { display: inline-flex; gap: 4px; align-items: center; min-height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); background: color-mix(in srgb, var(--brand) 8%, var(--card)); color: var(--brand); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; animation: un-pop .25s ease both }
+.un-group { --gc: hsl(var(--h) 70% 50%); margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; animation: un-rise .4s ease both }
+.un-gh { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 48px; border: 0; background: linear-gradient(90deg, hsl(var(--h) 80% 50% / .09), transparent 60%); color: var(--ink); font: inherit; text-align: left; cursor: pointer; flex-wrap: wrap }
+.un-gh svg { transition: transform .25s } .un-gh svg.rot { transform: rotate(-90deg) }
+.un-gdot { width: 10px; height: 10px; border-radius: 50%; background: var(--gc); box-shadow: 0 0 0 4px hsl(var(--h) 80% 50% / .18); animation: un-pulse 2.4s ease-in-out infinite }
+.un-gh b { font-size: 14.5px } .un-gn { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; color: var(--gc); background: hsl(var(--h) 80% 50% / .12) } .un-gsum { margin-left: auto }
+.un-list { list-style: none; margin: 0; padding: 4px 8px 8px; display: grid; gap: 4px }
+.un-group > .un-list { border-top: 1px solid var(--line) }
+.un > .un-list { background: var(--card); border: 1px solid var(--line); border-radius: 16px }
+.un-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 130px 82px 82px 82px 40px; gap: 12px; align-items: center; padding: 9px 10px; border-radius: 12px; border: 1px solid transparent;
+  animation: un-in .35s ease both; animation-delay: calc(var(--i, 0) * 25ms); transition: background .2s, border-color .2s, transform .2s }
+.un-row:hover { background: hsl(var(--h) 80% 50% / .06); border-color: hsl(var(--h) 70% 50% / .25); transform: translateX(2px) }
+.un-row.off { opacity: .55 }
+.un-av { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; letter-spacing: .02em;
+  background: linear-gradient(135deg, hsl(var(--h) 75% 52%), hsl(calc(var(--h) + 35) 80% 58%)); box-shadow: 0 5px 12px -6px hsl(var(--h) 70% 45%) }
+.un-main { display: grid; gap: 3px; min-width: 0 } .un-name { font-size: 14.5px; overflow-wrap: anywhere }
+.un-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--muted) }
+.un-code { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: hsl(var(--h) 80% 50% / .1); color: hsl(var(--h) 60% 40%); font-weight: 700 }
+@media (prefers-color-scheme: dark) { .un-code { color: hsl(var(--h) 80% 75%) } }
+.un-jenis { justify-self: start; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; color: var(--c1); background: color-mix(in srgb, var(--c1) 12%, transparent) }
+.un-stat { display: inline-flex; align-items: baseline; gap: 4px; font-size: 12px; color: var(--muted) } .un-stat svg { align-self: center } .un-stat b { font-size: 14px; color: var(--ink) }
+.un-st { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted) }
+.un-st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted) } .un-st.on { color: var(--ok) } .un-st.on::before { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); animation: un-pulse 2.4s ease-in-out infinite }
+.un-edit { justify-self: end } .un-facts { display: contents }
+.un-skel { display: grid; gap: 8px } .un-skel span { height: 58px; border-radius: 12px; background: linear-gradient(90deg, var(--line), var(--card), var(--line)); background-size: 200% 100%; animation: un-flow 1.4s linear infinite }
+.un-empty { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); text-align: center } .un-empty b { color: var(--ink) }
+.un-prev { display: flex; gap: 12px; align-items: center; padding: 12px; margin-bottom: 14px; border-radius: 14px; background: linear-gradient(135deg, hsl(var(--h) 80% 50% / .1), transparent); border: 1px solid hsl(var(--h) 70% 50% / .25); transition: background .3s }
+.un-prev > span:last-child { display: grid; min-width: 0 } .un-prev small { color: var(--muted); overflow-wrap: anywhere }
+.un-form .un-full { grid-column: 1 / -1 }
+.un-jpick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.modal .un-jpick button, .un-jpick button { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; padding: 10px 12px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .2s, background .2s, transform .2s }
+.un-jpick button svg { grid-row: span 2; color: var(--c1) } .un-jpick button b { font-size: 13.5px } .un-jpick button small { color: var(--muted); font-size: 11.5px }
+.un-jpick button:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--c1) 50%, var(--line)) }
+.un-jpick button.on { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 10%, var(--card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c1) 16%, transparent) }
+.modal .un-jpick .t-p { --c1: #4f46e5 } .modal .un-jpick .t-s { --c1: #0d9488 } .modal .un-jpick .t-a { --c1: #d97706 } .modal .un-jpick .t-o { --c1: #8b5cf6 }
+@keyframes un-rise { from { opacity: 0; transform: translateY(10px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes un-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes un-pop { from { opacity: 0; transform: scale(.85) } to { opacity: 1; transform: none } }
+@keyframes un-flow { to { background-position: -200% 0 } }
+@keyframes un-shift { 0%, 100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+@keyframes un-float { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(-14px, -10px) } }
+@keyframes un-pulse { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 0%, transparent) } 50% { box-shadow: 0 0 0 6px hsl(var(--h, 140) 70% 50% / .12) } }
+@media (prefers-reduced-motion: reduce) { .un *, .un *::before, .un *::after { animation: none !important; transition: none !important } }
+@media (max-width: 1100px) { .un-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) } .un-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 220px) } }
+@media (max-width: 760px) {
+  .un-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px } .un-kpi.t-all { grid-column: 1 / -1 }
+  .un-kpi { padding: 12px; min-height: 0 } .un-kic { width: 38px; height: 38px } .un-kt b { font-size: 20px }
+  .un-tools { grid-template-columns: minmax(0, 1fr) } .un-tools .seg { width: 100% } .un-tools .seg button { flex: 1; justify-content: center }
+  .un-row { grid-template-columns: 42px minmax(0, 1fr) auto; grid-template-areas: 'av main edit' 'av facts facts'; row-gap: 6px }
+  .un-row .un-av { grid-area: av; align-self: start } .un-row .un-main { grid-area: main } .un-row .un-edit { grid-area: edit }
+  .un-row .un-facts { grid-area: facts; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center }
+  .un-gsum { display: none } .un-jpick { grid-template-columns: minmax(0, 1fr) }
+}

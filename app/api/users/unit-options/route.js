@@ -7,7 +7,7 @@ import { allUnits } from '@/lib/worklist';
    - wl:<unit_key> unit layanan worklist (IGD, poli, ruangan → wl.user_unit_membership)
    ?user_id= → sekalian mengembalikan pilihan aktif user tersebut */
 const INST = { IGD: 'Instalasi Gawat Darurat', RJ: 'Instalasi Rawat Jalan', RI: 'Instalasi Rawat Inap' };
-const JENIS = { PELAYANAN: 'Unit Kerja · Pelayanan', PENUNJANG: 'Unit Kerja · Penunjang', ADMINISTRASI: 'Unit Kerja · Administrasi' };
+const JENIS = { PELAYANAN: 'Unit Kerja · Pelayanan', PENUNJANG: 'Unit Kerja · Penunjang', ADMINISTRASI: 'Unit Kerja · Administrasi', OPERASIONAL: 'Unit Kerja · Operasional' };
 export const GET = authed(async req => {
   const uid = Number(req.nextUrl.searchParams.get('user_id')) || null;
   const [units, care, cur, mem] = await Promise.all([

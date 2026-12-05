@@ -2,7 +2,7 @@ import { authed, body, json, err } from '@/lib/http';
 import { q, one } from '@/lib/db';
 import { logAuth } from '@/lib/security';
 
-const JENIS = ['PELAYANAN', 'PENUNJANG', 'ADMINISTRASI'];
+const JENIS = ['PELAYANAN', 'PENUNJANG', 'ADMINISTRASI', 'OPERASIONAL'];
 
 // Daftar unit (dipakai juga oleh form penempatan user) — cukup login
 export const GET = authed(async () => json(await q(`SELECT u.*, (SELECT COUNT(*)::int FROM user_units x WHERE x.unit_id = u.id) AS jumlah_user,
