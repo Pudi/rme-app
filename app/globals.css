@@ -3606,3 +3606,26 @@ button.kq-back:hover { transform: translateX(-3px) }
   .bm-hero-tools { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 8px }
   .bm-hero-tools select { max-width: none; width: 100% } .bm-hero-tools .bm-seg { grid-column: 1 / -1; justify-self: stretch; display: flex } .bm-hero-tools .bm-seg button { flex: 1; justify-content: center }
 }
+
+/* v0.52.1 Header tombol tetap terlihat saat digulir (sticky) — offset elemen sticky lain via --top-h */
+.main > .top { position: sticky; top: 0; z-index: 30; margin-left: -24px; margin-right: -24px; padding: 8px 24px;
+  margin-top: -8px; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid transparent; transition: box-shadow .25s ease, border-color .25s ease, background .25s ease }
+.main > .top.stuck { border-bottom-color: var(--line); background: color-mix(in srgb, var(--bg) 90%, transparent);
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .45) }
+.main > .top .dropdown { z-index: 40 }
+@media (max-width: 860px) {
+  .main > .top { margin-left: -16px; margin-right: -16px; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top)) }
+}
+@media (display-mode: standalone) and (max-width: 860px) {
+  .main > .top { margin-left: calc(-1 * max(14px, env(safe-area-inset-left))); margin-right: calc(-1 * max(14px, env(safe-area-inset-right)));
+    padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)) }
+}
+.ehr-head { top: var(--top-h, 0px) }
+.ehr-nav, .ehr-card.ehr-side { top: calc(var(--top-h, 0px) + 92px) }
+.wl-panel, .ax-side, .ucwl-queue, .nc-map-left { top: calc(var(--top-h, 0px) + 12px) }
+.wl-panel, .ax-side { max-height: calc(100vh - var(--top-h, 0px) - 24px) }
+.cc-lv { top: calc(var(--top-h, 0px) + 8px) }
+@media (max-width: 1100px) { .ehr-nav { top: auto } }
+@media print { body:has(.main > .top) .main > .top { position: static; backdrop-filter: none; box-shadow: none } }

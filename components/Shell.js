@@ -92,6 +92,18 @@ export default function Shell({ me, tree, perms, version, children }) {
   useEffect(() => { const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); setCollapsed(c => { const v = !c; try { localStorage.setItem('rme.sideCollapsed', v ? '1' : '0'); } catch { /* */ } return v; }); } }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   const expandIfCollapsed = () => { if (collapsed && window.innerWidth > 800) { setSide(false); return true; } return false; };
   const [open, setOpen] = useState({});
+  // v0.52.1 Header tombol (menu, bantuan, chat, notifikasi, akun) tetap terlihat saat halaman digulir
+  const topRef = useRef(null);
+  useEffect(() => {
+    const el = topRef.current; if (!el) return;
+    const root = document.documentElement;
+    const setH = () => root.style.setProperty('--top-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    const onScroll = () => el.classList.toggle('stuck', window.scrollY > 4);
+    setH(); onScroll();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(setH) : null; ro?.observe(el);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { ro?.disconnect(); window.removeEventListener('scroll', onScroll); };
+  }, []);
   const lastMax = useRef(0);
   const ctx = useMemo(() => ({ me, perms }), [me, perms]);
 
@@ -181,7 +193,7 @@ export default function Shell({ me, tree, perms, version, children }) {
         </aside>
         {drawer && <div className="drawer-bg" onClick={() => setDrawer(false)} />}
         <main className="main" data-area={/^\/(cts|master|nursing|users|groups|ppds|recovery|log)(\/|$)/.test(pathname || '') ? 'master' : undefined}>
-          <div className="top">
+          <div className="top" ref={topRef}>
             <div className="row" style={{ minWidth: 0, flexWrap: 'nowrap' }}>
               <button className="btn icon drawer-btn hb hb-menu" onClick={() => setDrawer(true)} aria-label="Buka menu"><MenuIcon size={19} /></button>
             </div>
