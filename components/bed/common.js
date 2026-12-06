@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, Baby, Droplets, Gauge, Syringe, Wind } from 'lucide-react';
 
 export const STATUS = {
@@ -58,3 +58,23 @@ export const AUDIT_LABEL = {
   MAINTENANCE_OPEN: 'Maintenance dibuka', MAINTENANCE_CLOSE: 'Maintenance selesai', BED_CLOSE: 'Bed ditutup',
 };
 export const auditLabel = a => AUDIT_LABEL[a] || a.replace(/_/g, ' ').toLowerCase();
+
+/* Angka menghitung naik (dimatikan bila prefers-reduced-motion) */
+export function CountUp({ n = 0, dur = 700 }) {
+  const [v, setV] = useState(n);
+  const prev = useRef(0);
+  useEffect(() => {
+    const from = prev.current; prev.current = n;
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || from === n) { setV(n); return undefined; }
+    let raf; const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / dur); setV(Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [n, dur]);
+  return <>{v.toLocaleString('id-ID')}</>;
+}
+/* Tandai nilai yang baru berubah (untuk kilatan animasi saat data realtime masuk) */
+export function useChanged(value) {
+  const prev = useRef(value); const [flash, setFlash] = useState(false);
+  useEffect(() => { if (prev.current !== value) { prev.current = value; setFlash(true); const t = setTimeout(() => setFlash(false), 1200); return () => clearTimeout(t); } return undefined; }, [value]);
+  return flash;
+}

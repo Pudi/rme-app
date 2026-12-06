@@ -1,7 +1,7 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { LayoutGrid, Rows3, ShieldAlert, User } from 'lucide-react';
+import { Ban, CheckCircle2, ChevronLeft, ChevronRight, Clock3, LayoutGrid, Rows3, Search, ShieldAlert, Sparkles, User, Wrench, X } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { ageOf } from '@/lib/nik';
 import { Modal, useToast } from '../ui';
@@ -19,12 +19,19 @@ export default function DenahView() {
   const [d, setD] = useState(null);
   const [view, setView] = useState('map');
   const [open, setOpen] = useState(null);
+  const [fs, setFs] = useState(''); const [qq, setQq] = useState('');
+  const prevSt = useRef({}); const [changed, setChanged] = useState({});
 
   useEffect(() => { api('/api/bed/tree').then(setTree).catch(() => setTree([])); }, []);
   const wards = useMemo(() => (tree || []).flatMap(b => b.floors.flatMap(f => f.wards.filter(w => w.is_active).map(w => ({ ...w, building: b, floor: f })))), [tree]);
   useEffect(() => { if (!wardId && wards.length) router.replace(`/bed/denah?ward=${wards.find(w => w.n_beds)?.ward_id || wards[0].ward_id}`, { scroll: false }); }, [wardId, wards, router]);
-  const load = useCallback(() => wardId && api(`/api/bed/ward/${wardId}`, 'GET', undefined, { background: true }).then(x => setD({ ...x, at: new Date().toISOString() })).catch(() => {}), [wardId]);
-  useEffect(() => { setD(null); load(); const i = setInterval(fallbackPoll(load), 20000); return () => clearInterval(i); }, [load]);
+  const load = useCallback(() => wardId && api(`/api/bed/ward/${wardId}`, 'GET', undefined, { background: true }).then(x => {
+    // Bed yang statusnya berubah sejak muatan sebelumnya → kilatan animasi
+    const ch = {}; for (const b of x.beds) { const p = prevSt.current[b.bed_id]; if (p && p !== b.status) ch[b.bed_id] = true; prevSt.current[b.bed_id] = b.status; }
+    if (Object.keys(ch).length) { setChanged(ch); setTimeout(() => setChanged({}), 2400); }
+    setD({ ...x, at: new Date().toISOString() });
+  }).catch(() => {}), [wardId]);
+  useEffect(() => { setD(null); prevSt.current = {}; setFs(''); setQq(''); load(); const i = setInterval(fallbackPoll(load), 20000); return () => clearInterval(i); }, [load]);
   useRealtime(['bed'], () => load(), { wait: 800 });
 
   const rooms = useMemo(() => {
@@ -34,6 +41,12 @@ export default function DenahView() {
   }, [d]);
   const counts = (d?.beds || []).reduce((a, b) => { a[b.status] = (a[b.status] || 0) + 1; return a; }, {});
 
+  const term = qq.trim().toLowerCase();
+  const match = b => (!fs || b.status === fs) && (!term || `${b.label} ${b.room_code} ${b.occupant?.full_name || ''} ${b.occupant?.mrn || ''} ${b.reservation?.full_name || ''}`.toLowerCase().includes(term));
+  const nMatch = (d?.beds || []).filter(match).length;
+  const wi = wards.findIndex(x => x.ward_id === wardId);
+  const go = id => id && router.replace(`/bed/denah?ward=${id}`, { scroll: false });
+  const nBed = d?.beds.length || 0; const occPct = nBed ? Math.round(((counts.occupied || 0) / nBed) * 100) : 0;
   if (!tree) return <p className="muted">Memuat…</p>;
   if (!wards.length) return <div className="bm"><DarkHero title="Denah Bed" sub="Belum ada ruangan. Tambahkan di Master Data Integration › Lokasi & Ruangan." /></div>;
   const w = d?.ward;
@@ -42,31 +55,45 @@ export default function DenahView() {
       <DarkHero title={w ? `${w.building_name} / Lantai ${w.level} / ${w.name}` : 'Denah Bed'} sub="Denah kamar dan bed • klik kartu bed untuk membuka detail"
         right={<span className="bm-sync">{d ? `diperbarui ${syncAgo(d.at)}` : ''}</span>}>
         <div className="bm-hero-tools">
+          <button className="dn-nav" disabled={wi <= 0} onClick={() => go(wards[wi - 1]?.ward_id)} aria-label="Ruangan sebelumnya" title="Ruangan sebelumnya"><ChevronLeft size={18} /></button>
           <select value={wardId || ''} onChange={e => router.replace(`/bed/denah?ward=${e.target.value}`, { scroll: false })} aria-label="Pilih ruangan">
             {(tree || []).map(b => b.floors.map(f => <optgroup key={f.floor_id} label={`${b.name} — Lantai ${f.level}`}>{f.wards.filter(x => x.is_active).map(x => <option key={x.ward_id} value={x.ward_id}>{x.name} ({x.n_beds} bed)</option>)}</optgroup>))}
           </select>
+          <button className="dn-nav" disabled={wi < 0 || wi >= wards.length - 1} onClick={() => go(wards[wi + 1]?.ward_id)} aria-label="Ruangan berikutnya" title="Ruangan berikutnya"><ChevronRight size={18} /></button>
           <div className="seg bm-seg" role="tablist" aria-label="Tampilan">
             <button role="tab" aria-selected={view === 'map'} className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}><LayoutGrid size={14} /> Denah</button>
             <button role="tab" aria-selected={view === 'table'} className={view === 'table' ? 'on' : ''} onClick={() => setView('table')}><Rows3 size={14} /> Tabel</button>
           </div>
         </div>
       </DarkHero>
-      {w && <div className="bm-wardinfo"><span>{CARE[w.care_type]}</span>{w.class_code !== 'NONE' && <span>Kelas {w.class_code}</span>}{w.esi_zone && <span>{w.esi_zone}</span>}
-        {Object.entries(STATUS).map(([k, v]) => counts[k] ? <span key={k} className={`bs-pill ${v.cls}`}>{counts[k]} {v.label.toLowerCase()}</span> : null)}
-        {!w.verified_at && <span className="t-warn"><ShieldAlert size={14} /> belum diverifikasi fisik</span>}</div>}
+      {w && <div className="dn-info">
+        <div className="dn-occ" style={{ '--p': occPct }} aria-label={`Okupansi ${occPct}%`}><span><b>{occPct}%</b><small>terisi</small></span></div>
+        <div className="dn-meta">
+          <div className="dn-tags"><span>{CARE[w.care_type]}</span>{w.class_code !== 'NONE' && <span>Kelas {w.class_code}</span>}{w.esi_zone && <span>{w.esi_zone}</span>}<span>{rooms.length} kamar · {nBed} bed</span>
+            {!w.verified_at && <span className="t-warn"><ShieldAlert size={14} /> belum diverifikasi fisik</span>}</div>
+          <div className="dn-filters" role="group" aria-label="Saring status bed">
+            <button className={!fs ? 'on' : ''} aria-pressed={!fs} onClick={() => setFs('')}>Semua <b>{nBed}</b></button>
+            {Object.entries(STATUS).map(([k, v]) => counts[k] ? <button key={k} className={`${v.cls}${fs === k ? ' on' : ''}`} aria-pressed={fs === k} onClick={() => setFs(fs === k ? '' : k)}><i className={`dot ${v.cls}`} aria-hidden="true" />{v.label} <b>{counts[k]}</b></button> : null)}
+          </div>
+        </div>
+        <div className="field kp-search dn-search"><Search size={16} aria-hidden="true" /><input value={qq} onChange={e => setQq(e.target.value)} placeholder="Cari bed, kamar, atau pasien…" aria-label="Cari bed atau pasien" />{qq && <button className="icon-btn" onClick={() => setQq('')} aria-label="Hapus pencarian"><X size={14} /></button>}</div>
+      </div>}
+      {(fs || term) && d && <p className="dn-hint">{nMatch} dari {nBed} bed cocok · <button className="link" onClick={() => { setFs(''); setQq(''); }}>Tampilkan semua</button></p>}
 
       {!d ? <p className="muted">Memuat denah…</p> : !d.beds.length ? <p className="muted">Ruangan ini belum memiliki kamar/bed.</p> : view === 'map' ? (
-        <div className="bm-rooms">
-          {rooms.map(r => (
-            <section key={r.id} className="bm-room">
-              <header><b>Kamar {r.code}</b>{r.name && <span>{r.name}</span>}{r.class_code && r.class_code !== 'NONE' && <span>Kelas {r.class_code}</span>}{r.isolation !== 'none' && <span className="iso">{ISO[r.isolation]}</span>}</header>
-              <div className="bm-beds">{r.beds.map(b => <BedCard key={b.bed_id} b={b} onOpen={() => setOpen(b.bed_id)} />)}</div>
-            </section>))}
+        <div className="bm-rooms dn-rooms" key={wardId}>
+          {rooms.map((r, ri) => { const free = r.beds.filter(b => b.status === 'available').length; const hit = r.beds.some(match); return (
+            <section key={r.id} className={`bm-room dn-room${hit ? '' : ' dim'}`} style={{ '--ri': Math.min(ri, 12) }}>
+              <header><b>Kamar {r.code}</b>{r.name && <span>{r.name}</span>}{r.class_code && r.class_code !== 'NONE' && <span>Kelas {r.class_code}</span>}{r.isolation !== 'none' && <span className="iso">{ISO[r.isolation]}</span>}
+                <span className={`dn-free${free ? '' : ' none'}`}>{free ? `${free}/${r.beds.length} siap` : 'Penuh'}</span></header>
+              <div className="dn-rbar" aria-hidden="true">{r.beds.map(b => <i key={b.bed_id} className={STATUS[b.status]?.cls} />)}</div>
+              <div className="bm-beds">{r.beds.map((b, bi) => <BedCard key={b.bed_id} b={b} i={ri * 3 + bi} dim={!match(b)} flash={!!changed[b.bed_id]} onOpen={() => setOpen(b.bed_id)} />)}</div>
+            </section>); })}
         </div>
       ) : (
         <div className="card tbl-wrap cards">
           <table><thead><tr><th>Bed</th><th>Kamar</th><th>Status</th><th>Pasien / keterangan</th><th>Alat</th></tr></thead>
-            <tbody>{d.beds.map(b => (
+            <tbody>{d.beds.filter(match).map(b => (
               <tr key={b.bed_id} style={{ cursor: 'pointer' }} onClick={() => setOpen(b.bed_id)}>
                 <td className="main-cell"><b>{b.label}</b></td><td data-label="Kamar">{b.room_code}</td><td data-label="Status"><StatusText s={b.status} /></td>
                 <td data-label="Pasien">{b.occupant?.full_name || (b.reservation ? `Reservasi ${b.reservation.request_number}` : b.task ? (b.task.reason || 'menunggu cleaning') : '—')}</td>
@@ -78,13 +105,16 @@ export default function DenahView() {
   );
 }
 
-function BedCard({ b, onOpen }) {
-  const o = b.occupant; const r = b.reservation;
+const ST_ICON = { available: CheckCircle2, occupied: User, reserved: Clock3, cleaning: Sparkles, maintenance: Wrench, closed: Ban };
+const losDay = s => (s ? Math.max(1, Math.ceil((Date.now() - new Date(s)) / 86400000)) : null);
+
+function BedCard({ b, onOpen, i = 0, dim, flash }) {
+  const o = b.occupant; const r = b.reservation; const I = ST_ICON[b.status] || CheckCircle2; const los = o && losDay(o.started_at);
   return (
-    <button className={`bm-bed ${STATUS[b.status]?.cls}`} onClick={onOpen} aria-label={`Bed ${b.label}, ${STATUS[b.status]?.label}`}>
+    <button className={`bm-bed dn-bed ${STATUS[b.status]?.cls}${dim ? ' dim' : ''}${flash ? ' flash' : ''}`} style={{ '--i': Math.min(i, 30) }} onClick={onOpen} aria-label={`Bed ${b.label}, ${STATUS[b.status]?.label}`}>
       <span className="bm-bed-band"><span>BED</span><span className="bm-caps"><Caps list={b.capabilities} /></span></span>
-      <span className="bm-bed-code">{b.label}</span>
-      <StatusText s={b.status} />
+      <span className="dn-bed-row"><span className="bm-bed-code">{b.label}</span><span className={`dn-ic s-${b.status}`} aria-hidden="true"><I size={16} /></span></span>
+      <StatusText s={b.status} />{los && <span className="dn-los">Hari ke-{los}</span>}
       <span className="bm-bed-sub">
         {o ? <><User size={12} aria-hidden="true" /> {o.patient_status === 'temporary' ? 'Tidak dikenal' : o.full_name}</>
           : r ? <>{r.status === 'confirmed' ? 'Ruangan siap · ' : ''}{r.full_name}</>
