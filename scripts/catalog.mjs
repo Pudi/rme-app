@@ -16,6 +16,7 @@ const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 const NCM = 'Blueprint Master Nursing Care Management v1.0';
 const RWM = 'Blueprint Room & Ward Management Final v1.0';
 const PWL = 'Blueprint Patient Worklist Management RME v1.0';
+const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 
 export const MENUS = [
@@ -50,6 +51,16 @@ export const MENUS = [
   ['svc.rekam_medis.worklist.order', 'Order Resep & Penunjang', 'PAGE', 'ACTIVE', '/rme/worklist', 'ClipboardPlus', UCW],
   ['svc.rekam_medis.worklist.discharge', 'Penentuan Status Pasien & Verifikasi DPJP', 'PAGE', 'ACTIVE', '/rme/worklist', 'LogOut', UCW],
   ['svc.clinical_pathway', 'Clinical Pathway', 'PAGE', 'PLANNED', null, 'Route', CP],
+  // MPP: orchestration layer rawat inap — membaca Bed Management, Worklist, EHR, Clinical Pathway (tanpa data ganda)
+  ['svc.mpp', 'Manajemen Pelayanan Pasien', 'GROUP', 'ACTIVE', null, 'HeartHandshake', MPP],
+  ['svc.mpp.dashboard', 'Dashboard MPP', 'PAGE', 'ACTIVE', '/mpp', 'Gauge', MPP],
+  ['svc.mpp.census', 'Sensus & Kasus Rawat Inap', 'PAGE', 'ACTIVE', '/mpp/sensus', 'Users', MPP],
+  ['svc.mpp.tasks', 'Alert & Tugas', 'PAGE', 'ACTIVE', '/mpp/tugas', 'BellRing', MPP],
+  ['svc.mpp.report', 'Laporan MPP', 'PAGE', 'ACTIVE', '/mpp/laporan', 'ChartColumn', MPP],
+  ['svc.mpp.config', 'Konfigurasi MPP', 'PAGE', 'ACTIVE', '/mpp/konfigurasi', 'SlidersHorizontal', MPP],
+  // hak di dalam halaman kasus (tidak tampil di sidebar)
+  ['svc.mpp.census.case', 'Kelola Kasus MPP (aktivasi, override, penutupan)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ShieldCheck', MPP],
+  ['svc.mpp.census.claim', 'Claim Readiness (Casemix)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ListChecks', MPP],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
   // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
   ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],
@@ -169,6 +180,10 @@ export const CTS_ROLES = [
   // Room & Ward Management (blueprint bab 12): akses IPSRS tanpa detail klinis
   ['IPSRS', 'Petugas IPSRS / Housekeeping', 'Cleaning, maintenance, dan penutupan bed tanpa akses detail klinis pasien',
     [['svc.bed.dashboard', 'R'], ['svc.bed.denah', 'R'], ['svc.bed.denah.ops', 'RW']]],
+  // MPP / Case Manager (blueprint MPP bab 4 & 12): kelola case, koordinasi; tidak mengambil keputusan klinis DPJP
+  ['MPP', 'Manajer Pelayanan Pasien (Case Manager)', 'Skrining, asesmen, koordinasi, hambatan, discharge planning & claim readiness rawat inap',
+    [['svc.mpp.dashboard', 'RW'], ['svc.mpp.census', 'RW'], ['svc.mpp.census.case', 'RW'], ['svc.mpp.census.claim', 'RW'], ['svc.mpp.tasks', 'RW'], ['svc.mpp.report', 'RW'], ['svc.mpp.config', 'R'],
+     ['svc.rekam_medis.worklist', 'R'], ['svc.clinical_pathway', 'R'], ['svc.bed.dashboard', 'R'], ['svc.bed.denah', 'R']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];

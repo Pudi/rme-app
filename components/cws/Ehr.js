@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
+import { MppChip } from '../mpp/MppChip';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
@@ -67,6 +68,7 @@ export default function Ehr({ id: propId }) {
             {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
             {los != null && d.type !== 'RJ' && <span className="chip">LOS {dur(los)}</span>}
             <PayerPill code={e.payer_code} label={e.payer} />
+            {d.type === 'RI' && <MppChip id={id} />}
             <button type="button" className={`chip as-chip ${al.kind}`} onClick={() => go('asm')} title="Buka Pengkajian & Alergi">{al.kind === 'yes' && <AlertTriangle size={12} />}{al.text}</button>
             {fall && <button type="button" className="chip as-chip fall" onClick={() => go('asm')}><PersonStanding size={12} /> Risiko jatuh tinggi</button>}
           </div>

@@ -9,6 +9,7 @@ import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { applyRealtime } from './rt-schema.mjs';
+import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -554,6 +555,15 @@ try {
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
   await db.query(CWS_SCHEMA);
+  // v0.53: MPP – Patient Care & Utilization Management (orchestration layer, membaca sumber RME)
+  await db.query(MPP_SCHEMA);
+  for (const [k, v] of MPP_SETTINGS) await db.query(`INSERT INTO mpp.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k, JSON.stringify(v)]);
+  for (const [code, label, domain, kind, weight, params, desc, sort] of MPP_CRITERIA) await db.query(`INSERT INTO mpp.screening_criterion (code, label, domain, kind, weight, params, description, sort)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (code) DO NOTHING`, [code, label, domain, kind, weight, JSON.stringify(params), desc, sort]);
+  for (const [code, label, owner, disc, sort] of MPP_BARRIERS) await db.query(`INSERT INTO mpp.barrier_category (code, label, owner_hint, is_discharge, sort) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`, [code, label, owner, disc, sort]);
+  for (const [code, label, owner, rule, req, scope, sort] of MPP_CLAIM_ITEMS) await db.query(`INSERT INTO mpp.claim_item_def (code, label, owner, rule, required, payer_scope, sort) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code) DO NOTHING`, [code, label, owner, rule, req, scope, sort]);
+  for (const [code, label, scope, icd, care, los, source] of MPP_LOS_TARGETS) await db.query(`INSERT INTO mpp.los_target (code, label, scope, icd_prefixes, care_types, expected_los, source)
+    VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code, version) DO NOTHING`, [code, label, scope, icd, care, los, source]);
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
@@ -895,6 +905,7 @@ try {
   }
   // v0.17: Unified Clinical Workspace — aktivasi menu rencana & hak awal sekali saat menu dibuat
   const cwsNew = !(await has('svc.rekam_medis.worklist.cppt'));
+  const mppNew = !(await has('svc.mpp'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1063,7 +1074,23 @@ try {
     const r = await db.query(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]')
       ON CONFLICT (kode) DO NOTHING RETURNING id`, [kode, nama, desk]);
     if (r.rows[0]) for (const [pat, rw] of perms) for (const code of expand(pat)) await grant(r.rows[0].id, code, rw === 'RW');
+  }  // v0.53: hak awal MPP sekali saat menu dibuat (admin bebas mengubah sesudahnya)
+  if (mppNew) {
+    const G = {
+      DOKTER: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]], DOKTER_SP: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]],
+      PERAWAT: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]], BIDAN: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]],
+      APOTEKER: [['svc.mpp.tasks', 1]], ANALIS: [['svc.mpp.tasks', 1]], RADIOGRAFER: [['svc.mpp.tasks', 1]], PENDAFTARAN: [['svc.mpp.tasks', 1]],
+      REKAM_MEDIS: [['svc.mpp.census', 0], ['svc.mpp.census.claim', 1], ['svc.mpp.tasks', 1], ['svc.mpp.report', 0]],
+      VERIFIKATOR: [['svc.mpp.census', 0], ['svc.mpp.census.claim', 1], ['svc.mpp.tasks', 1], ['svc.mpp.report', 0]],
+      MANAJEMEN: [['svc.mpp.dashboard', 0], ['svc.mpp.report', 0]],
+    };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu MPP (Manajemen Pelayanan Pasien) diaktifkan.');
   }
+
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);
