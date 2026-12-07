@@ -54,30 +54,72 @@ function RuleForm({ ed, setEd, meta, onSaved }) {
     try { await api(API, 'POST', { ...ed, orig_route: ed.orig?.route }); toast('Aturan DDD tersimpan', `${ed.atc_code} · ${meta.routes[ed.route] || ''}`); onSaved(); }
     catch (e) { toast('Belum tersimpan', e.message, 'danger'); } finally { setBusy(false); }
   };
-  const ratio = ed.max_daily && ed.ddd ? Number(ed.max_daily) / Number(ed.ddd) : null;
+  const ddd = Number(ed.ddd) || 0, mx = Number(ed.max_daily) || 0, uom = ed.uom || 'mg';
+  const warnR = Number(meta.settings?.warn_ratio) || 2;
+  const ratio = mx && ddd ? mx / ddd : null;
+  const valid = /^[A-Z]\d{2}[A-Z]{2}\d{2}$/.test(ed.atc_code || '') && ddd > 0;
   return (
-    <Modal title={ed.orig ? `Ubah DDD ${ed.atc_code}` : 'Aturan DDD baru'} onClose={() => setEd(null)}
-      footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" disabled={busy} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</button></>}>
-      <div className="dd-form">
-        <label className="dd-f"><span>Kode ATC level 5</span>
-          <input value={ed.atc_code || ''} disabled={!!ed.orig} onChange={e => setEd(x => ({ ...x, atc_code: e.target.value.toUpperCase(), name: null }))} placeholder="mis. N02BE01 atau ketik nama zat" autoCapitalize="characters" />
-          {ed.name && <small className="dd-ok"><CheckCircle2 size={12} /> {ed.name}</small>}</label>
-        {sug.length > 0 && <ul className="dd-sug">{sug.slice(0, 6).map(s => <li key={s.code}><button type="button" onClick={() => setEd(x => ({ ...x, atc_code: s.code, name: s.display }))}><code>{s.code}</code> {s.display}</button></li>)}</ul>}
-        <span className="dd-lbl">Rute pemberian (Adm.R)</span>
-        <div className="dd-chips">{Object.entries(meta.routes).map(([k, l]) => <button key={k} type="button" className={ed.route === k ? 'on' : ''} aria-pressed={ed.route === k} onClick={() => set('route', k)}><b>{k}</b> {l}</button>)}</div>
-        <div className="dd-row">
-          <label className="dd-f"><span>DDD (dosis pemeliharaan/hari)</span><div className="dd-u"><input type="number" step="any" min="0" value={ed.ddd ?? ''} onChange={e => set('ddd', e.target.value)} />
-            <select value={ed.uom || 'mg'} onChange={e => set('uom', e.target.value)} aria-label="Satuan DDD">{meta.uoms.map(u => <option key={u}>{u}</option>)}</select></div></label>
-          <label className="dd-f"><span>Dosis maksimum harian <em>opsional</em></span><div className="dd-u"><input type="number" step="any" min="0" value={ed.max_daily ?? ''} onChange={e => set('max_daily', e.target.value)} placeholder="—" /><b>{ed.uom || 'mg'}</b></div>
-            {ratio != null && <small className="muted">= {nf(ratio)}× DDD</small>}</label>
-        </div>
-        <span className="dd-lbl">Sumber</span>
-        <div className="dd-chips">{[['WHO', 'Indeks WHO ATC/DDD'], ['KFT', 'Komite Farmasi & Terapi'], ['RS', 'Formularium RS']].map(([k, l]) => <button key={k} type="button" className={(ed.source || 'KFT') === k ? 'on' : ''} onClick={() => set('source', k)}>{l}</button>)}</div>
-        <label className="dd-f"><span>Catatan</span><input value={ed.note || ''} onChange={e => set('note', e.target.value)} placeholder="mis. larutan inhalasi; sumber formularium 2026" /></label>
-        <label className="check"><input type="checkbox" checked={ed.is_active !== false} onChange={e => set('is_active', e.target.checked)} /> Aktif dipakai sebagai alert peresepan</label>
-        <p className="dd-note"><Info size={14} /> DDD adalah dosis rata-rata dewasa untuk indikasi utama, <b>bukan</b> batas maksimum. Resep di atas dosis maksimum memerlukan alasan klinis; di atas {meta.settings?.warn_ratio || 2}× DDD memerlukan konfirmasi.</p>
+    <Modal title={ed.orig ? 'Ubah aturan DDD' : 'Aturan DDD baru'} onClose={() => setEd(null)}
+      footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" disabled={busy || !valid} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan aturan'}</button></>}>
+      <div className="dr">
+        {ed.orig ? (
+          <div className="dr-id"><span className="dr-id-ic"><Pill size={20} /></span>
+            <div><code>{ed.atc_code}</code><b>{ed.name || 'Zat aktif'}</b><small>{[ed.group2, meta.routes[ed.route]].filter(Boolean).join(' · ')}</small></div></div>
+        ) : (
+          <section className="dr-sec"><h4>Zat aktif</h4>
+            <label className="dr-search"><Search size={16} aria-hidden="true" />
+              <input value={ed.atc_code || ''} onChange={e => setEd(x => ({ ...x, atc_code: e.target.value.toUpperCase(), name: null }))} placeholder="Kode ATC (N02BE01) atau nama zat" autoCapitalize="characters" aria-label="Kode ATC level 5" /></label>
+            {ed.name && <p className="dr-picked"><CheckCircle2 size={14} /> <code>{ed.atc_code}</code> {ed.name}</p>}
+            {sug.length > 0 && <ul className="dd-sug">{sug.slice(0, 6).map(s => <li key={s.code}><button type="button" onClick={() => setEd(x => ({ ...x, atc_code: s.code, name: s.display }))}><code>{s.code}</code> {s.display}</button></li>)}</ul>}
+          </section>
+        )}
+
+        <section className="dr-sec"><h4>Rute pemberian <InfoTip label="Tentang rute">Kode rute sesuai indeks WHO (Adm.R). DDD bisa berbeda per rute, mis. amoksisilin oral 1,5 g, parenteral 3 g.</InfoTip></h4>
+          <div className="dr-routes" role="radiogroup" aria-label="Rute pemberian">{Object.entries(meta.routes).map(([k, l]) =>
+            <button key={k} type="button" role="radio" aria-checked={ed.route === k} className={ed.route === k ? 'on' : ''} onClick={() => set('route', k)}><b>{k}</b><span>{l}</span></button>)}</div>
+        </section>
+
+        <section className="dr-sec"><h4>Dosis harian</h4>
+          <div className="dr-doses">
+            <label className="dr-dose"><span>DDD <small>dosis pemeliharaan rata-rata/hari</small></span>
+              <div className="dr-in"><input type="number" inputMode="decimal" step="any" min="0" value={ed.ddd ?? ''} onChange={e => set('ddd', e.target.value)} placeholder="0" />
+                <select value={uom} onChange={e => set('uom', e.target.value)} aria-label="Satuan dosis">{meta.uoms.map(u => <option key={u}>{u}</option>)}</select></div></label>
+            <label className="dr-dose max"><span>Maksimum <small>batas aman/hari · opsional</small></span>
+              <div className="dr-in"><input type="number" inputMode="decimal" step="any" min="0" value={ed.max_daily ?? ''} onChange={e => set('max_daily', e.target.value)} placeholder="tidak ada" /><em>{uom}</em></div></label>
+          </div>
+          {ddd > 0 && <Scale ddd={ddd} mx={mx} warnR={warnR} uom={uom} />}
+          {ratio != null && ratio < 1 && <p className="dr-err"><AlertTriangle size={14} /> Dosis maksimum lebih kecil dari DDD — periksa kembali satuannya.</p>}
+        </section>
+
+        <section className="dr-sec"><h4>Sumber & status</h4>
+          <div className="dr-seg" role="radiogroup" aria-label="Sumber">{[['WHO', 'WHO'], ['KFT', 'Komite F&T'], ['RS', 'Formularium']].map(([k, l]) =>
+            <button key={k} type="button" role="radio" aria-checked={(ed.source || 'KFT') === k} className={(ed.source || 'KFT') === k ? 'on' : ''} onClick={() => set('source', k)}>{l}</button>)}</div>
+          <input className="dr-note-in" value={ed.note || ''} onChange={e => set('note', e.target.value)} placeholder="Catatan (opsional), mis. larutan inhalasi" aria-label="Catatan" />
+          <label className="dr-switch"><input type="checkbox" checked={ed.is_active !== false} onChange={e => set('is_active', e.target.checked)} />
+            <span className="track" aria-hidden="true" /><span><b>{ed.is_active !== false ? 'Aktif' : 'Nonaktif'}</b><small>{ed.is_active !== false ? 'Dipakai memeriksa setiap resep' : 'Tidak memicu alert'}</small></span></label>
+        </section>
       </div>
     </Modal>
+  );
+}
+
+/* Pratinjau zona alert: normal → peringatan (≥ warn × DDD) → bahaya (> maksimum) */
+function Scale({ ddd, mx, warnR, uom }) {
+  const warn = ddd * warnR;
+  const end = Math.max(mx || 0, warn) * 1.25;
+  const pct = v => `${Math.min(100, (v / end) * 100)}%`;
+  const wEnd = mx ? Math.min(mx, end) : end;
+  const zones = [['ok', 0, Math.min(warn, wEnd)], ['warn', Math.min(warn, wEnd), wEnd], ...(mx ? [['danger', mx, end]] : [])].filter(z => z[2] > z[1]);
+  return (
+    <div className="dr-scale" aria-label="Pratinjau zona alert">
+      <div className="dr-bar">{zones.map(([c, a, b]) => <i key={c} className={c} style={{ left: pct(a), width: `calc(${pct(b)} - ${pct(a)})` }} />)}
+        <span className="mk" style={{ left: pct(ddd) }}><b>1× DDD</b></span></div>
+      <div className="dr-legend">
+        <span className="ok">Normal {mx && mx <= warn ? `≤ ${nf(mx)}` : `< ${nf(warn)}`} {uom}</span>
+        {(!mx || mx > warn) && <span className="warn">Peringatan ≥ {nf(warn)} {uom}</span>}
+        {mx ? <span className="danger">Bahaya &gt; {nf(mx)} {uom}</span> : <span className="muted">Tanpa batas maksimum</span>}
+      </div>
+    </div>
   );
 }
 

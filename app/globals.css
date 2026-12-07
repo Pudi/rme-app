@@ -5555,3 +5555,70 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
 .rx-split .tbl-wrap { overflow-x: auto }
 .infotip:not(:hover):not(:focus):not(:focus-within) .infotip-pop { position: fixed; left: 0; top: 0 }
 @media (max-width: 1100px) { .ehr-split { grid-template-columns: minmax(0, 1fr) } }
+
+/* ===== Form Aturan DDD — redesain ringkas (v0.60.1) ===== */
+.dr { display: grid; gap: 14px; min-width: 0 }
+.dr-sec { display: grid; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line) }
+.dr-sec:first-child { padding-top: 0; border-top: 0 }
+.dr-sec h4 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.dr-id { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, #0891b2 12%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, #0891b2 25%, var(--line)) }
+.dr-id-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #0e7490; color: #fff }
+.dr-id > div { display: grid; gap: 1px; min-width: 0 }
+.dr-id code { justify-self: start; font-size: 12px; font-weight: 700; color: #0e7490; background: color-mix(in srgb, #0891b2 14%, transparent); padding: 1px 7px; border-radius: 6px }
+.dr-id b { font-size: 16px; text-transform: capitalize; overflow-wrap: anywhere }
+.dr-id small { color: var(--muted); font-size: 12px }
+.dr-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+.dr-search:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 18%, transparent) }
+.dr-search svg { color: var(--muted); flex: none }
+.dr-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 0; min-height: 40px; box-shadow: none }
+.dr-picked { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--ok); font-size: 13px; font-weight: 600 }
+.dr-picked code { color: #0e7490 }
+.dr-routes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px }
+.dr-routes button { display: grid; gap: 1px; justify-items: center; align-content: center; min-height: 50px; padding: 5px 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; min-width: 0 }
+.dr-routes button b { font-size: 13.5px }
+.dr-routes button span { font-size: 10.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dr-routes button:hover { border-color: #0e7490 }
+.dr-routes button.on { background: #0e7490; border-color: #0e7490; color: #fff; box-shadow: 0 4px 12px -6px #0e7490 }
+.dr-routes button.on span { color: rgba(255, 255, 255, .85) }
+.dr-doses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.dr-dose { display: grid; gap: 5px; min-width: 0; margin: 0 }
+.dr-dose > span { display: grid; font-size: 13px; font-weight: 700 }
+.dr-dose > span small { font-size: 11px; font-weight: 500; color: var(--muted) }
+.dr-in { display: flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden }
+.dr-in:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 18%, transparent) }
+.dr-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; box-shadow: none; padding: 0 10px; min-height: 42px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums }
+.dr-in input::placeholder { font-size: 13px; font-weight: 500 }
+.dr-in select, .dr-in em { flex: none; align-self: stretch; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--muted); font-style: normal; font-weight: 700; font-size: 13px; padding: 0 10px; width: auto; min-height: 0; display: flex; align-items: center }
+.dr-dose.max .dr-in { border-color: color-mix(in srgb, var(--danger) 30%, var(--line)) }
+.dr-scale { display: grid; gap: 8px; padding: 12px 12px 10px; border-radius: 12px; background: var(--bg) }
+.dr-bar { position: relative; height: 10px; border-radius: 99px; background: var(--line); margin-top: 16px }
+.dr-bar i { position: absolute; top: 0; bottom: 0 }
+.dr-bar i:first-child { border-radius: 99px 0 0 99px } .dr-bar i:last-of-type { border-radius: 0 99px 99px 0 }
+.dr-bar i.ok { background: color-mix(in srgb, var(--ok) 55%, transparent) }
+.dr-bar i.warn { background: color-mix(in srgb, var(--warn) 65%, transparent) }
+.dr-bar i.danger { background: color-mix(in srgb, var(--danger) 65%, transparent) }
+.dr-bar .mk { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--ink) }
+.dr-bar .mk b { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; color: var(--ink) }
+.dr-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; font-weight: 600 }
+.dr-legend span { display: inline-flex; align-items: center; gap: 5px }
+.dr-legend span::before { content: ''; width: 8px; height: 8px; border-radius: 50% }
+.dr-legend .ok::before { background: var(--ok) } .dr-legend .warn::before { background: var(--warn) } .dr-legend .danger::before { background: var(--danger) }
+.dr-legend .muted::before { background: var(--faint) }
+.dr-err { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--danger); font-size: 12.5px; font-weight: 600 }
+.dr-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; gap: 3px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line) }
+.dr-seg button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px }
+.dr-seg button.on { background: var(--card); color: #0e7490; box-shadow: 0 1px 3px rgba(15, 23, 42, .12) }
+.dr-note-in { min-height: 42px; border-radius: 12px }
+.dr-switch { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; margin: 0; border: 1px solid var(--line); border-radius: 12px; cursor: pointer }
+.dr-switch input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.dr-switch .track { flex: none; width: 40px; height: 22px; border-radius: 99px; background: var(--faint); position: relative; transition: background .15s }
+.dr-switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s }
+.dr-switch input:checked + .track { background: var(--ok) }
+.dr-switch input:checked + .track::after { transform: translateX(18px) }
+.dr-switch input:focus-visible + .track { outline: 2px solid var(--ring); outline-offset: 2px }
+.dr-switch > span:last-child { display: grid; font-size: 13px } .dr-switch small { color: var(--muted); font-size: 11.5px }
+
+.modal label.dr-search, .modal label.dr-switch { display: flex; margin: 0; font-weight: 400; font-size: 14px }
+.modal label.dr-dose { display: grid; margin: 0 }
+.dr-switch > span:last-child { flex: 1; min-width: 0 }
+@media (max-width: 340px) { .dr-doses { grid-template-columns: minmax(0, 1fr) } }
