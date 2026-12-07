@@ -5033,3 +5033,172 @@ body.dc-lock { overflow: hidden }
   .dc-xcard { padding: 12px 12px 12px 16px } .dc-xcard-h { flex-wrap: wrap } .dc-xcard-h .dc-pill { margin-left: 54px } .dc-xcard-a .btn { width: 100% }
 }
 @media (prefers-reduced-motion: reduce) { .dc-tabs-ind, .dc-xcard, .dc-evlog li, .dc-ve-card, .dc-ve-diff span { animation: none !important; transition: none !important } .dc-xcard-ic::after { display: none } }
+
+/* ===== Pelayanan Darah & Gizi — order darah, transfusi, order diet, Bank Darah, Instalasi Gizi (v0.58.0) ===== */
+:root { --bg-blood: #be123c; --bg-blood-l: #fff1f2; --bg-blood-b: #fecdd3; --bg-diet: #0f766e; --bg-diet-l: #f0fdfa; --bg-diet-b: #99f6e4 }
+@media (prefers-color-scheme: dark) { :root { --bg-blood: #fb7185; --bg-blood-l: #2a0f17; --bg-blood-b: #881337; --bg-diet: #2dd4bf; --bg-diet-l: #042f2e; --bg-diet-b: #115e59 } }
+.bg-mt { display: inline-flex; align-items: center; gap: 10px; min-width: 0 }
+.bg-mt-ic { width: 34px; height: 34px; flex: none; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--brand); box-shadow: 0 6px 14px -8px currentColor }
+.bg-mt-ic.blood { background: linear-gradient(135deg, #e11d48, #9f1239) } .bg-mt-ic.diet { background: linear-gradient(135deg, #14b8a6, #0f766e) }
+.bg-go.blood { background: linear-gradient(110deg, #e11d48, #be123c); border-color: transparent; color: #fff } .bg-go.diet { background: linear-gradient(110deg, #14b8a6, #0f766e); border-color: transparent; color: #fff }
+.bg-form { display: grid; gap: 14px; min-width: 0 }
+.bg-sec { display: grid; gap: 10px; min-width: 0 } .bg-sec h4 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14.5px; flex-wrap: wrap }
+.bg-sec h4 > span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); font-size: 12px }
+.bg-sec h4 small, .bg-sub small { color: var(--muted); font-weight: 500; font-size: 12px }
+.bg-sub { margin: 4px 0 0; font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.bg-grid, .bg-grid2, .bg-grid3 { display: grid; gap: 10px; min-width: 0 }
+.bg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) }
+.bg-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bg-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.bg-f { display: grid; gap: 5px; min-width: 0; font-size: 13px } .bg-f > span { font-weight: 600 } .bg-f em { color: var(--danger); font-style: normal }
+.bg-f > small { color: var(--muted); font-size: 12px } .bg-f input, .bg-f select, .bg-f textarea { width: 100%; min-width: 0; min-height: 38px; box-sizing: border-box }
+.bg-f .link, .bg-f small .link { font-size: 12px }
+/* komponen darah */
+.bg-comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px }
+.bg-comp { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; background: var(--card); transition: border-color .15s, box-shadow .15s, background .15s; animation: bgIn .3s ease both; animation-delay: calc(var(--i, 0) * 25ms) }
+.bg-comp.on { border-color: var(--bg-blood); background: var(--bg-blood-l); box-shadow: 0 0 0 1px var(--bg-blood) inset }
+.bg-comp-t { all: unset; cursor: pointer; display: grid; gap: 1px; border-radius: 8px } .bg-comp-t:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.bg-comp-t b { color: var(--bg-blood); font-size: 15px } .bg-comp-t span { font-size: 12.5px; font-weight: 600 } .bg-comp-t small, .bg-comp-h { color: var(--muted); font-size: 11.5px; margin: 0 }
+.bg-stepper { display: inline-flex; align-items: center; gap: 4px; justify-self: start; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+.bg-stepper button { all: unset; cursor: pointer; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px } .bg-stepper button:hover:not(:disabled) { background: var(--bg) }
+.bg-stepper button:disabled { opacity: .35; cursor: default } .bg-stepper output { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums }
+.bg-prio { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+.bg-prio-b { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); --c: var(--muted); --cl: var(--bg); min-height: 44px }
+.bg-prio-b.info { --c: var(--brand); --cl: var(--brand-l) } .bg-prio-b.warn { --c: var(--warn); --cl: var(--warn-l) } .bg-prio-b.bad { --c: var(--danger); --cl: var(--danger-l) }
+.bg-prio-b svg { color: var(--c) } .bg-prio-b small { color: var(--muted); font-size: 11.5px } .bg-prio-b:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.bg-prio-b.on { border-color: var(--c); background: var(--cl); box-shadow: 0 0 0 1px var(--c) inset }
+.bg-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--card); display: grid; gap: 8px; align-content: start; min-width: 0 }
+.bg-card > small:first-child, .bg-card h5 { color: var(--muted); font-size: 12px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: .03em }
+.bg-card h5 small { text-transform: none; letter-spacing: 0; font-weight: 500 }
+.bg-card.consent.ok { border-color: var(--ok-b); background: var(--ok-l) } .bg-card.consent.warn { border-color: var(--warn-b); background: var(--warn-l) }
+.bg-abo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.bg-abo button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 44px; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; background: var(--card) }
+.bg-abo button.on { background: var(--bg-blood); border-color: var(--bg-blood); color: #fff } .bg-abo button:disabled { opacity: .5; cursor: default } .bg-abo button:focus-visible { outline: 2px solid var(--ring) }
+.bg-abo-sep { width: 1px; height: 24px; background: var(--line); margin: 0 2px }
+.bg-abo-b { display: inline-grid; place-items: center; min-width: 34px; padding: 1px 8px; border-radius: 8px; background: var(--bg-blood-l); color: var(--bg-blood); font-weight: 800; border: 1px solid var(--bg-blood-b) }
+.bg-labs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr)); gap: 6px }
+.bg-labs li { display: grid; gap: 1px; padding: 6px 8px; border-radius: 9px; background: var(--bg); min-width: 0 } .bg-labs li span { font-size: 11.5px; color: var(--muted) }
+.bg-labs li small { font-size: 10.5px; color: var(--faint) } .bg-labs li.abn b { color: var(--danger) } .bg-labs input { width: 100%; min-height: 30px; box-sizing: border-box }
+.bg-hist { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; flex-wrap: wrap }
+.bg-chk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; cursor: pointer; min-height: 34px }
+.bg-chk input { width: 18px; height: 18px; margin-top: 1px; flex: none; accent-color: var(--brand) } .bg-chk span { display: grid; gap: 2px } .bg-chk small { color: var(--muted) }
+.bg-chk.big { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg) } .bg-chk.big:has(input:checked) { border-style: solid; border-color: var(--ok-b); background: var(--ok-l) }
+.bg-chips { display: flex; flex-wrap: wrap; gap: 6px }
+.bg-chip { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 11px; min-height: 34px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; background: var(--card); transition: background .15s, border-color .15s }
+.bg-chip:hover { border-color: var(--brand) } .bg-chip:focus-visible { outline: 2px solid var(--ring) } .bg-chip.on { background: var(--bg-diet-l); border-color: var(--bg-diet); color: var(--bg-diet); font-weight: 600 }
+.bg-chip.on.bad { background: var(--danger-l); border-color: var(--danger); color: var(--danger) } .bg-chip.lg { padding: 8px 13px }
+.bg-note { margin: 0; display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--bg); border: 1px solid var(--line) }
+.bg-note > svg { flex: none; margin-top: 2px } .bg-note.small { font-size: 12.5px; padding: 7px 10px }
+.bg-note.info { background: var(--brand-l); border-color: transparent; color: var(--brand) } .bg-note.warn { background: var(--warn-l); border-color: var(--warn-b); color: var(--warn) }
+.bg-note.bad { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) } .bg-note .bg-chk { flex-basis: 100%; color: var(--ink) }
+.bg-reg { display: flex; gap: 6px; align-items: flex-start; color: var(--faint); font-size: 11.5px; margin: 14px 0 0 } .bg-reg svg { flex: none; margin-top: 2px }
+.bg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px }
+.bg-fact { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 13px; min-width: 0; --c: var(--muted) }
+.bg-fact > svg { color: var(--c); flex: none; margin-top: 2px } .bg-fact span { display: grid; gap: 2px; min-width: 0 } .bg-fact small { color: var(--muted); font-size: 11.5px }
+.bg-fact.ok { --c: var(--ok); background: var(--ok-l); border-color: var(--ok-b) } .bg-fact.warn { --c: var(--warn); background: var(--warn-l); border-color: var(--warn-b) } .bg-fact.bad { --c: var(--danger); background: var(--danger-l); border-color: var(--danger-b) }
+.bg-forms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
+.bg-form-b { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; text-align: center; gap: 4px; padding: 12px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); animation: bgIn .3s ease both; animation-delay: calc(var(--i, 0) * 30ms); transition: border-color .15s, background .15s, transform .15s }
+.bg-form-b svg { color: var(--bg-diet) } .bg-form-b small { color: var(--muted); font-size: 11px; line-height: 1.3 } .bg-form-b:hover { transform: translateY(-1px) } .bg-form-b:focus-visible { outline: 2px solid var(--ring) }
+.bg-form-b.on { border-color: var(--bg-diet); background: var(--bg-diet-l); box-shadow: 0 0 0 1px var(--bg-diet) inset } .bg-form-b.npo svg { color: var(--warn) } .bg-form-b.npo.on { border-color: var(--warn); background: var(--warn-l); box-shadow: 0 0 0 1px var(--warn) inset }
+.bg-seg { flex-wrap: wrap; max-width: 100% } .bg-seg button { min-height: 34px } .bg-seg small { opacity: .7; font-size: 11px; margin-left: 3px }
+.bg-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; background: var(--bg); color: var(--muted); border: 1px solid var(--line) }
+.bg-pill.ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .bg-pill.warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) }
+.bg-pill.bad { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) } .bg-pill.info, .bg-pill.brand { background: var(--brand-l); color: var(--brand); border-color: transparent }
+/* stepper status */
+.bg-steps { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); position: relative }
+.bg-steps-bar { position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: 7px; height: 3px; border-radius: 3px; background: var(--line) }
+.bg-steps-bar::after { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); max-width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--bg-blood), #f43f5e); transition: width .5s ease }
+.bg-steps.bad .bg-steps-bar::after { background: var(--danger) }
+.bg-steps li { display: grid; justify-items: center; gap: 4px; position: relative; text-align: center; min-width: 0 }
+.bg-steps li i { width: 17px; height: 17px; border-radius: 50%; background: var(--card); border: 3px solid var(--line); box-sizing: border-box; z-index: 1 }
+.bg-steps li span { font-size: 10.5px; color: var(--faint); line-height: 1.2; overflow-wrap: anywhere }
+.bg-steps li.done i { background: var(--bg-blood); border-color: var(--bg-blood) } .bg-steps li.done span { color: var(--muted) }
+.bg-steps li.on i { border-color: var(--bg-blood); box-shadow: 0 0 0 4px var(--bg-blood-l); animation: bgPulse 1.8s ease-in-out infinite } .bg-steps li.on span { color: var(--ink); font-weight: 600 }
+.bg-vitals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px }
+.bg-vitals label { display: grid; gap: 2px; font-size: 11.5px; color: var(--muted); min-width: 0 } .bg-vitals input { width: 100%; min-height: 38px; box-sizing: border-box; text-align: center; font-weight: 600 } .bg-vitals small { font-size: 10.5px; text-align: center }
+.bg-empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 26px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted) }
+.bg-empty > span { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--bg); color: var(--faint) } .bg-empty b { color: var(--ink) } .bg-empty p { margin: 0; font-size: 13px; max-width: 420px }
+.bg-skel { display: grid; gap: 10px } .bg-skel span { height: 64px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: bgShim 1.2s linear infinite }
+/* panel EHR */
+.bg-ehr { display: grid; gap: 16px; min-width: 0 }
+.bg-panel { display: grid; gap: 12px; min-width: 0; padding: 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line) } .bg-panel.embedded { padding: 0; border: 0; background: none }
+.bg-ph { display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .bg-ph > div { flex: 1; min-width: 180px; display: grid } .bg-ph small { color: var(--muted); font-size: 12px }
+.bg-list, .bg-units, .bg-obs, .bg-wl, .bg-mini { list-style: none; margin: 0; padding: 0 }
+.bg-list { display: grid; gap: 10px }
+.bg-req { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; background: var(--card); min-width: 0; animation: bgIn .3s ease both; animation-delay: calc(var(--i, 0) * 40ms) }
+.bg-req.p-cito { border-left-color: var(--warn) } .bg-req.p-darurat { border-left-color: var(--danger) } .bg-req.s-transfusing { border-left-color: var(--bg-blood) } .bg-req.s-completed, .bg-req.s-cancelled { opacity: .78 }
+.bg-req-h, .bg-diet-h, .bg-wl-h, .bg-unit-h { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; min-width: 0 }
+.bg-req-h > div, .bg-diet-h > div { display: grid; min-width: 0 } .bg-req-h small, .bg-diet-h small { color: var(--muted); font-size: 12px }
+.bg-req-p { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.bg-req-m { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted) } .bg-req-m span { display: inline-flex; gap: 4px; align-items: center } .bg-req-m b { color: var(--ink) }
+.bg-req-m .ok { color: var(--ok) } .bg-req-m .warn { color: var(--warn) } .bg-req-m .bad { color: var(--danger); font-weight: 600 }
+.bg-req-i { margin: 0; font-size: 13px } .bg-req-a { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.bg-req-a .btn { min-height: 34px } .bg-req-a select { min-height: 34px; max-width: 140px }
+.bg-ok-t { display: inline-flex; gap: 5px; align-items: center; color: var(--ok); font-size: 12.5px; margin: 0 }
+.bg-units { display: grid; gap: 8px }
+.bg-units > li { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; background: var(--bg) } .bg-units > li.u-transfusing { border-color: var(--bg-blood-b); background: var(--bg-blood-l) }
+.bg-units > li.rx { border-color: var(--danger-b); background: var(--danger-l) } .bg-unit-h > div { flex: 1; display: grid; min-width: 0 } .bg-unit-h small { color: var(--muted); font-size: 11.5px }
+.bg-bag { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; background: var(--bg-blood-l); color: var(--bg-blood); border: 1px solid var(--bg-blood-b) }
+.u-transfusing .bg-bag svg { animation: bgDrip 1.6s ease-in-out infinite }
+.bg-obs { display: grid; gap: 4px; border-left: 2px solid var(--line); margin-left: 14px; padding-left: 10px }
+.bg-obs li { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr) auto; gap: 8px; font-size: 12px; align-items: baseline } .bg-obs li small { color: var(--faint); white-space: nowrap }
+.bg-obs li.rx { color: var(--danger) }
+.bg-diet { border: 1px solid var(--bg-diet-b); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: linear-gradient(180deg, var(--bg-diet-l), var(--card) 70%) } .bg-diet.npo { border-color: var(--warn-b); background: var(--warn-l) }
+.bg-meals { display: grid; gap: 6px } .bg-meals > small { color: var(--muted); font-size: 12px }
+.bg-meal-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px }
+.bg-meal { display: grid; gap: 3px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); min-width: 0; font-size: 12.5px } .bg-meal small { color: var(--muted); font-size: 11px }
+.bg-meal select { width: 100%; min-height: 34px; min-width: 0 } .bg-meal.dl { border-color: var(--bg-diet-b) } .bg-meal.in-100, .bg-meal.in-75 { background: var(--ok-l); border-color: var(--ok-b) } .bg-meal.in-25, .bg-meal.in-0 { background: var(--danger-l); border-color: var(--danger-b) }
+.bg-hist-l summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 34px; display: flex; align-items: center } .bg-hist-l ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.bg-hist-l li { display: grid; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: var(--bg) } .bg-hist-l li small { color: var(--muted) }
+.bg-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px }
+.bg-sum-i { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; min-height: 32px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--line); background: var(--card); max-width: 100% }
+.bg-sum-i span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .bg-sum-i.diet { border-color: var(--bg-diet-b); color: var(--bg-diet) } .bg-sum-i.blood { border-color: var(--bg-blood-b); color: var(--bg-blood) }
+.bg-sum-i em { font-style: normal; font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--warn-l); color: var(--warn) } .bg-sum-i:focus-visible { outline: 2px solid var(--ring) }
+/* worklist Bank Darah & Gizi */
+.bg-kpi { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin-bottom: 6px }
+.bg-kpi .um-k { cursor: default; grid-template-columns: minmax(0, 1fr); --c: var(--line); --i: 0 } .bg-kpi .um-k:hover { transform: none; box-shadow: none }
+.bg-kpi .um-k.ok { --c: var(--ok) } .bg-kpi .um-k.warn { --c: var(--warn) } .bg-kpi .um-k.bad { --c: var(--danger) } .bg-kpi .um-k.bad b { color: var(--danger) } .bg-kpi .um-k.pulse { animation: bgGlow 1.6s ease-in-out infinite }
+.bg-filters { align-items: center } .bg-filters select, .bg-date { min-height: 38px; max-width: 100% }
+.bg-wl { display: grid; gap: 8px }
+.bg-wl-c { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); min-width: 0; transition: box-shadow .15s, transform .15s; animation: bgIn .3s ease both; animation-delay: calc(min(var(--i, 0), 12) * 25ms) }
+.bg-wl-c:not(.static):hover { box-shadow: 0 6px 18px rgba(15,23,42,.07); transform: translateY(-1px) } .bg-wl-c:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px } .bg-wl-c.static { cursor: default }
+.bg-wl-c.p-cito { border-left-color: var(--warn) } .bg-wl-c.p-darurat { border-left-color: var(--danger); animation: bgIn .3s ease both, bgGlow 1.8s ease-in-out infinite } .bg-wl-c.s-ready { border-left-color: var(--ok) }
+.bg-wl-c.s-requested { border-left-color: var(--warn) } .bg-wl-c.npo { border-left-color: var(--warn); background: var(--warn-l) }
+.bg-wl-pt { display: grid; min-width: 0 } .bg-wl-pt b { overflow: hidden; text-overflow: ellipsis } .bg-wl-pt small { color: var(--muted); font-size: 12px }
+.bg-wl-m { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 13px; min-width: 0 } .bg-wl-m small { color: var(--muted); font-size: 12px; display: inline-flex; gap: 4px; align-items: center }
+.bg-wl-m small.bad { color: var(--danger); font-weight: 600 } .bg-wl-m .btn { margin-left: auto }
+.bg-ward { margin: 0 0 14px } .bg-ward h4 { margin: 0 0 8px; display: flex; gap: 8px; align-items: baseline } .bg-ward h4 small { color: var(--muted); font-weight: 500 }
+.bg-meal-dots { display: inline-flex; gap: 4px } .bg-meal-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line) } .bg-meal-dots i.dl { background: var(--bg-diet-b) }
+.bg-meal-dots i.in-100, .bg-meal-dots i.in-75 { background: var(--ok) } .bg-meal-dots i.in-50 { background: var(--warn) } .bg-meal-dots i.in-25, .bg-meal-dots i.in-0 { background: var(--danger) }
+.bg-meal-seg { overflow-x: auto; max-width: 100%; flex-wrap: nowrap; scrollbar-width: none }
+.bg-recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px }
+.bg-bar { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 32px; gap: 8px; align-items: center; font-size: 12.5px }
+.bg-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .bg-bar b { text-align: right; font-variant-numeric: tabular-nums }
+.bg-bar i { height: 8px; border-radius: 6px; background: var(--bg); position: relative; overflow: hidden } .bg-bar i::after { content: ''; position: absolute; inset: 0; width: var(--w); background: var(--bg-diet); border-radius: inherit; animation: bgGrow .6s ease both; transform-origin: left }
+.bg-mini { display: grid; gap: 6px } .bg-mini li { display: grid; font-size: 12.5px } .bg-mini small { color: var(--muted) } .bg-mini span { color: var(--danger) }
+.bg-pt { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg) } .bg-pt > div { display: grid; min-width: 0 } .bg-pt small { color: var(--muted); font-size: 12px }
+.bg-dl { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px } .bg-dl dt { color: var(--muted) } .bg-dl dd { margin: 0; overflow-wrap: anywhere } .bg-dl dd.warn { color: var(--warn) } .bg-dl dd.bad { color: var(--danger) }
+.bg-bank-a { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; width: 100% }
+.bg-print { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px }
+.bg-label { border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 2px; font-size: 12px; break-inside: avoid } .bg-label strong { font-size: 13px; color: var(--bg-diet) }
+.bg-label em { font-style: normal; font-weight: 700; color: var(--danger) } .bg-label small { color: var(--muted) }
+@keyframes bgIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes bgPulse { 50% { box-shadow: 0 0 0 7px transparent } }
+@keyframes bgGlow { 50% { box-shadow: 0 0 0 3px var(--danger-l), 0 6px 18px -8px var(--danger) } }
+@keyframes bgShim { to { background-position: -200% 0 } }
+@keyframes bgDrip { 50% { transform: translateY(2px) } }
+@keyframes bgGrow { from { transform: scaleX(0) } }
+@media (max-width: 760px) {
+  .bg-prio { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bg-forms { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .bg-grid2, .bg-grid3 { grid-template-columns: minmax(0, 1fr) } .bg-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .bg-meal-row { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bg-steps li span { font-size: 9.5px }
+  .bg-dl { grid-template-columns: minmax(0, 1fr) } .bg-dl dd { margin-bottom: 4px } .bg-obs li { grid-template-columns: minmax(0, 1fr) } .bg-wl-h { flex-wrap: wrap }
+  .bg-steps li:not(.on) span { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .bg-desk *, .bg-panel *, .bg-form *, .bg-steps * { animation: none !important; transition: none !important } }
+@media print {
+  body:has(.bg-print) * { visibility: hidden } body:has(.bg-print) .bg-print, body:has(.bg-print) .bg-print * { visibility: visible }
+  body:has(.bg-print) .bg-print { position: absolute; inset: 0; grid-template-columns: repeat(3, 1fr) } body:has(.bg-print) .bg-label { border-color: #000; color: #000 }
+}
+.bg-filters .bg-date, .bg-filters select { width: auto; flex: 0 1 auto }
+@media (max-width: 760px) { .bg-filters .bg-date, .bg-filters select { flex: 1 1 140px } }
+.bg-fact .bg-abo-b { justify-self: start }

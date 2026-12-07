@@ -15,6 +15,8 @@ import { Discharge, Pathways, AiDrawer } from './EhrStatus';
 import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import ConsentHub from '../dcms/ConsentHub';
+import { BloodPanel, DietPanel } from '../bg/EhrBloodDiet';
+import { Droplet } from 'lucide-react';
 import ConsentChip from '../dcms/ConsentChip';
 import { useCan } from '../Shell';
 
@@ -22,7 +24,7 @@ import { useCan } from '../Shell';
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
-  ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['status', 'Status Pasien', LogOut]];
+  ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['status', 'Status Pasien', LogOut]];
 const ALL = [...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
@@ -114,6 +116,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'cp' && <Pathways {...ctx} />}
           {tab === 'status' && <Discharge {...ctx} />}
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}
+          {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}
           {tab === 'log' && <Timeline {...ctx} />}
         </main>
       </div>

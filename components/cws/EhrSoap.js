@@ -9,6 +9,8 @@ import { FORM, levelLabel } from '@/lib/assessment-forms';
 import { PLAN_TYPES } from './plan-types';
 import { Assessments } from './EhrAssessment';
 import { Prescriptions, Services } from './EhrOrders';
+import { BloodPanel, DietPanel, BgSummary } from '../bg/EhrBloodDiet';
+import { Droplet, Salad } from 'lucide-react';
 
 /* Workspace SOAP (v0.46) — satu layar kerja PPA:
    S  : pengkajian awal + teks bebas (suara → teks)
@@ -118,8 +120,9 @@ export function Soap(ctx) {
       <Sec letter="P" title="Planning" sub={kind === 'nurse' ? 'Luaran (SLKI), intervensi (SIKI) & implementasi' : 'Terapi, order, advice & jadwal kontrol'} actions={<>
         <Act icon={History} label="Riwayat P kunjungan lalu" onClick={() => setModal('histP')} />
         <Act icon={CalendarPlus} label="Penjadwalan kontrol (SKDP)" onClick={() => setModal('sched')} />
-        <Act icon={AppWindow} label="Browser: order resep, order penunjang, advice PPA" onClick={() => setModal('browseP')} />
+        <Act icon={AppWindow} label="Browser: order resep, penunjang, darah, diet & advice PPA" onClick={() => setModal('browseP')} />
         <MicBtn onText={add('p')} /></>}>
+        <BgSummary id={id} onOpen={t => setModal(`browseP:${t}`)} />
         <PlanTypes value={f.plan_types} onChange={v => set('plan_types', v)} disabled={!can.cppt} />
         {(kind === 'nurse' || (kind === 'other' && d.nursing_care?.length > 0)) && <NursePlan {...ctx} onInsert={t => setF(x => ({ ...x, p: join(x.p, t) }))} />}
         <textarea rows={4} value={f.p} onChange={e => set('p', e.target.value)} placeholder={kind === 'nurse' ? 'Rencana & implementasi keperawatan…' : 'Terapi, rencana pemeriksaan, edukasi…'} disabled={!can.cppt} />
@@ -140,7 +143,7 @@ export function Soap(ctx) {
       {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
       {modal === 'histA' && <DxHistory {...ctx} kind={kind} hist={hist} onClose={() => setModal(null)} />}
       {modal === 'browseO' && <BrowseO {...ctx} onInsert={t => add('o')(t)} onClose={() => setModal(null)} />}
-      {modal === 'browseP' && <BrowseP {...ctx} instruction={f.instruction} setInstruction={v => set('instruction', v)} onInsert={t => add('p')(t)} onClose={() => setModal(null)} />}
+      {modal?.startsWith('browseP') && <BrowseP {...ctx} initial={modal.split(':')[1]} instruction={f.instruction} setInstruction={v => set('instruction', v)} onInsert={t => add('p')(t)} onClose={() => setModal(null)} />}
       {modal === 'sched' && <Schedule {...ctx} onDone={t => { add('p')(t); setModal(null); }} onClose={() => setModal(null)} />}
     </div>
   );
@@ -492,15 +495,17 @@ function Files({ d, id, reload, toast, can, onInsert }) {
 
 /* ===== Browser P: order resep, order penunjang, advice ke PPA ===== */
 function BrowseP(ctx) {
-  const { instruction, setInstruction, onClose } = ctx;
-  const [tab, setTab] = useState('rx');
+  const { instruction, setInstruction, onClose, initial } = ctx;
+  const [tab, setTab] = useState(initial || 'rx');
   const [adv, setAdv] = useState(instruction || '');
-  const TABS = [['rx', 'Order Resep', Pill], ['pen', 'Order Penunjang', FlaskConical], ['adv', 'Advice PPA', Stethoscope]];
+  const TABS = [['rx', 'Order Resep', Pill], ['pen', 'Order Penunjang', FlaskConical], ['darah', 'Order Darah', Droplet], ['diet', 'Order Diet', Salad], ['adv', 'Advice PPA', Stethoscope]];
   return (
     <Modal title="Browser Planning" wide onClose={() => { setInstruction(adv); onClose(); }}>
       <nav className="sp-tabs">{TABS.map(([k, l, I]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="sp-tic"><I size={14} /></span>{l}</button>)}</nav>
       {tab === 'rx' && <div className="sp-embed"><Prescriptions {...ctx} /></div>}
       {tab === 'pen' && <div className="sp-embed"><Services {...ctx} /></div>}
+      {tab === 'darah' && <div className="sp-embed"><BloodPanel id={ctx.id} toast={ctx.toast} can={ctx.can} go={ctx.go} onInsert={ctx.onInsert} embedded /></div>}
+      {tab === 'diet' && <div className="sp-embed"><DietPanel id={ctx.id} toast={ctx.toast} can={ctx.can} onInsert={ctx.onInsert} embedded /></div>}
       {tab === 'adv' && <div className="sp-adv-f">
         <label>Advice / instruksi untuk PPA lain (perawat, farmasi, gizi, fisioterapi…) <span className="sp-inline-mic"><MicBtn onText={t => setAdv(v => join(v, t))} /></span>
           <textarea rows={6} value={adv} onChange={e => setAdv(e.target.value)} placeholder="Mis. Observasi TTV tiap 4 jam; lapor DPJP bila TD > 160/100…" /></label>

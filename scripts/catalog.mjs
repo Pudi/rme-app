@@ -88,6 +88,8 @@ export const MENUS = [
   ['svc.penunjang_medis.hd', 'Hemodialisis', 'PAGE', 'ACTIVE', '/penunjang?dept=HD', 'Droplets', UCW],
   ['svc.penunjang_medis.kardio', 'Kardiologi (EKG & Echo)', 'PAGE', 'ACTIVE', '/penunjang?dept=KARDIO', 'HeartPulse', UCW],
   ['svc.penunjang_medis.lain', 'Penunjang Lain', 'PAGE', 'ACTIVE', '/penunjang?dept=LAIN', 'Activity', UCW],
+  ['svc.penunjang_medis.darah', 'Bank Darah (Pelayanan Darah)', 'PAGE', 'ACTIVE', '/penunjang/darah', 'Droplet', 'Permenkes 91/2015 Standar Pelayanan Transfusi Darah'],
+  ['svc.penunjang_medis.gizi', 'Instalasi Gizi (Order Diet)', 'PAGE', 'ACTIVE', '/penunjang/gizi', 'Utensils', 'Permenkes 78/2013 Pedoman Pelayanan Gizi RS'],
   ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
   ['svc.laporan', 'Laporan & Statistik', 'PAGE', 'PLANNED', null, 'ChartColumn', null],
 

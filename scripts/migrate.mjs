@@ -15,6 +15,7 @@ import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
+import { BG_SCHEMA } from './bg-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -584,6 +585,9 @@ try {
   // Item klaim MPP "Informed consent lengkap" kini otomatis dari DCMS (hanya bila masih manual bawaan)
   await db.query(`UPDATE mpp.claim_item_def SET rule = 'DCMS_CONSENT' WHERE code = 'CONSENT' AND rule IS NULL`).catch(() => {});
 
+  // v0.58: Pelayanan Darah (BDRS/TTD) & Order Diet (Instalasi Gizi) — tabel baru, additive
+  await db.query(BG_SCHEMA);
+
   // v0.54: UVS-EWS — engine skor berversi di atas cws.vital_sign (repositori TTV tunggal). Seed tidak menimpa perubahan admin.
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
@@ -943,6 +947,7 @@ try {
   const mppNew = !(await has('svc.mpp'));
   const ewsNew = !(await has('svc.ews'));
   const dcmsNew = !(await has('svc.consent'));
+  const bgNew = !(await has('svc.penunjang_medis.darah'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1149,6 +1154,15 @@ try {
         ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
     }
     console.log('[migrate] Menu DCMS (Persetujuan Pasien) diaktifkan.');
+  }
+  if (bgNew) { // v0.58: hak awal Bank Darah & Instalasi Gizi sekali saat menu dibuat (selanjutnya diatur admin)
+    const G = { TTD: [['svc.penunjang_medis.darah', 1]], ANALIS: [['svc.penunjang_medis.darah', 1]], DOKTER_SP_LAB: [['svc.penunjang_medis.darah', 1]],
+      AHLI_GIZI: [['svc.penunjang_medis.gizi', 1]], MANAJEMEN: [['svc.penunjang_medis.darah', 0], ['svc.penunjang_medis.gizi', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Bank Darah & Instalasi Gizi diaktifkan.');
   }
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
