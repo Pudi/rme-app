@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AlertTriangle, CheckCircle2, ClipboardPlus, Clock3, Search } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ClipboardPlus, Clock3, Search, Send } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { Panel } from '../nursing/common';
+import { useMe } from '../Shell';
 import { CAP, CARE, CLASSES, Caps, DarkHero, ISO, PRIORITY, REQ_STATUS, auditLabel } from './common';
 import { EsiChip } from '../reg/IgdList';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
@@ -60,65 +61,149 @@ export default function RequestView() {
   );
 }
 
+const DOCTOR_GROUPS = ['DOKTER', 'DOKTER_SP', 'DOKTER_SP_RAD', 'DOKTER_SP_LAB'];
+const RQ_STEPS = [['pasien', 'Pasien'], ['tujuan', 'Tujuan'], ['dpjp', 'Prioritas & DPJP'], ['klinis', 'Kebutuhan'], ['admin', 'Administrasi']];
+const age = d => { if (!d) return null; const b = new Date(d); const n = new Date(); let y = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) y--; return y; };
+const encName = e => (e.patient_status === 'temporary' ? (e.temp_id || 'Pasien tidak dikenal') : e.full_name);
+
 function RequestForm({ init, onClose, onSaved }) {
   const toast = useToast();
+  const me = useMe();
   const [encs, setEncs] = useState([]);
   const [qv, setQ] = useState('');
+  const [sel, setSel] = useState(null); // objek kunjungan terpilih (tidak bergantung pada daftar pencarian)
+  const [loadingSel, setLoadingSel] = useState(!!init.encounter_id);
+  const [notFound, setNotFound] = useState(false);
   const [f, setF] = useState({ target_care_type: 'inpatient', clinical_priority: 3, needs: [], isolation_need: 'none', decision: 'admit', ...init });
   const [busy, setBusy] = useState(false);
-  const [wards, setWards] = useState([]);
-  useEffect(() => { api(`/api/bed/wards?care=${f.target_care_type}`, 'GET', null, { background: true }).then(setWards).catch(() => setWards([])); }, [f.target_care_type]);
-  useEffect(() => { const t = setTimeout(() => api(`/api/bed/encounters?q=${encodeURIComponent(qv)}`).then(setEncs).catch(() => {}), 200); return () => clearTimeout(t); }, [qv]);
-  const enc = encs.find(e => e.encounter_id === f.encounter_id);
-  useEffect(() => { if (enc && !f.payer_code) setF(x => ({ ...x, payer_code: enc.payer_code, clinical_priority: enc.triage_level && enc.triage_level <= 2 ? enc.triage_level : x.clinical_priority })); }, [enc]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (enc?.dpjp && !f.dpjp_user_id) setF(x => ({ ...x, dpjp_user_id: enc.dpjp.id, dpjp: enc.dpjp })); }, [enc]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toggle = n => setF({ ...f, needs: f.needs.includes(n) ? f.needs.filter(x => x !== n) : [...f.needs, n] });
+  const [wards, setWards] = useState(null);
+  const [miss, setMiss] = useState({});
+  const set = patch => { setF(x => ({ ...x, ...patch })); setMiss(m => { const n = { ...m }; Object.keys(patch).forEach(k => { delete n[{ encounter_id: 'pasien', dpjp_user_id: 'dpjp', preferred_ward_id: 'tujuan' }[k]]; }); return n; }); };
+
+  useEffect(() => { setWards(null); api(`/api/bed/wards?care=${f.target_care_type}`, 'GET', null, { background: true }).then(setWards).catch(() => setWards([])); }, [f.target_care_type]);
+  // Dari keputusan MRS: muat kunjungan langsung berdasarkan id (tanpa batas tanggal / 40 baris)
+  useEffect(() => {
+    if (!init.encounter_id) return;
+    api(`/api/bed/encounters?id=${encodeURIComponent(init.encounter_id)}`, 'GET', null, { background: true })
+      .then(r => { if (r[0]) pick(r[0]); else { setNotFound(true); setF(x => ({ ...x, encounter_id: null })); } })
+      .catch(() => setNotFound(true)).finally(() => setLoadingSel(false));
+  }, [init.encounter_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (sel) return undefined; const t = setTimeout(() => api(`/api/bed/encounters?q=${encodeURIComponent(qv)}`, 'GET', null, { background: true }).then(setEncs).catch(() => {}), 200); return () => clearTimeout(t); }, [qv, sel]);
+
+  function pick(e) {
+    setSel(e); setNotFound(false);
+    setF(x => {
+      const n = { ...x, encounter_id: e.encounter_id, payer_code: x.payer_code || e.payer_code || '' };
+      if (e.triage_level && e.triage_level <= 2) n.clinical_priority = e.triage_level;
+      if (!x.dpjp_user_id) {
+        if (e.dpjp) Object.assign(n, { dpjp_user_id: e.dpjp.id, dpjp: e.dpjp });
+        else if (me && DOCTOR_GROUPS.includes(me.group_kode)) Object.assign(n, { dpjp_user_id: me.id, dpjp: { id: me.id, nama: me.nama, group: me.group_nama } });
+      }
+      return n;
+    });
+    setMiss(m => ({ ...m, pasien: false }));
+  }
+  const toggle = n => set({ needs: f.needs.includes(n) ? f.needs.filter(x => x !== n) : [...f.needs, n] });
+  const done = { pasien: !!sel && !sel.open_request, tujuan: !!f.target_care_type, dpjp: !!f.dpjp_user_id && !!f.clinical_priority, klinis: true, admin: true };
+  const required = [['pasien', 'Pasien / kunjungan'], ['dpjp', 'DPJP']].filter(([k]) => !done[k]);
+  const go = k => document.getElementById(`rq-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   async function save() {
+    if (required.length) {
+      setMiss(Object.fromEntries(required.map(([k]) => [k, true])));
+      go(required[0][0]);
+      toast('Lengkapi dulu', sel?.open_request ? 'Pasien ini sudah memiliki permintaan bed yang masih berjalan.' : `Belum diisi: ${required.map(r => r[1]).join(', ')}.`, 'warn');
+      return;
+    }
     setBusy(true);
-    try { const { dpjp, ...body } = f; const r = await api('/api/bed/requests', 'POST', body); toast('Permintaan bed diajukan', r.request_number); onSaved(r.request_id); }
-    catch (e) { toast('Belum dapat diajukan', e.message, 'danger'); }
+    try { const { dpjp, ...body } = f; const r = await api('/api/bed/requests', 'POST', body); toast('Permintaan bed diajukan', `${r.request_number} · mencari bed yang sesuai`); onSaved(r.request_id); }
+    catch (e) {
+      const k = { dpjp_user_id: 'dpjp', preferred_ward_id: 'tujuan' }[e.data?.field] || (e.status === 404 ? 'pasien' : null);
+      if (k) { setMiss({ [k]: true }); go(k); }
+      toast('Belum dapat diajukan', e.message, 'danger');
+    }
     setBusy(false);
   }
+  const Sec = ({ k, n, title, hint, children }) => (
+    <section id={`rq-${k}`} className={`rq-card${miss[k] ? ' miss' : ''}`}>
+      <header><span className={`rq-num${done[k] && k !== 'klinis' && k !== 'admin' ? ' ok' : ''}`}>{done[k] && k !== 'klinis' && k !== 'admin' ? <Check size={14} strokeWidth={3} /> : n}</span>
+        <div><h4>{title}</h4>{hint && <p>{hint}</p>}</div></header>
+      {children}
+    </section>
+  );
+  const ward = wards?.find(w => w.ward_id === f.preferred_ward_id);
   return (
-    <Panel wide onClose={onClose} title="Permintaan bed baru" sub="Mengikat pasien & encounter SIMRS • keputusan klinis, kebutuhan, prioritas, preferensi administratif"
-      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" disabled={busy || !f.encounter_id || !f.dpjp_user_id} onClick={save}>{busy ? 'Mengajukan…' : 'Ajukan & cari bed'}</button></>}>
-      <section className="bm-fsec"><h4>Encounter</h4>
-        {enc ? <div className="bm-enc on"><EsiChip level={enc.triage_level} /><b>{enc.patient_status === 'temporary' ? enc.temp_id : enc.full_name}</b><span className="mono muted small">{enc.encounter_number}</span>
-          {enc.location && <span className="muted small">· {enc.location}</span>}{enc.dpjp && <span className="muted small">· DPJP {enc.dpjp.nama}</span>}<button className="btn sm" onClick={() => setF({ ...f, encounter_id: null })}>Ganti</button></div> : <>
-          <div className="nc-search sm"><Search size={16} aria-hidden="true" /><input value={qv} onChange={e => setQ(e.target.value)} placeholder="Cari nama, No. RM, atau no. kunjungan" aria-label="Cari encounter" /></div>
-          <ul className="nc-pick">{encs.map(e => <li key={e.encounter_id}><button disabled={!!e.open_request} onClick={() => setF({ ...f, encounter_id: e.encounter_id })}>
-            <EsiChip level={e.triage_level} /> <b>{e.patient_status === 'temporary' ? e.temp_id : e.full_name}</b> <span className="mono muted small">{e.encounter_number}</span> <span className="muted small">{e.encounter_class === 'EMER' ? 'IGD' : e.clinic_name}{e.open_request ? ' · sudah ada permintaan' : ''}</span></button></li>)}</ul></>}
-      </section>
-      <section className="bm-fsec"><h4>Tujuan unit</h4>
-        <div className="bm-choices">{Object.entries(CARE).filter(([k]) => k !== 'igd').map(([k, l]) => <button key={k} type="button" className={f.target_care_type === k ? 'on' : ''} aria-pressed={f.target_care_type === k} onClick={() => setF({ ...f, target_care_type: k, preferred_ward_id: null })}>{l}</button>)}</div>
-        <label htmlFor="rq-ward">Ruangan tujuan <span className="muted small">(opsional)</span></label>
-        <select id="rq-ward" value={f.preferred_ward_id || ''} onChange={e => setF({ ...f, preferred_ward_id: e.target.value || null })}>
-          <option value="">Semua ruangan {CARE[f.target_care_type]?.toLowerCase()} yang sesuai</option>
-          {wards.map(w => <option key={w.ward_id} value={w.ward_id}>{w.building} › {w.name} — {w.available} bed tersedia</option>)}
-        </select>
-        <p className="muted small">Bed di ruangan ini diprioritaskan pada rekomendasi; keselamatan (alat, isolasi, gender) tetap diperiksa.</p>
-        <div className="seg" style={{ marginTop: 8 }}><button type="button" className={f.decision === 'admit' ? 'on' : ''} onClick={() => setF({ ...f, decision: 'admit' })}>Rawat inap (MRS)</button><button type="button" className={f.decision === 'observation' ? 'on' : ''} onClick={() => setF({ ...f, decision: 'observation' })}>Observasi</button></div>
-      </section>
-      <section className="bm-fsec"><h4>Prioritas klinis</h4>
-        <div className="bm-prios">{Object.entries(PRIORITY).map(([k, [l, h]]) => <button key={k} type="button" className={`p-${k}${Number(f.clinical_priority) === Number(k) ? ' on' : ''}`} onClick={() => setF({ ...f, clinical_priority: Number(k) })}><b>{l}</b><small>{h}</small></button>)}</div>
-        <p className="muted small">ESI saat triase{enc?.triage_level ? `: ${enc.triage_level}` : ' belum ada'}. ESI bukan satu-satunya penentu — prioritas ditetapkan klinisi/DPJP.</p>
-        <label htmlFor="rq-dpjp">DPJP yang memutuskan rawat inap <i className="req">*</i></label>
-        <DoctorPick id="rq-dpjp" value={f.dpjp} onChange={d => setF({ ...f, dpjp: d, dpjp_user_id: d?.id || null })} />
-        <p className="muted small">Diambil dari master pengguna (dokter aktif). Saat pasien dialokasikan, dokter ini otomatis menjadi DPJP utama episode di Worklist & EHR.</p>
-      </section>
-      <section className="bm-fsec"><h4>Kebutuhan klinis</h4>
-        <div className="bm-choices">{Object.entries(CAP).map(([k, v]) => { const I = v.icon; return <button key={k} type="button" className={f.needs.includes(k) ? 'on' : ''} aria-pressed={f.needs.includes(k)} onClick={() => toggle(k)}><I size={15} /> {v.label}</button>; })}</div>
-        <label htmlFor="rq-iso">Isolasi</label><select id="rq-iso" value={f.isolation_need} onChange={e => setF({ ...f, isolation_need: e.target.value })}>{Object.entries(ISO).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        <label htmlFor="rq-note">Catatan klinis singkat</label><textarea id="rq-note" rows={2} value={f.clinical_notes || ''} onChange={e => setF({ ...f, clinical_notes: e.target.value })} />
-      </section>
-      <section className="bm-fsec"><h4>Preferensi administratif</h4>
-        <p className="muted small">Dipertimbangkan setelah kelayakan klinis.</p>
-        <div className="rg-form">
-          <div className="rg-field"><label htmlFor="rq-hak">Kelas hak</label><select id="rq-hak" value={f.class_entitlement || ''} onChange={e => setF({ ...f, class_entitlement: e.target.value || null })}><option value="">—</option>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></div>
-          <div className="rg-field"><label htmlFor="rq-pil">Kelas pilihan</label><select id="rq-pil" value={f.class_preference || ''} onChange={e => setF({ ...f, class_preference: e.target.value || null })}><option value="">—</option>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></div>
-          <div className="rg-field"><label htmlFor="rq-pj">Penjamin</label><input id="rq-pj" value={f.payer_code || ''} onChange={e => setF({ ...f, payer_code: e.target.value.toUpperCase() })} /></div>
+    <Panel wide onClose={onClose} title="Permintaan bed baru" sub="Keputusan rawat inap → rekomendasi bed otomatis"
+      footer={<>
+        <div className={`rq-foot-st${required.length ? '' : ' ok'}`} aria-live="polite">
+          {required.length ? <><AlertTriangle size={16} /> <span>Belum lengkap: <b>{required.map(r => r[1]).join(', ')}</b></span></> : <><CheckCircle2 size={16} /> <span>Siap diajukan{ward ? <> · <b>{ward.name}</b></> : ''}</span></>}
         </div>
-      </section>
+        <div className="rq-foot-a"><button className="btn" onClick={onClose}>Batal</button>
+          <button className={`btn primary${required.length ? ' is-incomplete' : ''}`} disabled={busy} onClick={save}><Send size={16} /> {busy ? 'Mengajukan…' : 'Ajukan & cari bed'}</button></div>
+      </>}>
+      <ol className="rq-steps" aria-label="Kelengkapan">{RQ_STEPS.map(([k, l], i) => <li key={k}><button type="button" className={`${done[k] && i < 3 ? 'ok' : ''}${miss[k] ? ' miss' : ''}`} onClick={() => go(k)}><span>{done[k] && i < 3 ? <Check size={12} strokeWidth={3} /> : i + 1}</span>{l}</button></li>)}</ol>
+
+      {Sec({ k: 'pasien', n: 1, title: 'Pasien & kunjungan', hint: sel ? null : 'Pilih kunjungan IGD / rawat jalan yang diputuskan rawat inap.', children: <>
+        {loadingSel ? <div className="rq-pt skel" aria-busy="true"><span className="rq-av" /><div><b>Memuat data kunjungan…</b><small className="muted">Dari keputusan MRS</small></div></div>
+          : sel ? <>
+            <div className="rq-pt">
+              <span className="rq-av" aria-hidden="true">{encName(sel).trim().charAt(0).toUpperCase() || '?'}</span>
+              <div className="rq-pt-b"><b>{encName(sel)}</b>
+                <small><span className="mono">{sel.mrn || '—'}</span> · <span className="mono">{sel.encounter_number}</span>{sel.gender_code === 'female' ? ' · P' : sel.gender_code === 'male' ? ' · L' : ''}{age(sel.birth_date) != null ? ` · ${age(sel.birth_date)} th` : ''}</small>
+                <div className="rq-pt-tags"><EsiChip level={sel.triage_level} /><span className="rq-tag">{sel.encounter_class === 'EMER' ? 'IGD' : sel.clinic_name || 'Rawat jalan'}</span>{sel.payer_code && <span className="rq-tag">{sel.payer_code}</span>}
+                  {sel.location && <span className="rq-tag">{sel.location}</span>}</div>
+              </div>
+              <button type="button" className="btn sm" onClick={() => { setSel(null); set({ encounter_id: null }); }}>Ganti</button>
+            </div>
+            {sel.open_request && <p className="nc-callout warn small"><AlertTriangle size={15} /> Pasien ini sudah memiliki permintaan bed yang masih berjalan — buka dari daftar “Berjalan”.</p>}
+          </> : <>
+            {notFound && <p className="nc-callout warn small"><AlertTriangle size={15} /> Kunjungan dari keputusan MRS tidak ditemukan atau sudah selesai. Cari pasien di bawah.</p>}
+            <div className="nc-search sm"><Search size={16} aria-hidden="true" /><input value={qv} onChange={e => setQ(e.target.value)} placeholder="Cari nama, No. RM, atau no. kunjungan" aria-label="Cari kunjungan" /></div>
+            <ul className="rq-encs">{encs.map(e => <li key={e.encounter_id}><button type="button" disabled={!!e.open_request} onClick={() => pick(e)}>
+              <EsiChip level={e.triage_level} /><span className="rq-encs-n"><b>{encName(e)}</b><small className="mono">{e.mrn || '—'} · {e.encounter_number}</small></span>
+              <span className="rq-tag">{e.open_request ? 'Sudah diajukan' : e.encounter_class === 'EMER' ? 'IGD' : e.clinic_name || 'RJ'}</span></button></li>)}
+              {!encs.length && <li className="muted small rq-empty">Tidak ada kunjungan aktif yang cocok.</li>}</ul>
+          </>}
+      </> })}
+
+      {Sec({ k: 'tujuan', n: 2, title: 'Tujuan & keputusan', hint: 'Jenis unit menentukan bed yang layak secara klinis.', children: <>
+        <div className="rq-dec" role="radiogroup" aria-label="Keputusan">
+          {[['admit', 'Rawat inap (MRS)', 'Pasien masuk ruang perawatan'], ['observation', 'Observasi', 'Pemantauan singkat sebelum keputusan akhir']].map(([k, l, h]) =>
+            <button key={k} type="button" role="radio" aria-checked={f.decision === k} className={f.decision === k ? 'on' : ''} onClick={() => set({ decision: k })}><b>{l}</b><small>{h}</small></button>)}
+        </div>
+        <label className="rq-lbl">Jenis unit</label>
+        <div className="bm-choices">{Object.entries(CARE).filter(([k]) => k !== 'igd').map(([k, l]) => <button key={k} type="button" className={f.target_care_type === k ? 'on' : ''} aria-pressed={f.target_care_type === k} onClick={() => set({ target_care_type: k, preferred_ward_id: null })}>{l}</button>)}</div>
+        <label className="rq-lbl">Ruangan tujuan <span className="muted small">(opsional — diprioritaskan pada rekomendasi)</span></label>
+        <div className="rq-wards" role="radiogroup" aria-label="Ruangan tujuan">
+          <button type="button" role="radio" aria-checked={!f.preferred_ward_id} className={!f.preferred_ward_id ? 'on' : ''} onClick={() => set({ preferred_ward_id: null })}><b>Semua yang sesuai</b><small>Sistem memilih bed terbaik</small></button>
+          {wards == null && <span className="muted small rq-empty">Memuat ruangan…</span>}
+          {wards?.map(w => <button key={w.ward_id} type="button" role="radio" aria-checked={f.preferred_ward_id === w.ward_id} className={`${f.preferred_ward_id === w.ward_id ? 'on' : ''}${w.available ? '' : ' full'}`} onClick={() => set({ preferred_ward_id: w.ward_id })}>
+            <b>{w.name}</b><small>{w.building}{w.level != null ? ` · Lt ${w.level}` : ''}</small><span className={`rq-avail${w.available ? '' : ' none'}`}>{w.available ? `${w.available} bed kosong` : 'Penuh'}</span></button>)}
+        </div>
+        {ward && !ward.available && <p className="nc-callout warn small"><AlertTriangle size={15} /> {ward.name} sedang penuh — permintaan tetap bisa diajukan; sistem akan merekomendasikan bed alternatif yang aman.</p>}
+      </> })}
+
+      {Sec({ k: 'dpjp', n: 3, title: 'Prioritas klinis & DPJP', hint: `ESI triase ${sel?.triage_level ? sel.triage_level : 'belum ada'} — prioritas tetap ditetapkan klinisi.`, children: <>
+        <div className="bm-prios">{Object.entries(PRIORITY).map(([k, [l, h]]) => <button key={k} type="button" className={`p-${k}${Number(f.clinical_priority) === Number(k) ? ' on' : ''}`} aria-pressed={Number(f.clinical_priority) === Number(k)} onClick={() => set({ clinical_priority: Number(k) })}><b>{l}</b><small>{h}</small></button>)}</div>
+        <label className="rq-lbl" htmlFor="rq-dpjp-in">DPJP yang memutuskan rawat inap <i className="req">*</i></label>
+        <DoctorPick id="rq-dpjp-in" value={f.dpjp} onChange={d => set({ dpjp: d, dpjp_user_id: d?.id || null })} />
+        <p className="muted small">Saat pasien dialokasikan, dokter ini otomatis menjadi DPJP utama episode.</p>
+      </> })}
+
+      {Sec({ k: 'klinis', n: 4, title: 'Kebutuhan klinis', hint: 'Opsional — hanya bed yang memenuhi kebutuhan ini yang direkomendasikan.', children: <>
+        <div className="bm-choices">{Object.entries(CAP).map(([k, v]) => { const I = v.icon; return <button key={k} type="button" className={f.needs.includes(k) ? 'on' : ''} aria-pressed={f.needs.includes(k)} onClick={() => toggle(k)}><I size={15} /> {v.label}</button>; })}</div>
+        <label className="rq-lbl">Isolasi</label>
+        <div className="bm-choices">{Object.entries(ISO).map(([k, l]) => <button key={k} type="button" className={f.isolation_need === k ? 'on' : ''} aria-pressed={f.isolation_need === k} onClick={() => set({ isolation_need: k })}>{l}</button>)}</div>
+        <label className="rq-lbl" htmlFor="rq-note">Catatan klinis singkat</label>
+        <textarea id="rq-note" rows={2} value={f.clinical_notes || ''} placeholder="Mis. diagnosis kerja, kebutuhan khusus, alergi penting" onChange={e => set({ clinical_notes: e.target.value })} />
+      </> })}
+
+      {Sec({ k: 'admin', n: 5, title: 'Preferensi administratif', hint: 'Opsional — dipertimbangkan setelah kelayakan klinis.', children: (
+        <div className="rq-admin">
+          <div className="rg-field"><label htmlFor="rq-hak">Kelas hak</label><select id="rq-hak" value={f.class_entitlement || ''} onChange={e => set({ class_entitlement: e.target.value || null })}><option value="">—</option>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></div>
+          <div className="rg-field"><label htmlFor="rq-pil">Kelas pilihan</label><select id="rq-pil" value={f.class_preference || ''} onChange={e => set({ class_preference: e.target.value || null })}><option value="">—</option>{CLASSES.map(c => <option key={c}>{c}</option>)}</select></div>
+          <div className="rg-field"><label htmlFor="rq-pj">Penjamin</label><input id="rq-pj" value={f.payer_code || ''} onChange={e => set({ payer_code: e.target.value.toUpperCase() })} /></div>
+        </div>) })}
     </Panel>
   );
 }

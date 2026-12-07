@@ -5418,3 +5418,53 @@ body.dc-lock { overflow: hidden }
   .cpx-foot .btn.close { order: 10; margin: 0; border: 1px solid var(--line) }
   .cpx-foot.n0 .close, .cpx-foot.n1 .close, .cpx-foot.n3 .close { grid-column: 1 / -1 }
 }
+
+/* ===== Permintaan Bed — form langkah bernomor (v0.59.3) ===== */
+.rq-steps { list-style: none; margin: 0 0 12px; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; position: sticky; top: -6px; z-index: 2; background: var(--card); padding: 6px 0 }
+.rq-steps::-webkit-scrollbar { display: none }
+.rq-steps button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px 4px 4px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer }
+.rq-steps button span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800 }
+.rq-steps button.ok { color: var(--ink); border-color: var(--ok-b, var(--line)) } .rq-steps button.ok span { background: var(--ok); color: #fff }
+.rq-steps button.miss { border-color: var(--danger); color: var(--danger) } .rq-steps button.miss span { background: var(--danger-l); color: var(--danger) }
+.rq-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 14px 16px 16px; margin: 0 0 12px; scroll-margin-top: 56px; transition: border-color .2s, box-shadow .2s; min-width: 0 }
+.rq-card.miss { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-l) }
+.rq-card > header { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px }
+.rq-card > header h4 { margin: 2px 0 0; font-size: 15px; font-weight: 800; color: var(--ink) } .rq-card > header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted) }
+.rq-num { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand-d); font-weight: 800; font-size: 13px }
+.rq-num.ok { background: var(--ok); color: #fff }
+.rq-lbl { display: block; font-weight: 600; font-size: 13.5px; margin: 14px 0 6px }
+.rq-card textarea, .rq-card select, .rq-card input:not([type]) { width: 100% }
+.rq-pt { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, var(--brand-l), var(--bg)); border: 1px solid var(--line); min-width: 0 }
+.rq-pt.skel { opacity: .75 } .rq-pt.skel .rq-av { animation: rqPulse 1.2s ease-in-out infinite }
+@keyframes rqPulse { 50% { opacity: .4 } }
+.rq-av { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--navy, var(--brand)); color: #fff; font-weight: 800; font-size: 18px }
+.rq-pt-b { flex: 1; min-width: 0; display: grid; gap: 3px } .rq-pt-b > b { font-size: 16px; overflow-wrap: anywhere } .rq-pt-b small { color: var(--muted); font-size: 12.5px }
+.rq-pt-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px }
+.rq-tag { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rq-card .nc-callout { margin: 10px 0 0 }
+.rq-encs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto }
+.rq-encs button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.rq-encs button:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-l) } .rq-encs button:disabled { opacity: .55; cursor: not-allowed }
+.rq-encs-n { flex: 1; min-width: 0; display: grid } .rq-encs-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .rq-encs-n small { color: var(--muted); font-size: 12px }
+.rq-empty { padding: 8px 4px; display: block }
+.rq-dec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.rq-dec button, .rq-wards button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; min-height: 52px; min-width: 0 }
+.rq-dec button small, .rq-wards button small { color: var(--muted); font-size: 12px }
+.rq-dec button.on, .rq-wards button.on { border-color: var(--brand); background: var(--brand-l); box-shadow: inset 0 0 0 1px var(--brand) }
+.rq-wards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+.rq-wards button b { overflow-wrap: anywhere }
+.rq-avail { justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--ok-l); color: var(--ok) }
+.rq-avail.none { background: var(--warn-l); color: var(--warn) }
+.rq-admin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.side-foot:has(.rq-foot-st) { justify-content: space-between; align-items: center; flex-wrap: wrap }
+.rq-foot-st { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 220px; font-size: 13px; color: var(--warn) } .rq-foot-st.ok { color: var(--ok) }
+.rq-foot-st span { color: var(--ink) } .rq-foot-st svg { flex: none }
+.rq-foot-a { display: flex; gap: 10px; margin-left: auto } .rq-foot-a .btn.primary { display: inline-flex; align-items: center; gap: 6px; justify-content: center }
+.rq-foot-a .btn.primary.is-incomplete { opacity: .85 }
+@media (max-width: 640px) {
+  .rq-card { padding: 12px; border-radius: 14px } .rq-admin { grid-template-columns: minmax(0, 1fr) }
+  .rq-wards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .rq-foot-a { width: 100%; margin: 0 } .rq-foot-a .btn { flex: 1; min-height: 44px } .rq-foot-a .btn.primary { flex: 2 }
+}
+/* Kartu pembaruan/instal PWA tidak boleh menutup tombol aksi panel/modal: disembunyikan sementara, muncul lagi setelah ditutup */
+body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-bg) .pwa-install { display: none }
