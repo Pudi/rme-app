@@ -5468,3 +5468,90 @@ body.dc-lock { overflow: hidden }
 }
 /* Kartu pembaruan/instal PWA tidak boleh menutup tombol aksi panel/modal: disembunyikan sementara, muncul lagi setelah ditutup */
 body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-bg) .pwa-install { display: none }
+
+/* ===== ATC/DDD WHO — master DDD & Alert, EPO DU90%, alert resep EHR & telaah farmasi (v0.60.0) ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+.th-tab.tone-e { --c1: #0891b2; --c2: #06b6d4 } .th-tab.tone-f { --c1: #be123c; --c2: #f43f5e }
+@media (max-width: 800px) { .th-tabs.many { grid-template-columns: repeat(3, minmax(0, 1fr)) !important } }
+.dd { display: grid; gap: 14px; min-width: 0 }
+.dd-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: start; padding: 18px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(135deg, color-mix(in srgb, #0891b2 10%, var(--card)), var(--card) 60%) }
+.dd-hero h2 { margin: 0 0 4px; font-size: 19px } .dd-hero p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 70ch }
+.dd-hero > .btn { display: inline-flex; gap: 6px; align-items: center }
+.dd-kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px }
+.dd-kpis > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); min-width: 0 }
+.dd-kpis b { font-size: 20px; font-variant-numeric: tabular-nums } .dd-kpis span { font-size: 12px; color: var(--muted) }
+.dd-kpis > div.warn { border-color: var(--warn); background: var(--warn-l) } .dd-kpis > div.warn b { color: var(--warn) }
+.dd-range { display: flex; gap: 8px; flex-wrap: wrap } .dd-range label { display: grid; gap: 2px; font-size: 12px; color: var(--muted) } .dd-range input { min-height: 36px }
+.dd-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.dd-levels .lv { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; border: 1px solid var(--line); min-width: 0 }
+.dd-levels .lv svg { flex: none; margin-top: 1px } .dd-levels .lv.danger { background: var(--danger-l); color: var(--danger) } .dd-levels .lv.warn { background: var(--warn-l); color: var(--warn) }
+.dd-levels .lv.info { background: var(--brand-l); color: var(--brand-d) } .dd-levels .lv span { color: var(--ink) }
+.dd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 14px; align-items: start }
+.dd-main, .dd-side { display: grid; gap: 12px; min-width: 0 }
+.dd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.dd-rule { position: relative; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); display: grid; gap: 8px; min-width: 0 }
+.dd-rule.off { opacity: .6 }
+.dd-rule-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-right: 110px } .dd-rule-h b { overflow-wrap: anywhere }
+.dd-rule code, .dd-bar-h code, .dd-sug code, .dd-l2 code { padding: 2px 7px; border-radius: 7px; background: color-mix(in srgb, #0891b2 12%, transparent); color: #0e7490; font-weight: 700; font-size: 12.5px }
+.dd-src { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--muted) }
+.dd-src.ok { background: var(--ok-l); color: var(--ok) } .dd-src.brand { background: var(--brand-l); color: var(--brand-d) } .dd-src.warn { background: var(--warn-l); color: var(--warn) }
+.dd-rule-v { display: flex; flex-wrap: wrap; gap: 6px }
+.dd-pill { display: inline-grid; gap: 0; padding: 4px 10px; border-radius: 10px; background: var(--bg); font-size: 13px; font-weight: 600; min-width: 0 }
+.dd-pill small { font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em }
+.dd-pill.main { background: color-mix(in srgb, #0891b2 12%, var(--card)); color: #0e7490 } .dd-pill.max { background: var(--danger-l); color: var(--danger) }
+.dd-rule p { margin: 0 }
+.dd-rule-a { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; align-items: center }
+.dd-card { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); display: grid; gap: 10px; min-width: 0 }
+.dd-card > header { display: flex; gap: 10px; align-items: center } .dd-card h3 { margin: 0; font-size: 15px } .dd-card header p { margin: 0; font-size: 12px; color: var(--muted) }
+.dd-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, #0891b2 14%, var(--card)); color: #0e7490; flex: none }
+.dd-calc-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.dd-calc-g label, .dd-f { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 0 } .dd-f em { font-style: normal; font-weight: 500; color: var(--muted) }
+.dd-u { display: flex; gap: 4px; align-items: center; min-width: 0 } .dd-u input { flex: 1; min-width: 0 } .dd-u select { width: auto; min-width: 64px } .dd-u b { font-size: 12.5px; color: var(--muted); white-space: nowrap }
+.dd-calc-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.dd-calc-r > div { display: grid; padding: 8px; border-radius: 12px; background: var(--bg); text-align: center; min-width: 0 }
+.dd-calc-r small, .dd-calc-r span { font-size: 11px; color: var(--muted) } .dd-calc-r b { font-size: 18px; color: #0e7490; font-variant-numeric: tabular-nums }
+.dd-calc-r > div.warn { background: var(--warn-l) } .dd-calc-r > div.warn b { color: var(--warn) }
+.dd-form { display: grid; gap: 10px } .dd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px }
+.dd-lbl { font-size: 12.5px; font-weight: 600 } .dd-ok { color: var(--ok); display: flex; gap: 4px; align-items: center; font-weight: 600 }
+.dd-chips { display: flex; flex-wrap: wrap; gap: 6px }
+.dd-chips button { min-height: 34px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer }
+.dd-chips button.on { background: #0e7490; border-color: #0e7490; color: #fff }
+.dd-sug { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: grid; gap: 2px; max-height: 220px; overflow-y: auto }
+.dd-sug button { width: 100%; text-align: left; display: flex; gap: 8px; align-items: center; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer }
+.dd-sug button:hover { background: var(--bg) }
+.dd-note { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 10px; border-radius: 12px; background: var(--brand-l); font-size: 12.5px } .dd-note svg { flex: none; margin-top: 2px; color: var(--brand-d) }
+.dd-l2 { display: flex; flex-wrap: wrap; gap: 6px } .dd-l2 span { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); font-size: 12.5px; background: var(--card) }
+.dd-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.dd-bars li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; gap: 6px; min-width: 0 }
+.dd-bars li.in { border-left: 4px solid #0891b2 }
+.dd-bar-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .dd-bar-h b { overflow-wrap: anywhere }
+.dd-bar { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden } .dd-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0891b2, #06b6d4) }
+.fm-tag.atc { background: color-mix(in srgb, #0891b2 12%, transparent); color: #0e7490; border-color: transparent }
+.fm-sub { font-style: normal; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 12px; margin-left: 6px }
+.fm-hint.ok { color: var(--muted) }
+.fm-ddd { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px }
+.fm-ddd > span { display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 10px; border-radius: 10px; background: var(--bg); font-size: 13px }
+.fm-ddd > span.on { background: color-mix(in srgb, #0891b2 14%, var(--card)); color: #0e7490 } .fm-ddd small { font-weight: 800 } .fm-ddd em { font-style: normal; color: var(--danger); font-size: 12px }
+.fm-ddd > span.warn { background: var(--warn-l); color: var(--warn); font-size: 12.5px }
+.rx-ddd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; background: var(--ok-l); color: var(--ok); max-width: 100% }
+.rx-ddd span { color: var(--ink); opacity: .8 } .rx-ddd code { font-size: 11px; background: none; padding: 0; color: inherit }
+.rx-ddd.warn { background: var(--warn-l); color: var(--warn) } .rx-ddd.danger { background: var(--danger-l); color: var(--danger) } .rx-ddd.info { background: var(--bg); color: var(--muted) }
+.rx-c-name .rx-ddd { display: flex; width: fit-content }
+.rx-als { display: grid; gap: 6px; margin: 8px 0 } .rx-als ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.rx-al { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 13px }
+.rx-al > svg { flex: none; margin-top: 2px } .rx-al div { display: grid; gap: 2px; min-width: 0 } .rx-al b { overflow-wrap: anywhere } .rx-al small { color: var(--muted); overflow-wrap: anywhere }
+.rx-al.danger { border-color: var(--danger); background: var(--danger-l) } .rx-al.danger > svg, .rx-al.danger b { color: var(--danger) }
+.rx-al.warn { border-color: var(--warn); background: var(--warn-l) } .rx-al.warn > svg, .rx-al.warn b { color: var(--warn) }
+.rx-al.info > svg { color: var(--brand-d) }
+.fx-it-d { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted) } .fx-it-d code { color: #0e7490 }
+.fx-it-w.warn { color: var(--warn) } .fx-it-w small { font-weight: 500; color: var(--muted) }
+.fx-ddd-r { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--danger-l); font-size: 13px } .fx-ddd-r svg { flex: none; color: var(--danger); margin-top: 2px }
+@media (max-width: 900px) { .dd-grid { grid-template-columns: minmax(0, 1fr) } .dd-levels { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 560px) { .dd-hero { grid-template-columns: minmax(0, 1fr) } .dd-rule-h { padding-right: 0 } .dd-rule-a { position: static; justify-content: flex-end }
+  .dd-calc-g { grid-template-columns: minmax(0, 1fr) } .dd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+/* Perbaikan overflow horizontal: kolom split EHR boleh menyusut; pop InfoTip tersembunyi tidak memperlebar halaman (v0.60.0) */
+.ehr-split { grid-template-columns: minmax(0, 1fr) 330px } .ehr-split > * { min-width: 0 }
+.rx-split .tbl-wrap { overflow-x: auto }
+.infotip:not(:hover):not(:focus):not(:focus-within) .infotip-pop { position: fixed; left: 0; top: 0 }
+@media (max-width: 1100px) { .ehr-split { grid-template-columns: minmax(0, 1fr) } }

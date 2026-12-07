@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronRight, Download, Droplets, Link2Off, Lock, Pill, Plus, Power, Route, Search, ShieldAlert, Syringe, Trash2, Upload, X } from 'lucide-react';
+import { Gauge, AlertTriangle, BadgeCheck, CheckCircle2, ChevronRight, Download, Droplets, Link2Off, Lock, Pill, Plus, Power, Route, Search, ShieldAlert, Syringe, Trash2, Upload, X } from 'lucide-react';
 import { DEPTS } from '@/lib/pm';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
@@ -17,8 +17,8 @@ const FLAGS = [['high_alert', 'High alert', 'Obat berisiko tinggi: verifikasi ga
   ['verified', 'Terverifikasi farmasi', 'Sudah dicek Instalasi Farmasi, siap dipakai klinis', CheckCircle2, 'ok'],
   ['is_active', 'Aktif', 'Tampil saat dokter menulis resep', Power, 'brand']];
 const formIcon = f => (/injeksi|infus/i.test(f || '') ? Syringe : /sirup|suspensi|tetes/i.test(f || '') ? Droplets : Pill);
-const FILTERS = [['', 'Semua', Pill], ['verify', 'Perlu verifikasi', AlertTriangle], ['ok', 'Terverifikasi', CheckCircle2], ['ha', 'High alert', ShieldAlert], ['nk', 'Narkotika', Lock], ['nokfa', 'Tanpa KFA', Link2Off], ['off', 'Nonaktif', Power]];
-const fmatch = (r, f) => !f || (f === 'verify' ? r.is_active && !r.verified : f === 'ok' ? r.verified && r.is_active : f === 'ha' ? r.high_alert : f === 'nk' ? r.narcotic : f === 'nokfa' ? !r.kfa_code : !r.is_active);
+const FILTERS = [['', 'Semua', Pill], ['verify', 'Perlu verifikasi', AlertTriangle], ['ok', 'Terverifikasi', CheckCircle2], ['ha', 'High alert', ShieldAlert], ['nk', 'Narkotika', Lock], ['nokfa', 'Tanpa KFA', Link2Off], ['noatc', 'Tanpa ATC', Gauge], ['off', 'Nonaktif', Power]];
+const fmatch = (r, f) => !f || (f === 'verify' ? r.is_active && !r.verified : f === 'ok' ? r.verified && r.is_active : f === 'ha' ? r.high_alert : f === 'nk' ? r.narcotic : f === 'nokfa' ? !r.kfa_code : f === 'noatc' ? r.is_active && !r.atc_code : !r.is_active);
 
 export function Formulary({ canWrite }) {
   const toast = useToast();
@@ -47,7 +47,7 @@ export function Formulary({ canWrite }) {
             <small>{[r.code, [r.form, r.strength].filter(Boolean).join(' '), r.route].filter(Boolean).join(' · ')}</small>
             <span className="fm-tags">
               {r.kfa_code ? <span className="fm-tag kfa">KFA {r.kfa_code}</span> : <span className="fm-tag nokfa"><Link2Off size={11} /> Belum ada KFA</span>}
-              {r.high_alert && <span className="fm-tag bad">High alert</span>}{r.narcotic && <span className="fm-tag nk">Narkotika</span>}{r.fornas && <span className="fm-tag info">Fornas</span>}
+              {r.atc_code && <span className="fm-tag atc">ATC {r.atc_code}</span>}{r.high_alert && <span className="fm-tag bad">High alert</span>}{r.narcotic && <span className="fm-tag nk">Narkotika</span>}{r.fornas && <span className="fm-tag info">Fornas</span>}
             </span>
           </span>
           <span className={`fm-st ${!r.is_active ? 'off' : r.verified ? 'ok' : 'warn'}`}>{!r.is_active ? 'Nonaktif' : r.verified ? <><CheckCircle2 size={12} /> Terverifikasi</> : 'Perlu verifikasi'}</span>
@@ -82,7 +82,8 @@ function DrugForm({ ed, setEd, busy, onSave }) {
       <span className="fm-lbl">Rute pemberian</span>
       <div className="fm-chips">{ROUTES.map(r => <button key={r} type="button" className={ed.route === r ? 'on' : ''} aria-pressed={ed.route === r} onClick={() => set('route', ed.route === r ? '' : r)}>{r}</button>)}</div>
     </section>
-    <section className="fm-sec" style={{ '--i': 2 }}><h4>Keamanan & status</h4>
+    <AtcSection ed={ed} set={set} />
+    <section className="fm-sec" style={{ '--i': 3 }}><h4>Keamanan & status</h4>
       <div className="fm-flags">{FLAGS.map(([k, l, d, Ic, tone]) => { const on = k === 'is_active' ? ed.is_active !== false : !!ed[k]; return (
         <button key={k} type="button" role="switch" aria-checked={on} className={`fm-flag t-${tone}${on ? ' on' : ''}`} onClick={() => set(k, !on)}>
           <span className="fm-fic" aria-hidden="true"><Ic size={16} /></span><span className="fm-ftx"><b>{l}</b><small>{d}</small></span><span className="fm-sw" aria-hidden="true"><i /></span>
@@ -90,6 +91,41 @@ function DrugForm({ ed, setEd, busy, onSave }) {
       <label className="fm-f"><span>Catatan</span><textarea rows={2} value={ed.notes ?? ''} onChange={e => set('notes', e.target.value)} placeholder="mis. sumber data, aturan khusus, sinonim" /></label>
     </section>
   </Modal>;
+}
+
+/* Klasifikasi ATC & DDD WHO: dasar alert dosis harian, dosis maksimum, dan duplikasi terapi saat dokter meresepkan */
+const UOM = ['mg', 'g', 'mcg', 'U', 'TU', 'mmol', 'ml'];
+const ADM = { oral: 'O', iv: 'P', im: 'P', sc: 'P', rektal: 'R', inhalasi: 'Inhal', sublingual: 'SL' };
+function AtcSection({ ed, set }) {
+  const [sug, setSug] = useState([]); const [info, setInfo] = useState(null); const [focus, setFocus] = useState(false);
+  const code = (ed.atc_code || '').toUpperCase();
+  useEffect(() => {
+    if (!focus || code.length < 2) { setSug([]); return undefined; }
+    const t = setTimeout(() => api(`/api/cts/atc?q=${encodeURIComponent(code)}&level=level5`, 'GET', undefined, { background: true }).then(r => setSug(r.rows || [])).catch(() => setSug([])), 250);
+    return () => clearTimeout(t);
+  }, [code, focus]);
+  useEffect(() => {
+    if (!/^[A-Z]\d\d[A-Z][A-Z]\d\d$/.test(code)) { setInfo(null); return; }
+    api(`/api/cts/atc/ddd?q=${code}`, 'GET', undefined, { background: true }).then(r => setInfo([...(r.rules || []), ...(r.who || [])].filter(x => x.atc_code === code))).catch(() => setInfo(null));
+  }, [code]);
+  const parsed = (() => { const m = String(ed.strength || '').match(/^(\d+(?:[.,]\d+)?)\s*(g|mg|mcg|iu|u)\b(\s*\/\s*m?l)?/i); return m && !m[3] ? `${m[1]} ${m[2]}` : null; })();
+  const route = ADM[String(ed.route || '').toLowerCase()];
+  const rule = info?.find(r => r.route === route);
+  return <section className="fm-sec" style={{ '--i': 2 }}><h4>Klasifikasi ATC & DDD <em className="fm-sub">dasar alert peresepan</em></h4>
+    <label className="fm-f"><span>Kode ATC level 5 <em>WHO</em></span>
+      <input value={ed.atc_code ?? ''} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 200)} onChange={e => set('atc_code', e.target.value.toUpperCase())} placeholder="mis. N02BE01 atau ketik nama zat" autoCapitalize="characters" />
+      {sug.length > 0 && focus && <ul className="dd-sug">{sug.slice(0, 6).map(x => <li key={x.code}><button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { set('atc_code', x.code); setFocus(false); }}><code>{x.code}</code> {x.display}</button></li>)}</ul>}
+      {!ed.atc_code && <small className="fm-hint"><Gauge size={12} /> Tanpa ATC, alert DDD & duplikasi terapi tidak berjalan untuk obat ini.</small>}</label>
+    {info && <div className="fm-ddd">{info.length ? info.map(r => <span key={r.route + r.source} className={r.route === route ? 'on' : ''}><small>{r.route}</small><b>{r.ddd} {r.uom}</b>{r.max_daily ? <em>maks {r.max_daily} {r.uom}</em> : null}</span>)
+      : <span className="warn">Belum ada DDD untuk {code} — tambahkan di Master ATC › DDD & Alert.</span>}
+      {info.length > 0 && route && !rule && <span className="warn">Tidak ada DDD untuk rute {ed.route}.</span>}</div>}
+    <div className="fm-row three">
+      <label className="fm-f"><span>Kekuatan per {ed.unit || 'satuan'}</span><input type="number" step="any" min="0" value={ed.dose_per_unit ?? ''} onChange={e => set('dose_per_unit', e.target.value)} placeholder={parsed ? `otomatis: ${parsed}` : 'mis. 500'} /></label>
+      <label className="fm-f"><span>Satuan kekuatan</span><select value={ed.dose_uom || 'mg'} onChange={e => set('dose_uom', e.target.value)}>{UOM.map(u => <option key={u}>{u}</option>)}</select></label>
+      <label className="fm-f"><span>Maks. jumlah per resep</span><input type="number" min="0" value={ed.max_qty ?? ''} onChange={e => set('max_qty', e.target.value)} placeholder="opsional" /></label>
+    </div>
+    <small className="fm-hint ok">Kekuatan dibaca otomatis dari kolom “Kekuatan” bila kosong{parsed ? ` (${parsed})` : ''}. Isi manual untuk sediaan per mL (mis. 100 IU/mL).</small>
+  </section>;
 }
 
 /* ================= Katalog penunjang ================= */

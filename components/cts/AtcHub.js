@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Layers, ListTree, Search, Upload } from 'lucide-react';
+import { BarChart3, Download, Gauge, Layers, ListTree, Search, Upload } from 'lucide-react';
+import { DddRules, DddUsage } from './AtcDdd';
 import { api } from '@/lib/client';
 import { InfoTip } from '../ui';
 import { ConceptDetail } from './common';
@@ -103,6 +104,8 @@ export default function AtcHub() {
   const tabs = [
     { key: 'hierarki', label: 'Hierarki ATC', hint: '5 level WHO', Icon: ListTree, code: CODE, tone: 'a', render: () => <BrowserView system="ATC" embedded /> },
     { key: 'cari', label: 'Cari', hint: 'Kode, zat, DDD', Icon: Search, code: CODE, tone: 'b', render: () => <Find s={s} /> },
+    { key: 'ddd', label: 'DDD & Alert', hint: 'Dosis harian WHO', Icon: Gauge, code: CODE, tone: 'e', render: () => <DddRules /> },
+    { key: 'epo', label: 'Pemakaian', hint: 'EPO · DU90%', Icon: BarChart3, code: CODE, tone: 'f', render: () => <DddUsage /> },
     { key: 'struktur', label: 'Struktur Level', hint: 'Anatomi → zat kimia', Icon: Layers, code: CODE, tone: 'c', render: () => <Structure /> },
     { key: 'import', label: 'Import', hint: 'Indeks WHO ATC/DDD', Icon: Upload, code: CODE, tone: 'd', render: () => <ImportTab s={s} onChange={load} /> },
   ];

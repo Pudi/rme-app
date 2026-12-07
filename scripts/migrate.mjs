@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
+import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -705,6 +706,15 @@ try {
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, x.narcotic, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, high_alert boolean, narcotic boolean)
     ON CONFLICT (code) DO NOTHING`, [JSON.stringify(DRUGS.map(([code, name, form, strength, unit, route, high_alert, narcotic]) => ({ code, name, form, strength, unit, route, high_alert, narcotic })))]);
+  // v0.60: ATC/DDD WHO — aturan DDD & alert peresepan (seed tidak menimpa perubahan Komite Farmasi & Terapi)
+  await db.query(DDD_SCHEMA);
+  await db.query(`INSERT INTO cts_atc_ddd (atc_code, route, ddd, uom, note, source)
+    SELECT x.a, x.r, x.d, x.u, COALESCE(x.n, ''), 'WHO' FROM jsonb_to_recordset($1::jsonb) AS x(a text, r text, d numeric, u text, n text) ON CONFLICT DO NOTHING`,
+  [JSON.stringify(WHO_DDD.map(([a, r, d, u, n]) => ({ a, r, d, u, n })))]);
+  for (const [a, r, m, u] of MAX_DAILY) await db.query(`UPDATE cts_atc_ddd SET max_daily = $3::numeric * (CASE WHEN $4::text = uom THEN 1 WHEN $4::text = 'g' AND uom = 'mg' THEN 1000 WHEN $4::text = 'mg' AND uom = 'g' THEN 0.001 ELSE NULL END),
+      note = CASE WHEN note = '' THEN 'Dosis maksimum harian: contoh, verifikasi KFT' ELSE note END
+    WHERE atc_code = $1 AND route = $2 AND max_daily IS NULL AND updated_by IS NULL`, [a, r, m, u]);
+  await db.query(`UPDATE cws.drug d SET atc_code = x.atc FROM jsonb_each_text($1::jsonb) AS x(code, atc) WHERE d.code = x.code AND d.atc_code IS NULL`, [JSON.stringify(DRUG_ATC)]);
   // v0.16: tautan ke SIMRS (pegawai SDM & billing), gelar, unit billing per instalasi, log impor paket data
   await db.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS sdm_pegawai_id INTEGER;

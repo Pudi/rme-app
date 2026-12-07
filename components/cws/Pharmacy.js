@@ -96,14 +96,17 @@ function Allergy({ p }) {
 }
 
 function Items({ p, warn }) {
-  return (
+  return (<>
+    {p.ddd_override_reason && <p className="fx-ddd-r"><AlertTriangle size={14} /> <span><b>Alasan klinis dokter atas alert dosis:</b> {p.ddd_override_reason}</span></p>}
     <ol className="fx-items">{p.items.map(i => { const hit = warn && allergyHit(i, p.allergies || []); return (
       <li key={i.id} className={hit ? 'hit' : ''}>
         <div className="fx-it-n">{i.high_alert && <span className="ha" title="High alert">HA</span>}{i.narcotic && <span className="ha nk" title="Narkotika/psikotropika">N</span>}<b>{i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}</div>
         <div className="fx-it-q"><b>{Number(i.qty)}</b> {i.unit}</div>
         <div className="fx-it-s">{i.signa || <span className="muted">aturan pakai belum diisi</span>}{i.note && <small className="muted"> · {i.note}</small>}</div>
         {hit && <div className="fx-it-w"><AlertTriangle size={13} /> Kemungkinan alergi: {hit.substance}</div>}
-      </li>); })}</ol>);
+        {(i.atc_code || i.ddd_ratio != null) && <div className="fx-it-d">{i.atc_code && <code>ATC {i.atc_code}</code>}{i.ddd_ratio != null && <span>{String(Math.round(Number(i.ddd_ratio) * 100) / 100).replace('.', ',')}× DDD/hari</span>}{i.ddd_value != null && <span>{String(Math.round(Number(i.ddd_value) * 10) / 10).replace('.', ',')} DDD total</span>}</div>}
+        {i.ddd_alerts?.map(a => <div key={a.code + a.title} className={`fx-it-w ${a.level === 'danger' ? '' : 'warn'}`}><AlertTriangle size={13} /> {a.title} <small>(dikonfirmasi dokter)</small></div>)}
+      </li>); })}</ol></>);
 }
 
 /* Jejak status: Order → Telaah → Diserahkan / Dikembalikan / Dibatalkan */
