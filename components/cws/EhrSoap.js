@@ -22,6 +22,7 @@ const CAT = { LAB_PK: 'Lab PK', RAD: 'Radiologi', LAB_PA: 'Lab PA', MIKRO: 'Mikr
 const KIND_LABEL = { doctor: 'Dokter', nurse: 'Perawat / Bidan', other: 'PPA' };
 const join = (cur, add) => (cur ? `${cur.replace(/\s+$/, '')}\n${add}` : add);
 const vitalText = v => `TD ${v.sbp ?? '-'}/${v.dbp ?? '-'} mmHg, N ${v.hr ?? '-'} x/m, RR ${v.rr ?? '-'} x/m, S ${v.temp ?? '-'} °C, SpO2 ${v.spo2 ?? '-'}%${v.consciousness ? `, ${v.consciousness}` : ''}${v.ews_score != null ? `, NEWS2 ${v.ews_score}` : ''}`;
+const prevResText = r => `${r.name}: ${String(r.value_num ?? r.value_text ?? r.report_text ?? '').slice(0, 300)}${r.unit ? ` ${r.unit}` : ''}${r.flag && r.flag !== 'N' ? ` (${r.flag})` : ''}`;
 const resultText = (o, it) => { const r = it.result; if (!r) return null; const val = r.value_num ?? r.value_text ?? r.report_text ?? ''; return `${it.name}: ${String(val).slice(0, 300)}${r.unit ? ` ${r.unit}` : ''}${r.flag && r.flag !== 'N' ? ` (${r.flag})` : ''}`; };
 
 /* Ikon aksi kecil seragam */
@@ -66,17 +67,33 @@ export function Soap(ctx) {
     if (!n) return toast('Belum ada SOAP kunjungan lalu', 'Pasien belum memiliki CPPT bertanda tangan di kunjungan sebelumnya.', 'warn');
     copyNote(n, `Dari kunjungan ${n.encounter_number}`);
   }
+  // Cadangan isian per tab (sessionStorage, hilang saat tab ditutup — aman untuk komputer bersama): SOAP tidak hilang bila halaman dimuat ulang / simpan gagal (dihapus setelah ditandatangani)
+  const bk = `rme-soap:${id}:${d.me?.id || ''}`;
+  useEffect(() => { try { const b = JSON.parse(sessionStorage.getItem(bk) || 'null');
+    if (b && !draft && Date.now() - b.at < 864e5 && (b.s || b.o || b.a || b.p)) { setF(x => (x.s || x.o || x.a || x.p ? x : { ...x, ...b.f })); toast('Isian SOAP dipulihkan', 'Isian yang belum tersimpan dikembalikan dari perangkat ini.'); } } catch {} }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { if (f.s || f.o || f.a || f.p) sessionStorage.setItem(bk, JSON.stringify({ at: Date.now(), s: !!f.s, o: !!f.o, a: !!f.a, p: !!f.p, f: { s: f.s, o: f.o, a: f.a, p: f.p, instruction: f.instruction, plan_types: f.plan_types, id: f.id } })); } catch {} }, [f, bk]);
   async function save(sign) {
-    let body = { ...f };
+    const str = v => String(v ?? '');
+    const body = { ...f, s: str(f.s), o: str(f.o), a: str(f.a), p: str(f.p), instruction: str(f.instruction), plan_types: f.plan_types || [] };
     if (sign && !body.a.trim()) body.a = autoA(d); // A otomatis dari diagnosa terpilih bila teks kosong
     if (sign && !body.p.trim() && kind === 'nurse') body.p = autoPNurse(d);
+    if (sign && !(body.s.trim() || body.o.trim())) return toast('Belum dapat ditandatangani', 'Isi minimal S atau O.', 'warn');
+    if (sign && !(body.a.trim() && body.p.trim())) return toast('Belum dapat ditandatangani', !body.a.trim() ? 'A kosong: tulis asesmen atau pilih diagnosa.' : 'P (Planning) wajib diisi.', 'warn');
     setBusy(true);
+    const send = b => api(`/api/cws/encounters/${id}/notes`, 'POST', { ...b, sign });
     try {
-      const r = await api(`/api/cws/encounters/${id}/notes`, 'POST', { ...body, sign });
+      let r;
+      try { r = await send(body); }
+      catch (e) {
+        // draft lama sudah ditandatangani/dihapus/milik PPA lain → simpan isian sekarang sebagai catatan baru, isian tidak hilang
+        if (!body.id || ![403, 404, 409].includes(e.status)) throw e;
+        r = await send({ ...body, id: undefined });
+        toast('Disimpan sebagai catatan baru', 'Draft sebelumnya tidak dapat diubah lagi, isian Anda disimpan sebagai catatan baru.', 'warn');
+      }
       toast(sign ? 'SOAP ditandatangani' : 'Draft tersimpan');
-      if (sign) setF(BLANK); else setF(x => ({ ...x, id: r.id || x.id }));
+      if (sign) { setF(BLANK); try { sessionStorage.removeItem(bk); } catch {} } else setF(x => ({ ...x, id: r.id || x.id }));
       reload();
-    } catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); }
+    } catch (e) { toast('Gagal menyimpan SOAP', `${e.message} Isian Anda tetap ada di layar.`, 'danger'); } finally { setBusy(false); }
   }
   async function delDraft() { if (!f.id || !confirm('Hapus draft SOAP ini?')) return; try { await api(`/api/cws/notes/${f.id}`, 'POST', { action: 'delete' }); setF(BLANK); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } }
   const lastVisit = hist?.last;
@@ -140,9 +157,9 @@ export function Soap(ctx) {
 
       {modal === 'asmS' && <AsmPull {...ctx} onInsert={t => add('s')(t)} onClose={() => setModal(null)} />}
       {modal === 'cppt' && <Modal title="Riwayat CPPT / SOAP" wide onClose={() => setModal(null)}><CpptBoard {...ctx} history={hist} initialTab={prevNotes.length && !d.notes.some(n => n.status !== 'draft') ? 'history' : 'aktif'} onCopy={n => { copyNote(n); setModal(null); }} embedded /></Modal>}
-      {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
+      {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} hist={hist} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
       {modal === 'histA' && <DxHistory {...ctx} kind={kind} hist={hist} onClose={() => setModal(null)} />}
-      {modal === 'browseO' && <BrowseO {...ctx} onInsert={t => add('o')(t)} onClose={() => setModal(null)} />}
+      {modal === 'browseO' && <BrowseO {...ctx} hist={hist} onInsert={t => add('o')(t)} onClose={() => setModal(null)} />}
       {modal?.startsWith('browseP') && <BrowseP {...ctx} initial={modal.split(':')[1]} instruction={f.instruction} setInstruction={v => set('instruction', v)} onInsert={t => add('p')(t)} onClose={() => setModal(null)} />}
       {modal === 'sched' && <Schedule {...ctx} onDone={t => { add('p')(t); setModal(null); }} onClose={() => setModal(null)} />}
     </div>
@@ -396,9 +413,12 @@ function AsmPull(ctx) {
 }
 
 /* ===== Riwayat ===== */
-function TextHistory({ k, d, notes, onPick, onClose }) {
+function TextHistory({ k, d, notes, hist, onPick, onClose }) {
   const items = [...(k === 'o' ? d.vitals.slice(0, 10).map(v => ({ id: `v${v.id}`, at: v.measured_at, who: v.recorded_by_name, tag: 'TTV', text: vitalText(v) })) : []),
+    ...(k === 'o' ? (hist?.results || []).slice(0, 20).map(r => ({ id: `r${r.id}`, at: r.validated_at, who: `${CAT[r.category] || r.category} ${r.number}`, tag: r.encounter_number, text: prevResText(r) })) : []),
+    ...(k === 'o' ? (hist?.assessments || []).slice(0, 15).map(a => ({ id: `a${a.id}`, at: a.finalized_at || a.created_at, who: a.author_name, tag: a.encounter_number, text: `${FORM[a.form_code]?.title || a.form_code}: ${a.summary || ''}${a.score != null ? ` (skor ${Number(a.score)})` : ''}` })) : []),
     ...[...d.notes.filter(n => n.status !== 'draft'), ...notes].filter(n => n[k]).slice(0, 30).map(n => ({ id: n.id, at: n.signed_at || n.created_at, who: n.author_name, tag: n.encounter_number || 'Kunjungan ini', text: n[k] }))];
+  if (k === 'o') items.sort((x, y) => new Date(y.at || 0) - new Date(x.at || 0));
   return (
     <Modal title={`Riwayat ${k.toUpperCase()}`} wide onClose={onClose}>
       <p className="muted small">Klik untuk menyisipkan ke isian {k.toUpperCase()}.</p>
@@ -427,13 +447,15 @@ function DxHistory({ id, reload, toast, kind, hist, onClose }) {
 
 /* ===== Browser O: TTV, resep terlayani, hasil penunjang, berkas/foto, pengkajian ===== */
 function BrowseO(ctx) {
-  const { d, onInsert, onClose } = ctx;
+  const { d, hist, onInsert, onClose } = ctx;
   const [tab, setTab] = useState('ttv');
+  const prevRes = hist?.results || [], prevAsm = hist?.assessments || [];
   const [picked, setPicked] = useState(new Set());
   const ins = (key, text) => { onInsert(text); setPicked(s => new Set(s).add(key)); };
   const served = d.prescriptions.filter(p => ['verified', 'dispensed'].includes(p.status));
-  const cats = [...new Set(d.orders.map(o => o.category))];
-  const [cat, setCat] = useState(cats[0] || null);
+  const cats = [...new Set(d.orders.map(o => o.category))].concat(prevRes.length ? ['_prev'] : []);
+  const [cat0, setCat] = useState(null);
+  const cat = cats.includes(cat0) ? cat0 : cats[0] || null; // riwayat dimuat belakangan → kategori pertama yang tersedia
   const finals = (d.assessments || []).filter(a => a.status === 'final');
   const TABS = [['ttv', 'TTV', HeartPulse], ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['file', 'Berkas/Foto', ImagePlus], ['asm', 'Pengkajian', ClipboardCheck]];
   const Pick = ({ k, text, children }) => <button className={`sp-pk${picked.has(k) ? ' done' : ''}`} onClick={() => ins(k, text)}>{children}<span className="sp-pk-i">{picked.has(k) ? <Check size={14} /> : <Plus size={14} />}</span></button>;
@@ -445,13 +467,16 @@ function BrowseO(ctx) {
       {tab === 'rx' && <div className="sp-list">{served.map(p => <Pick key={p.id} k={p.id} text={`Obat (${p.status === 'dispensed' ? 'diserahkan' : 'terverifikasi'} ${fmtTime(p.dispensed_at || p.verified_at || p.created_at)}): ${p.items.map(i => `${i.name} ${Number(i.qty)} ${i.unit} ${i.signa}`.trim()).join('; ')}`}>
         <b>{p.number || 'Resep'} · {p.status === 'dispensed' ? 'Diserahkan' : 'Terverifikasi'}</b><span>{p.items.map(i => `${i.name} ${Number(i.qty)} ${i.unit} ${i.signa}`).join(' · ')}</span></Pick>)}
         {!served.length && <p className="muted">Belum ada resep yang dilayani farmasi pada kunjungan aktif.</p>}</div>}
-      {tab === 'pen' && <>{cats.length > 0 && <div className="seg sp-seg">{cats.map(c => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{CAT[c] || c}</button>)}</div>}
-        <div className="sp-list">{d.orders.filter(o => o.category === cat).flatMap(o => (o.items || []).map(it => ({ o, it, t: resultText(o, it) }))).map(({ o, it, t }) => t
+      {tab === 'pen' && <>{cats.length > 0 && <div className="seg sp-seg">{cats.map(c => <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c === '_prev' ? `Kunjungan lalu (${prevRes.length})` : CAT[c] || c}</button>)}</div>}
+        {cat === '_prev' ? <div className="sp-list">{prevRes.map(r => <Pick key={r.id} k={r.id} text={`${CAT[r.category] || r.category} ${r.number} (${fmtTime(r.validated_at)}): ${prevResText(r)}`}><b>{r.encounter_number} · {CAT[r.category] || r.category} · {fmtTime(r.validated_at)}</b><span>{prevResText(r)}</span></Pick>)}</div>
+        : <div className="sp-list">{d.orders.filter(o => o.category === cat).flatMap(o => (o.items || []).map(it => ({ o, it, t: resultText(o, it) }))).map(({ o, it, t }) => t
           ? <Pick key={it.id} k={it.id} text={`${CAT[o.category] || o.category} ${o.number}: ${t}`}><b>{o.number} · {it.name}</b><span>{t}</span></Pick>
           : <div key={it.id} className="sp-pk wait"><b>{o.number} · {it.name}</b><span className="muted">Belum ada hasil</span></div>)}
-          {!cats.length && <p className="muted">Belum ada order penunjang pada kunjungan ini (Lab PK, Radiologi, Lab PA, Endoskopi, dll.). Order dibuat dari bagian P.</p>}</div></>}
+          {!cats.length && <p className="muted">Belum ada order penunjang pada kunjungan ini maupun hasil dari kunjungan sebelumnya. Order dibuat dari bagian P.</p>}</div>}</>}
       {tab === 'file' && <Files {...ctx} onInsert={t => ins(`f${Date.now()}`, t)} />}
       {tab === 'asm' && <>
+        {prevAsm.length > 0 && <details className="sp-prev"><summary>Pengkajian kunjungan lalu ({prevAsm.length})</summary><div className="sp-list">{prevAsm.map(a => <Pick key={a.id} k={a.id} text={`${FORM[a.form_code]?.title || a.form_code} (${a.encounter_number}, ${fmtTime(a.finalized_at || a.created_at)}): ${a.summary || ''}${a.score != null ? ` (skor ${Number(a.score)})` : ''}`}>
+          <b>{FORM[a.form_code]?.title || a.form_code} · {a.encounter_number} · {fmtTime(a.finalized_at || a.created_at)}</b><span>{a.summary}{a.author_name ? ` — ${a.author_name}` : ''}</span></Pick>)}</div></details>}
         {finals.length > 0 && <div className="sp-list">{finals.map(a => <Pick key={a.id} k={a.id} text={`${FORM[a.form_code]?.title || a.form_code}: ${a.summary || ''}${a.score != null ? ` (skor ${Number(a.score)})` : ''}`}><b>{FORM[a.form_code]?.title}</b><span>{a.summary}</span></Pick>)}</div>}
         <div className="sp-asm"><Assessments {...ctx} /></div></>}
     </Modal>);

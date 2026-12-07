@@ -5395,3 +5395,7 @@ body.dc-lock { overflow: hidden }
   .cpx-scard { flex-direction: column; align-items: stretch } .cpx-scard .btn { width: 100% }
 }
 @media (prefers-reduced-motion: reduce) { .cpx-skel { animation: none } .cpx-ring .val, .cpx-pcard { transition: none } }
+
+/* ===== SOAP — riwayat O lintas kunjungan (v0.59.1) ===== */
+.sp-prev { margin: 6px 0 10px; border: 1px dashed var(--line); border-radius: 12px; padding: 4px 10px; background: var(--card) }
+.sp-prev summary { cursor: pointer; font-weight: 600; font-size: 13.5px; min-height: 36px; display: flex; align-items: center; color: var(--brand) }
