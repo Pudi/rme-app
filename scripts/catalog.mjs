@@ -16,6 +16,7 @@ const REG = 'Blueprint Pendaftaran Pasien Terintegrasi v1.0';
 const NCM = 'Blueprint Master Nursing Care Management v1.0';
 const RWM = 'Blueprint Room & Ward Management Final v1.0';
 const PWL = 'Blueprint Patient Worklist Management RME v1.0';
+const EWS = 'Blueprint UVS-EWS v1.0';
 const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 
@@ -61,6 +62,11 @@ export const MENUS = [
   // hak di dalam halaman kasus (tidak tampil di sidebar)
   ['svc.mpp.census.case', 'Kelola Kasus MPP (aktivasi, override, penutupan)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ShieldCheck', MPP],
   ['svc.mpp.census.claim', 'Claim Readiness (Casemix)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ListChecks', MPP],
+  // UVS-EWS: TTV terpusat tetap di EHR (cws.vital_sign); modul ini = monitor unit, alert/eskalasi, analitik & rulebook berversi
+  ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
+  ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
+  ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],
+  ['svc.ews.config', 'Rulebook & Eskalasi EWS', 'PAGE', 'ACTIVE', '/ews/konfigurasi', 'SlidersHorizontal', EWS],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
   // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
   ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],

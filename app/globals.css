@@ -4008,3 +4008,329 @@ a.mp-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px colo
 .mp-indc > .mp-pill, .mp-bars .mp-pill { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
 .mp-search svg { z-index: 1 }
 @media (max-width: 560px) { .mp-hero-sub { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden } .mp-need { padding: 4px 10px } }
+
+/* ================= UVS-EWS (Monitor, TTV EHR, Analitik, Rulebook) v0.54.0 ================= */
+:root { --ew-ok: #15803d; --ew-low: #65a30d; --ew-warn: #ca8a04; --ew-med: #ea580c; --ew-high: #dc2626; --ew-none: #94a3b8; --ew-ease: cubic-bezier(.22, 1, .36, 1) }
+@media (prefers-color-scheme: dark) { :root { --ew-ok: #4ade80; --ew-low: #a3e635; --ew-warn: #facc15; --ew-med: #fb923c; --ew-high: #f87171; --ew-none: #64748b } }
+.ew-t-ok, .t-ok { --tone: var(--ew-ok) } .ew-t-low, .t-low { --tone: var(--ew-low) } .ew-t-warn, .t-warn { --tone: var(--ew-warn) }
+.ew-t-med, .t-med { --tone: var(--ew-med) } .ew-t-high, .t-high { --tone: var(--ew-high) } .ew-t-none, .t-none, .t-muted { --tone: var(--ew-none) }
+@keyframes ewIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes ewDraw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes ewPulse { 0% { stroke-dashoffset: 1200 } 100% { stroke-dashoffset: 0 } }
+@keyframes ewPing { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ew-high) 55%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
+@keyframes ewPop { from { transform: scale(0); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes ewShimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+.ew-page { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+
+/* Hero */
+.ew-hero { position: relative; overflow: hidden; border-radius: calc(var(--radius) + 4px); padding: 18px 18px 0; color: #fff; display: flex; flex-direction: column;
+  background: linear-gradient(125deg, #7f1d1d, #be123c 38%, #1e3a8a 100%); box-shadow: 0 10px 30px -14px rgba(190, 18, 60, .5); animation: ewIn .45s var(--ew-ease) both }
+.ew-pulse { position: absolute; inset: auto 0 34px 0; height: 60px; opacity: .28; pointer-events: none }
+.ew-pulse svg { width: 100%; height: 100% } .ew-pulse path { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1200; animation: ewPulse 3.2s linear infinite }
+.ew-hero-top { position: relative; display: flex; gap: 12px; align-items: flex-start; min-width: 0 }
+.ew-hero-ic { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25) }
+.ew-hero-t { flex: 1; min-width: 0 } .ew-hero-t small { display: block; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; opacity: .82; font-weight: 700 }
+.ew-hero-t h2 { margin: 2px 0; font-size: 21px; line-height: 1.25; overflow-wrap: anywhere } .ew-hero-sub { display: block; font-size: 13px; opacity: .88; overflow-wrap: anywhere }
+.ew-hero-right { flex: none; display: flex; gap: 8px }
+.ew-ghost.btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff } .ew-ghost.btn:hover { background: rgba(255,255,255,.24) }
+.ew-hero > :not(.ew-pulse):not(.ew-hero-top):not(.ew-nav) { position: relative; margin-top: 14px }
+.ew-hero .field { background: rgba(255,255,255,.95); color: #1e293b; border-color: transparent; min-height: 36px }
+.ew-nav { position: relative; order: 9; display: flex; gap: 4px; margin: 14px -18px 0; padding: 0 14px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid rgba(255,255,255,.14) }
+.ew-nav::-webkit-scrollbar { display: none }
+.ew-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 11px 12px; color: rgba(255,255,255,.78); text-decoration: none; font-weight: 600; font-size: 13.5px; white-space: nowrap; position: relative; min-height: 40px }
+.ew-nav a:hover, .ew-nav a.on { color: #fff }
+.ew-nav a.on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #fff }
+.ew-tabs-h.seg { background: rgba(255,255,255,.14); border-color: transparent; overflow-x: auto; max-width: 100% }
+.ew-tabs-h.seg button { color: rgba(255,255,255,.85); white-space: nowrap } .ew-tabs-h.seg button.on { background: #fff; color: #9f1239 }
+
+/* KPI hero */
+.ew-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 8px }
+.ew-kpi { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 10px 12px; border-radius: 12px; min-height: 58px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); transition: background .2s, transform .2s var(--ease-pop); animation: ewIn .4s var(--ew-ease) both }
+.ew-kpi:hover { background: rgba(255,255,255,.2); transform: translateY(-1px) } .ew-kpi:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.ew-kpi.on { background: #fff; color: #881337 }
+.ew-kpi svg { grid-row: span 2; opacity: .9 } .ew-kpi b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums } .ew-kpi span { font-size: 11.5px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ew-kpi.t-high:not(.on) b { color: #fecaca } .ew-kpi.t-high:not(.on) { background: rgba(220,38,38,.35); border-color: rgba(254,202,202,.5) }
+.ew-kpi.t-med:not(.on) b, .ew-kpi.t-warn:not(.on) b { color: #fed7aa }
+
+/* Bar filter */
+.ew-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0 }
+.ew-bar .ew-q { flex: 1 1 220px; min-width: 0 } .ew-sel { flex: 0 1 180px; width: auto; min-width: 0; max-width: 100% }
+.ew-tabs button { display: inline-flex; gap: 6px; align-items: center; min-height: 36px }
+.ew-cnt { font-style: normal; background: var(--ew-high); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11px; font-weight: 700; margin-left: 2px; animation: ewPing 1.8s infinite }
+.ew-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; list-style: none; margin: 0; flex-wrap: wrap }
+.ew-chips button, .ew-chips li { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 6px 12px; font-size: 13px; white-space: nowrap; min-height: 34px; cursor: pointer; transition: all .18s }
+.ew-chips li { cursor: default; min-height: 0; padding: 3px 10px; font-size: 12.5px; background: var(--bg) }
+.ew-chips button.on { background: var(--ink); color: var(--card); border-color: var(--ink) }
+
+/* Tiles pasien */
+.ew-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px }
+.ew-tile { --tone: var(--ew-none); position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px 18px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; transition: transform .2s var(--ew-ease), box-shadow .2s, border-color .2s; animation: ewIn .4s var(--ew-ease) both; animation-delay: calc(var(--i, 0) * 35ms); min-width: 0 }
+.ew-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--tone) 70%, transparent); border-color: color-mix(in srgb, var(--tone) 45%, var(--line)) }
+.ew-tile.ew-skel { min-height: 150px }
+.ew-strip { position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--tone) }
+.ew-tile.al-KRITIS .ew-strip { animation: ewPing 1.6s infinite }
+.ew-tile.al-KRITIS { border-color: color-mix(in srgb, var(--ew-high) 55%, var(--line)) }
+.ew-tile-h { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.ew-ring { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 3px solid var(--tone); background: color-mix(in srgb, var(--tone) 12%, var(--card)) }
+.ew-ring b { font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums } .ew-ring small { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: .03em }
+.ew-tile-id { flex: 1; min-width: 0; display: flex; flex-direction: column } .ew-tile-id b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ew-tile-id small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .ew-loc { color: var(--ink) !important; font-weight: 600 }
+.ew-go { color: var(--faint); flex: none; transition: transform .2s } .ew-tile:hover .ew-go { transform: translateX(3px); color: var(--tone) }
+.ew-tile-m { display: flex; gap: 10px; align-items: center; min-width: 0 }
+.ew-vit { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; min-width: 0 }
+.ew-vit span { display: flex; flex-direction: column; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ew-vit small { font-weight: 600; color: var(--muted); font-size: 10.5px }
+.ew-tile-f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0 }
+.ew-tile-al { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; cursor: pointer } .ew-tile-al em { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 700 }
+.ew-spark { flex: none; overflow: visible } .ew-spark .ln { fill: none; stroke: var(--tone); stroke-width: 2; stroke-linejoin: round } .ew-spark .area { fill: color-mix(in srgb, var(--tone) 14%, transparent) }
+.ew-spark .dot { fill: var(--tone); stroke: var(--card); stroke-width: 1.5 } .ew-spark.empty line { stroke: var(--line); stroke-dasharray: 3 3 }
+.ew-due { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap }
+.ew-due.late { color: var(--ew-high) }
+.ew-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 36px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); background: var(--card) }
+.ew-empty b { color: var(--ink) } .ew-empty p { margin: 0; max-width: 420px; font-size: 13px } .ew-empty.ok svg { color: var(--ew-ok) }
+
+/* Badge, prioritas, status */
+.ews[class*="ew-st-"] { background: var(--bg); color: var(--muted); border-style: dashed }
+.ews.ew-st-INCOMPLETE, .ews.ew-st-VERIFY { color: var(--warn); border-color: var(--warn-b); background: var(--warn-l) } .ews.ew-st-INVALID { color: var(--danger); border-color: var(--danger-b); background: var(--danger-l) }
+.ew-st { font-size: 12px; padding: 2px 8px; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted) }
+.ew-pr { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; border: 1px solid }
+.ew-pr-SEDANG { color: #c2410c; background: #fff7ed; border-color: #fdba74 } .ew-pr-TINGGI { color: #fff; background: var(--ew-med); border-color: var(--ew-med) }
+.ew-pr-KRITIS { color: #fff; background: var(--ew-high); border-color: var(--ew-high); animation: ewPing 1.6s infinite }
+@media (prefers-color-scheme: dark) { .ew-pr-SEDANG { background: #2a1606; color: #fdba74; border-color: #9a3412 } .ew-pr-TINGGI, .ew-pr-KRITIS { color: #111 } }
+.ew-as { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap }
+.ew-as-NEW, .ew-as-SENT, .ew-as-ESCALATED { color: var(--danger); background: var(--danger-l); border-color: var(--danger-b) }
+.ew-as-ACKNOWLEDGED, .ew-as-IN_REVIEW { color: var(--warn); background: var(--warn-l); border-color: var(--warn-b) }
+.ew-as-ACTIONED, .ew-as-CLOSED { color: var(--ok); background: var(--ok-l); border-color: var(--ok-b) }
+.ew-tier, .ew-tierb { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--brand-l); color: var(--brand); white-space: nowrap }
+
+/* Inbox */
+.ew-inbox { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.ew-inbox li { display: flex; gap: 8px; align-items: center; padding: 6px 10px 6px 6px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--ew-warn); animation: ewIn .35s var(--ew-ease) both; min-width: 0 }
+.ew-inbox li.pr-TINGGI { border-left-color: var(--ew-med) } .ew-inbox li.pr-KRITIS { border-left-color: var(--ew-high) }
+.ew-inbox-b { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 10px; min-width: 0 }
+.ew-inbox-b:hover { background: var(--bg) } .ew-inbox-b:focus-visible { outline: 2px solid var(--ring) }
+.ew-inbox-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .ew-inbox-t b { overflow-wrap: anywhere }
+.ew-inbox-t small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* Panel TTV EHR */
+.ew-vp { min-width: 0 }
+.ew-ib { --tone: var(--ew-none); display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--tone); animation: ewIn .35s var(--ew-ease) both; min-width: 0; flex-wrap: wrap }
+.ew-ib-ok { --tone: var(--ew-ok) } .ew-ib-warn { --tone: var(--ew-warn) }
+.ew-ib-ic { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone) 14%, var(--card)); color: var(--tone) }
+.ew-ib-t { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px }
+.ew-ib-t > b { font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .ew-ib-t > b small { font-weight: 500; color: var(--muted); font-size: 12.5px }
+.ew-ib-note { color: var(--warn); font-size: 12.5px } .ew-ib-meta { color: var(--muted); font-size: 12px }
+.ew-ib-act { display: flex; gap: 8px; flex-wrap: wrap }
+.ew-es { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line) }
+.ew-es-OK { color: var(--ok); background: var(--ok-l); border-color: var(--ok-b) } .ew-es-VERIFY { color: var(--warn); background: var(--warn-l); border-color: var(--warn-b) }
+.ew-skl { display: inline-block; width: 60%; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: ewShimmer 1.4s infinite }
+.ew-skel { border-radius: var(--radius); background: linear-gradient(90deg, var(--card), var(--bg), var(--card)); background-size: 200% 100%; animation: ewShimmer 1.4s infinite; border: 1px solid var(--line); min-height: 60px }
+.ew-skel span { display: block; height: 14px; margin: 14px; border-radius: 6px; background: var(--line) } .ew-skh { min-height: 180px }
+.ew-verify { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--warn-l); border: 1px solid var(--warn-b); color: var(--warn); font-size: 13px; font-weight: 600 }
+.ew-alerts { display: flex; flex-direction: column; gap: 6px }
+.ew-alc { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--ew-warn); min-width: 0; animation: ewIn .35s var(--ew-ease) both }
+.ew-alc.pr-TINGGI { border-left-color: var(--ew-med) } .ew-alc.pr-KRITIS { border-left-color: var(--ew-high); background: color-mix(in srgb, var(--ew-high) 6%, var(--card)) }
+.ew-alc:hover { box-shadow: 0 6px 18px -12px rgba(0,0,0,.35) } .ew-alc:focus-visible { outline: 2px solid var(--ring) }
+.ew-alc-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .ew-alc-t small { color: var(--muted); font-size: 12px }
+.ew-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 14px; align-items: start }
+.ew-form-card header, .ew-score header { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; align-items: baseline }
+.ew-form-card h3, .ew-score h3 { display: inline-flex; gap: 6px; align-items: center }
+.ew-time { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 10px 0 }
+.ew-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px }
+.ew-in { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0 }
+.ew-in > span:first-child { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-height: 18px }
+.ew-in input, .ew-in select { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s }
+.ew-in input:focus, .ew-in select:focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent) }
+.ew-in.used input, .ew-in.used select { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)) } .ew-in.bad input { border-color: var(--danger); background: var(--danger-l) }
+.ew-u { position: relative; display: block } .ew-u small { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; font-size: 11.5px; pointer-events: none } .ew-u input { padding-right: 46px }
+.ew-wide { grid-column: 1 / -1 } .ew-late input { border-color: var(--warn); background: var(--warn-l) } .ew-late > span { color: var(--warn) }
+.ew-use { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); opacity: .55 }
+.ew-sc { font-style: normal; font-size: 11px; font-weight: 800; padding: 0 6px; border-radius: 6px; animation: ewPop .25s var(--ease-pop) }
+.ew-sc.s0 { background: var(--ok-l); color: var(--ok) } .ew-sc.s1 { background: #fef9c3; color: #a16207 } .ew-sc.s2 { background: #ffedd5; color: #c2410c } .ew-sc.s3 { background: var(--ew-high); color: #fff } .ew-sc.miss { background: var(--bg); color: var(--muted); border: 1px dashed var(--line) }
+@media (prefers-color-scheme: dark) { .ew-sc.s1 { background: #2a2306; color: #fde047 } .ew-sc.s2 { background: #2a1606; color: #fdba74 } }
+.ew-chk { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; min-height: 40px; cursor: pointer; font-size: 13px; font-weight: 600; align-self: end; transition: all .15s }
+.ew-chk input { width: 18px; height: 18px; accent-color: var(--brand) } .ew-chk.on { border-color: var(--brand); background: var(--brand-l) } .ew-chk > span { display: flex; gap: 6px; align-items: center }
+.ew-chk.sm { border: 0; padding: 4px 0; min-height: 34px; font-weight: 500 }
+.ew-h4 { margin: 14px 0 8px; font-size: 13.5px } .ew-h4 small { font-weight: 500; color: var(--muted) }
+.ew-more { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; margin: 12px 0 4px; color: var(--brand); font-weight: 600; font-size: 13px; min-height: 34px }
+.ew-more svg { transition: transform .25s } .ew-more[aria-expanded="true"] svg { transform: rotate(180deg) }
+.ew-adv { animation: ewIn .3s var(--ew-ease) }
+.ew-save { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line) }
+.ew-score { position: sticky; top: 76px; border-top: 4px solid var(--tone, var(--ew-none)); transition: border-color .3s }
+.ew-noscore { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 18px 6px; color: var(--muted) } .ew-noscore b { color: var(--ink) } .ew-noscore p { margin: 0; font-size: 13px }
+.ew-dial { --tone: var(--ew-none); position: relative; margin: 6px auto 0; display: flex; flex-direction: column; align-items: center }
+.ew-dial svg { width: 100%; overflow: visible } .ew-dial .bg { fill: none; stroke: var(--bg); stroke-width: 14; stroke-linecap: round }
+.ew-dial .fg { fill: none; stroke: var(--tone); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .7s var(--ew-ease), stroke .3s; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--tone) 45%, transparent)) }
+.ew-dial-in { position: absolute; top: 34%; left: 0; right: 0; text-align: center; display: flex; flex-direction: column; align-items: center }
+.ew-dial-in b { font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--tone); animation: ewPop .3s var(--ease-pop) } .ew-dial-in small { font-size: 11px; color: var(--muted) }
+.ew-dial-l { font-weight: 800; color: var(--tone); margin-top: 4px; text-align: center } .ew-dial-s { color: var(--muted); font-size: 12px; text-align: center }
+.ew-miss { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--warn); background: var(--warn-l); border-radius: 10px; padding: 8px 10px; margin: 10px 0 0 }
+.ew-miss.bad { color: var(--danger); background: var(--danger-l) } .ew-miss svg { flex: none; margin-top: 2px }
+.ew-resp { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 10px 12px; border-radius: 10px; margin: 10px 0 0; background: color-mix(in srgb, var(--tone, var(--brand)) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--tone, var(--brand)) 30%, var(--line)) }
+.ew-resp svg { flex: none; margin-top: 2px; color: var(--tone, var(--brand)) }
+.ew-will { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--danger); margin: 8px 0 0; font-weight: 600 }
+.ew-contrib { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.ew-contrib li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "l v e" "r r r" "b b b"; gap: 1px 8px; font-size: 13px; align-items: baseline }
+.ew-contrib li > span { grid-area: l; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ew-contrib li > b { grid-area: v; font-variant-numeric: tabular-nums } .ew-contrib li > small { grid-area: r; color: var(--muted); font-size: 11px }
+.ew-contrib li > em { grid-area: e; font-style: normal; font-weight: 800; font-size: 12px; color: var(--muted); min-width: 22px; text-align: right }
+.ew-contrib li > i { grid-area: b; height: 5px; border-radius: 3px; background: var(--bg); position: relative; overflow: hidden }
+.ew-contrib li > i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 3px; background: var(--ew-ok); transition: width .5s var(--ew-ease) }
+.ew-contrib li.amb > em { color: var(--ew-med) } .ew-contrib li.amb > i::after { background: var(--ew-warn) }
+.ew-contrib li.red > em { color: var(--ew-high) } .ew-contrib li.red > i::after { background: var(--ew-high) }
+.ew-contrib.sm li { font-size: 12.5px }
+.ew-hist .ew-tag { display: inline-flex; gap: 2px; align-items: center; margin-left: 6px; font-size: 10.5px; font-weight: 700; color: var(--warn); background: var(--warn-l); border-radius: 5px; padding: 0 5px }
+.ew-hist tr.tr-high td:first-child { box-shadow: inset 4px 0 var(--ew-high) } .ew-hist tr.tr-med td:first-child, .ew-hist tr.tr-warn td:first-child { box-shadow: inset 4px 0 var(--ew-med) }
+.ew-ctxh { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px }
+
+/* Grafik tren EWS */
+.ew-trend { margin: 0; position: relative } .ew-trend svg { width: 100%; height: auto; display: block; overflow: visible }
+.ew-zone { fill: var(--tone); opacity: .08 } .ew-zl { stroke: var(--line); stroke-dasharray: 4 4 } .ew-zt { fill: var(--muted); font-size: 10px; font-weight: 600 }
+.ew-area { fill: url(#none); fill: color-mix(in srgb, var(--series-1) 12%, transparent) }
+.ew-line { fill: none; stroke: var(--series-1); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: ewDraw 1s var(--ew-ease) both }
+.ew-dot { --tone: var(--series-1); fill: var(--tone); stroke: var(--card); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ewPop .35s var(--ease-pop) both; transition: r .15s }
+.ew-amark line { stroke: var(--ew-high); stroke-dasharray: 2 3; opacity: .7 } .ew-amark path { fill: var(--ew-high) } .ew-amark.ew-pr-SEDANG line { stroke: var(--ew-warn) } .ew-amark.ew-pr-SEDANG path { fill: var(--ew-warn) }
+.ew-amark.ew-pr-TINGGI line { stroke: var(--ew-med) } .ew-amark.ew-pr-TINGGI path { fill: var(--ew-med) }
+.ew-amark { animation: none; background: none; border: 0 }
+
+/* Modal alert & concern */
+.ew-mt { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.ew-al { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.ew-al-pt { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg) }
+.ew-al-pt > div:first-child { display: flex; flex-direction: column; min-width: 0 } .ew-al-pt small { color: var(--muted); font-size: 12px }
+.ew-al-st { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.ew-al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px }
+.ew-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0 } .ew-box h4 { margin: 0 0 8px; font-size: 13.5px } .ew-box h4:not(:first-child) { margin-top: 14px }
+.ew-quote { border-left: 3px solid var(--brand); padding: 4px 10px; margin: 8px 0; font-style: italic; overflow-wrap: anywhere }
+.ew-rcpt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.ew-rcpt li { display: flex; gap: 8px; align-items: center; min-width: 0 } .ew-rcpt li > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column } .ew-rcpt small { color: var(--muted); font-size: 11.5px }
+.ew-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--brand-l); color: var(--brand); text-transform: uppercase }
+.ew-ok { display: inline-flex; gap: 3px; align-items: center; color: var(--ok); font-size: 12px; font-weight: 700 } .ew-wait { color: var(--warn); font-size: 12px; font-weight: 600 }
+.ew-warn { display: flex; gap: 6px; align-items: center; color: var(--warn); font-size: 13px }
+.ew-tl { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 0 }
+.ew-tl li { display: flex; gap: 10px; position: relative; padding-bottom: 12px; animation: ewIn .3s var(--ew-ease) both }
+.ew-tl li::before { content: ''; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--line) } .ew-tl li:last-child::before { display: none }
+.ew-tl li > i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--muted); border: 1px solid var(--line); font-style: normal }
+.ew-tl li > div { min-width: 0; flex: 1 } .ew-tl small { display: block; color: var(--muted); font-size: 11.5px } .ew-tl p { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere }
+.ew-tl dl { margin: 4px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 12.5px } .ew-tl dt { color: var(--muted) } .ew-tl dd { margin: 0; overflow-wrap: anywhere }
+.ew-tl .ev-ACK > i, .ew-tl .ev-RESPONSE > i, .ew-tl .ev-CLOSE > i { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) }
+.ew-tl .ev-ESCALATE > i, .ew-tl .ev-UPGRADE > i, .ew-tl .ev-NO_RECIPIENT > i { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) }
+.ew-tl .ev-CREATED > i, .ew-tl .ev-SENT > i { background: var(--brand-l); color: var(--brand); border-color: transparent }
+.ew-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; width: 100% }
+.ew-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; border: 0; padding: 0; margin: 0 }
+.ew-form label, .ew-lbl, .ew-frow label, .ew-esc-r label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0 }
+.ew-frow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px }
+.ew-seg.seg { margin: 10px 0; flex-wrap: wrap } .ew-seg button { min-height: 36px }
+.ew-concerns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 10px 0 }
+.ew-concerns button { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; min-height: 44px; transition: all .18s var(--ease-pop) }
+.ew-concerns button.on { border-color: var(--danger); background: var(--danger-l); color: var(--danger); font-weight: 700; transform: scale(1.02) }
+.ew-lbl { margin-top: 6px }
+
+/* Analitik */
+.ew-period { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .ew-period .seg { background: rgba(255,255,255,.14); border-color: transparent }
+.ew-period .seg button { color: rgba(255,255,255,.88) } .ew-period .seg button.on { background: #fff; color: #9f1239 } .ew-period .field { width: auto; flex: 0 1 160px; min-width: 0 }
+.ew-akpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px }
+.ew-ak { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); animation: ewIn .4s var(--ew-ease) both; cursor: help; min-width: 0 }
+.ew-ak span { font-size: 12px; color: var(--muted); font-weight: 600 } .ew-ak b { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.1 } .ew-ak b small { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-left: 4px }
+.ew-agrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px } .ew-span2 { grid-column: 1 / -1 }
+.ew-combo svg { width: 100%; height: auto; display: block } .ew-bar-al { fill: color-mix(in srgb, var(--ew-med) 75%, transparent) } .ew-bar-kr { fill: var(--ew-high) }
+.ew-sw-al { background: var(--ew-med) } .ew-sw-kr { background: var(--ew-high) }
+.ew-donut { display: flex; gap: 16px; align-items: center; flex-wrap: wrap }
+.ew-donut svg { width: 150px; flex: none; transform: rotate(-90deg) } .ew-donut svg text { transform: rotate(90deg); transform-origin: 70px 70px }
+.ew-dn-bg { fill: none; stroke: var(--bg); stroke-width: 18 } .ew-dn { fill: none; stroke: var(--tone); stroke-width: 18; transition: stroke-dasharray .8s var(--ew-ease); animation: ewIn .6s both }
+.ew-dn-n { fill: var(--ink); font-size: 22px; font-weight: 800 } .ew-dn-l { fill: var(--muted); font-size: 10px }
+.ew-donut ul { list-style: none; margin: 0; padding: 0; flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.ew-donut li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 13px }
+.ew-donut li i { width: 10px; height: 10px; border-radius: 3px; background: var(--tone) } .ew-donut li small { color: var(--muted); width: 36px; text-align: right }
+.ew-histo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 180px; padding-top: 8px }
+.ew-histo div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0 }
+.ew-histo span { width: 100%; max-width: 44px; height: var(--h); min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--ew-ok); transform-origin: bottom; animation: ewGrowY .6s var(--ew-ease) both }
+.ew-histo .slow span { background: var(--ew-warn) } .ew-histo .late span { background: var(--ew-high) }
+.ew-histo b { font-size: 12.5px; font-variant-numeric: tabular-nums } .ew-histo small { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap }
+@keyframes ewGrowY { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+.ew-unit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
+.ew-unit li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; grid-template-areas: "n b p" "s s s"; gap: 2px 10px; align-items: center; font-size: 13px }
+.ew-unit li > span:first-child { grid-area: n; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 } .ew-unit li > b { grid-area: p } .ew-unit li > small { grid-area: s; color: var(--muted); font-size: 11.5px }
+.ew-ubar { grid-area: b; height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden }
+.ew-ubar i { display: block; height: 100%; width: var(--w); border-radius: 4px; background: var(--ew-ok); animation: ewGrowX .7s var(--ew-ease) both; transform-origin: left }
+.ew-ubar i.warn { background: var(--ew-warn) } .ew-ubar i.bad { background: var(--ew-high) }
+@keyframes ewGrowX { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.ew-dict { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px }
+.ew-dict div { padding: 10px 12px; border-radius: 10px; background: var(--bg) } .ew-dict dt { font-weight: 700; font-size: 13px } .ew-dict dt small { font-weight: 500; color: var(--muted) } .ew-dict dd { margin: 4px 0 0; font-size: 12.5px; color: var(--muted) }
+
+/* Rulebook */
+.ew-ro { display: flex; gap: 6px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 13px }
+.ew-rules { display: flex; flex-direction: column; gap: 14px }
+.ew-ins header h3 small { font-weight: 500; font-size: 13px }
+.ew-band { margin-top: 10px } .ew-band h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted) }
+.ew-band ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px }
+.ew-rs { padding: 12px; border-radius: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; animation: ewIn .35s var(--ew-ease) both }
+.ew-rs.st-ACTIVE { border-color: var(--ok-b); background: color-mix(in srgb, var(--ew-ok) 5%, var(--card)) } .ew-rs.st-RETIRED { opacity: .7 }
+.ew-rs-h { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.ew-rst { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line) }
+.ew-rst-ACTIVE { background: var(--ew-ok); color: #fff; border-color: transparent } .ew-rst-APPROVED { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) }
+.ew-rst-REVIEW { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) } .ew-rst-DRAFT { background: var(--brand-l); color: var(--brand); border-color: transparent }
+.ew-gold { display: inline-flex; gap: 3px; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--muted) } .ew-gold.ok { color: var(--ok) } .ew-gold.bad { color: var(--danger) }
+.ew-pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; counter-reset: s }
+.ew-pipe li { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--faint); text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ew-pipe li i { height: 5px; border-radius: 3px; background: var(--line) } .ew-pipe li.done i { background: var(--ew-ok) } .ew-pipe li.done { color: var(--muted) }
+.ew-pipe li.cur i { background: var(--brand); animation: ewShimmer 2s infinite; background-image: linear-gradient(90deg, var(--brand), #93c5fd, var(--brand)); background-size: 200% 100% } .ew-pipe li.cur { color: var(--brand); font-weight: 700 }
+.ew-rs-m { font-size: 11.5px; overflow-wrap: anywhere } .ew-rs-a { display: flex; flex-wrap: wrap; gap: 6px }
+.ew-ed { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.ew-errs { display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--warn-l); color: var(--warn); font-size: 13px } .ew-errs > div { display: flex; flex-direction: column } .ew-errs small { font-size: 12px }
+.ew-pf { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.ew-pf legend { display: flex; gap: 6px; align-items: center; padding: 0 6px; font-size: 13.5px } .ew-pf legend small { color: var(--muted) }
+.ew-lvl { border-left: 4px solid var(--tone) } .ew-dotc { width: 10px; height: 10px; border-radius: 50%; background: var(--tone) }
+.ew-bands { display: flex; flex-direction: column; gap: 4px }
+.ew-bt-h, .ew-bt { display: grid; grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr) 34px; gap: 6px; align-items: center }
+.ew-bands:not(:has(select)) .ew-bt-h, .ew-bands:not(:has(select)) .ew-bt { grid-template-columns: minmax(0, 1fr) 70px 34px }
+.ew-bt-h span { font-size: 11px; color: var(--muted); font-weight: 600 }
+.ew-bt .field { min-height: 34px; padding: 4px 8px } .ew-bt { border-left: 3px solid var(--ew-ok); padding-left: 6px } .ew-bt.s1 { border-left-color: var(--ew-warn) } .ew-bt.s2 { border-left-color: var(--ew-med) } .ew-bt.s3 { border-left-color: var(--ew-high) }
+.ew-addb { align-self: flex-start }
+.ew-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px }
+.ew-opts label { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 6px; align-items: center; font-size: 12.5px } .ew-opts .field { min-height: 34px }
+.ew-golden { display: flex; flex-direction: column; gap: 10px }
+.ew-g-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .ew-g-bar > span { flex: 1 1 240px }
+.ew-g-sum { display: flex; gap: 6px; align-items: center; font-weight: 700; margin: 0 } .ew-g-sum.ok { color: var(--ok) } .ew-g-sum.bad { color: var(--danger) }
+.ew-g-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.ew-g-list li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); min-width: 0 }
+.ew-g-list li > span { flex: 1; min-width: 0; display: flex; flex-direction: column } .ew-g-list small { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere }
+.ew-g-list li.ok > svg { color: var(--ok) } .ew-g-list li.bad { border-color: var(--danger-b); background: var(--danger-l) } .ew-g-list li.bad > svg { color: var(--danger) }
+.ew-g-in { font-family: ui-monospace, monospace; font-size: 11px !important }
+.ew-g-form { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; background: var(--bg); animation: ewIn .3s var(--ew-ease) }
+.ew-esc { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--ew-warn) } .ew-esc.pr-TINGGI { border-left-color: var(--ew-med) } .ew-esc.pr-KRITIS { border-left-color: var(--ew-high) }
+.ew-esc h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em }
+.ew-esc-r { display: grid; grid-template-columns: auto minmax(0, 1fr) 110px 110px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line) }
+.ew-esc-r .field { min-height: 34px }
+.ew-roles { display: flex; flex-wrap: wrap; gap: 4px }
+.ew-roles button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 99px; padding: 4px 10px; font-size: 12px; cursor: pointer; min-height: 30px }
+.ew-roles button.on { background: var(--brand); color: #fff; border-color: var(--brand) } .ew-roles button:disabled { cursor: default }
+.ew-savebar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.ew-up { display: flex; flex-direction: column; gap: 6px; position: relative }
+.ew-up-sel { display: flex; flex-wrap: wrap; gap: 6px } .ew-up-sel span { display: inline-flex; gap: 4px; align-items: center; padding: 3px 4px 3px 10px; border-radius: 99px; background: var(--brand-l); color: var(--brand); font-size: 12.5px; font-weight: 600 }
+.ew-up-sel button { all: unset; cursor: pointer; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50% } .ew-up-sel button:hover { background: rgba(0,0,0,.08) }
+.ew-up-hits { list-style: none; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); box-shadow: 0 10px 24px -14px rgba(0,0,0,.4) }
+.ew-up-hits button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 13px; min-height: 36px }
+.ew-up-hits button:hover { background: var(--bg) } .ew-up-hits small { color: var(--muted) }
+.ew-audit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
+.ew-audit li { display: grid; grid-template-columns: 120px minmax(0, 180px) minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px }
+.ew-audit time { color: var(--muted); font-size: 12px } .ew-audit b { text-transform: capitalize } .ew-audit span { color: var(--muted); overflow-wrap: anywhere }
+
+@media (max-width: 900px) { .ew-entry { grid-template-columns: minmax(0, 1fr) } .ew-score { position: static; order: -1 } .ew-agrid { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 640px) {
+  .ew-hero { padding: 14px 14px 0 } .ew-hero-t h2 { font-size: 18px } .ew-nav { margin: 12px -14px 0 }
+  .ew-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } .ew-kpi b { font-size: 19px }
+  .ew-sel { flex: 1 1 45% } .ew-chips { flex-wrap: nowrap }
+  .ew-esc-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } .ew-esc-r .ew-roles { grid-column: 1 / -1; order: -1 } .ew-esc-r .ew-tierb { grid-column: 1 / -1; justify-self: start; order: -2 }
+  .ew-audit li { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  .ew-histo { gap: 4px } .ew-histo small { font-size: 9.5px }
+  .ew-ib-act .btn { min-height: 38px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ew-page *, .ew-vp *, .ew-hero, .ew-al * { animation: none !important; transition: none !important }
+  .ew-line { stroke-dasharray: none }
+}
+.ew-vit { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, .8fr)) minmax(0, 1.3fr) minmax(0, 1fr) }
+.ew-period .seg button, .ew-tabs-h.seg button { background: transparent } .ew-period .seg button.on, .ew-tabs-h.seg button.on { background: #fff }
+label.ew-chk { flex-direction: row !important; justify-content: flex-start; align-self: flex-start; text-align: left }

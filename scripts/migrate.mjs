@@ -9,6 +9,7 @@ import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { applyRealtime } from './rt-schema.mjs';
+import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
@@ -564,6 +565,22 @@ try {
   for (const [code, label, owner, rule, req, scope, sort] of MPP_CLAIM_ITEMS) await db.query(`INSERT INTO mpp.claim_item_def (code, label, owner, rule, required, payer_scope, sort) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code) DO NOTHING`, [code, label, owner, rule, req, scope, sort]);
   for (const [code, label, scope, icd, care, los, source] of MPP_LOS_TARGETS) await db.query(`INSERT INTO mpp.los_target (code, label, scope, icd_prefixes, care_types, expected_los, source)
     VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code, version) DO NOTHING`, [code, label, scope, icd, care, los, source]);
+
+  // v0.54: UVS-EWS — engine skor berversi di atas cws.vital_sign (repositori TTV tunggal). Seed tidak menimpa perubahan admin.
+  await db.query(EWS_SCHEMA);
+  for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
+  for (const [code, label, unit, kind, col, options, lo, hi, step, grp, sort] of EWS_PARAMS) await db.query(`INSERT INTO ews.parameter (code, label, unit, kind, col, options, lo, hi, step, grp, sort)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (code) DO NOTHING`, [code, label, unit, kind, col, JSON.stringify(options), lo, hi, step, grp, sort]);
+  for (const [code, name, pop, desc, sort] of EWS_INSTRUMENTS) await db.query(`INSERT INTO ews.instrument (code, name, population, description, sort) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`, [code, name, pop, desc, sort]);
+  for (const [ins, band, bandLabel, amin, amax, phase, vlabel, status, config, source] of EWS_RULESETS) {
+    const r = await db.query(`INSERT INTO ews.rule_set (instrument, band_code, band_label, age_min_days, age_max_days, phase, version, version_label, status, config, source, effective_from, approval_ref)
+      VALUES ($1,$2,$3,$4,$5,$6,1,$7,$8::varchar,$9,$10, CASE WHEN $8::varchar = 'ACTIVE' THEN '2017-12-01T00:00:00+07:00'::timestamptz END, CASE WHEN $8::varchar = 'ACTIVE' THEN 'Lanjutan perilaku RME v0.17 — menunggu pengesahan Komite' END)
+      ON CONFLICT (instrument, band_code, version) DO NOTHING RETURNING id`, [ins, band, bandLabel, amin, amax, phase, vlabel, status, JSON.stringify(config), source]);
+    if (r.rows[0] && ins === 'NEWS2') for (const [name, input, sc, lv] of EWS_GOLDEN_NEWS2) await db.query(`INSERT INTO ews.golden_case (rule_set_id, name, input, expect_score, expect_level, expect_status) VALUES ($1,$2,$3,$4,$5,$6)`,
+      [r.rows[0].id, name, JSON.stringify(input), sc, lv, sc == null ? 'INCOMPLETE' : 'COMPLETE']);
+  }
+  for (const [pr, tier, roles] of EWS_ESCALATION) await db.query(`INSERT INTO ews.escalation_rule (instrument, priority, tier, roles) VALUES ('*',$1,$2,$3) ON CONFLICT (instrument, priority, tier) DO NOTHING`, [pr, tier, roles]);
+
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
@@ -906,6 +923,7 @@ try {
   // v0.17: Unified Clinical Workspace — aktivasi menu rencana & hak awal sekali saat menu dibuat
   const cwsNew = !(await has('svc.rekam_medis.worklist.cppt'));
   const mppNew = !(await has('svc.mpp'));
+  const ewsNew = !(await has('svc.ews'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1089,6 +1107,15 @@ try {
         ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
     }
     console.log('[migrate] Menu MPP (Manajemen Pelayanan Pasien) diaktifkan.');
+  }
+  if (ewsNew) { // v0.54: hak awal UVS-EWS sekali saat menu dibuat
+    const G = { DOKTER: [['svc.ews.monitor', 1]], DOKTER_SP: [['svc.ews.monitor', 1]], PPDS: [['svc.ews.monitor', 1]], PERAWAT: [['svc.ews.monitor', 1]], BIDAN: [['svc.ews.monitor', 1]],
+      MANAJEMEN: [['svc.ews.monitor', 0], ['svc.ews.analytics', 0]], MPP: [['svc.ews.monitor', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu UVS-EWS diaktifkan.');
   }
 
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {

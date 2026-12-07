@@ -3,18 +3,20 @@ import { AsmSummary } from './EhrAssessment';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Bot, CheckCircle2, FilePen, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
-import { news2, NEWS2_LEVEL } from '@/lib/ews';
+import { NEWS2_LEVEL } from '@/lib/ews';
+import VitalsPanel from '../ews/VitalsPanel';
+import { EwsBadge } from '../ews/common';
 import { Modal } from '../ui';
 import { LineChart } from './Charts';
 
-export const EwsBadge = ({ v }) => v?.ews_score != null
-  ? <span className={`ews ${NEWS2_LEVEL[v.ews_level]?.cls || ''}`} title={NEWS2_LEVEL[v.ews_level]?.response}>NEWS2 {v.ews_score} · {NEWS2_LEVEL[v.ews_level]?.label}</span>
-  : <span className="ews">NEWS2 –</span>;
+export { EwsBadge };
+// skor per parameter: format baru (contributions) atau lama (detail)
+const psc = (v, k) => v?.ews_detail?.contributions ? v.ews_detail.contributions.find(c => c.code === (k === 'acvpu' ? 'avpu' : k))?.score : v?.ews_detail?.detail?.[k];
 const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : `${Math.floor(m / 1440)} hari lalu`; };
 const vitalTiles = v => [
-  ['TD', v?.sbp != null ? `${v.sbp}/${v.dbp ?? '-'}` : '–', 'mmHg', v?.ews_detail?.detail?.sbp], ['Nadi', v?.hr ?? '–', 'x/mnt', v?.ews_detail?.detail?.hr],
-  ['Suhu', v?.temp ?? '–', '°C', v?.ews_detail?.detail?.temp], ['RR', v?.rr ?? '–', 'x/mnt', v?.ews_detail?.detail?.rr],
-  ['SpO2', v?.spo2 ?? '–', `%${v?.o2_supplement ? ' +O2' : ''}`, v?.ews_detail?.detail?.spo2], ['GCS', v?.gcs_e ? `${v.gcs_e + v.gcs_v + v.gcs_m}` : (v?.consciousness || '–'), v?.gcs_e ? `E${v.gcs_e}V${v.gcs_v}M${v.gcs_m}` : 'ACVPU', v?.ews_detail?.detail?.acvpu],
+  ['TD', v?.sbp != null ? `${v.sbp}/${v.dbp ?? '-'}` : '–', 'mmHg', psc(v, 'sbp')], ['Nadi', v?.hr ?? '–', 'x/mnt', psc(v, 'hr')],
+  ['Suhu', v?.temp ?? '–', '°C', psc(v, 'temp')], ['RR', v?.rr ?? '–', 'x/mnt', psc(v, 'rr')],
+  ['SpO2', v?.spo2 ?? '–', `%${v?.o2_supplement ? ' +O2' : ''}`, psc(v, 'spo2')], ['GCS', v?.gcs_e ? `${v.gcs_e + v.gcs_v + v.gcs_m}` : (v?.consciousness || '–'), v?.gcs_e ? `E${v.gcs_e}V${v.gcs_v}M${v.gcs_m}` : 'ACVPU', psc(v, 'acvpu')],
 ];
 
 /* ---------- Snapshot Klinis ---------- */
@@ -29,7 +31,7 @@ export function Summary({ d, go }) {
       <section className="ehr-card snap">
         <header><h3>Snapshot Klinis</h3>{v && <small>Pengukuran {ago(v.measured_at)} · {v.recorded_by_name}</small>}</header>
         <div className="ttv-tiles">{vitalTiles(v).map(([k, val, u, sc]) => <div key={k} className={`ttv-tile${sc >= 3 ? ' bad' : sc >= 1 ? ' warn' : ''}`}><span>{k}</span><b>{val}</b><small>{u}</small></div>)}</div>
-        <div className="snap-ews"><EwsBadge v={v} />{v?.ews_level && <span className="muted small">{NEWS2_LEVEL[v.ews_level].response}</span>}
+        <div className="snap-ews"><EwsBadge v={v} />{(v?.ews_detail?.level_info?.response || NEWS2_LEVEL[v?.ews_level]?.response) && <span className="muted small">{v.ews_detail?.level_info?.response || NEWS2_LEVEL[v.ews_level].response}</span>}
           <button className="btn sm" onClick={() => go('ttv')}>Input TTV</button></div>
       </section>
       <AsmSummary d={d} go={go} />
@@ -62,64 +64,8 @@ export function Summary({ d, go }) {
   );
 }
 
-/* ---------- TTV & EWS ---------- */
-const BLANK = { sbp: '', dbp: '', hr: '', rr: '', temp: '', spo2: '', o2_supplement: false, consciousness: 'A', gcs_e: '', gcs_v: '', gcs_m: '', pain: '', weight: '', height: '', note: '', instrument: 'NEWS2' };
-export function Vitals({ d, id, reload, toast, can }) {
-  const [f, setF] = useState(BLANK);
-  const [busy, setBusy] = useState(false);
-  const adult = (d.patient.age ?? 99) >= 16;
-  const preview = useMemo(() => news2(f), [f]);
-  const set = k => e => setF(x => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  async function save(ev) {
-    ev.preventDefault(); setBusy(true);
-    try { const r = await api(`/api/cws/encounters/${id}/vitals`, 'POST', { ...f, instrument: adult ? 'NEWS2' : 'none' }); toast('TTV tersimpan', r.ews ? `NEWS2 ${r.ews.score} (${NEWS2_LEVEL[r.ews.level].label})` : ''); setF(BLANK); reload(); }
-    catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); }
-  }
-  async function voidV(v) {
-    const reason = prompt('Alasan menandai salah input:'); if (!reason) return;
-    try { await api(`/api/cws/vitals/${v.id}`, 'DELETE', { reason }); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); }
-  }
-  const series = k => [...d.vitals].reverse().map(v => ({ t: v.measured_at, v: v[k] }));
-  const num = (k, label, step = '1', ph = '') => <label>{label}<input inputMode="decimal" type="number" step={step} value={f[k]} onChange={set(k)} placeholder={ph} /></label>;
-  return (
-    <div className="ehr-stack">
-      {can.cppt && <form className="ehr-card" onSubmit={save}>
-        <header><h3>Input Tanda Vital</h3>{adult ? <span className={`ews ${NEWS2_LEVEL[preview.level].cls}`}>Pratinjau NEWS2 {preview.score} · {NEWS2_LEVEL[preview.level].label}{!preview.complete && ' (belum lengkap)'}</span> : <span className="muted small">Pasien &lt;16 th: gunakan instrumen PEWS RS (belum dikonfigurasi) — skor tidak dihitung</span>}</header>
-        <div className="form-grid g6">
-          {num('sbp', 'TD sistolik', '1', 'mmHg')}{num('dbp', 'TD diastolik', '1', 'mmHg')}{num('hr', 'Nadi', '1', 'x/mnt')}{num('rr', 'Laju napas', '1', 'x/mnt')}{num('temp', 'Suhu', '0.1', '°C')}{num('spo2', 'SpO2', '1', '%')}
-          <label>Kesadaran (ACVPU)<select value={f.consciousness} onChange={set('consciousness')}><option value="A">A – Alert</option><option value="C">C – Confusion baru</option><option value="V">V – Voice</option><option value="P">P – Pain</option><option value="U">U – Unresponsive</option></select></label>
-          {num('gcs_e', 'GCS E (1–4)')}{num('gcs_v', 'GCS V (1–5)')}{num('gcs_m', 'GCS M (1–6)')}{num('pain', 'Nyeri (0–10)')}
-          <label className="check"><input type="checkbox" checked={f.o2_supplement} onChange={set('o2_supplement')} /> Oksigen tambahan</label>
-          {num('weight', 'BB (kg)', '0.1')}{num('height', 'TB (cm)', '0.1')}
-          <label className="span3">Catatan<input value={f.note} onChange={set('note')} maxLength={500} /></label>
-        </div>
-        {adult && preview.level !== 'low' && <p className={`nc-callout ${preview.level === 'high' ? 'danger' : 'warn'}`}><AlertTriangle size={16} /> {NEWS2_LEVEL[preview.level].response}</p>}
-        <div className="row end"><button className="btn primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan TTV'}</button></div>
-        <p className="muted small">NEWS2 (RCP 2017) memakai SpO2 Skala 1. Untuk target SpO2 88–92% (gagal napas hiperkapnik) keputusan Skala 2 oleh dokter.</p>
-      </form>}
-      <section className="ehr-card">
-        <header><h3>Tren Tanda Vital</h3><small className="muted">{d.vitals.length} pengukuran · satu grafik per parameter</small></header>
-        <div className="ch-grid">
-          <LineChart label="NEWS2" points={series('ews_score')} band={[0, 4]} flagOf={p => p.v >= 5} />
-          <LineChart label="TD sistolik" unit="mmHg" points={series('sbp')} band={[111, 219]} flagOf={p => p.v <= 90 || p.v >= 220} />
-          <LineChart label="Nadi" unit="x/mnt" points={series('hr')} band={[51, 90]} flagOf={p => p.v <= 40 || p.v >= 131} />
-          <LineChart label="Suhu" unit="°C" points={series('temp')} band={[36.1, 38]} flagOf={p => p.v <= 35 || p.v >= 39.1} />
-          <LineChart label="Laju napas" unit="x/mnt" points={series('rr')} band={[12, 20]} flagOf={p => p.v <= 8 || p.v >= 25} />
-          <LineChart label="SpO2" unit="%" points={series('spo2')} band={[96, 100]} flagOf={p => p.v <= 91} />
-        </div>
-        <p className="muted small">Pita abu-abu = rentang skor 0 NEWS2. Titik merah = parameter bernilai 3.</p>
-      </section>
-      <section className="ehr-card">
-        <header><h3>Riwayat Pengukuran</h3></header>
-        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Waktu</th><th>TD</th><th>N</th><th>RR</th><th>S</th><th>SpO2</th><th>ACVPU</th><th>GCS</th><th>EWS</th><th>Petugas</th><th /></tr></thead>
-          <tbody>{d.vitals.map(v => <tr key={v.id}><td>{fmtTime(v.measured_at)}</td><td>{v.sbp ?? '-'}/{v.dbp ?? '-'}</td><td>{v.hr ?? '-'}</td><td>{v.rr ?? '-'}</td><td>{v.temp ?? '-'}</td><td>{v.spo2 ?? '-'}{v.o2_supplement ? ' (O2)' : ''}</td>
-            <td>{v.consciousness ?? '-'}</td><td>{v.gcs_e ? v.gcs_e + v.gcs_v + v.gcs_m : '-'}</td><td><EwsBadge v={v} /></td><td className="small">{v.recorded_by_name}</td>
-            <td>{can.cppt && <button className="icon-btn" title="Tandai salah input" onClick={() => voidV(v)}><Trash2 size={14} /></button>}</td></tr>)}
-          {!d.vitals.length && <tr><td colSpan={11} className="muted">Belum ada data.</td></tr>}</tbody></table></div>
-      </section>
-    </div>
-  );
-}
+/* ---------- TTV & EWS (UVS-EWS v0.54) ---------- */
+export function Vitals(props) { return <VitalsPanel {...props} />; }
 
 /* ---------- CPPT ---------- */
 const NOTE_TYPE = { CPPT: 'CPPT', ASSESSMENT: 'Pengkajian awal', RESUME: 'Resume', HANDOVER: 'Serah terima' };
