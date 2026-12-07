@@ -5202,3 +5202,23 @@ body.dc-lock { overflow: hidden }
 .bg-filters .bg-date, .bg-filters select { width: auto; flex: 0 1 auto }
 @media (max-width: 760px) { .bg-filters .bg-date, .bg-filters select { flex: 1 1 140px } }
 .bg-fact .bg-abo-b { justify-self: start }
+
+/* ===== Worklist — tab panel: 4 ikon seragam (Ringkasan, Kolaborasi, Riwayat, RME) (v0.58.1) ===== */
+.wl-rme .wl-tic { opacity: 1; width: 22px; height: 22px; border-radius: 7px; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35) }
+.wl-rme { padding-left: 5px; gap: 7px; transition: transform .15s, filter .15s, box-shadow .15s } .wl-rme:active { transform: scale(.97) }
+.wl-tabs button { transition: background .2s, color .2s } .wl-tabs button:active { transform: scale(.97) }
+@container (max-width: 520px) {
+  /* empat sel sama lebar, ikon di atas label — RME tampil sebagai tab ke-4 dengan aksen */
+  .wl-tabbar { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 0; padding: 0 }
+  .wl-tabbar .wl-tabs button, .wl-tabbar .wl-rme { min-height: 54px; border-radius: 0 }
+  .wl-tabbar .wl-tic, .wl-tabbar .wl-rme .wl-tic { width: 26px; height: 26px; border-radius: 8px } .wl-tabbar .wl-tic svg { width: 14px; height: 14px }
+  .wl-tabbar .wl-tabs button.on .wl-tic { transform: none }
+  .wl-tabbar .wl-rme { height: auto; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.2;
+    color: var(--brand); background: none; box-shadow: none; border-left: 1px solid var(--line); position: relative }
+  .wl-tabbar .wl-rme .wl-tic { background: var(--grad-primary, var(--brand)); box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--brand) 70%, transparent); color: #fff; animation: wlRmePulse 2.6s ease-in-out infinite }
+  .wl-tabbar .wl-rme::after { content: '↗'; position: absolute; top: 5px; right: calc(50% - 24px); font-size: 10px; color: var(--muted) }
+  .wl-tabbar .wl-rme:hover { filter: none; background: var(--grad-soft, var(--bg)) }
+  .wl-tabbar .wl-tcount { right: calc(50% - 30px) }
+}
+@keyframes wlRmePulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent) } }
+@media (prefers-reduced-motion: reduce) { .wl-tabbar .wl-rme .wl-tic { animation: none } }

@@ -52,7 +52,7 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
         <nav className="wl-tabs" role="tablist">
           {[['sum', LayoutDashboard, 'Ringkasan'], ['team', Handshake, <>Kolaborasi <span className="wl-tcount">{activeTeam.length}</span></>], ['hist', History, 'Riwayat']].map(([k, I, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="wl-tic"><I size={14} /></span>{l}</button>)}
         </nav>
-        <Link href={`/rme/ehr/${id}`} className="wl-rme" title="Buka Rekam Medis Elektronik (EHR) pasien" aria-label="Buka RME pasien"><FileHeart size={15} /> RME</Link>
+        <Link href={`/rme/ehr/${id}`} className="wl-rme" title="Buka Rekam Medis Elektronik (EHR) pasien" aria-label="Buka RME pasien"><span className="wl-tic"><FileHeart size={14} /></span><span className="wl-rme-l">RME</span></Link>
       </div>
       <div className="wl-p-body">
         {tab === 'sum' && <>
