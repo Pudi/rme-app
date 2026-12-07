@@ -13,6 +13,8 @@ import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EW
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -566,6 +568,22 @@ try {
   for (const [code, label, scope, icd, care, los, source] of MPP_LOS_TARGETS) await db.query(`INSERT INTO mpp.los_target (code, label, scope, icd_prefixes, care_types, expected_los, source)
     VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (code, version) DO NOTHING`, [code, label, scope, icd, care, los, source]);
 
+  // v0.57: DCMS (Information & General Consent) — registry persetujuan terpusat 4 domain. Seed tidak menimpa template/aturan yang diubah admin.
+  await db.query(DCMS_SCHEMA);
+  for (const [code, domain, name, desc, owner, scope, validity, vh, witness, explainer, sort, content] of DCMS_TEMPLATES) {
+    const t = await db.query(`INSERT INTO dcms.consent_template (template_code, domain, template_name, description, owner_unit, service_scope, validity, validity_hours, requires_witness, explainer_kind, active, sort)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,$11) ON CONFLICT (template_code) DO NOTHING RETURNING template_id`, [code, domain, name, desc, owner, scope, validity, vh, witness, explainer, sort]);
+    if (t.rows[0]) {
+      const json = JSON.stringify(content);
+      await db.query(`INSERT INTO dcms.consent_template_version (template_id, version_no, content, content_hash, approval_status, effective_from, approved_at, note)
+        VALUES ($1, 1, $2, $3, 'APPROVED', now(), now(), 'Baseline blueprint DCMS v1.0 — wajib divalidasi Komite Medik/Keperawatan, Rekam Medis & Hukum') ON CONFLICT DO NOTHING`,
+      [t.rows[0].template_id, json, createHash('sha256').update(json).digest('hex')]);
+    }
+  }
+  for (const [mt, mv, tc, mode, note] of DCMS_GATE_RULES) await db.query(`INSERT INTO dcms.gate_rule (match_type, match_value, template_code, mode, note) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, [mt, mv, tc, mode, note]);
+  // Item klaim MPP "Informed consent lengkap" kini otomatis dari DCMS (hanya bila masih manual bawaan)
+  await db.query(`UPDATE mpp.claim_item_def SET rule = 'DCMS_CONSENT' WHERE code = 'CONSENT' AND rule IS NULL`).catch(() => {});
+
   // v0.54: UVS-EWS — engine skor berversi di atas cws.vital_sign (repositori TTV tunggal). Seed tidak menimpa perubahan admin.
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
@@ -924,6 +942,7 @@ try {
   const cwsNew = !(await has('svc.rekam_medis.worklist.cppt'));
   const mppNew = !(await has('svc.mpp'));
   const ewsNew = !(await has('svc.ews'));
+  const dcmsNew = !(await has('svc.consent'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1118,6 +1137,19 @@ try {
     console.log('[migrate] Menu UVS-EWS diaktifkan.');
   }
 
+  if (dcmsNew) { // v0.57: hak awal DCMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const SIGN = [['svc.consent.dashboard', 0], ['svc.consent.dashboard.sign', 1]];
+    const DOC = [...SIGN, ['svc.consent.dashboard.special', 1], ['svc.consent.dashboard.emergency', 1]];
+    const G = { DOKTER: DOC, DOKTER_SP: DOC, PPDS: [...SIGN, ['svc.consent.dashboard.special', 1]], PERAWAT: SIGN, BIDAN: SIGN, PERAWAT_BEDAH: SIGN, PERAWAT_ANESTESI: SIGN,
+      PENDAFTARAN: SIGN, ADMINISTRASI: SIGN, MPP: [['svc.consent.dashboard', 0]],
+      REKAM_MEDIS: [['svc.consent.dashboard', 0], ['svc.consent.dashboard.sign', 1], ['svc.consent.review', 1], ['svc.consent.template', 1], ['svc.consent.dashboard.revoke', 1]],
+      MANAJEMEN: [['svc.consent.dashboard', 0], ['svc.consent.review', 1]], AUDITOR: [['svc.consent.dashboard', 0], ['svc.consent.review', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu DCMS (Persetujuan Pasien) diaktifkan.');
+  }
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);

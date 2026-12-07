@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Ambulance, Camera, CircleHelp, IdCard, Printer, RotateCcw, Siren, UserPlus } from 'lucide-react';
+import { Ambulance, Camera, CircleHelp, FileSignature, IdCard, Printer, RotateCcw, Siren, UserPlus } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
@@ -89,7 +89,7 @@ export default function IgdView() {
                 <dt>SATUSEHAT</dt><dd><Badge kind={SS_KIND[done.detail.ss_status] || 'gray'}>{SS_LABEL[done.detail.ss_status] || 'Pending'}</Badge> <span className="muted small">tidak memblokir pelayanan</span></dd>
               </dl>
             </div>
-            <div className="row"><button className="btn rg-go" onClick={() => printWithNotice(toast, 'gelang', done.registration_id)}><Printer size={18} /> Cetak Gelang</button><button className="btn primary" onClick={reset}>Pasien berikutnya</button></div>
+            <div className="row"><button className="btn rg-go" onClick={() => printWithNotice(toast, 'gelang', done.registration_id)}><Printer size={18} /> Cetak Gelang</button>{done.encounter_id && <a className="btn" href={`/persetujuan/${done.encounter_id}`} target="_blank" rel="noreferrer"><FileSignature size={16} /> Persetujuan</a>}<button className="btn primary" onClick={reset}>Pasien berikutnya</button></div>
           </div>
         </section>
       ) : <>

@@ -19,6 +19,7 @@ const PWL = 'Blueprint Patient Worklist Management RME v1.0';
 const EWS = 'Blueprint UVS-EWS v1.0';
 const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
+const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -63,6 +64,15 @@ export const MENUS = [
   ['svc.mpp.census.case', 'Kelola Kasus MPP (aktivasi, override, penutupan)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ShieldCheck', MPP],
   ['svc.mpp.census.claim', 'Claim Readiness (Casemix)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ListChecks', MPP],
   // UVS-EWS: TTV terpusat tetap di EHR (cws.vital_sign); modul ini = monitor unit, alert/eskalasi, analitik & rulebook berversi
+  ['svc.consent', 'Persetujuan Pasien', 'GROUP', 'ACTIVE', null, 'FileSignature', DCMS],
+  ['svc.consent.dashboard', 'Dashboard Persetujuan', 'PAGE', 'ACTIVE', '/persetujuan', 'FileSignature', DCMS],
+  // hak di dalam halaman / EHR (tidak tampil di sidebar)
+  ['svc.consent.dashboard.sign', 'Buat & Tandatangani Persetujuan (General/Inform/Privacy)', 'PAGE', 'ACTIVE', '/persetujuan', 'PenLine', DCMS],
+  ['svc.consent.dashboard.special', 'Penjelasan & Persetujuan Tindakan (Special Consent)', 'PAGE', 'ACTIVE', '/persetujuan', 'Stethoscope', DCMS],
+  ['svc.consent.dashboard.emergency', 'Pengecualian Gawat Darurat Consent', 'PAGE', 'ACTIVE', '/persetujuan', 'Ambulance', DCMS],
+  ['svc.consent.dashboard.revoke', 'Pembatalan (Revoke) oleh Otoritas', 'PAGE', 'ACTIVE', '/persetujuan', 'ShieldCheck', DCMS],
+  ['svc.consent.review', 'Review & Audit Persetujuan', 'PAGE', 'ACTIVE', '/persetujuan/review', 'ShieldCheck', DCMS],
+  ['svc.consent.template', 'Template & Consent Gate', 'PAGE', 'ACTIVE', '/persetujuan/template', 'ScrollText', DCMS],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
   ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],

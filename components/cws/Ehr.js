@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, FileSignature, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
@@ -14,12 +14,15 @@ import { CpptBoard } from './CpptBoard';
 import { Discharge, Pathways, AiDrawer } from './EhrStatus';
 import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
+import ConsentHub from '../dcms/ConsentHub';
+import ConsentChip from '../dcms/ConsentChip';
+import { useCan } from '../Shell';
 
 /* Unified Clinical Workspace — EHR satu episode.
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
-  ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['status', 'Status Pasien', LogOut]];
+  ['rx', 'Resep', Pill], ['pen', 'Penunjang', FlaskConical], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['status', 'Status Pasien', LogOut]];
 const ALL = [...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
@@ -31,6 +34,7 @@ export default function Ehr({ id: propId }) {
   const [tab, setTab] = useState(null);
   const [ai, setAi] = useState(false);
   const [more, setMore] = useState(false);
+  const consentRead = useCan('svc.consent.dashboard').read;
   const moreRef = useRef(null);
   const load = useCallback(bg => api(`/api/cws/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
@@ -70,6 +74,7 @@ export default function Ehr({ id: propId }) {
             <PayerPill code={e.payer_code} label={e.payer} />
             {d.type === 'RI' && <MppChip id={id} />}
             <button type="button" className={`chip as-chip ${al.kind}`} onClick={() => go('asm')} title="Buka Pengkajian & Alergi">{al.kind === 'yes' && <AlertTriangle size={12} />}{al.text}</button>
+            <ConsentChip id={id} onClick={() => go('consent')} tick={tab} />
             {fall && <button type="button" className="chip as-chip fall" onClick={() => go('asm')}><PersonStanding size={12} /> Risiko jatuh tinggi</button>}
           </div>
         </div>
@@ -89,7 +94,7 @@ export default function Ehr({ id: propId }) {
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
               <MoreHorizontal size={16} /> <span>{MORE.find(m => m[0] === tab)?.[1] || 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
-            {more && <div className="eh2-menu" role="menu">{MORE.map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+            {more && <div className="eh2-menu" role="menu">{MORE.filter(m => m[0] !== 'consent' || consentRead).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
               <Icon size={15} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
@@ -108,6 +113,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'pen' && <Services {...ctx} />}
           {tab === 'cp' && <Pathways {...ctx} />}
           {tab === 'status' && <Discharge {...ctx} />}
+          {tab === 'consent' && <ConsentHub encounterId={id} compact />}
           {tab === 'log' && <Timeline {...ctx} />}
         </main>
       </div>

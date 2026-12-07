@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Ambulance, Camera, CalendarClock, CheckCircle2, FileCheck2, Link2, Pencil, Printer, RotateCcw, Tag, UserPlus, X } from 'lucide-react';
+import { Ambulance, Camera, CalendarClock, CheckCircle2, FileCheck2, FileSignature, Link2, Pencil, Printer, RotateCcw, Tag, UserPlus, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { parseNik } from '@/lib/nik';
 import { Badge, useToast } from '../ui';
@@ -225,6 +225,7 @@ function Done({ r, onNew, master }) {
           <button className="btn" onClick={() => printWithNotice(toast, 'gelang', r.registration_id)}><Tag size={16} /> Cetak gelang</button>
           <button className="btn" onClick={() => setDlg('skdp')}><CalendarClock size={16} /> Surat kontrol</button>
           <button className="btn" onClick={() => openPrint('bukti', r.registration_id)}><Printer size={16} /> Cetak ulang bukti</button>
+          {r.encounter_id && <a className="btn" href={`/persetujuan/${r.encounter_id}`} target="_blank" rel="noreferrer"><FileSignature size={16} /> Persetujuan Umum</a>}
           <button className="btn danger-ghost" onClick={() => setDlg('igd')}><Ambulance size={16} /> Alih ke IGD</button>
           <button className="btn primary" onClick={onNew}>Pendaftaran berikutnya</button></div>
         {dlg === 'sep' && <SepDialog reg={{ ...d, full_name: d.patient.full_name }} vclaim={master.vclaim} onClose={() => setDlg(null)} onDone={reload} />}
