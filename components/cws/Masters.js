@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Plus, Route, Search, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronRight, Download, Droplets, Link2Off, Lock, Pill, Plus, Power, Route, Search, ShieldAlert, Syringe, Trash2, Upload, X } from 'lucide-react';
 import { DEPTS } from '@/lib/pm';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
@@ -9,26 +9,87 @@ import { RankBars } from './Charts';
 const CATEGORY = { LAB_PK: 'Lab Patologi Klinik', LAB_PA: 'Patologi Anatomi', MIKRO: 'Mikrobiologi', RAD: 'Radiologi', ECHO: 'Ekokardiografi', EKG: 'EKG', ENDO: 'Endoskopi', HD: 'Hemodialisis', LAIN: 'Lainnya' };
 
 /* ================= Formularium ================= */
+const FORMS = ['Tablet', 'Kapsul', 'Kaplet', 'Sirup', 'Suspensi', 'Injeksi', 'Infus', 'Salep', 'Krim', 'Tetes', 'Suppositoria', 'Inhaler', 'Puyer'];
+const ROUTES = ['oral', 'IV', 'IM', 'SC', 'topikal', 'inhalasi', 'rektal', 'sublingual', 'tetes mata'];
+const FLAGS = [['high_alert', 'High alert', 'Obat berisiko tinggi: verifikasi ganda saat dispensing', ShieldAlert, 'bad'],
+  ['narcotic', 'Narkotika / psikotropika', 'Disimpan di lemari khusus & pencatatan tersendiri', Lock, 'nk'],
+  ['fornas', 'Fornas', 'Masuk Formularium Nasional (JKN)', BadgeCheck, 'info'],
+  ['verified', 'Terverifikasi farmasi', 'Sudah dicek Instalasi Farmasi, siap dipakai klinis', CheckCircle2, 'ok'],
+  ['is_active', 'Aktif', 'Tampil saat dokter menulis resep', Power, 'brand']];
+const formIcon = f => (/injeksi|infus/i.test(f || '') ? Syringe : /sirup|suspensi|tetes/i.test(f || '') ? Droplets : Pill);
+const FILTERS = [['', 'Semua', Pill], ['verify', 'Perlu verifikasi', AlertTriangle], ['ok', 'Terverifikasi', CheckCircle2], ['ha', 'High alert', ShieldAlert], ['nk', 'Narkotika', Lock], ['nokfa', 'Tanpa KFA', Link2Off], ['off', 'Nonaktif', Power]];
+const fmatch = (r, f) => !f || (f === 'verify' ? r.is_active && !r.verified : f === 'ok' ? r.verified && r.is_active : f === 'ha' ? r.high_alert : f === 'nk' ? r.narcotic : f === 'nokfa' ? !r.kfa_code : !r.is_active);
+
 export function Formulary({ canWrite }) {
   const toast = useToast();
-  const [term, setTerm] = useState(''); const [rows, setRows] = useState(null); const [ed, setEd] = useState(null);
+  const [term, setTerm] = useState(''); const [rows, setRows] = useState(null); const [ed, setEd] = useState(null); const [flt, setFlt] = useState('');
+  const [busy, setBusy] = useState(false);
   const load = useCallback(() => api(`/api/cws/drugs?master=1&q=${encodeURIComponent(term)}`).then(setRows).catch(e => toast('Gagal', e.message, 'danger')), [term, toast]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
-  const save = async () => { try { await api('/api/cws/drugs', 'POST', ed); toast('Tersimpan', ed.name); setEd(null); load(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const F = (k, l, p = {}) => <label>{l}<input value={ed[k] ?? ''} onChange={e => setEd(x => ({ ...x, [k]: e.target.value }))} {...p} /></label>;
-  const C = (k, l) => <label className="check"><input type="checkbox" checked={!!ed[k]} onChange={e => setEd(x => ({ ...x, [k]: e.target.checked }))} /> {l}</label>;
-  return <div className="wl">
-    <div className="rg-head"><div><h2>Katalog Obat Lokal / Formularium</h2><p className="muted">Data awal adalah <b>contoh</b> — Instalasi Farmasi wajib memverifikasi dan melengkapi kode KFA (SATUSEHAT) sebelum dipakai klinis.</p></div>
-      {canWrite && <button className="btn primary" onClick={() => setEd({ is_active: true })}><Plus size={15} /> Obat baru</button>}</div>
-    <div className="search-box"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama, kode, KFA…" /></div>
-    <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Nama</th><th>Bentuk</th><th>Rute</th><th>KFA</th><th>Tanda</th><th>Status</th></tr></thead>
-      <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd(r)}><td>{r.code}</td><td><b>{r.name}</b></td><td>{r.form} {r.strength}</td><td>{r.route}</td><td>{r.kfa_code || <span className="muted">–</span>}</td>
-        <td>{r.high_alert && <span className="ha">HA</span>}{r.narcotic && <span className="ha nk">N</span>}{r.fornas && <span className="pill-mini">Fornas</span>}</td>
-        <td>{!r.is_active ? <span className="pill-mini">Nonaktif</span> : r.verified ? <span className="pill-mini ok">Terverifikasi</span> : <span className="pill-mini warn">Perlu verifikasi</span>}</td></tr>)}</tbody></table></div>
-    {ed && <Modal wide title={ed.id ? `Ubah ${ed.name}` : 'Obat baru'} onClose={() => setEd(null)} footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" onClick={save}>Simpan</button></>}>
-      <div className="form-grid g3">{F('code', 'Kode')}{F('name', 'Nama generik + kekuatan')}{F('kfa_code', 'Kode KFA')}{F('form', 'Bentuk sediaan')}{F('strength', 'Kekuatan')}{F('unit', 'Satuan')}{F('route', 'Rute')}{F('notes', 'Catatan')}</div>
-      <div className="row">{C('high_alert', 'High alert')}{C('narcotic', 'Narkotika/psikotropika')}{C('fornas', 'Fornas')}{C('is_active', 'Aktif')}{C('verified', 'Terverifikasi farmasi')}</div></Modal>}
+  const save = async () => { setBusy(true); try { await api('/api/cws/drugs', 'POST', ed); toast('Tersimpan', ed.name); setEd(null); load(); } catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); } };
+  const all = rows || []; const list = all.filter(r => fmatch(r, flt));
+  const n = Object.fromEntries(FILTERS.map(([k]) => [k, all.filter(r => fmatch(r, k)).length]));
+  return <div className="fm">
+    <section className="fm-hero">
+      <div className="fm-hero-t"><span className="fm-hero-ic" aria-hidden="true"><Pill size={22} /></span>
+        <div><h2>Katalog Obat Lokal / Formularium</h2><p>Data awal adalah <b>contoh</b>. Instalasi Farmasi wajib memverifikasi dan melengkapi kode KFA (SATUSEHAT) sebelum dipakai klinis.</p></div></div>
+      {canWrite && <button className="btn primary fm-new" onClick={() => setEd({ is_active: true })}><Plus size={16} /> Obat baru</button>}
+      <div className="fm-kpis" role="group" aria-label="Saring obat">{FILTERS.map(([k, l, I], i) => <button key={k || 'all'} type="button" className={`fm-kpi k-${k || 'all'}${flt === k ? ' on' : ''}`} aria-pressed={flt === k} onClick={() => setFlt(flt === k ? '' : k)} style={{ '--i': i }}>
+        <I size={15} aria-hidden="true" /><b>{rows ? n[k] : '–'}</b><span>{l}</span></button>)}</div>
+    </section>
+    <label className="fm-search"><Search size={17} aria-hidden="true" /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama, kode, atau KFA…" aria-label="Cari obat" />{term && <button type="button" className="icon-btn" onClick={() => setTerm('')} aria-label="Hapus pencarian"><X size={15} /></button>}</label>
+    {!rows ? <div className="fm-grid">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="fm-card fm-skel" />)}</div>
+      : list.length ? <div className="fm-grid" key={flt + term}>{list.map((r, i) => { const I = formIcon(r.form); return (
+        <button type="button" key={r.id} className={`fm-card${!r.is_active ? ' off' : ''}${r.high_alert ? ' ha' : ''}`} onClick={() => canWrite && setEd(r)} disabled={!canWrite} style={{ '--i': Math.min(i, 14) }}>
+          <span className="fm-ic" aria-hidden="true"><I size={18} /></span>
+          <span className="fm-main">
+            <b>{r.name}</b>
+            <small>{[r.code, [r.form, r.strength].filter(Boolean).join(' '), r.route].filter(Boolean).join(' · ')}</small>
+            <span className="fm-tags">
+              {r.kfa_code ? <span className="fm-tag kfa">KFA {r.kfa_code}</span> : <span className="fm-tag nokfa"><Link2Off size={11} /> Belum ada KFA</span>}
+              {r.high_alert && <span className="fm-tag bad">High alert</span>}{r.narcotic && <span className="fm-tag nk">Narkotika</span>}{r.fornas && <span className="fm-tag info">Fornas</span>}
+            </span>
+          </span>
+          <span className={`fm-st ${!r.is_active ? 'off' : r.verified ? 'ok' : 'warn'}`}>{!r.is_active ? 'Nonaktif' : r.verified ? <><CheckCircle2 size={12} /> Terverifikasi</> : 'Perlu verifikasi'}</span>
+          {canWrite && <ChevronRight size={16} className="fm-go" aria-hidden="true" />}
+        </button>); })}</div>
+      : <div className="fm-empty"><Pill size={30} /><b>Tidak ada obat yang cocok</b><p>Ubah kata kunci atau filter.</p></div>}
+    {ed && <DrugForm ed={ed} setEd={setEd} busy={busy} onSave={save} />}
   </div>;
+}
+
+function DrugForm({ ed, setEd, busy, onSave }) {
+  const set = (k, v) => setEd(x => ({ ...x, [k]: v }));
+  const F = (k, l, p = {}) => <label className="fm-f"><span>{l}</span><input value={ed[k] ?? ''} onChange={e => set(k, e.target.value)} {...p} /></label>;
+  const I = formIcon(ed.form);
+  return <Modal wide title={ed.id ? 'Ubah obat' : 'Obat baru'} onClose={() => setEd(null)} footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" disabled={busy} onClick={onSave}>{busy ? 'Menyimpan…' : 'Simpan'}</button></>}>
+    <div className={`fm-prev${ed.high_alert ? ' ha' : ''}`} aria-live="polite">
+      <span className="fm-ic" aria-hidden="true"><I size={20} /></span>
+      <span className="fm-main"><b>{ed.name || 'Nama obat'}</b><small>{[ed.code || 'KODE', [ed.form, ed.strength].filter(Boolean).join(' '), ed.unit && `per ${ed.unit}`, ed.route].filter(Boolean).join(' · ')}</small>
+        <span className="fm-tags">{ed.high_alert && <span className="fm-tag bad">High alert</span>}{ed.narcotic && <span className="fm-tag nk">Narkotika</span>}{ed.fornas && <span className="fm-tag info">Fornas</span>}
+          <span className={`fm-tag ${ed.verified ? 'ok' : 'warn'}`}>{ed.verified ? 'Terverifikasi' : 'Perlu verifikasi'}</span>{ed.is_active === false && <span className="fm-tag">Nonaktif</span>}</span></span>
+    </div>
+    <section className="fm-sec" style={{ '--i': 0 }}><h4>Identitas</h4>
+      <div className="fm-row">{F('code', 'Kode', { placeholder: 'mis. OB-AMBRO', autoCapitalize: 'characters' })}{F('name', 'Nama generik + kekuatan', { placeholder: 'mis. Ambroxol 30 mg' })}</div>
+      <label className="fm-f"><span>Kode KFA <em>SATUSEHAT</em></span><input value={ed.kfa_code ?? ''} onChange={e => set('kfa_code', e.target.value)} placeholder="mis. 93000371" inputMode="numeric" />
+        {!ed.kfa_code && <small className="fm-hint"><Link2Off size={12} /> Belum terhubung KFA — wajib sebelum kirim data obat ke SATUSEHAT.</small>}</label>
+    </section>
+    <section className="fm-sec" style={{ '--i': 1 }}><h4>Sediaan</h4>
+      <span className="fm-lbl">Bentuk sediaan</span>
+      <div className="fm-chips">{FORMS.map(f => <button key={f} type="button" className={ed.form === f ? 'on' : ''} aria-pressed={ed.form === f} onClick={() => set('form', ed.form === f ? '' : f)}>{f}</button>)}
+        {ed.form && !FORMS.includes(ed.form) && <button type="button" className="on">{ed.form}</button>}</div>
+      <div className="fm-row three">{F('strength', 'Kekuatan', { placeholder: '30 mg' })}{F('unit', 'Satuan', { placeholder: 'tab' })}<label className="fm-f"><span>Bentuk lain</span><input value={FORMS.includes(ed.form) ? '' : ed.form ?? ''} onChange={e => set('form', e.target.value)} placeholder="ketik bila tak ada di daftar" /></label></div>
+      <span className="fm-lbl">Rute pemberian</span>
+      <div className="fm-chips">{ROUTES.map(r => <button key={r} type="button" className={ed.route === r ? 'on' : ''} aria-pressed={ed.route === r} onClick={() => set('route', ed.route === r ? '' : r)}>{r}</button>)}</div>
+    </section>
+    <section className="fm-sec" style={{ '--i': 2 }}><h4>Keamanan & status</h4>
+      <div className="fm-flags">{FLAGS.map(([k, l, d, Ic, tone]) => { const on = k === 'is_active' ? ed.is_active !== false : !!ed[k]; return (
+        <button key={k} type="button" role="switch" aria-checked={on} className={`fm-flag t-${tone}${on ? ' on' : ''}`} onClick={() => set(k, !on)}>
+          <span className="fm-fic" aria-hidden="true"><Ic size={16} /></span><span className="fm-ftx"><b>{l}</b><small>{d}</small></span><span className="fm-sw" aria-hidden="true"><i /></span>
+        </button>); })}</div>
+      <label className="fm-f"><span>Catatan</span><textarea rows={2} value={ed.notes ?? ''} onChange={e => set('notes', e.target.value)} placeholder="mis. sumber data, aturan khusus, sinonim" /></label>
+    </section>
+  </Modal>;
 }
 
 /* ================= Katalog penunjang ================= */
