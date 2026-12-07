@@ -4918,3 +4918,118 @@ body.dc-lock { overflow: hidden }
   .dc-final { flex-direction: column; align-items: flex-start } .dc-qr { align-self: center }
 }
 @media (prefers-reduced-motion: reduce) { .dc *, .dc-wz *, .dc-wz, .dc-verify-card, .dc-verify-card * { animation: none !important; transition: none !important } }
+
+/* ===== DCMS — Review & Audit + Editor versi template (v0.57.1) ===== */
+.dc-rise { animation: dc-up .35s ease both }
+/* tab kaca di hero dengan indikator geser */
+.dc-hero > .dc-tabs { position: relative; margin: 12px 0 14px }
+.dc-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(6px); max-width: 520px }
+.dc-tabs-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); transform: translateX(calc(var(--x) * 100%)); border-radius: 11px; background: #fff; box-shadow: 0 6px 16px -8px rgba(15,23,42,.6); transition: transform .35s cubic-bezier(.2,.9,.3,1.1) }
+.dc-tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 10px; border: 0; background: none; color: rgba(255,255,255,.92); font-weight: 600; font-size: 14px; cursor: pointer; border-radius: 11px; min-width: 0; transition: color .25s }
+.dc-tabs button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dc-tabs button:hover:not(.on) { color: #fff; background: rgba(255,255,255,.08) } .dc-tabs button.on { color: #3730a3 }
+.dc-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.dc-tabs-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 700; background: var(--danger); color: #fff; animation: dc-pop .4s ease both }
+/* chip filter */
+.dc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px }
+.dc-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer; transition: all .2s }
+.dc-chip b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 12px; text-align: center }
+.dc-chip:hover { border-color: var(--brand); color: var(--ink) }
+.dc-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 6px 14px -8px var(--brand) } .dc-chip.on b { background: rgba(255,255,255,.25); color: #fff }
+.dc-chip.warn.on { background: var(--warn); border-color: var(--warn); box-shadow: 0 6px 14px -8px var(--warn) } .dc-chip.ok.on { background: var(--ok); border-color: var(--ok); box-shadow: 0 6px 14px -8px var(--ok) } .dc-chip.bad.on { background: var(--danger); border-color: var(--danger); box-shadow: 0 6px 14px -8px var(--danger) }
+/* kartu pengecualian */
+.dc-xcards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.dc-xcard { --sc: var(--warn); --sl: var(--warn-l); position: relative; display: grid; gap: 10px; padding: 14px 14px 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); overflow: hidden; animation: dc-up .35s ease both; animation-delay: calc(min(var(--i), 10) * 50ms); transition: box-shadow .2s, transform .2s }
+.dc-xcard::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--sc) }
+.dc-xcard:hover { box-shadow: 0 12px 28px -20px rgba(15,23,42,.45); transform: translateY(-1px) }
+.dc-xcard.s-ok { --sc: var(--ok); --sl: var(--ok-l) } .dc-xcard.s-bad { --sc: var(--danger); --sl: var(--danger-l) }
+.dc-xcard-h { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.dc-xcard-ic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--danger-l); color: var(--danger) }
+.dc-xcard.s-warn .dc-xcard-ic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--danger); animation: dc-ring 1.8s ease-out infinite }
+.dc-xcard-t { flex: 1; min-width: 0; display: grid } .dc-xcard-t b { font-size: 15.5px; overflow-wrap: anywhere } .dc-xcard-t small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere }
+.dc-xcard-r { margin: 0; font-size: 14.5px; line-height: 1.5 }
+.dc-xcard-basis, .dc-xcard-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 13.5px; min-width: 0 }
+.dc-xcard-basis > svg, .dc-xcard-note > svg { flex: none; margin-top: 2px; color: var(--brand) } .dc-xcard-basis span, .dc-xcard-note span { display: grid; min-width: 0; overflow-wrap: anywhere }
+.dc-xcard-basis small, .dc-xcard-note small { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase }
+.dc-xcard-note { background: var(--sl) } .dc-xcard-note > svg { color: var(--sc) }
+.dc-xcard-meta { display: flex; flex-wrap: wrap; gap: 6px }
+.dc-xcard-meta span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12.5px; max-width: 100% }
+.dc-xcard-meta span.ok { background: var(--ok-l); color: var(--ok) } .dc-xcard-meta span.warn { background: var(--warn-l); color: var(--warn) } .dc-xcard-meta span.bad { background: var(--danger-l); color: var(--danger) }
+.dc-xcard-a { display: flex; justify-content: flex-end } .dc-xcard-a .btn { min-height: 40px; font-weight: 700 }
+/* jejak audit */
+.dc-ev-tools { display: flex; gap: 8px; margin-bottom: 10px } .dc-ev-tools .dc-search { flex: 1; min-width: 0 } .dc-ev-ref { flex: none; min-width: 42px; min-height: 40px; padding: 0 }
+.dc-evlog { display: grid; gap: 16px }
+.dc-evlog h5 { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 0; font-size: 13px; color: var(--ink); background: var(--card); text-transform: capitalize }
+.dc-evlog h5 small { margin-left: auto; color: var(--muted); font-weight: 500; text-transform: none }
+.dc-evlog ol { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 2px }
+.dc-evlog ol::before { content: ''; position: absolute; left: 17px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--line), color-mix(in srgb, var(--line) 30%, transparent)) }
+.dc-evlog li { --ec: var(--muted); --el: var(--bg); position: relative; display: flex; gap: 12px; align-items: center; padding: 7px 8px 7px 0; border-radius: 12px; animation: dc-up .3s ease both; animation-delay: calc(min(var(--i), 14) * 35ms); transition: background .15s }
+.dc-evlog li:hover { background: var(--bg) }
+.dc-evlog li.t-ok { --ec: var(--ok); --el: var(--ok-l) } .dc-evlog li.t-bad { --ec: var(--danger); --el: var(--danger-l) } .dc-evlog li.t-warn { --ec: var(--warn); --el: var(--warn-l) } .dc-evlog li.t-info { --ec: var(--brand); --el: var(--brand-l) }
+.dc-ev-ic { position: relative; z-index: 1; flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--el); color: var(--ec); box-shadow: 0 0 0 4px var(--card); border: 1px solid color-mix(in srgb, var(--ec) 25%, transparent) }
+.dc-ev-b { flex: 1; min-width: 0; display: grid; gap: 2px } .dc-ev-b b { font-size: 14px }
+.dc-ev-m { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--muted); font-size: 12.5px } .dc-ev-m span { display: inline-flex; align-items: center; gap: 4px }
+.dc-ev-m code { font-size: 12px; padding: 0 6px; border-radius: 6px; background: var(--bg); color: var(--ink) }
+.dc-evlog time { flex: none; font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted); font-weight: 600 }
+.dc-more { justify-self: center; min-height: 40px } .dc-ev-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--muted); font-size: 12.5px }
+/* editor versi template */
+.dc-ve { width: min(1180px, 100%); height: calc(100dvh - 32px) }
+.dc-ve-ver { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px } .dc-ve-ver em { font-style: normal; padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 12px; font-weight: 600; color: #fff } .dc-ve-ver em.new { background: #fff; color: var(--tc) }
+.dc-ve-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--line); min-width: 0 }
+.dc-ve-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0 } .dc-ve-nav::-webkit-scrollbar { display: none }
+.dc-ve-nav button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; border-radius: 10px; border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer }
+.dc-ve-nav button:hover { background: var(--tl); color: var(--tc) } .dc-ve-nav b { padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 11.5px }
+.dc-ve-mode { display: none; flex: none }
+.dc-ve-diff { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 14px; font-size: 12.5px; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); transition: background .3s }
+.dc-ve-diff.on { background: color-mix(in srgb, var(--tl) 70%, var(--bg)) } .dc-ve-diff > svg { color: var(--tc) }
+.dc-ve-diff span { padding: 1px 9px; border-radius: 999px; font-weight: 700; animation: dc-pop .3s ease both } .dc-ve-diff span.ok { background: var(--ok-l); color: var(--ok) } .dc-ve-diff span.warn { background: var(--warn-l); color: var(--warn) } .dc-ve-diff span.bad { background: var(--danger-l); color: var(--danger) }
+.dc-ve-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); overflow: hidden }
+.dc-ve-edit, .dc-ve-prev { overflow-y: auto; overscroll-behavior: contain; min-width: 0; padding: 16px }
+.dc-ve-edit { display: grid; gap: 18px; align-content: start; scroll-padding-top: 8px }
+.dc-ve-prev { background: color-mix(in srgb, var(--tl) 40%, var(--bg)); border-left: 1px solid var(--line) }
+.dc-ve-sec { scroll-margin-top: 8px; min-width: 0 }
+.dc-ve-sec h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px } .dc-ve-sec h4 > span { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--tl); color: var(--tc) }
+.dc-ve-sec h4 small { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12px }
+.dc-ve textarea { resize: none; overflow: hidden; line-height: 1.5; min-height: 64px; width: 100% }
+.dc-ve-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px }
+.dc-ve-card { display: grid; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); transition: border-color .2s, box-shadow .2s; animation: dc-up .25s ease both }
+.dc-ve-card:focus-within { border-color: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 14%, transparent) }
+.dc-ve-card.new { border-left: 4px solid var(--ok) } .dc-ve-card.chg { border-left: 4px solid var(--warn) }
+.dc-ve-card.flash { animation: dc-flash .8s ease }
+@keyframes dc-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tc) 45%, transparent); transform: scale(.98) } 60% { box-shadow: 0 0 0 8px transparent; transform: scale(1) } }
+.dc-ve-card-h { display: flex; gap: 8px; align-items: center; min-width: 0 } .dc-ve-card-h > input { flex: 1; min-width: 0; font-weight: 600 }
+.dc-ve-card-h .dc-acc-n { background: var(--tl); color: var(--tc) } .dc-ve-chk { flex: none; color: var(--tc); display: grid }
+.dc-ve-tools { flex: none; display: flex; gap: 4px } .dc-ve-tools .btn.icon { min-width: 34px; min-height: 34px; padding: 0 }
+.dc-ve-tag { flex: none; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em }
+.dc-ve-tag.new { background: var(--ok-l); color: var(--ok) } .dc-ve-tag.chg { background: var(--warn-l); color: var(--warn) }
+.dc-ve-hint { font-size: 13px; color: var(--muted) }
+.dc-ve-add { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--tc) 35%, var(--line)); background: none; color: var(--tc); font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s }
+.dc-ve-add:hover { background: var(--tl); border-color: var(--tc) }
+.dc-ve-info { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--muted); font-size: 12.5px }
+.dc-ve-paper { position: relative; max-width: 640px; margin: 0 auto; padding: 26px 24px; border-radius: 6px; background: #fff; color: #0f172a; font-size: 13.5px; line-height: 1.55; box-shadow: 0 18px 40px -26px rgba(15,23,42,.5) }
+.dc-ve-paper h5 { margin: 0 0 12px; font-size: 16px; text-align: center; text-transform: uppercase; letter-spacing: .02em } .dc-ve-paper p { margin: 0 0 10px; white-space: pre-line }
+.dc-ve-paper > div { padding: 2px 6px; margin: 0 -6px 4px; border-radius: 6px; transition: background .3s } .dc-ve-paper .hl { background: #fef9c3 }
+.dc-ve-paper ul { list-style: none; padding: 0; margin: 4px 0 10px } .dc-ve-paper li { padding: 1px 6px; margin: 0 -6px; border-radius: 6px }
+.dc-ve-paper em { color: #94a3b8 } .dc-ve-stm { font-style: italic; border-top: 1px solid #e2e8f0; padding-top: 10px }
+.dc-ve-wm { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #94a3b8 }
+.dc-ve-foot { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: var(--card); border-top: 1px solid var(--line); min-width: 0 }
+.dc-ve-note { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); transition: border-color .2s }
+.dc-ve-note input { border: 0; background: none; box-shadow: none; padding-left: 0; min-width: 0 } .dc-ve-note > svg { flex: none; color: var(--muted) }
+.dc-ve-note.req { border-color: var(--warn) } .dc-ve-note.req > svg { color: var(--warn) } .dc-ve-note:focus-within { border-color: var(--tc) }
+.dc-ve-act { flex: none; display: flex; gap: 8px }
+@media (max-width: 900px) {
+  .dc-ve-mode { display: inline-flex } .dc-ve-body { grid-template-columns: minmax(0, 1fr) }
+  .dc-ve-body.v-edit .dc-ve-prev, .dc-ve-body.v-preview .dc-ve-edit { display: none }
+  .dc-ve-body.v-preview .dc-ve-prev { border-left: 0; animation: dc-fwd .3s ease } .dc-ve-body.v-edit .dc-ve-edit { animation: dc-back .3s ease }
+}
+@media (max-width: 640px) {
+  .dc-ve { height: 100dvh }
+  .dc-tabs { max-width: none } .dc-tabs button { font-size: 13px; gap: 5px; padding: 0 6px }
+  .dc-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px 4px } .dc-chips::-webkit-scrollbar { display: none } .dc-chip { flex: none }
+  .dc-ve-bar { flex-wrap: wrap; padding: 6px 10px } .dc-ve-nav { order: 2; flex-basis: 100% } .dc-ve-mode { margin-left: auto }
+  .dc-ve-edit, .dc-ve-prev { padding: 12px } .dc-ve-paper { padding: 20px 14px }
+  .dc-ve-card-h { flex-wrap: wrap } .dc-ve-card-h > input { flex-basis: calc(100% - 40px) } .dc-ve-tools { margin-left: auto }
+  .dc-ve-foot { flex-direction: column; align-items: stretch; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) } .dc-ve-act { justify-content: stretch } .dc-ve-act .btn { flex: 1; min-height: 44px }
+  .dc-xcard { padding: 12px 12px 12px 16px } .dc-xcard-h { flex-wrap: wrap } .dc-xcard-h .dc-pill { margin-left: 54px } .dc-xcard-a .btn { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) { .dc-tabs-ind, .dc-xcard, .dc-evlog li, .dc-ve-card, .dc-ve-diff span { animation: none !important; transition: none !important } .dc-xcard-ic::after { display: none } }
