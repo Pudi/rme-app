@@ -8,6 +8,7 @@ import { Modal, useToast } from '../ui';
 import { Panel } from '../nursing/common';
 import { CARE, CAP, Caps, DarkHero, ISO, Legend, STATUS, StatusText, syncAgo } from './common';
 import { EsiChip } from '../reg/IgdList';
+import WardPicker from './WardPicker';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 
 /* Denah bed per gedung / lantai / ruangan (tampilan utama) + tabel alternatif aksesibilitas */
@@ -56,9 +57,7 @@ export default function DenahView() {
         right={<span className="bm-sync">{d ? `diperbarui ${syncAgo(d.at)}` : ''}</span>}>
         <div className="bm-hero-tools">
           <button className="dn-nav" disabled={wi <= 0} onClick={() => go(wards[wi - 1]?.ward_id)} aria-label="Ruangan sebelumnya" title="Ruangan sebelumnya"><ChevronLeft size={18} /></button>
-          <select value={wardId || ''} onChange={e => router.replace(`/bed/denah?ward=${e.target.value}`, { scroll: false })} aria-label="Pilih ruangan">
-            {(tree || []).map(b => b.floors.map(f => <optgroup key={f.floor_id} label={`${b.name} — Lantai ${f.level}`}>{f.wards.filter(x => x.is_active).map(x => <option key={x.ward_id} value={x.ward_id}>{x.name} ({x.n_beds} bed)</option>)}</optgroup>))}
-          </select>
+          <WardPicker tree={tree} value={wardId} onChange={go} />
           <button className="dn-nav" disabled={wi < 0 || wi >= wards.length - 1} onClick={() => go(wards[wi + 1]?.ward_id)} aria-label="Ruangan berikutnya" title="Ruangan berikutnya"><ChevronRight size={18} /></button>
           <div className="seg bm-seg" role="tablist" aria-label="Tampilan">
             <button role="tab" aria-selected={view === 'map'} className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}><LayoutGrid size={14} /> Denah</button>

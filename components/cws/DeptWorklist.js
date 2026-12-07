@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Search, TestTube } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FlaskConical, RefreshCw, Search, Siren, TestTube } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
@@ -11,6 +11,14 @@ const OR_ST = { ordered: ['Order baru', 'st-wait'], accepted: ['Diterima', 'st-m
 const IT_ST = { pending: 'Menunggu', collected: 'Sampel diambil', received: 'Diterima', in_progress: 'Diproses', resulted: 'Hasil sementara', validated: 'Tervalidasi', cancelled: 'Batal' };
 const PRIO = { routine: 'Rutin', urgent: 'Urgent', stat: 'CITO' };
 const sexAge = o => `${o.gender_code === 'female' ? 'P' : o.gender_code === 'male' ? 'L' : '-'} · ${o.birth_date ? Math.floor((Date.now() - new Date(o.birth_date)) / 31557600000) : '?'} th`;
+const STEPS = [['ordered', 'Order'], ['accepted', 'Diterima'], ['in_progress', 'Diproses'], ['completed', 'Selesai']];
+const stepIdx = o => (o.status === 'completed' ? 4 : o.status === 'in_progress' || o.items.some(i => ['resulted', 'validated'].includes(i.status)) ? 2 : o.status === 'accepted' ? 1 : 0);
+const FLAG = { H: 'Tinggi', L: 'Rendah', HH: 'Sangat tinggi', LL: 'Sangat rendah', A: 'Abnormal' };
+function previewCrit(v, i) {
+  if (v === '' || v == null || Number.isNaN(Number(v)) || i.result_type !== 'numeric') return false;
+  const n = Number(v);
+  return (i.crit_low != null && n <= Number(i.crit_low)) || (i.crit_high != null && n >= Number(i.crit_high));
+}
 function previewFlag(v, i) {
   if (v === '' || v == null || Number.isNaN(Number(v)) || i.result_type !== 'numeric') return null;
   const n = Number(v);
@@ -65,30 +73,50 @@ function OrderPanel({ o, dept, canWrite, onClose, onDone, toast }) {
   const results = () => o.items.filter(i => !['cancelled', 'validated'].includes(i.status)).map(i => ({ item_id: i.id, ...vals[i.id] }));
   const set = (id, k, v) => setVals(x => ({ ...x, [id]: { ...x[id], [k]: v } }));
   const closed = ['completed', 'cancelled'].includes(o.status);
+  const todo = o.items.filter(i => canWrite && !['cancelled', 'validated'].includes(i.status));
+  const editableAny = todo.length > 0;
+  const filled = todo.filter(i => { const v = vals[i.id]; return (i.result_type === 'report' || i.result_type === 'text') ? v.report_text.trim() : String(v.value).trim(); }).length;
   return (
-    <Modal wide title={`${o.number} · ${o.full_name}`} onClose={onClose} footer={canWrite && !closed && <>
+    <Modal wide title={<span className="pj-title"><span>{o.number}</span>{o.full_name}</span>} onClose={onClose} footer={canWrite && !closed && <>
       {['ordered', 'accepted'].includes(o.status) && <button className="btn danger" disabled={busy} onClick={() => { const reason = prompt('Alasan pembatalan (akan dikirim ke peminta):'); if (reason) act('cancel', { reason }); }}>Batalkan</button>}
       {o.status === 'ordered' && <button className="btn" disabled={busy} onClick={() => act('accept')}>Terima order</button>}
       {o.items.some(i => i.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act('collect')}><TestTube size={14} /> Sampel/pasien diterima</button>}
       <button className="btn" disabled={busy} onClick={() => act('result', { results: results() })}>Simpan hasil sementara</button>
       <button className="btn primary" disabled={busy} onClick={() => confirm('Validasi hasil? Hasil final akan tampil di EHR dan tidak dapat diubah kecuali lewat koreksi.') && act('validate', { results: results() })}><CheckCircle2 size={15} /> Validasi</button></>}>
-      <p className="small muted">{o.mrn || '-'} · {sexAge(o)} · {o.encounter_number} · Peminta {o.requester_name} · {fmtTime(o.ordered_at)} · <b>{PRIO[o.priority]}</b></p>
-      <p className="nc-callout small"><b>Indikasi klinis:</b> {o.clinical_indication}</p>
-      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Pemeriksaan</th><th>Status</th><th>Hasil</th><th>Satuan</th><th>Nilai rujukan</th><th>Flag</th></tr></thead>
-        <tbody>{o.items.map(i => { const v = vals[i.id]; const editable = canWrite && !['cancelled', 'validated'].includes(i.status); const pf = editable ? previewFlag(v.value, i) || i.result?.flag : i.result?.flag;
-          return [<tr key={i.id}><td><b>{i.name}</b><small className="muted block">{i.group_name}{(i.specimen_name || i.specimen) && ` · ${i.specimen_name || i.specimen}`}{i.loinc && ` · LOINC ${i.loinc}`}</small></td><td className="small">{IT_ST[i.status]}{i.result?.status === 'amended' && ` · koreksi v${i.result.version}`}</td>
-            <td>{editable && i.result_type !== 'report' ? <input value={v.value} onChange={e => set(i.id, 'value', e.target.value)} inputMode={i.result_type === 'numeric' ? 'decimal' : 'text'} aria-label={`Hasil ${i.name}`} />
-              : <span className={`res ${i.result?.flag || ''}`}>{i.result?.value_num ?? i.result?.value_text ?? (i.result_type === 'report' ? '' : '-')}</span>}</td>
-            <td className="small">{i.unit}</td><td className="small">{i.ref_text || (i.ref_low != null ? `${i.ref_low}–${i.ref_high}` : '-')}</td>
-            <td>{pf && pf !== 'N' && <span className={`flag ${pf}`}>{pf}</span>} {i.result?.critical && <span className="flag HH">KRITIS</span>} 
-              {!editable && i.result && ['final', 'amended'].includes(i.result.status) && canWrite && <button className="link" onClick={() => setAmend({ item_id: i.id, name: i.name, value: i.result.value_num ?? i.result.value_text ?? '', report_text: i.result.report_text || '', reason: '' })}>Koreksi</button>}</td></tr>,
-          (i.result_type === 'report' || i.result_type === 'text') && editable && <tr key={i.id + 'r'}><td colSpan={6}>
-            <label>Ekspertise / laporan {i.name}<textarea rows={4} value={v.report_text} onChange={e => set(i.id, 'report_text', e.target.value)} /></label>
-            <div className="row"><label className="check"><input type="checkbox" checked={v.abnormal} onChange={e => set(i.id, 'abnormal', e.target.checked)} /> Abnormal</label>
-              <label className="check"><input type="checkbox" checked={v.critical} onChange={e => set(i.id, 'critical', e.target.checked)} /> Temuan kritis (lapor segera)</label></div></td></tr>,
-          !editable && i.result?.report_text && <tr key={i.id + 'x'}><td colSpan={6}><pre className="report">{i.result.report_text}</pre></td></tr>];
-        })}</tbody></table></div>
-      <p className="muted small">Nilai di luar batas kritis otomatis ditandai KRITIS dan dikirim ke peminta & DPJP setelah validasi (wajib konfirmasi read-back di EHR).</p>
+      <div className="pj-hd">
+        <div className="pj-pt"><span>{o.mrn || 'Tanpa RM'} · {sexAge(o)} · {o.encounter_number}</span><span>Peminta {o.requester_name} · {fmtTime(o.ordered_at)}</span></div>
+        <span className={`pj-prio p-${o.priority}`}>{PRIO[o.priority]}</span>
+      </div>
+      <ol className="pj-steps" aria-label="Tahap order">{STEPS.map(([k, l], n) => { const at = stepIdx(o); return <li key={k} className={n < at ? 'done' : n === at ? 'on' : ''}><i>{n < at ? <CheckCircle2 size={13} /> : n + 1}</i><span>{l}</span></li>; })}</ol>
+      <p className="pj-ind"><b>Indikasi klinis</b>{o.clinical_indication || '—'}</p>
+      {editableAny && <div className="pj-prog" aria-label={`${filled} dari ${todo.length} hasil terisi`}><div><span style={{ width: `${todo.length ? (filled / todo.length) * 100 : 0}%` }} /></div><small><b>{filled}</b>/{todo.length} hasil terisi</small></div>}
+      <div className="pj-items">{o.items.map((i, n) => { const v = vals[i.id]; const editable = canWrite && !['cancelled', 'validated'].includes(i.status);
+        const pf = editable ? previewFlag(v.value, i) || i.result?.flag : i.result?.flag; const crit = editable ? previewCrit(v.value, i) || v.critical : i.result?.critical;
+        const isReport = i.result_type === 'report' || i.result_type === 'text'; const ref = i.ref_text || (i.ref_low != null ? `${i.ref_low}–${i.ref_high}` : null);
+        return (
+          <article key={i.id} className={`pj-item${crit ? ' crit' : pf && pf !== 'N' ? ' abn' : ''}${!editable ? ' ro' : ''}`} style={{ '--i': Math.min(n, 12) }}>
+            <header>
+              <div className="pj-nm"><b>{i.name}</b><small>{[i.group_name, i.specimen_name || i.specimen, i.loinc && `LOINC ${i.loinc}`].filter(Boolean).join(' · ')}</small></div>
+              <span className={`pj-st s-${i.status}`}>{IT_ST[i.status]}{i.result?.status === 'amended' ? ` · v${i.result.version}` : ''}</span>
+            </header>
+            {!isReport && <div className="pj-val">
+              {editable ? <label className={`pj-in${v.value !== '' ? ' has' : ''}`}><input value={v.value} onChange={e => set(i.id, 'value', e.target.value)} inputMode={i.result_type === 'numeric' ? 'decimal' : 'text'} placeholder="Hasil" aria-label={`Hasil ${i.name}`} />{i.unit && <em>{i.unit}</em>}</label>
+                : <span className={`pj-res ${i.result?.flag || ''}`}>{i.result?.value_num ?? i.result?.value_text ?? '–'} {i.unit && <em>{i.unit}</em>}</span>}
+              {ref && <span className="pj-ref"><small>Rujukan</small>{ref}</span>}
+              <span className="pj-flags">{pf && pf !== 'N' && <span key={pf} className={`pj-flag f-${pf}`}>{FLAG[pf] || pf}</span>}{pf === 'N' && <span key="n" className="pj-flag f-N">Normal</span>}{crit && <span key="c" className="pj-flag f-crit"><AlertTriangle size={12} /> KRITIS</span>}</span>
+            </div>}
+            {isReport && editable && <div className="pj-rep">
+              <label className="pj-ta"><span>Ekspertise / laporan</span><textarea rows={5} value={v.report_text} onChange={e => set(i.id, 'report_text', e.target.value)} placeholder="Tuliskan temuan dan kesan…" /></label>
+              <div className="pj-tog" role="group" aria-label="Penanda hasil">
+                <button type="button" className={v.abnormal ? 'on warn' : ''} aria-pressed={v.abnormal} onClick={() => set(i.id, 'abnormal', !v.abnormal)}><AlertTriangle size={14} /> Abnormal</button>
+                <button type="button" className={v.critical ? 'on bad' : ''} aria-pressed={v.critical} onClick={() => set(i.id, 'critical', !v.critical)}><Siren size={14} /> Temuan kritis</button>
+              </div>
+            </div>}
+            {!editable && i.result?.report_text && <pre className="report">{i.result.report_text}</pre>}
+            {!editable && i.result && ['final', 'amended'].includes(i.result.status) && canWrite && <button className="link pj-amend" onClick={() => setAmend({ item_id: i.id, name: i.name, value: i.result.value_num ?? i.result.value_text ?? '', report_text: i.result.report_text || '', reason: '' })}>Koreksi hasil</button>}
+          </article>);
+      })}</div>
+      <p className="pj-note"><Siren size={14} aria-hidden="true" /> Nilai di luar batas kritis otomatis ditandai KRITIS dan dikirim ke peminta & DPJP setelah validasi (wajib konfirmasi read-back di EHR).</p>
       {amend && <Modal title={`Koreksi hasil ${amend.name}`} onClose={() => setAmend(null)} footer={<><button className="btn" onClick={() => setAmend(null)}>Batal</button><button className="btn primary" onClick={() => act('amend', amend)}>Simpan koreksi</button></>}>
         <label>Nilai baru<input value={amend.value} onChange={e => setAmend(a => ({ ...a, value: e.target.value }))} /></label>
         <label>Laporan<textarea rows={3} value={amend.report_text} onChange={e => setAmend(a => ({ ...a, report_text: e.target.value }))} /></label>
