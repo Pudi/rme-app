@@ -127,7 +127,6 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
         <label>Tanggal buat<select value={day} onChange={e => setDay(e.target.value)}><option value="">Semua tanggal</option>{days.map(x => <option key={x} value={x}>{longDate(x)}</option>)}</select></label>
         <div className="cp-f"><small>Tampilan</small><div className="seg"><button className={mode === 'list' ? 'on' : ''} onClick={() => setMode('list')}>Daftar</button><button className={mode === 'group' ? 'on' : ''} onClick={() => setMode('group')}>Per grup</button></div></div>
         {tab === 'aktif' && <button className={`cp-pend${onlyPending ? ' on' : ''}`} onClick={() => setOnlyPending(v => !v)} aria-pressed={onlyPending}><Clock3 size={14} /> Menunggu validasi <em>{pending}</em></button>}
-        <div className="cp-legend" aria-label="Keterangan warna">{Object.entries(PROF).map(([k, v]) => <span key={k} className={`p-${k}`}><i />{v.label}</span>)}</div>
       </div>
       {groups.map(([k, l]) => <div key={k || 'all'} className="cp-group">
         {k && <h4 className={`cp-gh p-${k}`}><i />{PROF[k].label} <small>{l.length}</small></h4>}
