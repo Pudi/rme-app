@@ -5399,3 +5399,22 @@ body.dc-lock { overflow: hidden }
 /* ===== SOAP — riwayat O lintas kunjungan (v0.59.1) ===== */
 .sp-prev { margin: 6px 0 10px; border: 1px dashed var(--line); border-radius: 12px; padding: 4px 10px; background: var(--card) }
 .sp-prev summary { cursor: pointer; font-weight: 600; font-size: 13.5px; min-height: 36px; display: flex; align-items: center; color: var(--brand) }
+
+/* ===== Clinical Pathway — tombol aksi viewer (v0.59.2) ===== */
+.modal-foot:has(.cpx-foot) { display: block }
+.cpx-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100% }
+.cpx-foot .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 12px; font-weight: 600; white-space: nowrap; transition: background .15s, border-color .15s, color .15s, transform .1s }
+.cpx-foot .btn:active:not(:disabled) { transform: scale(.98) }
+.cpx-foot .btn.primary { order: 9; box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 25%, transparent) }
+.cpx-foot .btn.ghost { background: var(--card); border: 1px solid var(--line); color: var(--ink) }
+.cpx-foot .btn.ghost:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--brand-l) }
+.cpx-foot .btn.ghost.warn { color: var(--warn); border-color: var(--warn-b) } .cpx-foot .btn.ghost.warn:hover:not(:disabled) { background: var(--warn-l); color: var(--warn); border-color: var(--warn) }
+.cpx-foot .btn.close { order: -1; margin-right: auto; border-color: transparent; color: var(--muted); background: transparent }
+.cpx-foot .btn.close:hover { background: var(--bg); color: var(--ink); border-color: transparent }
+@media (max-width: 560px) {
+  .cpx-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .cpx-foot .btn { width: 100%; padding: 0 10px; min-height: 46px }
+  .cpx-foot .btn.primary { grid-column: 1 / -1; order: -2 }
+  .cpx-foot .btn.close { order: 10; margin: 0; border: 1px solid var(--line) }
+  .cpx-foot.n0 .close, .cpx-foot.n1 .close, .cpx-foot.n3 .close { grid-column: 1 / -1 }
+}

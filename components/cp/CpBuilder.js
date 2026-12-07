@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowDown, ArrowUp, BarChart3, CheckCircle2, ChevronRight, Clock, Copy, FileCheck2, Gauge, Layers, ListChecks, Plus, RefreshCw, Route, Search, Send, Sparkles, Trash2, Undo2, X, XCircle } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, ArrowDown, ArrowUp, BarChart3, CheckCircle2, ChevronRight, Clock, CopyPlus, FileCheck2, MessageSquareReply, PencilLine, Gauge, Layers, ListChecks, Plus, RefreshCw, Route, Search, Send, Sparkles, Trash2, Undo2, X, XCircle } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { RankBars } from '../cws/Charts';
@@ -94,23 +94,27 @@ function Viewer({ p, canWrite, toast, onClose, onChanged, onEdit }) {
     if (action === 'return' && !note.trim()) return setAsk('return');
     setBusy(true);
     try { const r = await api(`/api/cws/pathways/${p.id}`, 'POST', { action, note });
-      toast({ submit: 'Diajukan untuk pengesahan', withdraw: 'Pengajuan ditarik', return: 'Dikembalikan ke penyusun', approve: 'Pathway disahkan & berlaku', retire: 'Pathway diarsipkan', revise: 'Versi baru (draf) dibuat' }[action]);
+      toast({ submit: 'Diajukan untuk pengesahan', withdraw: 'Pengajuan ditarik', return: 'Dikembalikan ke penyusun', approve: 'Pathway disahkan & berlaku', retire: 'Pathway diarsipkan', revise: 'Versi baru (draf) dibuat — tekan Ubah untuk menyesuaikan' }[action]);
       setAsk(null); setNote(''); onChanged(action === 'revise' ? r.id : p.id); }
     catch (e) { toast('Tidak dapat diproses', e.message, 'danger'); } finally { setBusy(false); }
   }
   const draft = p.status === 'draft', sub = p.review_state === 'submitted';
   const errs = p.checks.filter(c => c.level === 'error').length;
-  const foot = canWrite ? <>
-    {draft && !sub && <button className="btn" onClick={onEdit}>Ubah</button>}
-    {draft && !sub && <button className="btn primary" disabled={busy || errs > 0} onClick={() => act('submit')}><Send size={14} /> Ajukan pengesahan</button>}
-    {draft && sub && <><button className="btn" disabled={busy} onClick={() => act('withdraw')}><Undo2 size={14} /> Tarik</button>
-      <button className="btn" disabled={busy} onClick={() => setAsk('return')}>Kembalikan</button>
-      <button className="btn primary" disabled={busy || errs > 0} onClick={() => act('approve')}><FileCheck2 size={14} /> Sahkan & berlakukan</button></>}
-    {p.status === 'active' && <button className="btn" disabled={busy} onClick={() => act('retire')}>Arsipkan</button>}
-    {p.status !== 'draft' && <button className="btn primary" disabled={busy} onClick={() => act('revise')}><Copy size={14} /> Buat versi baru</button>}
-    <button className="btn" onClick={onClose}>Tutup</button></> : undefined;
+  const nextDraft = p.versions.find(v => v.status === 'draft' && v.id !== p.id); // hindari versi draf ganda
+  const B = (cls, icon, label, on, dis) => <button className={`btn ${cls}`} disabled={busy || dis} onClick={on}>{icon}<span>{label}</span></button>;
+  const acts = !canWrite ? [] : [
+    draft && !sub && B('primary', <Send size={15} />, 'Ajukan pengesahan', () => act('submit'), errs > 0),
+    draft && sub && B('primary', <FileCheck2 size={15} />, 'Sahkan & berlakukan', () => act('approve'), errs > 0),
+    p.status !== 'draft' && (nextDraft ? B('primary', <PencilLine size={15} />, `Buka draf v${nextDraft.version}`, () => onChanged(nextDraft.id))
+      : B('primary', <CopyPlus size={15} />, busy ? 'Membuat versi…' : 'Buat versi baru', () => act('revise'))),
+    draft && !sub && B('ghost', <PencilLine size={15} />, 'Ubah', onEdit),
+    draft && sub && B('ghost', <MessageSquareReply size={15} />, 'Kembalikan', () => setAsk('return')),
+    draft && sub && B('ghost', <Undo2 size={15} />, 'Tarik', () => act('withdraw')),
+    p.status === 'active' && B('ghost warn', <Archive size={15} />, 'Arsipkan', () => window.confirm(`Arsipkan ${p.code} v${p.version}? Pathway tidak dapat diaktifkan untuk pasien baru; pasien yang sedang berjalan tetap memakai versi ini.`) && act('retire')),
+  ].filter(Boolean);
+  const foot = <div className={`cpx-foot n${acts.length}`}>{acts}<button className="btn ghost close" onClick={onClose}><X size={15} /><span>Tutup</span></button></div>;
   return <Modal wide title={<><Route size={17} /> {p.name}</>} onClose={onClose} footer={foot}>
-    <div className="cpx-vhead"><span className="cpx-chip brand">{p.code} v{p.version}</span><Chip map={PSTATUS} v={p.status} />{draft && <Chip map={REVIEW} v={p.review_state} />}
+    <div className="cpx-vhead"><span className="cpx-chip brand">{p.code} v{p.version}</span><Chip map={PSTATUS} v={p.status} />{draft && p.review_state !== 'none' && <Chip map={REVIEW} v={p.review_state} />}
       <span className="cpx-chip mute">{SETTINGS[p.setting] || 'Rawat inap'}</span><span className="cpx-chip mute">LOS {p.target_los} hari</span>{p.icd10_codes.map(c => <span key={c} className="cpx-chip info">{c}</span>)}</div>
     {p.description && <p>{p.description}</p>}
     <p className="small muted">Disusun {p.created_by_name || '—'}{p.submitted_at ? ` · diajukan ${p.submitted_by_name || ''} ${fmtD(p.submitted_at)}` : ''}{p.approved_at ? ` · disahkan ${p.approved_by_name || ''} ${fmtD(p.approved_at)}` : ''}{p.source_ref ? ` · Ref: ${p.source_ref}` : ''}</p>
