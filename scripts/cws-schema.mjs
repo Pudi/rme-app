@@ -160,6 +160,8 @@ ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS loinc_display text;
 ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS specimen_code varchar(20);
 ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS source varchar(12) NOT NULL DEFAULT 'CONTOH';
 ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+-- v0.56.0: kategori Planning (Promotif/Preventif/Kuratif/Rehabilitatif/Paliatif) pada SOAP
+ALTER TABLE cws.clinical_note ADD COLUMN IF NOT EXISTS plan_types text[] NOT NULL DEFAULT '{}';
 CREATE TABLE IF NOT EXISTS cws.specimen_type (
   code varchar(20) PRIMARY KEY, system varchar(60) NOT NULL DEFAULT 'http://snomed.info/sct', display text NOT NULL, display_id text NOT NULL,
   container varchar(60) NOT NULL DEFAULT '', is_active boolean NOT NULL DEFAULT true, verified boolean NOT NULL DEFAULT false, sort integer NOT NULL DEFAULT 0);

@@ -4574,3 +4574,94 @@ label.fm-f { display: grid; gap: 5px; margin: 0 0 10px; font-weight: 600; font-s
   .fm-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; } .fm-row.three > :last-child { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .fm-hero, .fm-kpi, .fm-card, .fm-sec, .fm-chips button.on, .fm-skel { animation: none !important; } }
+
+/* ===== SOAP: pilih SLKI/SIKI tanpa default, ambil S dari pengkajian, jenis Planning (v0.56.0) ===== */
+@keyframes skIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes skOpen { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+@keyframes skTick { 0% { transform: scale(.4) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
+@keyframes skShim { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+.sk { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.sk-hint { margin: 0; font-size: 12.5px; color: var(--muted); background: var(--brand-l); border-radius: 10px; padding: 8px 10px }
+.sk-skel { display: grid; gap: 8px } .sk-skel i { height: 52px; border-radius: 12px; background: linear-gradient(90deg, var(--line) 25%, var(--card) 50%, var(--line) 75%); background-size: 200% 100%; animation: skShim 1.2s linear infinite }
+.sk-g { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--card); min-width: 0 }
+.sk-g > header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0 }
+.sk-g > header > div { flex: 1; min-width: 0; display: flex; flex-direction: column } .sk-g > header small { color: var(--muted); font-size: 11.5px }
+.sk-gk { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; border-radius: 8px; color: #fff; background: var(--brand) }
+.sk-g.k-siki .sk-gk { background: var(--ok) }
+.sk-cnt { flex: none; font-size: 11.5px; padding: 3px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); transition: background .2s, color .2s }
+.sk-cnt.on { background: var(--brand-l); color: var(--brand-d); font-weight: 600 }
+.sk-none { margin: 4px 2px }
+.sk-t { border: 1px solid var(--line); border-radius: 12px; margin-top: 6px; background: var(--card); transition: border-color .2s, box-shadow .2s, background .2s; animation: skIn .28s var(--ease-pop, ease) both; animation-delay: calc(var(--i, 0) * 30ms); min-width: 0 }
+.sk-t.on { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent) }
+.sk-th { display: flex; align-items: stretch; min-width: 0 }
+.sk-ck { flex: none; width: 44px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; padding: 0 }
+.sk-ck svg, .sk-box svg { opacity: 0; transform: scale(.4); transition: opacity .15s }
+.sk-ck { position: relative } .sk-ck > svg { position: absolute; color: #fff }
+.sk-ck::after { content: ''; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); background: var(--card); transition: background .18s, border-color .18s }
+.sk-ck svg { z-index: 1 }
+.sk-ck[aria-checked="true"]::after { background: var(--brand); border-color: var(--brand) }
+.sk-ck[aria-checked="true"] svg { opacity: 1; transform: none; animation: skTick .25s ease }
+.sk-tt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; text-align: left; font: inherit; font-size: 13.5px; color: var(--ink); padding: 10px 10px 10px 0; cursor: pointer; min-height: 44px }
+.sk-tt > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere } .sk-tt b { color: var(--brand) }
+.sk-tt small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px }
+.sk-n { flex: none; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums }
+.sk-chev { flex: none; color: var(--muted); transition: transform .25s var(--ease-pop, ease) } .sk-t.open .sk-chev { transform: rotate(180deg) }
+.sk-body { padding: 0 10px 10px 44px; animation: skOpen .22s ease both; min-width: 0 }
+.sk-tools { display: flex; gap: 14px; margin-bottom: 6px } .sk-tools .link { display: inline-flex; gap: 4px; align-items: center; font-size: 12.5px }
+.sk-body ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+.sk-body li { animation: skIn .22s ease both; animation-delay: calc(var(--j, 0) * 18ms) }
+.sk-it { width: 100%; display: flex; align-items: flex-start; gap: 8px; text-align: left; border: 1px solid transparent; background: var(--bg); border-radius: 10px; padding: 7px 9px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; min-height: 36px; transition: background .18s, border-color .18s }
+.sk-it > span:last-child { min-width: 0; overflow-wrap: anywhere }
+.sk-it:hover { border-color: var(--line) } .sk-it.on { background: var(--brand-l); border-color: color-mix(in srgb, var(--brand) 35%, transparent) }
+.sk-box { flex: none; width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; background: var(--card); margin-top: 1px; transition: background .18s, border-color .18s }
+.sk-box svg { color: #fff }
+.sk-it.on .sk-box, .ap-c.on .ap-h .sk-box { background: var(--brand); border-color: var(--brand) }
+.sk-it.on .sk-box svg, .ap-c.on .ap-h .sk-box svg { opacity: 1; transform: none; animation: skTick .25s ease }
+
+/* Jenis Planning */
+.pt { margin: 2px 0 10px; min-width: 0 }
+.pt-lbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px }
+.pt-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px }
+.pt-c { --c: var(--brand); position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; min-height: 44px;
+  transition: border-color .2s, background .2s, transform .15s, box-shadow .2s; animation: skIn .3s var(--ease-pop, ease) both; animation-delay: calc(var(--i, 0) * 40ms) }
+.pt-c.t-promotif { --c: #0ea5e9 } .pt-c.t-preventif { --c: var(--ok) } .pt-c.t-kuratif { --c: var(--brand) } .pt-c.t-rehabilitatif { --c: var(--warn) } .pt-c.t-paliatif { --c: #a855f7 }
+.pt-c:hover:not(:disabled) { border-color: var(--c); transform: translateY(-1px) }
+.pt-c:active:not(:disabled) { transform: scale(.97) }
+.pt-c:disabled { opacity: .6; cursor: default }
+.pt-ic { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); transition: background .2s, color .2s }
+.pt-tx { min-width: 0; display: flex; flex-direction: column } .pt-tx b { font-size: 13px } .pt-tx small { font-size: 10.5px; color: var(--muted); line-height: 1.25 }
+.pt-c.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent) }
+.pt-c.on .pt-ic { background: var(--c); color: #fff; animation: skTick .28s ease }
+.pt-ok { position: absolute; top: 5px; right: 5px; color: var(--c); animation: skTick .25s ease }
+@media (max-width: 900px) { .pt-row { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 560px) { .pt-row { grid-template-columns: repeat(2, minmax(0, 1fr)) } .pt-tx small { display: none } }
+.pt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 }
+.pt-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: var(--brand-l); color: var(--brand-d); font-weight: 600 }
+
+/* Ambil S dari pengkajian */
+.ap-bar { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px dashed var(--line); background: var(--bg); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; font: inherit; color: var(--ink); cursor: pointer; min-height: 44px; transition: border-color .2s, background .2s, transform .15s }
+.ap-bar > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column } .ap-bar small { color: var(--muted); font-size: 11.5px }
+.ap-bar.has { border-style: solid; border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); background: var(--brand-l) }
+.ap-bar:hover { transform: translateY(-1px); border-color: var(--brand) }
+.ap-bic { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: var(--grad-primary, var(--brand)) }
+.ap-n { flex: none; min-width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); animation: skTick .35s ease }
+.ap { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.ap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px } .ap-top p { margin: 0 } .ap-top .link { flex: none }
+.ap-c { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; transition: border-color .2s, box-shadow .2s; animation: skIn .28s var(--ease-pop, ease) both; animation-delay: calc(var(--i, 0) * 45ms); min-width: 0 }
+.ap-c.on { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent) }
+.ap-h { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 10px 12px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; min-height: 48px }
+.ap-c.on .ap-h { background: var(--brand-l) }
+.ap-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .ap-t small { color: var(--muted); font-size: 11.5px }
+.ap-sc { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-weight: 700; font-size: 16px; color: var(--brand-d); line-height: 1.1 } .ap-sc small { font-weight: 500; font-size: 10.5px; color: var(--muted); max-width: 140px; text-align: right }
+.ap-dr { flex: none; font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: var(--warn-l); color: var(--warn); font-weight: 600 }
+.ap-l { list-style: none; margin: 0; padding: 4px 12px 10px 40px; display: flex; flex-direction: column; gap: 2px }
+.ap-li { width: 100%; display: flex; gap: 8px; align-items: flex-start; border: 0; background: none; padding: 4px 6px; border-radius: 8px; font: inherit; font-size: 12.5px; color: var(--ink); text-align: left; cursor: pointer; overflow-wrap: anywhere; min-width: 0; transition: opacity .2s, background .15s }
+.ap-li:disabled { cursor: default; color: var(--muted) } .ap-li:not(:disabled):hover { background: var(--bg) }
+.ap-li.off { opacity: .45; text-decoration: line-through }
+.ap-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-top: 6px; transition: background .2s }
+.ap-li.off .ap-dot, .ap-li:disabled .ap-dot { background: var(--line) }
+.ap-empty { margin: 0; padding: 0 12px 10px 40px }
+.ap-zero { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 26px 10px; color: var(--muted); animation: skIn .3s ease both } .ap-zero b { color: var(--ink) } .ap-zero p { margin: 0 0 6px; max-width: 420px }
+.ap-note { margin: 0 0 8px }
+@media (max-width: 560px) { .ap-l, .ap-empty { padding-left: 14px } .sk-body { padding-left: 12px } .ap-top { flex-direction: column; align-items: flex-start } }
+@media (prefers-reduced-motion: reduce) { .sk-t, .sk-body, .sk-body li, .pt-c, .ap-c, .ap-zero { animation: none } }

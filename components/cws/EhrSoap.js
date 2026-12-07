@@ -1,11 +1,12 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppWindow, CalendarPlus, Check, ClipboardCheck, Copy, FilePen, FileText, FlaskConical, HeartPulse, History, ImagePlus, Mic, MicOff, Paperclip, Pill, Plus, Search, Stethoscope, Trash2, X } from 'lucide-react';
+import { AppWindow, CalendarPlus, Check, CheckCheck, ChevronDown, ClipboardCheck, ClipboardList, Eraser, PencilLine, Copy, FilePen, FileText, FlaskConical, HeartPulse, History, ImagePlus, Mic, MicOff, Paperclip, Pill, Plus, Search, Stethoscope, Trash2, X } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { CpptBoard } from './CpptBoard';
 import { useVoice, voiceSupported } from '@/lib/voice';
-import { FORM } from '@/lib/assessment-forms';
+import { FORM, levelLabel } from '@/lib/assessment-forms';
+import { PLAN_TYPES } from './plan-types';
 import { Assessments } from './EhrAssessment';
 import { Prescriptions, Services } from './EhrOrders';
 
@@ -14,7 +15,7 @@ import { Prescriptions, Services } from './EhrOrders';
    O  : riwayat, "browser" (TTV, resep terlayani, hasil penunjang, foto/berkas, domain pengkajian)
    A  : dokter → ICD-10 & ICD-9-CM; perawat → SDKI (master keperawatan); riwayat diagnosa kunjungan lalu
    P  : riwayat, penjadwalan kontrol, "browser" (order resep, order penunjang, advice ke PPA lain); perawat → SLKI/SIKI & implementasi */
-const BLANK = { s: '', o: '', a: '', p: '', instruction: '', note_type: 'CPPT' };
+const BLANK = { s: '', o: '', a: '', p: '', instruction: '', note_type: 'CPPT', plan_types: [] };
 const CAT = { LAB_PK: 'Lab PK', RAD: 'Radiologi', LAB_PA: 'Lab PA', MIKRO: 'Mikrobiologi', ENDO: 'Endoskopi', EKG: 'EKG', ECHO: 'Ekokardiografi', HD: 'Hemodialisis', LAIN: 'Lainnya' };
 const KIND_LABEL = { doctor: 'Dokter', nurse: 'Perawat / Bidan', other: 'PPA' };
 const join = (cur, add) => (cur ? `${cur.replace(/\s+$/, '')}\n${add}` : add);
@@ -42,7 +43,7 @@ export function Soap(ctx) {
   const { d, id, reload, toast, can } = ctx;
   const kind = d.me?.kind || 'other';
   const draft = d.notes.find(n => n.status === 'draft' && n.author_id === d.me?.id) || d.notes.find(n => n.status === 'draft');
-  const [f, setF] = useState(draft ? { ...BLANK, ...draft } : BLANK);
+  const [f, setF] = useState(draft ? { ...BLANK, ...draft, plan_types: draft.plan_types || [] } : BLANK);
   const [busy, setBusy] = useState(false);
   const [hist, setHist] = useState(null);
   const [modal, setModal] = useState(null); // 'histS'|'histO'|'histA'|'histP'|'asmS'|'browseO'|'browseP'|'sched'|'cppt'
@@ -54,7 +55,7 @@ export function Soap(ctx) {
 
   function copyNote(n, label) {
     if ((f.s || f.o || f.a || f.p) && !confirm('Isian SOAP saat ini akan diganti dengan SOAP yang disalin. Lanjutkan?')) return;
-    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: n.instruction || '' }));
+    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: n.instruction || '', plan_types: n.plan_types || [] }));
     toast('SOAP disalin', `${label || `Dari ${n.author_name}`} (${fmtTime(n.signed_at || n.created_at)}) — sesuaikan dengan kondisi saat ini.`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -92,9 +93,10 @@ export function Soap(ctx) {
       {!can.cppt && <p className="nc-callout warn">Anda hanya memiliki akses baca untuk CPPT/SOAP.</p>}
 
       <Sec letter="S" title="Subjektif" sub="Keluhan & anamnesis" actions={<>
-        <Act icon={ClipboardCheck} label="Pengkajian awal" onClick={() => setModal('asmS')} />
+        <Act icon={ClipboardCheck} label="Ambil data dari pengkajian" onClick={() => setModal('asmS')} />
         <Act icon={History} label="Riwayat S kunjungan lalu" onClick={() => setModal('histS')} />
         <MicBtn onText={add('s')} /></>}>
+        {can.cppt && <AsmPullBar d={d} onOpen={() => setModal('asmS')} />}
         <textarea rows={4} value={f.s} onChange={e => set('s', e.target.value)} placeholder="Keluhan utama, riwayat penyakit sekarang… (ketik atau tekan ikon mikrofon)" disabled={!can.cppt} />
       </Sec>
 
@@ -118,6 +120,7 @@ export function Soap(ctx) {
         <Act icon={CalendarPlus} label="Penjadwalan kontrol (SKDP)" onClick={() => setModal('sched')} />
         <Act icon={AppWindow} label="Browser: order resep, order penunjang, advice PPA" onClick={() => setModal('browseP')} />
         <MicBtn onText={add('p')} /></>}>
+        <PlanTypes value={f.plan_types} onChange={v => set('plan_types', v)} disabled={!can.cppt} />
         {(kind === 'nurse' || (kind === 'other' && d.nursing_care?.length > 0)) && <NursePlan {...ctx} onInsert={t => setF(x => ({ ...x, p: join(x.p, t) }))} />}
         <textarea rows={4} value={f.p} onChange={e => set('p', e.target.value)} placeholder={kind === 'nurse' ? 'Rencana & implementasi keperawatan…' : 'Terapi, rencana pemeriksaan, edukasi…'} disabled={!can.cppt} />
         {f.instruction && <p className="sp-adv"><b>Advice/instruksi ke PPA:</b> {f.instruction} <button className="link" onClick={() => setModal('browseP')}>ubah</button></p>}
@@ -132,7 +135,7 @@ export function Soap(ctx) {
 
       <CpptBoard {...ctx} history={hist} onCopy={can.cppt ? n => copyNote(n) : null} />
 
-      {modal === 'asmS' && <Modal title="Pengkajian awal" wide onClose={() => setModal(null)}><Assessments {...ctx} /></Modal>}
+      {modal === 'asmS' && <AsmPull {...ctx} onInsert={t => add('s')(t)} onClose={() => setModal(null)} />}
       {modal === 'cppt' && <Modal title="Riwayat CPPT / SOAP" wide onClose={() => setModal(null)}><CpptBoard {...ctx} history={hist} initialTab={prevNotes.length && !d.notes.some(n => n.status !== 'draft') ? 'history' : 'aktif'} onCopy={n => { copyNote(n); setModal(null); }} embedded /></Modal>}
       {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
       {modal === 'histA' && <DxHistory {...ctx} kind={kind} hist={hist} onClose={() => setModal(null)} />}
@@ -197,46 +200,76 @@ function Assess({ d, id, reload, toast, can, kind }) {
   );
 }
 
-/* Pilih SLKI/SIKI dari mapping terbit untuk diagnosis SDKI baru */
+/* Pilih SLKI/SIKI dari mapping terbit. Tidak ada yang terpilih otomatis: perawat memilih luaran/intervensi
+   beserta indikator/aktivitas yang sesuai kondisi pasien (asuhan yang sudah ada memuat pilihan tersimpan). */
 function SdkiPlan({ id, reload, toast, sdki, onClose, existing }) {
   const [p, setP] = useState(null);
   const [sel, setSel] = useState({});
+  const [open, setOpen] = useState({});
   const [impl, setImpl] = useState(existing?.implementation || '');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     api(`/api/cws/sdki/${encodeURIComponent(sdki.code || sdki.sdki_code)}`).then(r => {
       setP(r);
       const s = {};
       const pre = [...(existing?.outcomes || []), ...(existing?.interventions || [])];
-      for (const t of r.targets || []) { const ex = pre.find(x => x.code === t.code); s[t.code] = { on: existing ? !!ex : true, items: new Set(ex ? ex.items : (t.indicators || t.activities || []).map(i => i.name || i.description)) }; }
+      for (const t of r.targets || []) { const ex = pre.find(x => x.code === t.code); s[t.code] = { on: !!ex, items: new Set(ex ? ex.items : []) }; }
       setSel(s);
     }).catch(e => setP({ error: e.message }));
   }, [sdki, existing]);
-  const toggle = (code, item) => setSel(s => { const c = s[code]; const items = new Set(c.items); if (item == null) return { ...s, [code]: { ...c, on: !c.on } }; items.has(item) ? items.delete(item) : items.add(item); return { ...s, [code]: { ...c, items } }; });
+  const labelOf = i => i.name || i.description;
+  const itemsOf = t => t.indicators || t.activities || [];
+  const toggle = code => { setSel(s => ({ ...s, [code]: { ...s[code], on: !s[code]?.on } })); setOpen(o => ({ ...o, [code]: !sel[code]?.on })); };
+  const toggleItem = (code, item) => setSel(s => { const c = s[code]; const items = new Set(c.items); items.has(item) ? items.delete(item) : items.add(item); return { ...s, [code]: { on: c.on || items.size > 0, items } }; });
+  const setAll = (t, on) => setSel(s => ({ ...s, [t.code]: { on: on || s[t.code].on, items: new Set(on ? itemsOf(t).map(labelOf) : []) } }));
+  const chosen = k => (p?.targets || []).filter(t => t.kind === k && sel[t.code]?.on);
   async function save() {
-    const pick = k => (p.targets || []).filter(t => t.kind === k && sel[t.code]?.on).map(t => ({ code: t.code, name: t.name, items: [...sel[t.code].items] }));
+    const empty = [...chosen('SLKI'), ...chosen('SIKI')].find(t => itemsOf(t).length && !sel[t.code].items.size);
+    if (empty) { setOpen(o => ({ ...o, [empty.code]: true })); return toast('Lengkapi pilihan', `Pilih minimal satu ${empty.kind === 'SLKI' ? 'indikator' : 'aktivitas'} untuk ${empty.code} ${empty.name}, atau batalkan centangnya.`, 'warn'); }
+    if (!existing && !chosen('SLKI').length && !chosen('SIKI').length && !confirm('Belum ada luaran (SLKI) maupun intervensi (SIKI) yang dipilih. Simpan diagnosis saja?')) return;
+    const pick = k => chosen(k).map(t => ({ code: t.code, name: t.name, items: [...sel[t.code].items] }));
+    setBusy(true);
     try {
       if (existing) await api(`/api/cws/nursing-care/${existing.id}`, 'PATCH', { outcomes: pick('SLKI'), interventions: pick('SIKI'), implementation: impl });
       else await api(`/api/cws/encounters/${id}/nursing`, 'POST', { sdki_code: sdki.code, outcomes: pick('SLKI'), interventions: pick('SIKI'), implementation: impl });
       toast(existing ? 'Asuhan keperawatan diperbarui' : 'Diagnosis keperawatan ditambahkan', `${sdki.code || sdki.sdki_code} ${sdki.name || sdki.sdki_name}`); reload(); onClose();
-    } catch (e) { toast('Gagal', e.message, 'danger'); }
+    } catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); }
   }
-  const Group = ({ k, title }) => {
+  const group = (k, title, sub) => {
     const ts = (p?.targets || []).filter(t => t.kind === k);
-    return <div className="sp-plan-g"><h4>{title}</h4>{!ts.length && <p className="muted small">Belum ada mapping {k} terbit untuk diagnosis ini.</p>}
-      {ts.map(t => <div key={t.code} className={`sp-plan-t${sel[t.code]?.on ? ' on' : ''}`}>
-        <label className="sp-plan-h"><input type="checkbox" checked={!!sel[t.code]?.on} onChange={() => toggle(t.code)} /><b>{t.code}</b> {t.name}</label>
-        {t.expectation && <small className="muted">Ekspektasi: {t.expectation}</small>}
-        {sel[t.code]?.on && <ul>{(t.indicators || t.activities || []).map((i, n) => { const label = i.name || i.description; return <li key={n}><label><input type="checkbox" checked={sel[t.code].items.has(label)} onChange={() => toggle(t.code, label)} />{i.activity_type && <span className="sp-at">{i.activity_type}</span>}{label}</label></li>; })}</ul>}
-      </div>)}</div>;
+    const n = ts.filter(t => sel[t.code]?.on).length;
+    return <section className={`sk-g k-${k.toLowerCase()}`}>
+      <header><span className="sk-gk">{k}</span><div><b>{title}</b><small>{sub}</small></div><span className={`sk-cnt${n ? ' on' : ''}`}>{n}/{ts.length} dipilih</span></header>
+      {!ts.length && <p className="muted small sk-none">Belum ada mapping {k} terbit untuk diagnosis ini.</p>}
+      {ts.map((t, ti) => { const c = sel[t.code] || { on: false, items: new Set() }; const items = itemsOf(t); const isOpen = open[t.code] ?? false;
+        return <div key={t.code} className={`sk-t${c.on ? ' on' : ''}${isOpen ? ' open' : ''}`} style={{ '--i': Math.min(ti, 12) }}>
+          <div className="sk-th">
+            <button type="button" className="sk-ck" role="checkbox" aria-checked={c.on} onClick={() => toggle(t.code)} aria-label={`Pilih ${t.code} ${t.name}`}><Check size={14} /></button>
+            <button type="button" className="sk-tt" onClick={() => setOpen(o => ({ ...o, [t.code]: !isOpen }))} aria-expanded={isOpen}>
+              <span><b>{t.code}</b> {t.name}{t.expectation && <small>Ekspektasi: {t.expectation}</small>}</span>
+              <span className="sk-n">{c.items.size}/{items.length}</span><ChevronDown size={16} className="sk-chev" aria-hidden="true" />
+            </button>
+          </div>
+          {isOpen && <div className="sk-body">
+            {items.length > 0 && <div className="sk-tools"><button type="button" className="link" onClick={() => setAll(t, true)}><CheckCheck size={13} /> Pilih semua</button>
+              {c.items.size > 0 && <button type="button" className="link" onClick={() => setAll(t, false)}><Eraser size={13} /> Kosongkan</button>}</div>}
+            <ul>{items.map((i, n) => { const label = labelOf(i); const on = c.items.has(label); return <li key={n} style={{ '--j': Math.min(n, 14) }}>
+              <button type="button" className={`sk-it${on ? ' on' : ''}`} role="checkbox" aria-checked={on} onClick={() => toggleItem(t.code, label)}>
+                <span className="sk-box"><Check size={12} /></span>{i.activity_type && <span className="sp-at">{i.activity_type}</span>}<span>{label}</span></button></li>; })}</ul>
+            {!items.length && <p className="muted small">Tidak ada {k === 'SLKI' ? 'indikator' : 'aktivitas'} terdaftar.</p>}
+          </div>}
+        </div>; })}
+    </section>;
   };
   return (
     <Modal title={`${existing ? 'Rencana' : 'Tambah'}: ${sdki.code || sdki.sdki_code} ${sdki.name || sdki.sdki_name}`} wide onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={save} disabled={!p || p.error}><Check size={15} /> Simpan</button></>}>
-      {!p ? <p className="muted">Memuat luaran & intervensi…</p> : p.error ? <p className="nc-callout warn">{p.error}</p> : <>
-        <Group k="SLKI" title="Luaran (SLKI) & indikator" />
-        <Group k="SIKI" title="Intervensi (SIKI) & aktivitas" />
+      footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={save} disabled={!p || p.error || busy}><Check size={15} /> Simpan</button></>}>
+      {!p ? <div className="sk-skel" aria-label="Memuat luaran & intervensi"><i /><i /><i /></div> : p.error ? <p className="nc-callout warn">{p.error}</p> : <div className="sk">
+        <p className="sk-hint">Centang luaran & intervensi yang sesuai, lalu pilih indikator/aktivitasnya. Tidak ada pilihan otomatis.</p>
+        {group('SLKI', 'Luaran (SLKI)', 'Kriteria hasil & indikator')}
+        {group('SIKI', 'Intervensi (SIKI)', 'Observasi, terapeutik, edukasi, kolaborasi')}
         <label className="sp-impl">Implementasi <ImplMic onText={t => setImpl(v => join(v, t))} /><textarea rows={3} value={impl} onChange={e => setImpl(e.target.value)} placeholder="Tindakan yang telah dilakukan, respons pasien…" /></label>
-      </>}
+      </div>}
     </Modal>);
 }
 const ImplMic = ({ onText }) => <span className="sp-inline-mic"><MicBtn onText={onText} /></span>;
@@ -260,6 +293,103 @@ function NursePlan({ d, id, reload, toast, can, onInsert }) {
       </article>)}
       {edit && <SdkiPlan {...{ d, id, reload, toast }} sdki={edit} existing={edit} onClose={() => setEdit(null)} />}
     </div>);
+}
+
+/* ===== P: kategori Planning ===== */
+function PlanTypes({ value = [], onChange, disabled }) {
+  const tog = k => onChange(value.includes(k) ? value.filter(x => x !== k) : [...value, k]);
+  return <div className="pt" role="group" aria-label="Jenis rencana (Planning)">
+    <span className="pt-lbl">Jenis rencana</span>
+    <div className="pt-row">{PLAN_TYPES.map((t, i) => { const on = value.includes(t.k); const I = t.icon; return (
+      <button key={t.k} type="button" className={`pt-c t-${t.k}${on ? ' on' : ''}`} aria-pressed={on} disabled={disabled} onClick={() => tog(t.k)} title={t.desc} style={{ '--i': i }}>
+        <span className="pt-ic"><I size={15} /></span><span className="pt-tx"><b>{t.label}</b><small>{t.desc}</small></span>{on && <Check size={14} className="pt-ok" />}
+      </button>); })}</div>
+  </div>;
+}
+
+/* ===== S: ambil data dari pengkajian ===== */
+const ASM_SCORE = ['score', 'faces', 'scale'];
+const asmVal = (x, v) => {
+  if (Array.isArray(v)) return v.map(s => x.options?.find(o => String(o[0]) === String(s))?.[1] || s).join(', ');
+  const o = x.options?.find(o => String(o[0]) === String(v));
+  return o ? o[1] : String(v);
+};
+/* Rekaman terkini per form (draft milik sendiri atau final terbaru) */
+function asmLatest(list) {
+  const m = {};
+  for (const a of list || []) {
+    if (!['final', 'draft'].includes(a.status)) continue;
+    const cur = m[a.form_code];
+    if (!cur || new Date(a.updated_at || a.created_at) > new Date(cur.updated_at || cur.created_at)) m[a.form_code] = a;
+  }
+  return Object.values(m).sort((x, y) => (x.form_code === 'UMUM' ? -1 : y.form_code === 'UMUM' ? 1 : 0));
+}
+function asmLines(a) {
+  const f = FORM[a.form_code]; const data = a.data || {};
+  if (!f) return a.summary ? [`${a.form_code}: ${a.summary}`] : [];
+  const fields = f.sections.filter(s => !s.show || s.show(data)).flatMap(s => s.fields.filter(x => !x.show || x.show(data)));
+  const lines = [];
+  if (a.score != null) lines.push(`${f.label ? `${f.title} (${f.label(data)})` : f.title}: skor ${Number(a.score)} — ${levelLabel(a)}`);
+  for (const x of fields) {
+    if (ASM_SCORE.includes(x.type)) continue;
+    const v = data[x.key];
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) continue;
+    lines.push(`${x.label}: ${asmVal(x, v)}`);
+  }
+  if (!lines.length && a.summary) lines.push(`${f.title}: ${a.summary}`);
+  return lines;
+}
+
+function AsmPullBar({ d, onOpen }) {
+  const n = asmLatest(d.assessments).length;
+  return <button type="button" className={`ap-bar${n ? ' has' : ''}`} onClick={onOpen}>
+    <span className="ap-bic"><ClipboardList size={15} /></span>
+    <span><b>{n ? 'Ambil dari pengkajian' : 'Pengkajian belum diisi'}</b><small>{n ? `${n} form pengkajian tersedia — pilih untuk disisipkan ke S` : 'Isi pengkajian awal, lalu sisipkan ke S'}</small></span>
+    {n > 0 && <span className="ap-n">{n}</span>}
+  </button>;
+}
+
+function AsmPull(ctx) {
+  const { d, onInsert, onClose } = ctx;
+  const list = useMemo(() => asmLatest(d.assessments), [d.assessments]);
+  const [tab, setTab] = useState(list.length ? 'pick' : 'form');
+  const [sel, setSel] = useState(() => new Set());
+  const [fields, setFields] = useState({}); // id → Set(indeks baris yang DIKECUALIKAN)
+  const tog = id => setSel(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const togLine = (id, i) => setFields(f => { const n = new Set(f[id] || []); n.has(i) ? n.delete(i) : n.add(i); return { ...f, [id]: n }; });
+  const textOf = a => { const ex = fields[a.id] || new Set(); const f = FORM[a.form_code]; const l = asmLines(a).filter((_, i) => !ex.has(i)); if (!l.length) return ''; return a.score != null ? l.join('\n') : [`[${f?.title || a.form_code}]`, ...l].join('\n'); };
+  function insert() {
+    const t = list.filter(a => sel.has(a.id)).map(textOf).filter(Boolean).join('\n');
+    if (!t) return;
+    onInsert(t); onClose();
+  }
+  return (
+    <Modal title="Ambil data dari pengkajian" wide onClose={onClose}
+      footer={tab === 'pick' ? <><button className="btn" onClick={onClose}>Batal</button>
+        <button className="btn primary" disabled={!sel.size} onClick={insert}><Plus size={15} /> Sisipkan ke S{sel.size ? ` (${sel.size})` : ''}</button></> : undefined}>
+      <nav className="sp-tabs ap-tabs">
+        <button className={tab === 'pick' ? 'on' : ''} onClick={() => setTab('pick')}><span className="sp-tic"><ClipboardCheck size={14} /></span>Pilih data ({list.length})</button>
+        <button className={tab === 'form' ? 'on' : ''} onClick={() => setTab('form')}><span className="sp-tic"><PencilLine size={14} /></span>Isi / ubah pengkajian</button>
+      </nav>
+      {tab === 'pick' && (list.length ? <div className="ap">
+        <div className="ap-top"><p className="muted small">Pilih form, lalu hapus centang baris yang tidak perlu. Data dari draft ditandai.</p>
+          <button type="button" className="link" onClick={() => setSel(sel.size === list.length ? new Set() : new Set(list.map(a => a.id)))}>{sel.size === list.length ? 'Batal pilih semua' : 'Pilih semua'}</button></div>
+        {list.map((a, i) => { const on = sel.has(a.id); const f = FORM[a.form_code]; const lines = asmLines(a); const ex = fields[a.id] || new Set();
+          return <article key={a.id} className={`ap-c${on ? ' on' : ''}`} style={{ '--i': i }}>
+            <button type="button" className="ap-h" role="checkbox" aria-checked={on} onClick={() => tog(a.id)}>
+              <span className="sk-box"><Check size={12} /></span>
+              <span className="ap-t"><b>{f?.title || a.form_code}</b><small>{a.status === 'draft' ? 'Draft · ' : ''}{a.author_name || ''} · {fmtTime(a.finalized_at || a.updated_at || a.created_at)}</small></span>
+              {a.score != null && <span className="ap-sc">{Number(a.score)}<small>{levelLabel(a)}</small></span>}
+              {a.status === 'draft' && <span className="ap-dr">Draft</span>}
+            </button>
+            {lines.length > 0 ? <ul className="ap-l">{lines.map((l, j) => { const off = ex.has(j); return <li key={j}>
+              <button type="button" className={`ap-li${off ? ' off' : ''}`} disabled={!on} onClick={() => togLine(a.id, j)} aria-pressed={!off}><span className="ap-dot" />{l}</button></li>; })}</ul>
+              : <p className="muted small ap-empty">Form ini belum berisi data.</p>}
+          </article>; })}
+      </div> : <div className="ap-zero"><ClipboardList size={30} /><b>Belum ada pengkajian tersimpan</b><p className="muted small">Isi form pengkajian (Umum, Nyeri, Risiko jatuh, dll.) lalu simpan — datanya dapat langsung disisipkan ke S.</p>
+        <button className="btn primary" onClick={() => setTab('form')}><PencilLine size={15} /> Isi pengkajian</button></div>)}
+      {tab === 'form' && <><p className="muted small ap-note">Setelah menyimpan, kembali ke tab “Pilih data” untuk menyisipkan isinya ke S.</p><Assessments {...ctx} /></>}
+    </Modal>);
 }
 
 /* ===== Riwayat ===== */

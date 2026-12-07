@@ -5,6 +5,7 @@ import { BadgeCheck, Clock3, Copy, Eye, FilePen, Hourglass, Maximize2, Printer, 
 import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
 import { rm7 } from '@/lib/mrn';
+import { PLAN_LABEL, planTypeText } from './plan-types';
 
 /* Papan CPPT (v0.46.4) — kartu per catatan bertanda tangan, warna bingkai = profesi penulis.
    Tab Aktif (kunjungan ini) & History (kunjungan lalu). Validasi opsional oleh dokter/PPA lain (bukan penulis):
@@ -26,6 +27,7 @@ const initials = s => String(s || '?').replace(/[^A-Za-z ]/g, ' ').trim().split(
 function Soap({ n, clamp }) {
   return <div className={`cp-soap${clamp ? ' clamp' : ''}`}>
     {['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k} className={`cp-k k-${k}`}><b>{k.toUpperCase()}</b><p>{n[k]}</p></div> : null)}
+    {n.plan_types?.length > 0 && <div className="cp-k k-pt"><b>Jenis P</b><p className="pt-tags">{n.plan_types.map(k => <span key={k} className={`pt-tag t-${k}`}>{PLAN_LABEL[k] || k}</span>)}</p></div>}
     {n.instruction && <div className="cp-k k-i"><b>Advice</b><p>{n.instruction}</p></div>}
     {n.amend_reason && <p className="muted small">Alasan addendum: {n.amend_reason}</p>}
   </div>;
@@ -155,7 +157,7 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
         <p>{d.patient.name} • No. RM {rm7(d.patient.mrn) || '-'} • {d.encounter.clinic || ''} • dicetak {fmtTime(new Date())} • dokumen rahasia</p>
         <table><thead><tr><th>#</th><th>Tanggal/Jam</th><th>PPA</th><th>S / O / A / P</th><th>Validasi</th></tr></thead><tbody>
           {printing.map(n => <tr key={n.id}><td>{numOf[n.id]}</td><td>{fmtTime(n.signed_at || n.created_at)}</td><td>{n.author_name}<br />{n.author_group_name || n.profession}</td>
-            <td>{['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k}><b>{k.toUpperCase()}:</b> {n[k]}</div> : null)}{n.instruction && <div><b>Advice:</b> {n.instruction}</div>}</td>
+            <td>{['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k}><b>{k.toUpperCase()}:</b> {n[k]}</div> : null)}{n.plan_types?.length > 0 && <div><b>Jenis P:</b> {planTypeText(n.plan_types)}</div>}{n.instruction && <div><b>Advice:</b> {n.instruction}</div>}</td>
             <td>{n.dpjp_verified_at ? <>{n.verified_by_name}<br />{fmtTime(n.dpjp_verified_at)}</> : '-'}</td></tr>)}</tbody></table>
       </section>, document.body)}
     </section>);
