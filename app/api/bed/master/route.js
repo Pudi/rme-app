@@ -155,3 +155,45 @@ async function updateEntity(req, { user }) {
   await q(s, p);
   return json({ ok: true });
 }
+
+/* Hapus permanen (khusus data uji/duplikat): hanya bila lokasi BELUM PERNAH dipakai pasien
+   (tidak ada penempatan, reservasi, maupun transfer) dan tidak dipakai Daftar Ruang. Selain itu → nonaktifkan.
+   Riwayat teknis bed (status, cleaning, maintenance) ikut terhapus; keanggotaan unit kerja ruangan diakhiri. */
+const SCOPE = {
+  building: { label: 'Gedung', ward: `SELECT w.ward_id FROM rwm.ward w JOIN rwm.floor f USING (floor_id) WHERE f.building_id = $1`, row: 'SELECT code, name FROM rwm.building WHERE building_id = $1' },
+  floor: { label: 'Lantai', ward: `SELECT ward_id FROM rwm.ward WHERE floor_id = $1`, row: `SELECT level::text AS code, name FROM rwm.floor WHERE floor_id = $1` },
+  ward: { label: 'Ruangan', ward: `SELECT ward_id FROM rwm.ward WHERE ward_id = $1`, row: 'SELECT code, name FROM rwm.ward WHERE ward_id = $1' },
+  room: { label: 'Kamar', ward: null, row: 'SELECT code, name FROM rwm.room WHERE room_id = $1' },
+  bed: { label: 'Bed', ward: null, row: 'SELECT code, label AS name FROM rwm.bed WHERE bed_id = $1' },
+};
+export const DELETE = bedRoute(async (req, { user }) => {
+  const b = await req.json().catch(() => ({}));
+  const S = SCOPE[b.type]; if (!S || !b.id) return err('Jenis data tidak dikenal.');
+  const row = await one(S.row, [b.id]).catch(() => null);
+  if (!row) return err(`${S.label} tidak ditemukan.`, 404);
+  const wards = S.ward ? (await q(S.ward, [b.id])).map(r => r.ward_id) : [];
+  const rooms = b.type === 'room' ? [b.id] : b.type === 'bed' ? [] : (await q('SELECT room_id FROM rwm.room WHERE ward_id = ANY($1::uuid[])', [wards])).map(r => r.room_id);
+  const beds = b.type === 'bed' ? [b.id] : (await q('SELECT bed_id FROM rwm.bed WHERE room_id = ANY($1::uuid[])', [rooms])).map(r => r.bed_id);
+  const used = await one(`SELECT (SELECT count(*) FROM rwm.assignment WHERE bed_id = ANY($1::uuid[]))::int AS asg,
+      (SELECT count(*) FROM rwm.reservation WHERE bed_id = ANY($1::uuid[]))::int AS rsv,
+      (SELECT count(*) FROM rwm.transfer WHERE from_bed_id = ANY($1::uuid[]) OR to_bed_id = ANY($1::uuid[]))::int AS trf`, [beds]);
+  if (used.asg || used.rsv || used.trf) return err(`${S.label} "${row.name || row.code}" sudah memiliki riwayat pasien (${used.asg} penempatan, ${used.rsv} reservasi, ${used.trf} transfer) sehingga tidak dapat dihapus permanen. Nonaktifkan saja lewat tombol Ubah.`, 409, { code: 'IN_USE' });
+  const sp = ['building', 'floor'].includes(b.type) ? await one(`SELECT count(*)::int AS n FROM rwm.space WHERE ${b.type}_id = $1`, [b.id]) : { n: 0 };
+  if (sp.n) return err(`${S.label} ini dipakai ${sp.n} ruang di Daftar Ruang. Hapus/pindahkan ruang tersebut dulu, atau nonaktifkan.`, 409, { code: 'IN_USE' });
+  const qs = [
+    ['DELETE FROM rwm.bed_status_history WHERE bed_id = ANY($1::uuid[])', [beds]],
+    ['DELETE FROM rwm.cleaning_task WHERE bed_id = ANY($1::uuid[])', [beds]],
+    ['DELETE FROM rwm.maintenance_ticket WHERE bed_id = ANY($1::uuid[])', [beds]],
+    ['DELETE FROM rwm.bed WHERE bed_id = ANY($1::uuid[])', [beds]],
+  ];
+  if (b.type !== 'bed') qs.push(['UPDATE rwm.space SET room_id = NULL WHERE room_id = ANY($1::uuid[])', [rooms]], ['DELETE FROM rwm.room WHERE room_id = ANY($1::uuid[])', [rooms]]);
+  if (wards.length) qs.push(
+    [`UPDATE wl.user_unit_membership SET status = 'ended', valid_to = CURRENT_DATE, updated_at = now(), updated_by = $2, reason = 'Ruangan dihapus dari Master Lokasi' WHERE unit_key = ANY($1::text[]) AND valid_to IS NULL`, [wards.map(w => `ri:${w}`), user.id]],
+    ['UPDATE rwm.bed_request SET preferred_ward_id = NULL WHERE preferred_ward_id = ANY($1::uuid[])', [wards]],
+    ['DELETE FROM rwm.ward WHERE ward_id = ANY($1::uuid[])', [wards]]);
+  if (b.type === 'floor') qs.push(['DELETE FROM rwm.floor WHERE floor_id = $1', [b.id]]);
+  if (b.type === 'building') qs.push(['DELETE FROM rwm.floor WHERE building_id = $1', [b.id]], ['DELETE FROM rwm.building WHERE building_id = $1', [b.id]]);
+  qs.push(auditQ(user.id, 'MASTER_DELETE', b.type, b.id, { detail: { code: row.code, name: row.name, wards: wards.length, rooms: rooms.length, beds: beds.length } }));
+  await tx(qs);
+  return json({ ok: true, wards: wards.length, rooms: rooms.length, beds: beds.length });
+}, [MENU.master]);

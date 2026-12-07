@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, BedDouble, Building2, ChevronDown, ChevronRight, Cloud, CloudOff, Code2, DoorOpen, Layers, LayoutGrid, Pencil, Plus, Search, Users, Wand2 } from 'lucide-react';
+import { BadgeCheck, BedDouble, Building2, ChevronDown, ChevronRight, Cloud, CloudOff, Code2, DoorOpen, Layers, LayoutGrid, Pencil, Plus, Search, Trash2, Users, Wand2 } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { LEVEL, LEVELS, toLocation } from '@/lib/location-fhir';
 import { Modal, useToast } from '../ui';
@@ -48,6 +48,10 @@ export default function LocationMaster({ embedded = false }) {
   async function save(f = form) {
     try { const r = await api('/api/bed/master', f.id ? 'PUT' : 'POST', clean(f)); toast('Tersimpan', r.code ? `Kode ${r.code}` : ''); setForm(null); load(); }
     catch (e) { toast('Gagal', e.message, 'danger'); }
+  }
+  async function del(f) {
+    try { const r = await api('/api/bed/master', 'DELETE', { type: f.type, id: f.id }); toast('Dihapus permanen', `${f.name || f.code || ''}${r.beds ? ` · ${r.wards} ruangan, ${r.rooms} kamar, ${r.beds} bed` : ''}`); setForm(null); load(); }
+    catch (e) { toast('Tidak dapat dihapus', e.message, 'danger'); }
   }
   const stats = useMemo(() => {
     const t = tree || []; const fl = t.flatMap(b => b.floors); const wa = fl.flatMap(f => f.wards); const ro = wa.flatMap(w => w.rooms); const bd = ro.flatMap(r => r.beds);
@@ -142,13 +146,14 @@ export default function LocationMaster({ embedded = false }) {
           </section>);
       })}
 
-      {form && <EntityForm form={form} setForm={setForm} onSave={() => save()} onClose={() => setForm(null)} />}
+      {form && <EntityForm form={form} setForm={setForm} onSave={() => save()} onDelete={() => del(form)} onClose={() => setForm(null)} />}
       {wardObj && <WardPanel w={wardObj} orgId={meta.org_id} canWrite={write} onClose={() => setWard(null)} onChanged={load} onEdit={() => setForm({ ...wardObj, type: 'ward', id: wardObj.ward_id })} />}
     </div>
   );
 }
 
-function EntityForm({ form, setForm, onSave, onClose }) {
+function EntityForm({ form, setForm, onSave, onDelete, onClose }) {
+  const [sure, setSure] = useState(false);
   const set = p => setForm(f => ({ ...f, ...p }));
   const hasCode = ['building', 'ward', 'room', 'bed'].includes(form.type);
   const parent = { room: form.ward_id, bed: form.room_id, floor: form.building_id }[form.type];
@@ -164,8 +169,9 @@ function EntityForm({ form, setForm, onSave, onClose }) {
   }, [form.type, form.id, form._auto, form.care_type, parent, hasCode, setForm]);
   const L = LEVEL[form.type];
   return (
-    <Modal title={`${form.id ? 'Ubah' : 'Tambah'} ${L.label.toLowerCase()}`} onClose={onClose} footer={<><button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={onSave}>Simpan</button></>}>
+    <Modal title={`${form.id ? 'Ubah' : 'Tambah'} ${L.label.toLowerCase()}`} onClose={onClose} footer={<>{form.id && onDelete && <button className={`btn lx-del${sure ? ' on' : ''}`} onClick={() => (sure ? onDelete() : setSure(true))}><Trash2 size={15} /> {sure ? 'Ya, hapus permanen' : 'Hapus'}</button>}<button className="btn" onClick={onClose}>Batal</button><button className="btn primary" onClick={onSave}>Simpan</button></>}>
       <p className="lx-fhint"><Phys k={form.type} /> {L.hint}.</p>
+      {sure && <p className="lx-delwarn" role="alert"><Trash2 size={15} aria-hidden="true" /> <span><b>Hapus permanen {L.label.toLowerCase()} ini beserta seluruh isinya</b> (lantai, ruangan, kamar, bed di bawahnya). Hanya untuk data uji/duplikat yang belum pernah dipakai pasien; bila sudah dipakai, sistem akan menolak — gunakan Nonaktif. Klik <b>Ya, hapus permanen</b> untuk melanjutkan.</span></p>}
       <div className="rg-form">
         {hasCode && <div className="rg-field"><label htmlFor="lm-c">Kode {!form.id && form._auto && <span className="lm-auto">otomatis</span>}</label>
           <input id="lm-c" value={form.code || ''} placeholder="Dibuat otomatis" onChange={e => set({ code: e.target.value.toUpperCase(), _auto: false })} />
@@ -256,7 +262,7 @@ function WardPanel({ w, orgId, canWrite, onClose, onChanged, onEdit }) {
         </div>
         <p className="muted small">Contoh: kamar {gen.prefix}{gen.room_from}–{gen.prefix}{gen.room_to}, bed {gen.prefix}{gen.room_from}-{gen.bed_style === 'number' ? '1' : 'A'}. Nomor kamar yang sudah ada dilewati.</p>
       </Modal>}
-      {form && <EntityForm form={form} setForm={setForm} onSave={() => post(form, form.id ? 'PUT' : 'POST')} onClose={() => setForm(null)} />}
+      {form && <EntityForm form={form} setForm={setForm} onSave={() => post(form, form.id ? 'PUT' : 'POST')} onDelete={() => post({ type: form.type, id: form.id }, 'DELETE', 'Dihapus permanen')} onClose={() => setForm(null)} />}
     </Panel>
   );
 }

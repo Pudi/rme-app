@@ -4342,3 +4342,14 @@ label.ew-chk { flex-direction: row !important; justify-content: flex-start; alig
 .bm-loc li b { font-size: 13px; overflow-wrap: anywhere }
 .bm-loc li:last-child { background: var(--brand-l); border-color: transparent } .bm-loc li:last-child b { color: var(--brand) }
 .nc-callout .bm-loc { flex-basis: 100% }
+
+/* ===== Master Lokasi: hapus permanen data uji (v0.54.2) ===== */
+.lx-del { margin-right: auto; color: var(--danger); border-color: var(--danger-b); }
+.lx-del.on { background: var(--danger); color: #fff; border-color: var(--danger); }
+.lx-delwarn { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-size: .86rem; line-height: 1.45;
+  background: var(--danger-l); color: var(--danger); border: 1px solid var(--danger-b); }
+.lx-delwarn svg { flex: none; margin-top: 2px; }
+.lx-delwarn span { min-width: 0; color: var(--ink); }
+.btn.lx-del { white-space: nowrap; }
+.btn.lx-del:not(:disabled):hover { color: var(--danger); border-color: var(--danger); background: var(--danger-l); }
+.btn.lx-del.on, .btn.lx-del.on:not(:disabled):hover { background: var(--danger); color: #fff; border-color: var(--danger); }
