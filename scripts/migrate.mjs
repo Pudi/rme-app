@@ -12,6 +12,7 @@ import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
+import { CP_SCHEMA, CP_DM2 } from './cp-schema.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
@@ -689,6 +690,16 @@ try {
   for (const [code, name, icd, los, desc, acts] of PATHWAYS) {
     const r = await db.query(`INSERT INTO cws.pathway (code, name, icd10_codes, target_los, description, status) VALUES ($1,$2,$3,$4,$5,'draft') ON CONFLICT (code, version) DO NOTHING RETURNING id`, [code, name, icd, los, desc]);
     if (r.rows[0]) for (const [i, [day, prof, cat, act]] of acts.entries()) await db.query(`INSERT INTO cws.pathway_activity (pathway_id, day_no, profession, category, activity, seq) VALUES ($1,$2,$3,$4,$5,$6)`, [r.rows[0].id, day, prof, cat, act, i]);
+  }
+  // Clinical Pathway Engine (v0.59): kolom & tabel tambahan (aditif) + contoh pilot DM Tipe 2 (draf, hanya bila belum ada)
+  await db.query(CP_SCHEMA);
+  {
+    const [code, name, icd, los, desc, src, inc, exc, acts] = CP_DM2;
+    const r = await db.query(`INSERT INTO cws.pathway (code, name, icd10_codes, target_los, description, source_ref, inclusion, exclusion, status)
+      SELECT $1::text,$2,$3,$4,$5,$6,$7,$8,'draft' WHERE NOT EXISTS (SELECT 1 FROM cws.pathway WHERE code = $1::text) RETURNING id`, [code, name, icd, los, desc, src, JSON.stringify(inc), JSON.stringify(exc)]);
+    if (r.rows[0]) for (const [i, [day, prof, cat, act, kind, anchor, off, late, rep, repMax, evd, evc]] of acts.entries())
+      await db.query(`INSERT INTO cws.pathway_activity (pathway_id, day_no, profession, category, activity, required, seq, kind, anchor, offset_min, late_min, repeat_min, repeat_max, evidence, evidence_code)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`, [r.rows[0].id, day, prof, cat, act, kind === 'required', i, kind, anchor, off, late, rep, repMax, evd, evc]);
   }
   await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, notes)
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, x.narcotic, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'

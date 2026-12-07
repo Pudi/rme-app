@@ -51,45 +51,6 @@ export function Discharge({ d, id, reload, toast, can, go }) {
   );
 }
 
-/* ================= Clinical Pathway ================= */
-const PROF = { dokter: 'Dokter', perawat: 'Perawat', gizi: 'Gizi', fisio: 'Fisioterapi', farmasi: 'Farmasi', bidan: 'Bidan' };
-export function Pathways({ d, id, reload, toast, can }) {
-  const [vr, setVr] = useState(null);
-  const start = async p => { try { await api(`/api/cws/encounters/${id}/pathways`, 'POST', { pathway_id: p.id }); toast('Clinical pathway dimulai', p.name); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const check = async (ep, a, body) => { try { await api(`/api/cws/encounter-pathways/${ep.id}`, 'POST', { activity_id: a.id, ...body }); setVr(null); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const end = async (ep, action) => { const reason = action === 'stop' ? prompt('Alasan keluar dari pathway (variance):') : ''; if (action === 'stop' && !reason) return; try { await api(`/api/cws/encounter-pathways/${ep.id}`, 'POST', { action, reason }); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const arrival = d.encounter.arrival_at ? new Date(d.encounter.arrival_at) : new Date();
-  const today = Math.max(1, Math.floor((Date.now() - arrival) / 864e5) + 1);
-  return (
-    <div className="ehr-stack">
-      {d.pathway_suggestions.length > 0 && <section className="ehr-card"><header><h3>Pathway sesuai diagnosa utama</h3></header>
-        {d.pathway_suggestions.map(p => <div key={p.id} className="row between"><span><Route size={15} /> <b>{p.name}</b> <small className="muted">v{p.version} · LOS {p.target_los} hari</small></span>
-          {can.cppt && <button className="btn sm primary" onClick={() => start(p)}>Mulai pathway</button>}</div>)}</section>}
-      {d.pathways.map(ep => {
-        const days = [...new Set(ep.activities.map(a => a.day_no))].sort((a, b) => a - b);
-        const done = ep.activities.filter(a => a.done).length, varc = ep.activities.filter(a => a.variance).length;
-        return <section key={ep.id} className="ehr-card">
-          <header><h3>{ep.name} <small className="muted">v{ep.version}</small></h3><span className={`wl-st ${ep.status === 'active' ? 'st-serve' : 'st-done'}`}>{{ active: 'Berjalan', completed: 'Tuntas', stopped: 'Dihentikan' }[ep.status]}</span></header>
-          <div className="prog"><i style={{ width: `${(done / Math.max(1, ep.activities.length)) * 100}%` }} /></div>
-          <p className="small muted">{done}/{ep.activities.length} aktivitas · {varc} variance · hari rawat ke-{today} dari target {ep.target_los}{today > ep.target_los && <b className="bad-txt"> · melewati LOS target</b>}{ep.stop_reason && ` · ${ep.stop_reason}`}</p>
-          <div className="cp-days">{days.map(day => <div key={day} className={`cp-day ${day === today ? 'today' : ''}`}><h4>Hari {day}</h4>
-            {ep.activities.filter(a => a.day_no === day).map(a => <div key={a.id} className={`cp-act ${a.done ? 'done' : ''} ${a.variance ? 'var' : ''}`}>
-              <label className="check"><input type="checkbox" checked={!!a.done} disabled={!can.cppt || ep.status !== 'active'} onChange={e => check(ep, a, { done: e.target.checked })} />
-                <span><small className="pill-mini">{PROF[a.profession] || a.profession}</small> {a.activity}</span></label>
-              {a.variance && <small className="warn-txt">Variance: {a.variance_reason}</small>}
-              {can.cppt && ep.status === 'active' && !a.done && !a.variance && <button className="link" onClick={() => setVr({ ep, a, reason: '' })}>Variance</button>}
-            </div>)}</div>)}</div>
-          {can.cppt && ep.status === 'active' && <div className="row end"><button className="btn sm" onClick={() => end(ep, 'stop')}>Keluar dari pathway</button><button className="btn sm primary" onClick={() => end(ep, 'complete')}>Tandai tuntas</button></div>}
-        </section>;
-      })}
-      {!d.pathways.length && !d.pathway_suggestions.length && <section className="ehr-card"><p className="muted">Tidak ada clinical pathway aktif yang cocok dengan diagnosa utama. Pathway disusun & disahkan di menu <b>Clinical Pathway</b>.</p></section>}
-      {vr && <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && setVr(null)}><div className="modal" role="dialog" aria-label="Variance"><h3>Catat variance</h3><p className="small">{vr.a.activity}</p>
-        <label>Alasan (pasien/klinisi/sistem)<textarea rows={3} value={vr.reason} onChange={e => setVr(v => ({ ...v, reason: e.target.value }))} /></label>
-        <div className="row end"><button className="btn" onClick={() => setVr(null)}>Batal</button><button className="btn primary" onClick={() => check(vr.ep, vr.a, { variance: true, variance_reason: vr.reason })}>Simpan</button></div></div></div>}
-    </div>
-  );
-}
-
 /* ================= AI Assistant ================= */
 const KIND = [['summary', 'Ringkasan SBAR'], ['cppt', 'Draf CPPT (SOAP)'], ['discharge', 'Draf resume pulang']];
 export function AiDrawer({ id, toast, onClose, go }) {

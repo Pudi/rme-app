@@ -11,7 +11,8 @@ import { Summary, Vitals, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
 import { Soap } from './EhrSoap';
 import { CpptBoard } from './CpptBoard';
-import { Discharge, Pathways, AiDrawer } from './EhrStatus';
+import { Discharge, AiDrawer } from './EhrStatus';
+import CpPatient from '../cp/CpPatient';
 import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import ConsentHub from '../dcms/ConsentHub';
@@ -60,7 +61,7 @@ export default function Ehr({ id: propId }) {
   const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
   const badge = { soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
-    status: d.discharge && !d.discharge.revoked_at ? '✓' : null, asm: (d.assessments || []).filter(a => a.status === 'draft').length || null, cp: d.pathway_suggestions.length ? 'baru' : null };
+    status: d.discharge && !d.discharge.revoked_at ? '✓' : null, asm: (d.assessments || []).filter(a => a.status === 'draft').length || null, cp: d.pathways.reduce((n, x) => n + (x.status === 'active' ? x.overdue || 0 : 0), 0) || (d.pathway_suggestions.length && !d.pathways.some(x => x.status === 'active') ? 'baru' : null) };
   return (
     <div className="ehr">
       <header className="ehr-head eh2">
@@ -113,7 +114,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'dx' && <Diagnoses {...ctx} />}
           {tab === 'rx' && <Prescriptions {...ctx} />}
           {tab === 'pen' && <Services {...ctx} />}
-          {tab === 'cp' && <Pathways {...ctx} />}
+          {tab === 'cp' && <CpPatient {...ctx} />}
           {tab === 'status' && <Discharge {...ctx} />}
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}
           {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}

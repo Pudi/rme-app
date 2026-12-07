@@ -5222,3 +5222,176 @@ body.dc-lock { overflow: hidden }
 }
 @keyframes wlRmePulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent) } }
 @media (prefers-reduced-motion: reduce) { .wl-tabbar .wl-rme .wl-tic { animation: none } }
+
+/* ===== Clinical Pathway Engine (v0.59.0) — prefix cpx- : eksekusi pasien (EHR), builder & dashboard mutu ===== */
+.cpx { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.cpx-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap }
+.cpx-chip.brand { background: var(--brand-l); color: var(--brand-d); border-color: transparent }
+.cpx-chip.ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .cpx-chip.warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) }
+.cpx-chip.bad { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) } .cpx-chip.info { background: var(--brand-l); color: var(--brand); border-color: transparent }
+.cpx-skel { height: 120px; border-radius: var(--radius); background: linear-gradient(90deg, var(--bg), var(--card), var(--bg)); background-size: 200% 100%; animation: cpxSk 1.2s infinite; border: 1px solid var(--line) } .cpx-skel.s { height: 70px }
+@keyframes cpxSk { to { background-position: -200% 0 } }
+.cpx-f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; margin: 10px 0 0 } .cpx-f > span:first-child { font-weight: 600 }
+.cpx-note { display: block; font-size: 12.5px; line-height: 1.5; background: var(--brand-l); color: var(--ink); border-radius: 10px; padding: 8px 10px; margin: 8px 0 }
+.cpx .nc-callout.good, .modal .nc-callout.good { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) }
+.cpx-eps { overflow-x: auto; max-width: 100% } .cpx-eps button { white-space: nowrap }
+
+.cpx-note svg { vertical-align: -2px; margin-right: 4px }
+/* hero */
+.cpx-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; position: relative; overflow: hidden }
+.cpx-hero::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad-primary, var(--brand)) } .cpx-hero.off::before { background: var(--line) }
+.cpx-ring .trk { fill: none; stroke: var(--bg); stroke-width: 8 } .cpx-ring .val { fill: none; stroke: var(--brand); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray .5s }
+.cpx-ring text { font-size: 16px; font-weight: 800; fill: var(--ink) }
+.cpx-ht { min-width: 0 } .cpx-ht h3 { margin: 0 0 4px; font-size: 16.5px } .cpx-ht p { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 4px } .cpx-ht small { font-size: 12px }
+.cpx-kpis { display: grid; grid-template-columns: repeat(5, minmax(64px, auto)); gap: 6px; margin: 0 }
+.cpx-kpis div { background: var(--bg); border-radius: 10px; padding: 6px 10px; text-align: center } .cpx-kpis dt { font-size: 10.5px; color: var(--muted); white-space: nowrap } .cpx-kpis dd { margin: 0; font-size: 17px; font-weight: 800 }
+.cpx-kpis .bad { background: var(--danger-l) } .cpx-kpis .bad dd { color: var(--danger) } .cpx-kpis .warn { background: var(--warn-l) } .cpx-kpis .warn dd { color: var(--warn) }
+.cpx-hact { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 10px }
+.cpx-hact .btn { display: inline-flex; gap: 6px; align-items: center }
+
+/* toolbar */
+.cpx-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.cpx-bar .seg button { display: inline-flex; align-items: center; gap: 5px }
+.cpx-prof { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px }
+.cpx-prof button, .cpx-cats button, .cpx-yn button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 6px 12px; min-height: 34px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap }
+.cpx-prof button.on, .cpx-cats button.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600 }
+
+/* fokus & tugas */
+.cpx-focus { display: flex; flex-direction: column; gap: 14px }
+.cpx-grp h4 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+.cpx-grp h4 em, .cpx-more em { font-style: normal; font-size: 11px; background: var(--line); color: var(--ink); border-radius: 99px; padding: 0 7px }
+.cpx-grp.late h4 { color: var(--danger) } .cpx-grp.late h4 em { background: var(--danger); color: #fff } .cpx-grp.now h4 { color: var(--warn) }
+.cpx-grp > .cpx-task + .cpx-task { margin-top: 6px }
+.cpx-task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 12px; padding: 10px 12px }
+.cpx-task.late { border-left-color: var(--danger) } .cpx-task.now { border-left-color: var(--warn) } .cpx-task.done { border-left-color: var(--ok) } .cpx-task.variance { border-left-color: var(--warn) }
+.cpx-task.done .cpx-tb > b, .cpx-task.na .cpx-tb > b, .cpx-task.cancelled .cpx-tb > b { color: var(--muted) }
+.cpx-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--bg); color: var(--muted); flex: none }
+.cpx-ico.bad { background: var(--danger-l); color: var(--danger) } .cpx-ico.warn { background: var(--warn-l); color: var(--warn) } .cpx-ico.ok { background: var(--ok-l); color: var(--ok) } .cpx-ico.info { background: var(--brand-l); color: var(--brand) }
+.cpx-tb { min-width: 0; display: flex; flex-direction: column; gap: 4px } .cpx-tb > b { font-size: 14px; line-height: 1.3 } .cpx-tb > b small { font-weight: 500; color: var(--muted) }
+.cpx-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center }
+.cpx-when { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted) } .cpx-when.late { color: var(--danger); font-weight: 600 } .cpx-when.now { color: var(--warn); font-weight: 600 }
+.cpx-ev { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; color: var(--muted) } .cpx-ev.auto { color: var(--ok) } .cpx-ev.warn { color: var(--warn) } .cpx-ev.hint { color: var(--faint); font-style: italic }
+.cpx-tact { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.cpx-tact .btn { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; min-height: 34px }
+.cpx-mini { display: inline-flex; gap: 2px } .cpx-mini .icon-btn, .cpx-tact > .icon-btn { min-width: 34px; min-height: 34px }
+.cpx-clear { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 22px 12px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted) } .cpx-clear svg { color: var(--ok) } .cpx-clear b { color: var(--ink) }
+.cpx-more { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 34px }
+.cpx-more svg:last-child { margin-left: auto; transition: transform .2s } .cpx-more svg.up { transform: rotate(180deg) }
+.cpx-grp.fin .cpx-task + .cpx-task { margin-top: 6px }
+
+/* linimasa */
+.cpx-tl { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 14px }
+.cpx-tl > li { position: relative; min-width: 0 } .cpx-tlh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px }
+.cpx-tlh .dot { position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--line) }
+.cpx-tl > li.past .dot { background: var(--line) } .cpx-tl > li.today .dot { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-l) }
+.cpx-tlb { display: flex; flex-direction: column; gap: 6px }
+
+/* variance */
+.cpx-var { display: flex; flex-direction: column; gap: 8px } .cpx-var > p { margin: 0 }
+.cpx-vh { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.cpx-vcats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1; min-width: 0 }
+.cpx-vcats span { background: var(--bg); border-radius: 10px; padding: 6px 8px; font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; min-width: 0 } .cpx-vcats b { font-size: 17px; color: var(--ink) } .cpx-vcats .on { background: var(--warn-l) }
+.cpx-vrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px }
+.cpx-vrow small { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px } .cpx-vrow p { margin: 4px 0 0; font-size: 13.5px }
+
+/* saran & wizard */
+.cpx-empty { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 14px }
+.cpx-empty > span { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); flex: none } .cpx-empty p { margin: 4px 0 0; color: var(--muted); font-size: 13px }
+.cpx-sugg header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px } .cpx-sugg h3 { margin: 0; font-size: 14.5px; display: flex; gap: 6px; align-items: center }
+.cpx-sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px }
+.cpx-scard { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0 }
+.cpx-scard.hit { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-l) } .cpx-scard > div { display: flex; flex-direction: column; gap: 3px; min-width: 0 } .cpx-scard small { color: var(--muted); font-size: 12px } .cpx-scard .cpx-chip { align-self: flex-start }
+.cpx-steps { list-style: none; display: flex; gap: 4px; margin: 0 0 12px; padding: 0; overflow-x: auto }
+.cpx-steps li, .cpx-steps.nav button { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); padding: 6px 10px; border-radius: 99px; background: var(--bg); white-space: nowrap; border: 0; font-family: inherit; min-height: 34px; cursor: default }
+.cpx-steps.nav button { cursor: pointer }
+.cpx-steps span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--card); border: 1px solid var(--line) }
+.cpx-steps .on { background: var(--brand-l); color: var(--brand-d); font-weight: 700 } .cpx-steps .on span { background: var(--brand); color: #fff; border-color: var(--brand) } .cpx-steps .ok span { background: var(--ok); color: #fff; border-color: var(--ok) }
+.cpx-wz > p:first-child { margin-top: 0 }
+.cpx-dx { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px } .cpx-dx li { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: 13.5px }
+.cpx-dx li.hit { background: var(--ok-l) } .cpx-dx li.hit svg { color: var(--ok) } .cpx-dx small { margin-left: auto; color: var(--muted) }
+.cpx-crit { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap } .cpx-crit > span { flex: 1; min-width: 180px; font-size: 14px }
+.cpx-yn { display: inline-flex; gap: 6px } .cpx-yn button.on.ok { background: var(--ok); border-color: var(--ok); color: #fff } .cpx-yn button.on.bad { background: var(--danger); border-color: var(--danger); color: #fff }
+.cpx-cats { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 400 }
+.cpx-mtask { display: flex; flex-direction: column; gap: 2px; background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 0 0 6px } .cpx-mtask small { color: var(--muted) }
+.cpx-sum { display: flex; gap: 8px; list-style: none; padding: 0; flex-wrap: wrap } .cpx-sum li { background: var(--bg); border-radius: 10px; padding: 6px 10px; font-size: 13px }
+
+/* builder */
+.cpx-page { min-width: 0 } .cpx-tabs { margin: 4px 0 12px } .cpx-tabs button { display: inline-flex; gap: 6px; align-items: center }
+.cpx-tabs em { font-style: normal; font-size: 11px; background: var(--danger); color: #fff; border-radius: 99px; padding: 0 6px }
+.cpx-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px } .cpx-tools .kp-search { flex: 1; min-width: 220px; margin: 0 }
+.cpx-filter { overflow-x: auto; max-width: 100% } .cpx-filter button { white-space: nowrap }
+.cpx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px }
+.cpx-pcard { text-align: left; display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, transform .15s, box-shadow .15s; min-width: 0 }
+.cpx-pcard:hover { border-color: var(--brand); box-shadow: 0 6px 18px rgba(0, 0, 0, .06); transform: translateY(-1px) } .cpx-pcard.retired { opacity: .7 }
+.cpx-pcard .top { display: flex; gap: 6px; align-items: center; flex-wrap: wrap } .cpx-pcard .code { font-weight: 800; color: var(--brand); margin-right: auto } .cpx-pcard .code small { color: var(--muted); font-weight: 600 }
+.cpx-pcard .nm { font-size: 15px; line-height: 1.3 }
+.cpx-pcard .icd { display: flex; gap: 4px; flex-wrap: wrap; align-items: center } .cpx-pcard .icd span { font-size: 11px; font-weight: 700; background: var(--bg); border-radius: 6px; padding: 1px 6px } .cpx-pcard .icd small { color: var(--muted); font-size: 12px; margin-left: 4px }
+.cpx-pcard .ft { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; flex-wrap: wrap } .cpx-pcard .ft span { display: inline-flex; gap: 3px; align-items: center } .cpx-pcard .ft svg:last-child { margin-left: auto }
+.cpx-vhead { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px }
+.cpx-vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px } .cpx-vgrid h4 { margin: 8px 0 6px }
+.cpx-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px }
+.cpx-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--bg); font-size: 13px }
+.cpx-checks li small { grid-column: 2; color: var(--muted); font-size: 12px } .cpx-checks .ok svg { color: var(--ok) } .cpx-checks .warn svg { color: var(--warn) } .cpx-checks .error { background: var(--danger-l) } .cpx-checks .error svg { color: var(--danger) }
+.cpx-crl { margin: 4px 0 8px; padding-left: 18px; font-size: 13px } .cpx-crl.ok li::marker { color: var(--ok) } .cpx-crl.bad li::marker { color: var(--danger) }
+.cpx-prev { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px }
+.cpx-prev section { border: 1px solid var(--line); border-radius: 12px; padding: 8px; min-width: 0; background: var(--card) } .cpx-prev h5 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between } .cpx-prev h5 small { color: var(--muted) }
+.cpx-prev section > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 6px; font-size: 12px; padding: 4px 0 4px 6px; border-left: 3px solid var(--brand); margin-bottom: 3px }
+.cpx-prev .k-conditional { border-left-color: var(--warn) } .cpx-prev .k-optional { border-left-color: var(--line) }
+.cpx-prev section > div span { color: var(--muted); font-variant-numeric: tabular-nums; grid-row: span 2 } .cpx-prev section > div small { color: var(--muted) }
+.cpx-det { margin: 10px 0 } .cpx-det summary { cursor: pointer; font-weight: 600; min-height: 34px; display: flex; align-items: center }
+.cpx-alist > div { padding: 6px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; gap: 2px } .cpx-alist small { color: var(--muted); font-size: 12px }
+.cpx-vers { display: flex; flex-wrap: wrap; gap: 6px } .cpx-vers span { display: inline-flex; gap: 4px; align-items: center; background: var(--bg); padding: 4px 8px; border-radius: 10px; font-size: 12.5px } .cpx-vers .on { outline: 2px solid var(--brand) }
+.cpx-vsum { margin-right: auto; font-size: 12.5px; font-weight: 600 } .cpx-vsum.bad { color: var(--danger) } .cpx-vsum.ok { color: var(--ok) }
+.cpx-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px } .cpx-form .w2 { grid-column: span 2 } .cpx-form .w3 { grid-column: 1 / -1 }
+.cpx-form .lbl { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px }
+.cpx-icd { position: relative } .cpx-icd > small { display: block; margin-top: 4px; font-size: 12px }
+.cpx-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--card) }
+.cpx-tags span { display: inline-flex; gap: 4px; align-items: center; background: var(--brand-l); color: var(--brand-d); font-weight: 700; font-size: 12.5px; border-radius: 8px; padding: 3px 4px 3px 8px }
+.cpx-tags span button { border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px }
+.cpx-tags input { flex: 1; min-width: 150px; border: 0; padding: 6px; background: transparent; box-shadow: none }
+.cpx-drop { position: absolute; z-index: 5; left: 0; right: 0; list-style: none; padding: 4px; margin: 4px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, .12); max-height: 260px; overflow: auto }
+.cpx-drop button { width: 100%; text-align: left; border: 0; background: none; padding: 8px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); min-height: 34px } .cpx-drop button:hover { background: var(--bg) }
+.cpx-crit-ed { display: flex; flex-direction: column; gap: 6px } .cpx-crit-ed > div { display: flex; gap: 6px } .cpx-crit-ed input { flex: 1; min-width: 0 } .cpx-crit-ed > .btn { align-self: flex-start; display: inline-flex; gap: 4px; align-items: center }
+.cpx-acts { display: flex; flex-direction: column; gap: 10px } .cpx-acts > .btn { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center }
+.cpx-aed { border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; padding: 10px; background: var(--card); min-width: 0 }
+.cpx-aed.k-conditional { border-left-color: var(--warn) } .cpx-aed.k-optional { border-left-color: var(--faint) }
+.cpx-aed label { margin: 0; font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; min-width: 0 } .cpx-aed select, .cpx-aed input { min-width: 0; width: 100% }
+.cpx-ar1 { display: flex; gap: 8px; align-items: center } .cpx-ar1 .no { width: 26px; height: 26px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none }
+.cpx-ar1 .nm { flex: 1; min-width: 0; font-weight: 600 } .cpx-mv { display: inline-flex; gap: 2px; flex: none } .cpx-mv .icon-btn { min-width: 34px; min-height: 34px }
+.cpx-ar2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; margin-top: 8px }
+.cpx-ar3 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; align-items: end }
+.cpx-ar3 > small { grid-column: 1 / -1; font-size: 12px; color: var(--muted); display: inline-flex; gap: 4px; align-items: center } .cpx-ar3 > small.auto { color: var(--ok) }
+
+/* dashboard */
+.cpx-dash { display: flex; flex-direction: column; gap: 12px }
+.cpx-dfil { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px }
+.cpx-dfil label { margin: 0; font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; min-width: 0 } .cpx-dfil select { max-width: 100% } .cpx-dfil .icon-btn { min-width: 38px; min-height: 38px }
+.cpx-kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px }
+.cpx-kpi { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px }
+.cpx-kpi > span { grid-row: span 2; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--muted) }
+.cpx-kpi small { color: var(--muted); font-size: 12px } .cpx-kpi b { font-size: 22px; line-height: 1.1 } .cpx-kpi em { grid-column: 1 / -1; font-style: normal; font-size: 11.5px; color: var(--muted); margin-top: 4px }
+.cpx-kpi.ok > span { background: var(--ok-l); color: var(--ok) } .cpx-kpi.ok b { color: var(--ok) } .cpx-kpi.warn > span { background: var(--warn-l); color: var(--warn) } .cpx-kpi.warn b { color: var(--warn) }
+.cpx-kpi.bad > span { background: var(--danger-l); color: var(--danger) } .cpx-kpi.bad b { color: var(--danger) } .cpx-kpi.brand > span { background: var(--brand-l); color: var(--brand) }
+.cpx-dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.cpx-dcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; min-width: 0 } .cpx-dcard.w2 { grid-column: 1 / -1 }
+.cpx-dcard h4 { margin: 0 0 10px; display: flex; gap: 6px; align-items: center; font-size: 14px }
+.cpx-ptab > div { padding: 8px 0; border-bottom: 1px dashed var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 14px; align-items: center }
+.cpx-ptab .h { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; min-width: 0 } .cpx-ptab .h b { color: var(--brand) } .cpx-ptab .h small { flex-basis: 100%; color: var(--muted); font-size: 12px }
+.cpx-ptab .bars { display: flex; flex-direction: column; gap: 4px } .cpx-ptab .bars span { display: grid; grid-template-columns: 80px minmax(0, 1fr) 42px; gap: 6px; align-items: center; font-size: 12px; color: var(--muted) }
+.cpx-ptab .bars i { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden } .cpx-ptab .bars u { display: block; height: 100%; background: var(--series-1); border-radius: 4px } .cpx-ptab .bars u.t { background: var(--series-2) }
+.cpx-ptab .bars b { text-align: right; color: var(--ink) }
+.cpx-vk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px } .cpx-vk span { font-size: 12px; background: var(--bg); padding: 3px 8px; border-radius: 99px }
+.cpx-pts { display: flex; flex-direction: column } .cpx-pts a { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px dashed var(--line); color: var(--ink); text-decoration: none; min-height: 44px }
+.cpx-pts a:hover { background: var(--bg) } .cpx-pts a > div { display: flex; flex-direction: column; min-width: 0 } .cpx-pts b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cpx-pts small { color: var(--muted); font-size: 12px }
+.cpx-pts .pg { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden } .cpx-pts .pg i { display: block; height: 100%; background: var(--ok) }
+
+@media (max-width: 760px) {
+  .cpx-hero { grid-template-columns: auto minmax(0, 1fr) } .cpx-kpis { grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(0, 1fr)) } .cpx-kpis div { padding: 6px 4px } .cpx-kpis dt { font-size: 9.5px; white-space: normal }
+  .cpx-task { grid-template-columns: auto minmax(0, 1fr) } .cpx-tact { grid-column: 1 / -1; justify-content: flex-start; padding-left: 40px }
+  .cpx-vrow { grid-template-columns: auto minmax(0, 1fr) } .cpx-vrow > .btn { grid-column: 2; justify-self: start }
+  .cpx-vcats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .cpx-vgrid, .cpx-dgrid, .cpx-ptab > div { grid-template-columns: minmax(0, 1fr) } .cpx-form { grid-template-columns: minmax(0, 1fr) } .cpx-form .w2 { grid-column: auto }
+  .cpx-ar3 { grid-template-columns: minmax(0, 1fr) } .cpx-pts a { grid-template-columns: minmax(0, 1fr) auto auto } .cpx-pts .pg { display: none }
+  .cpx-scard { flex-direction: column; align-items: stretch } .cpx-scard .btn { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) { .cpx-skel { animation: none } .cpx-ring .val, .cpx-pcard { transition: none } }
