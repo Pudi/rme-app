@@ -115,6 +115,10 @@ CREATE TABLE IF NOT EXISTS rwm.outbox (
   actor_id integer, correlation_id uuid NOT NULL DEFAULT gen_random_uuid(), schema_version smallint NOT NULL DEFAULT 1,
   payload jsonb NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(), published_at timestamptz, attempts integer NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS ix_rwm_outbox_pending ON rwm.outbox (occurred_at) WHERE published_at IS NULL;
+
+-- v0.54.1: DPJP permintaan bed diambil dari master pengguna (dokter) & disinkronkan ke penugasan DPJP utama
+ALTER TABLE rwm.bed_request ADD COLUMN IF NOT EXISTS dpjp_user_id integer REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE rwm.bed_request ADD COLUMN IF NOT EXISTS preferred_ward_id uuid REFERENCES rwm.ward(ward_id) ON DELETE SET NULL;
 `;
 
 /* Transisi status bed atomik: kunci baris (FOR UPDATE), cek status asal, catat riwayat.

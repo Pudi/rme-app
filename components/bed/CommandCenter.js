@@ -157,8 +157,9 @@ export default function CommandCenter() {
                   <span data-label="Encounter"><b className="mono">{r.encounter_number}</b><span className="muted small">{r.full_name} · {r.request_number}</span></span>
                   <span data-label="Kebutuhan">{CARE[r.target_care_type]}{r.needs?.length ? ` • ${r.needs.join(', ')}` : ''}{r.isolation_need !== 'none' ? ` • isolasi ${r.isolation_need}` : ''}
                     <span className={`bm-prio p-${r.clinical_priority}`}>{PRIORITY[r.clinical_priority][0]}</span></span>
-                  <span data-label="Bed">{r.reservation ? `${r.reservation.building} / Lt ${r.reservation.level} / ${r.reservation.ward} ${r.reservation.bed}`
-                    : r.recommendation ? `${r.recommendation.building_name} / Lt ${r.recommendation.level} / ${r.recommendation.ward_name} ${r.recommendation.label}` : <span className="t-warn">Tidak ada bed layak</span>}</span>
+                  <span data-label="Bed">{r.reservation ? `${r.reservation.building} › Lt ${r.reservation.level} › ${r.reservation.ward} › Kamar ${r.reservation.room} › Bed ${r.reservation.bed}`
+                    : r.recommendation ? `${r.recommendation.building_name} › Lt ${r.recommendation.level} › ${r.recommendation.ward_name} › Kamar ${r.recommendation.room_name || r.recommendation.room_code} › Bed ${r.recommendation.label}` : <span className="t-warn">Tidak ada bed layak</span>}
+                    <span className="muted small">DPJP {r.dpjp_display || r.dpjp_name}</span></span>
                   <span data-label="Proses" className={`bm-proc s-${r.status}`}>{r.status === 'submitted' ? (r.recommendation ? 'Siap reservasi' : 'Menunggu bed') : REQ_STATUS[r.status]}</span>
                 </Link>))}
             </div>)}

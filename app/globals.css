@@ -4334,3 +4334,11 @@ a.mp-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px colo
 .ew-vit { grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, .8fr)) minmax(0, 1.3fr) minmax(0, 1fr) }
 .ew-period .seg button, .ew-tabs-h.seg button { background: transparent } .ew-period .seg button.on, .ew-tabs-h.seg button.on { background: #fff }
 label.ew-chk { flex-direction: row !important; justify-content: flex-start; align-self: flex-start; text-align: left }
+
+/* Permintaan Bed — lokasi lengkap Gedung › Lantai › Ruangan › Kamar › Bed (v0.54.1) */
+.bm-loc { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; min-width: 0 }
+.bm-loc li { display: flex; flex-direction: column; padding: 4px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); min-width: 0; position: relative }
+.bm-loc li small { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 700 }
+.bm-loc li b { font-size: 13px; overflow-wrap: anywhere }
+.bm-loc li:last-child { background: var(--brand-l); border-color: transparent } .bm-loc li:last-child b { color: var(--brand) }
+.nc-callout .bm-loc { flex-basis: 100% }
