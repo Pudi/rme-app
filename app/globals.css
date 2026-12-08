@@ -7537,3 +7537,93 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
   .ks-flags { flex-direction: column } .ks-flag { width: 100% } .ks-flag span { flex: 1 }
   .ks .sn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
+
+/* ===== Integrasi SATUSEHAT redesain (v0.69.0) — prefix si- ===== */
+.si { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.si-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .si-acts .btn { display: inline-flex; align-items: center; gap: 6px } .si-acts .btn.on { border-color: var(--brand); color: var(--brand); background: var(--brand-l) }
+.si-skl { display: grid; gap: 10px } .si-skl i { display: block; height: 72px; border-radius: var(--radius); background: linear-gradient(90deg, var(--card), var(--band, var(--line)), var(--card)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.si-conn { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--ok-b); background: linear-gradient(120deg, var(--ok-l), var(--card)); min-width: 0 }
+.si-conn.off { border-color: var(--warn-b); background: linear-gradient(120deg, var(--warn-l), var(--card)) }
+.si-conn-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--ok); color: #fff; box-shadow: 0 8px 18px -10px var(--ok) }
+.si-conn.off .si-conn-ic { background: var(--warn); box-shadow: 0 8px 18px -10px var(--warn) }
+.si-conn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px } .si-conn-t > b { font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .si-conn-t > small { color: var(--muted); font-size: 12.5px }
+.si-env { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--warn-l); color: var(--warn); border: 1px solid var(--warn-b) } .si-env.production { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) }
+.si-steps { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; color: var(--ink) } .si-steps code { font-size: 11.5px; overflow-wrap: anywhere }
+.si-meter { position: relative; width: 66px; height: 66px; flex: none; display: grid; place-items: center; align-content: center }
+.si-meter svg { position: absolute; inset: 0; transform: rotate(-90deg) } .si-meter circle { fill: none; stroke: var(--line); stroke-width: 3.4 } .si-meter circle.v { stroke: var(--ok); stroke-linecap: round; transition: stroke-dasharray .6s }
+.si-meter b { font-size: 15px; line-height: 1; position: relative } .si-meter small { font-size: 9.5px; color: var(--muted); position: relative }
+.si-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+.si-k { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 13px 14px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); min-width: 0; position: relative; overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; animation: alIn .35s ease both; animation-delay: calc(var(--i) * 40ms) }
+.si-k::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); opacity: .7 }
+.si-k.wait::after { background: var(--muted) } .si-k.ok::after { background: var(--ok) } .si-k.bad::after { background: var(--danger) }
+.si-k:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .5) } .si-k:focus-visible { outline: 2px solid var(--ring) }
+.si-k.on { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-l) }
+.si-k-ic { grid-row: span 3; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); align-self: center }
+.si-k.ok .si-k-ic { background: var(--ok-l); color: var(--ok) } .si-k.bad .si-k-ic { background: var(--danger-l); color: var(--danger) } .si-k.wait .si-k-ic { background: var(--bg); color: var(--muted) }
+.si-k b { font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums } .si-k > span:not(.si-k-ic) { font-weight: 600; font-size: 13px } .si-k small { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.si-two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: stretch }
+.si-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px }
+.si-card > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap } .si-card h3 { margin: 0; font-size: 14.5px; display: inline-flex; align-items: center; gap: 7px } .si-card h3 svg { color: var(--brand) }
+.si-lg { display: inline-flex; align-items: center; gap: 4px 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap } .si-lg i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: -6px }
+.si-lg i.c, .si-bar-c i.c { background: color-mix(in srgb, var(--brand) 30%, transparent) } .si-lg i.s, .si-bar-c i.s { background: var(--ok) } .si-lg i.f, .si-bar-c i.f { background: var(--danger) }
+.si-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; height: 150px; align-items: end }
+.si-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; position: relative }
+.si-bar-c { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--line) }
+.si-bar-c i { width: 30%; max-width: 14px; border-radius: 4px 4px 0 0; min-height: 0; transition: height .5s }
+.si-bar small { font-size: 11px; color: var(--muted) } .si-bar em { position: absolute; top: -2px; font-style: normal; font-size: 10.5px; color: var(--muted) }
+.si-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow: auto; padding-right: 2px }
+.si-res button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; cursor: pointer; min-height: 38px }
+.si-res button:hover { background: var(--bg) } .si-res button.on { background: var(--brand-l); box-shadow: inset 0 0 0 1px var(--brand) } .si-res button:focus-visible { outline: 2px solid var(--ring) }
+.si-r-ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--brand-l); color: var(--brand) } .si-r-ic.lg { width: 34px; height: 34px; border-radius: 10px }
+.si-r-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px } .si-r-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.si-r-bar { height: 5px; border-radius: 999px; background: var(--line); display: flex; overflow: hidden } .si-r-bar i.ok { background: var(--ok) } .si-r-bar i.bad { background: var(--danger) }
+.si-res em { font-style: normal; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums } .si-r-bad { font-size: 11px; color: var(--danger); white-space: nowrap }
+.si-tools { display: flex; gap: 8px; flex-direction: column }
+.si-tools .search-box { width: 100% } .si-tools .search-box input { flex: 1; min-width: 0 }
+.si-seg { display: flex; overflow-x: auto; scrollbar-width: none; max-width: 100% } .si-seg button { flex: none; white-space: nowrap; min-height: 36px } .si-seg small { opacity: .7; margin-left: 3px }
+.si-filt { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px } .si-filt > span { color: var(--muted); margin-right: 2px }
+.si-filt button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; color: var(--ink); min-height: 30px }
+.si-filt .si-bulk { margin-left: auto; border-color: var(--danger-b); background: var(--danger-l); color: var(--danger); font-weight: 600 }
+.si-rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.si-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-right: 8px; border-left: 3px solid transparent; animation: alIn .3s ease both; animation-delay: calc(var(--i) * 12ms) }
+.si-row:last-child { border-bottom: 0 } .si-row:hover { background: var(--bg) }
+.si-row.s-bad { border-left-color: var(--danger) } .si-row.s-warn { border-left-color: var(--warn) } .si-row.s-ok { border-left-color: var(--ok) }
+.si-row-m { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: 12px; align-items: center; padding: 10px 12px; cursor: pointer }
+.si-row-m:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px }
+.si-row-m > span { min-width: 0; display: flex; flex-direction: column; gap: 2px } .si-row-m b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .si-row-m b small { font-weight: 400; color: var(--muted); font-size: 11.5px }
+.si-row-m small { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.si-row-e small.bad { color: var(--danger) } .si-row-e small.ok { color: var(--ok) } .si-row-e code { font-size: 10.5px }
+.si-row-s { align-items: flex-start } .si-row-s small { white-space: normal; line-height: 1.3 }
+.si-chev { color: var(--muted) }
+.si-rq { flex: none; display: inline-flex; align-items: center; gap: 4px }
+.si-st { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap }
+.si-st.ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .si-st.warn, .si-st.run { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) } .si-st.bad { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) }
+.si-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 30px 14px; text-align: center; color: var(--muted) } .si-empty svg { color: var(--ok); opacity: .7 } .si-empty b { color: var(--ink) } .si-empty p { margin: 0; font-size: 12.5px }
+/* detail */
+.si-mh { display: inline-flex; align-items: center; gap: 10px; min-width: 0 } .si-mh, .si-mh * { -webkit-text-fill-color: currentColor } .si-mh > span:last-child { display: flex; flex-direction: column; min-width: 0 }
+.si-mh b { font-size: 15.5px; color: var(--ink) } .si-mh small { font-size: 12px; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.si-det { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.si-det-h { display: flex; gap: 8px; align-items: center } .si-http { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--bg); font-family: ui-monospace, monospace }
+.si-err { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-l); border: 1px solid var(--warn-b); font-size: 13px; overflow-wrap: anywhere } .si-err.bad { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) }
+.si-tl { list-style: none; margin: 0; padding: 0; display: flex; gap: 0; overflow-x: auto }
+.si-tl li { flex: 1 1 0; min-width: 110px; position: relative; display: flex; flex-direction: column; gap: 2px; padding-top: 18px; font-size: 12px }
+.si-tl li i { position: absolute; top: 2px; left: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); z-index: 1 }
+.si-tl li::before { content: ''; position: absolute; top: 7px; left: 12px; right: 0; height: 2px; background: var(--line) } .si-tl li:last-child::before { display: none }
+.si-tl li.done i { border-color: var(--ok); background: var(--ok) } .si-tl li.done::before { background: var(--ok-b) } .si-tl b { font-size: 12.5px } .si-tl small { color: var(--muted); font-size: 11.5px }
+.si-kv { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.si-kv > div { background: var(--bg); border-radius: 10px; padding: 8px 10px; min-width: 0 } .si-kv dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.si-kv dd { margin: 2px 0 0; font-size: 13px; display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; min-width: 0 } .si-kv dd small { color: var(--muted) } .si-kv .icon-btn { width: 28px; height: 28px; min-height: 28px; flex: none }
+.si-ptab { align-self: flex-start }
+.si-json { margin: 0; max-height: 280px; overflow: auto; padding: 12px; border-radius: 10px; background: #0f172a; color: #e2e8f0; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 1100px) { .si-row-m { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; } .si-row-e { grid-column: 2 / -2 } .si-row-s { grid-column: 4 / 5; grid-row: 1 / 3 } }
+@media (max-width: 900px) { .si-two { grid-template-columns: minmax(0, 1fr) } .si-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 640px) {
+  .si-acts { width: 100% } .si-acts .btn.primary { flex: 1; justify-content: center }
+  .si-conn { flex-wrap: wrap; padding: 12px; align-items: flex-start } .si-conn-ic { width: 40px; height: 40px }
+  .si-k { padding: 11px } .si-k-ic { width: 34px; height: 34px } .si-k b { font-size: 20px }
+  .si-row { flex-wrap: wrap; padding: 0 0 8px } .si-row-m { flex-basis: 100%; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 10px 2px }
+  .si-row-t { grid-column: 2 / 3 } .si-row-s { grid-column: 3 / 4; grid-row: 1 / 2; align-items: flex-end } .si-row-s small { display: none }
+  .si-row-p, .si-row-e { grid-column: 2 / -1 } .si-chev { display: none }
+  .si-rq { margin-left: 54px } .si-kv { grid-template-columns: minmax(0, 1fr) }
+  .si-bars { height: 120px; gap: 4px }
+}
