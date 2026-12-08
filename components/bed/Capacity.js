@@ -1,12 +1,12 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BadgeCheck, BedDouble, CheckCircle2, ClipboardCheck, FileSpreadsheet, FileText, Info, Layers, Link2, Pencil, Plus, RefreshCw, Scale, Search, ShieldCheck, Upload } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, BedDouble, CheckCircle2, ChevronDown, ClipboardCheck, FileSpreadsheet, FileText, Info, Layers, Link2, Pencil, Plus, RefreshCw, Scale, Search, ShieldCheck, Upload } from 'lucide-react';
 import { api } from '@/lib/client';
 import { readXlsx } from '@/lib/room-register';
 import { hashOf, parseSimkarSheet, sheetDate, summarize } from '@/lib/simkar-parse';
 import { useCan } from '../Shell';
 import { InfoTip, Modal, useToast } from '../ui';
-import { DarkHero, STATUS } from './common';
+import { STATUS } from './common';
 
 /* SIMKAR v2 — Kapasitas & SK: baseline TT SK vs real per rincian, registri SK, staging workbook, tinjauan selisih, verifikasi fisik bed */
 const nf = n => (n == null ? '–' : Number(n).toLocaleString('id-ID'));
@@ -15,6 +15,7 @@ const KIND_TONE = { regular: '', extra: 'warn', transit: 'info', temporary: 'war
 const CLASS_TONE = { STANDARD: '', EXTRA: 'warn', TRANSIT: 'info', TEMPORARY: 'warn' };
 const FLAG = { ok: ['Tanggal valid', 'ok'], masa_depan: ['Tanggal di masa depan', 'warn'], tidak_valid: ['Tanggal tidak valid', 'bad'], tanpa_tanggal: ['Tanpa tanggal', 'gray'], format_lain: ['Format berbeda', 'bad'] };
 const VR = { valid: 'Valid & layak pakai', tidak_layak: 'Ada, tidak layak pakai', tidak_ditemukan: 'Tidak ditemukan' };
+const ISSUE_LABEL = { SELISIH: 'SK ≠ real', SK_KOSONG: 'SK kosong', DI_LUAR_SK: 'Di luar SK', RENOVASI: 'Renovasi', TRANSIT: 'Transit', BELUM_DIPETAKAN: 'Belum ditautkan', FISIK_BEDA: 'Fisik ≠ sistem', BELUM_VERIFIKASI: 'Belum verifikasi', SK_BELUM_ADA: 'Dokumen SK', TOTAL_SK: 'Total SK', RESUME_BEDA: 'Resume workbook' };
 const CHECKS = [['ada', 'Bed ada secara fisik'], ['layak', 'Layak pakai (rangka, kasur, rem, pagar)'], ['label', 'Label/QR terpasang & sesuai kode'], ['lokasi', 'Lokasi sesuai kamar di sistem']];
 
 export default function Capacity() {
@@ -24,97 +25,167 @@ export default function Capacity() {
   const [d, setD] = useState(null);
   const [tab, setTab] = useState('rincian');
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [lineFilter, setLineFilter] = useState('all');
   const load = useCallback(() => api('/api/bed/capacity', 'GET', null, { background: true }).then(setD).catch(e => toast('Gagal memuat', e.message, 'danger')), [toast]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (d && !ready) { const t = setTimeout(() => setReady(true), 60); return () => clearTimeout(t); } }, [d, ready]);
   useEffect(() => { try { const t = sessionStorage.getItem('kc-tab'); if (t) setTab(t); } catch {} }, []);
-  const go = t => { setTab(t); try { sessionStorage.setItem('kc-tab', t); } catch {} };
+  const go = (t, f) => { setTab(t); if (f) setLineFilter(f); try { sessionStorage.setItem('kc-tab', t); } catch {} };
 
   const s = d?.summary; const open = d ? d.issues.filter(i => !i.review || i.review.status === 'ditinjau').length : 0;
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-  const KPI = s ? [
-    [Scale, 'TT sesuai SK', s.lines.sk_open, s.lines.renovation ? `+${nf(s.lines.renovation)} renovasi` : 'rincian aktif', 'all'],
-    [FileSpreadsheet, 'TT real (workbook)', s.lines.real, `${s.lines.real - s.lines.sk >= 0 ? '+' : ''}${nf(s.lines.real - s.lines.sk)} vs SK`, 'gray'],
-    [BedDouble, 'Bed di sistem', s.system.beds, `${nf(s.system.operational)} operasional`, 'ok'],
-    [BadgeCheck, 'Terverifikasi fisik', s.system.verified, `${pct(s.system.verified, s.system.beds)}% bed sistem`, s.system.verified < s.system.beds ? 'warn' : 'ok'],
-    [Layers, 'Bed non-standar', s.system.extra + s.system.transit + s.system.temporary, `tambahan ${nf(s.system.extra)} · transit ${nf(s.system.transit)}`, 'gray'],
-    [AlertTriangle, 'Temuan terbuka', open, `dari ${nf(d.issues.length)} temuan`, open ? 'bad' : 'ok'],
+  const lines = d?.lines || [];
+  const active = lines.filter(l => l.kind !== 'renovation');
+  const match = active.filter(l => l.sk_count != null && l.sk_count === l.real_count).length;
+  const mapped = active.filter(l => l.ward_id).length;
+  const FLOW = s ? [
+    ['sk', 'TT sesuai SK', s.lines.sk_open, s.lines.renovation ? `+${nf(s.lines.renovation)} TT renovasi` : 'rincian aktif', Scale],
+    ['real', 'TT real', s.lines.real, 'hitung fisik workbook', FileSpreadsheet],
+    ['sys', 'Bed di sistem', s.system.beds, 'bed individual', BedDouble],
+    ['ver', 'Terverifikasi', s.system.verified, `${pct(s.system.verified, s.system.beds)}% bed sistem`, BadgeCheck],
+    ['ops', 'Operasional', s.system.operational, 'siap dipakai/terisi', CheckCircle2],
   ] : [];
-  const TABS = [['rincian', 'Rincian kapasitas', Scale], ['temuan', `Temuan selisih (${open})`, AlertTriangle], ['sk', 'Dokumen SK', FileText], ['impor', 'Impor workbook', Upload], ['verif', 'Verifikasi bed', ClipboardCheck]];
+  const max = Math.max(1, ...FLOW.map(f => f[2] || 0));
+  const HEALTH = s ? [
+    ['Kesesuaian SK', match, active.length, 'rincian SK = real', 'rincian', 'diff', 'warn'],
+    ['Pemetaan ruangan', mapped, active.length, 'rincian tertaut Master Lokasi', 'rincian', 'unmapped', 'brand'],
+    ['Verifikasi fisik', s.system.verified, s.system.beds, 'bed terverifikasi', 'verif', null, 'ok'],
+  ] : [];
+  const TABS = [['rincian', 'Rincian', Scale, lines.length], ['temuan', 'Temuan', AlertTriangle, open], ['sk', 'Dokumen SK', FileText, d?.sks.length], ['impor', 'Impor workbook', Upload, null], ['verif', 'Verifikasi bed', ClipboardCheck, null]];
 
   return (
-    <div className="kc">
-      <DarkHero title="Kapasitas & SK" sub="SIMKAR v2 · TT SK, fisik terverifikasi, dan operasional dihitung terpisah — selisih ditinjau, tidak diputus otomatis"
-        right={<button className="btn bm-hero-btn" onClick={() => { setBusy(true); load().finally(() => setBusy(false)); }} disabled={busy}><RefreshCw size={16} /> Muat ulang</button>} />
-      <section className="um-kpi kc-kpi" aria-label="Ringkasan kapasitas">
-        {!s && [0, 1, 2, 3, 4, 5].map(i => <div key={i} className="um-k kc-skel" />)}
-        {KPI.map(([I, l, v, sub, tone], i) => (
-          <button key={l} type="button" className={`um-k t-${tone}`} style={{ '--i': i }} onClick={() => go(i === 5 ? 'temuan' : i === 3 ? 'verif' : i === 1 ? 'impor' : 'rincian')}>
-            <span className="um-k-ico"><I size={18} aria-hidden="true" /></span><b>{nf(v)}</b><span>{l}</span><small>{sub}</small></button>))}
-      </section>
-      {s && <p className="kc-note"><Info size={14} aria-hidden="true" /> BOR resmi dihitung dari sensus harian per pasien. Angka &quot;terisi&quot; pada workbook adalah snapshot agregat billing dan tidak dipakai sebagai BOR resmi.</p>}
+    <div className={`kc${ready ? ' ready' : ''}`}>
+      <header className="kc-hero">
+        <div className="kc-hero-top">
+          <div className="kc-hero-t"><small>Bed Management · SIMKAR v2</small><h2>Kapasitas & SK</h2>
+            <p className="kc-lead">TT sesuai SK, fisik terverifikasi, dan operasional dihitung terpisah. Selisih dicatat dan ditinjau manusia — tidak diputus otomatis.</p></div>
+          <div className="kc-hero-r">
+            {d?.last && <span className="kc-chip"><FileSpreadsheet size={13} /> Snapshot {d.last.sheet_name}</span>}
+            <button className="kc-ref" onClick={() => { setBusy(true); load().finally(() => setBusy(false)); }} disabled={busy} aria-label="Muat ulang" title="Muat ulang"><RefreshCw size={16} className={busy ? 'spin' : ''} /></button>
+          </div>
+        </div>
+        <ol className="kc-flow" aria-label="Alur kapasitas">
+          {!s && [0, 1, 2, 3, 4].map(i => <li key={i} className="kc-step skel" />)}
+          {FLOW.map(([k, l, v, sub, I], i) => {
+            const dlt = k === 'real' ? v - FLOW[0][2] - (s.lines.renovation || 0) : null;
+            return (
+              <li key={k} className={`kc-step s-${k}`} style={{ '--i': i, '--w': `${((v || 0) / max) * 100}%` }}>
+                {dlt != null && <span className={`kc-dl${dlt > 0 ? ' up' : dlt < 0 ? ' down' : ''}`} title="Selisih TT real terhadap total TT SK (termasuk renovasi)">{dlt > 0 ? '+' : ''}{nf(dlt)}</span>}
+                <span className="kc-step-h"><I size={14} aria-hidden="true" /> {l}</span>
+                <b>{nf(v)}</b>
+                <span className="kc-bar"><i /></span>
+                <small>{sub}</small>
+              </li>);
+          })}
+        </ol>
+      </header>
+
+      {s && <section className="kc-health" aria-label="Kesehatan data kapasitas">
+        {HEALTH.map(([l, v, n, sub, t, f, tone], i) => { const p = pct(v, n); return (
+          <button key={l} type="button" className={`kc-h t-${tone}`} style={{ '--i': i, '--p': ready ? p : 0 }} onClick={() => go(t, f)}>
+            <span className="kc-ring" aria-hidden="true"><em>{p}%</em></span>
+            <span className="kc-h-t"><b>{l}</b><small><strong>{nf(v)}</strong> / {nf(n)} {sub}</small></span>
+          </button>); })}
+        <button type="button" className={`kc-h kc-h-iss${open ? ' bad' : ''}`} style={{ '--i': 3 }} onClick={() => go('temuan')}>
+          <span className="kc-h-ic"><AlertTriangle size={20} /></span>
+          <span className="kc-h-t"><b>{nf(open)} temuan terbuka</b><small>dari {nf(d.issues.length)} temuan · perlu keputusan</small></span>
+        </button>
+      </section>}
+
       <nav className="kc-tabs" role="tablist" aria-label="Bagian kapasitas">
-        {TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><I size={15} aria-hidden="true" /> {l}</button>)}
+        {TABS.map(([k, l, I, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><I size={15} aria-hidden="true" /> {l}{n != null && <em>{n}</em>}</button>)}
       </nav>
-      {!d ? <div className="card kc-empty">Memuat data kapasitas…</div> : <>
-        {tab === 'rincian' && <Lines d={d} admin={admin} reload={load} />}
+      {!d ? <div className="card kc-empty">Memuat data kapasitas…</div> : <div className="kc-panel" key={tab}>
+        {tab === 'rincian' && <Lines d={d} admin={admin} reload={load} filter={lineFilter} setFilter={setLineFilter} />}
         {tab === 'temuan' && <Issues d={d} admin={admin} reload={load} />}
         {tab === 'sk' && <SkList d={d} admin={admin} reload={load} />}
         {tab === 'impor' && <Imports admin={admin} reload={load} />}
         {tab === 'verif' && <Verify d={d} admin={admin} verifier={verifier} reload={load} />}
-      </>}
+        <p className="kc-note"><Info size={14} aria-hidden="true" /> BOR resmi dihitung dari sensus harian per pasien. Angka &quot;terisi&quot; workbook adalah snapshot agregat billing dan tidak dipakai sebagai BOR resmi.</p>
+      </div>}
     </div>
   );
 }
 
 /* ---------- Rincian kapasitas per unit ---------- */
-function Lines({ d, admin, reload }) {
+const LF = {
+  all: ['Semua', () => true],
+  diff: ['Ada selisih', l => l.kind !== 'renovation' && (l.sk_count == null || l.sk_count !== l.real_count)],
+  unmapped: ['Belum ditautkan', l => l.kind !== 'renovation' && !l.ward_id],
+  special: ['Transit / renovasi', l => l.kind !== 'regular'],
+};
+function Lines({ d, admin, reload, filter, setFilter }) {
   const toast = useToast();
-  const [ed, setEd] = useState(null); const [qq, setQ] = useState('');
+  const [ed, setEd] = useState(null); const [qq, setQ] = useState(''); const [openU, setOpenU] = useState({}); const [mapping, setMapping] = useState(null);
   const wardStat = useMemo(() => new Map(d.wards.map(w => [w.ward_id, w])), [d.wards]);
+  const fn = (LF[filter] || LF.all)[1];
   const groups = useMemo(() => {
     const m = new Map(); const k = qq.trim().toLowerCase();
+    for (const l of d.lines) if (!m.has(l.unit_name)) m.set(l.unit_name, { all: [], shown: [] });
     for (const l of d.lines) {
-      if (k && !`${l.unit_name} ${l.line_name} ${l.ward_name || ''}`.toLowerCase().includes(k)) continue;
-      m.set(l.unit_name, [...(m.get(l.unit_name) || []), l]);
+      const g = m.get(l.unit_name); g.all.push(l);
+      if ((!k || `${l.unit_name} ${l.line_name} ${l.ward_name || ''}`.toLowerCase().includes(k)) && fn(l)) g.shown.push(l);
     }
-    return [...m.entries()];
-  }, [d.lines, qq]);
-  const map = async (l, ward) => { try { await api('/api/bed/capacity', 'POST', { action: 'line_map', line_id: l.line_id, ward_id: ward || null }); toast('Tautan ruangan disimpan', `${l.line_name} → ${d.wards.find(w => w.ward_id === ward)?.name || 'tanpa ruangan'}`); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
+    return [...m.entries()].filter(([, g]) => g.shown.length);
+  }, [d.lines, qq, fn]);
+  const narrowed = !!qq.trim() || filter !== 'all';
+  const isOpen = u => openU[u] ?? narrowed;
+  const allOpen = groups.length > 0 && groups.every(([u]) => isOpen(u));
+  const map = async (l, ward) => { setMapping(null); try { await api('/api/bed/capacity', 'POST', { action: 'line_map', line_id: l.line_id, ward_id: ward || null }); toast('Tautan ruangan disimpan', `${l.line_name} → ${d.wards.find(w => w.ward_id === ward)?.name || 'tanpa ruangan'}`); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return (
     <section className="kc-sec">
       <div className="kc-tools">
         <div className="field kp-search"><Search size={18} aria-hidden="true" /><input placeholder="Cari unit, rincian, atau ruangan…" value={qq} onChange={e => setQ(e.target.value)} aria-label="Cari rincian" /></div>
         {admin && <button className="btn primary" onClick={() => setEd({ kind: 'regular' })}><Plus size={16} /> Tambah rincian</button>}
       </div>
-      {!groups.length && <div className="card kc-empty">Tidak ada rincian yang cocok.</div>}
-      {groups.map(([unit, ls]) => {
-        const sk = ls.reduce((n, l) => n + (l.sk_count || 0), 0), real = ls.reduce((n, l) => n + (l.real_count || 0), 0);
-        return (
-          <article key={unit} className="card kc-unit">
-            <header><h3>{unit}</h3><span className="kc-sum"><b>{nf(sk)}</b> SK <i>·</i> <b>{nf(real)}</b> real{real !== sk && <em className={real > sk ? 'up' : 'down'}>{real > sk ? '+' : ''}{real - sk}</em>}</span></header>
-            {ls.map(l => {
-              const w = l.ward_id && wardStat.get(l.ward_id); const diff = l.sk_count != null && l.real_count != null ? l.real_count - l.sk_count : null;
-              return (
-                <div key={l.line_id} className={`kc-line${l.kind === 'renovation' ? ' off' : ''}`}>
-                  <div className="kc-name"><b>{l.line_name}</b>
-                    <small>{l.kind !== 'regular' && <span className={`kc-pill t-${KIND_TONE[l.kind]}`}>{d.kinds[l.kind]}</span>}{l.note && <span className="muted">{l.note}</span>}{l.updated_by_nama && <span className="muted">diubah {l.updated_by_nama}</span>}</small></div>
-                  <div className="kc-nums" aria-label="Jumlah tempat tidur">
-                    <span><small>SK</small><b className={l.sk_count == null ? 'nil' : ''}>{l.sk_count == null ? 'kosong' : l.sk_count}</b></span>
-                    <span><small>Real</small><b>{nf(l.real_count)}</b></span>
-                    <span><small>Δ</small><b className={diff ? (diff > 0 ? 'up' : 'down') : ''}>{diff == null ? '–' : `${diff > 0 ? '+' : ''}${diff}`}</b></span>
-                  </div>
-                  <div className="kc-map">
-                    {admin && l.kind !== 'renovation' ? <label className="kc-sel"><Link2 size={14} aria-hidden="true" />
-                      <select value={l.ward_id || ''} onChange={e => map(l, e.target.value)} aria-label={`Ruangan untuk ${l.line_name}`}>
-                        <option value="">Belum ditautkan</option>{d.wards.map(x => <option key={x.ward_id} value={x.ward_id}>{x.name} · {x.building_name}</option>)}</select></label>
-                      : <span className="muted small">{l.ward_name || (l.kind === 'renovation' ? 'Ditutup' : 'Belum ditautkan')}</span>}
-                    {w && <small className="kc-sys"><BedDouble size={12} /> {nf(w.beds)} bed sistem · <BadgeCheck size={12} /> {nf(w.verified)} terverifikasi</small>}
-                  </div>
-                  {admin && <button className="icon-btn" onClick={() => setEd(l)} aria-label={`Ubah ${l.line_name}`} title="Ubah rincian"><Pencil size={16} /></button>}
-                </div>);
-            })}
-          </article>);
-      })}
+      <div className="kc-fbar">
+        <div className="kc-chips" role="tablist" aria-label="Filter rincian">
+          {Object.entries(LF).map(([k, [l, f]]) => <button key={k} role="tab" aria-selected={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}<em>{d.lines.filter(f).length}</em></button>)}
+        </div>
+        {groups.length > 0 && <button className="link" onClick={() => setOpenU(Object.fromEntries(groups.map(([u]) => [u, !allOpen])))}>{allOpen ? 'Tutup semua' : 'Buka semua'}</button>}
+      </div>
+      {!groups.length && <div className="card kc-empty"><CheckCircle2 size={26} /> Tidak ada rincian pada filter ini.</div>}
+      <div className="kc-units">
+        {groups.map(([unit, g], gi) => {
+          const sum = (ls, k) => ls.reduce((n, l) => n + (l[k] || 0), 0);
+          const sk = sum(g.all, 'sk_count'), real = sum(g.all, 'real_count'), top = Math.max(sk, real, 1);
+          const act = g.all.filter(l => l.kind !== 'renovation'); const mp = act.filter(l => l.ward_id).length;
+          const issues = act.filter(LF.diff[1]).length; const o = isOpen(unit);
+          return (
+            <article key={unit} className={`card kc-unit${o ? ' open' : ''}`} style={{ '--i': Math.min(gi, 10) }}>
+              <button type="button" className="kc-uh" onClick={() => setOpenU(x => ({ ...x, [unit]: !o }))} aria-expanded={o}>
+                <span className="kc-uh-t"><b>{unit}</b><small>{g.all.length} rincian · {mp}/{act.length} tertaut{issues ? <> · <span className="kc-warn">{issues} selisih</span></> : ''}</small></span>
+                <span className="kc-uh-n"><span><small>SK</small><b>{nf(sk)}</b></span><span><small>Real</small><b>{nf(real)}</b></span>{real !== sk && <em className={real > sk ? 'up' : 'down'}>{real > sk ? '+' : ''}{real - sk}</em>}</span>
+                <ChevronDown size={18} className="kc-chev" aria-hidden="true" />
+                <span className="kc-cmp" aria-hidden="true"><i className="sk" style={{ width: `${(sk / top) * 100}%` }} /><i className="real" style={{ width: `${(real / top) * 100}%` }} /></span>
+              </button>
+              {o && <div className="kc-lines">{g.shown.map(l => {
+                const w = l.ward_id && wardStat.get(l.ward_id); const diff = l.sk_count != null && l.real_count != null ? l.real_count - l.sk_count : null;
+                return (
+                  <div key={l.line_id} className={`kc-line${l.kind === 'renovation' ? ' off' : ''}`}>
+                    <div className="kc-name"><b>{l.line_name}</b>
+                      <small>{l.kind !== 'regular' && <span className={`kc-pill t-${KIND_TONE[l.kind]}`}>{d.kinds[l.kind]}</span>}{l.note && <span className="muted">{l.note}</span>}</small></div>
+                    <div className="kc-nums" aria-label="Jumlah tempat tidur">
+                      <span><small>SK</small><b className={l.sk_count == null ? 'nil' : ''}>{l.sk_count == null ? 'kosong' : l.sk_count}</b></span>
+                      <span><small>Real</small><b>{nf(l.real_count)}</b></span>
+                      <span className={diff ? (diff > 0 ? 'up' : 'down') : diff === 0 ? 'eq' : ''}><small>Δ</small><b>{diff == null ? '–' : diff === 0 ? '✓' : `${diff > 0 ? '+' : ''}${diff}`}</b></span>
+                    </div>
+                    <div className="kc-map">
+                      {mapping === l.line_id ? <label className="kc-sel"><Link2 size={14} aria-hidden="true" />
+                        <select autoFocus defaultValue={l.ward_id || ''} onChange={e => map(l, e.target.value)} onBlur={() => setMapping(null)} aria-label={`Ruangan untuk ${l.line_name}`}>
+                          <option value="">Belum ditautkan</option>{d.wards.map(x => <option key={x.ward_id} value={x.ward_id}>{x.name} · {x.building_name}</option>)}</select></label>
+                        : l.kind === 'renovation' ? <span className="kc-ward off">Ditutup / renovasi</span>
+                          : <button type="button" className={`kc-ward${l.ward_id ? ' on' : ''}`} disabled={!admin} onClick={() => setMapping(l.line_id)} title={admin ? 'Ubah tautan ruangan' : undefined}>
+                            <Link2 size={13} aria-hidden="true" /> {l.ward_name || (admin ? 'Tautkan ruangan' : 'Belum ditautkan')}</button>}
+                      {w && <small className="kc-sys"><BedDouble size={12} /> {nf(w.beds)} bed · <BadgeCheck size={12} /> {nf(w.verified)} terverifikasi</small>}
+                    </div>
+                    {admin && <button className="icon-btn" onClick={() => setEd(l)} aria-label={`Ubah ${l.line_name}`} title="Ubah rincian"><Pencil size={16} /></button>}
+                  </div>);
+              })}</div>}
+            </article>);
+        })}
+      </div>
       {ed && <LineForm d={d} init={ed} onClose={() => setEd(null)} onDone={() => { setEd(null); reload(); }} />}
     </section>
   );
@@ -161,13 +232,16 @@ function LineForm({ d, init, onClose, onDone }) {
 
 /* ---------- Temuan selisih ---------- */
 function Issues({ d, admin, reload }) {
-  const [f, setF] = useState('open'); const [rv, setRv] = useState(null);
-  const list = d.issues.filter(i => (f === 'open' ? !i.review || i.review.status === 'ditinjau' : f === 'done' ? i.review && i.review.status !== 'ditinjau' : true));
+  const [f, setF] = useState('open'); const [rv, setRv] = useState(null); const [code, setCode] = useState('');
+  const byStatus = d.issues.filter(i => (f === 'open' ? !i.review || i.review.status === 'ditinjau' : f === 'done' ? i.review && i.review.status !== 'ditinjau' : true));
+  const codes = Object.entries(byStatus.reduce((m, i) => ({ ...m, [i.code]: (m[i.code] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const list = byStatus.filter(i => !code || i.code === code);
   const ICON = { warn: AlertTriangle, info: Info };
   return (
     <section className="kc-sec">
       <div className="kc-tools">
         <div className="seg" role="tablist" aria-label="Status temuan">{[['open', 'Perlu tindak lanjut'], ['done', 'Sudah diputuskan'], ['all', 'Semua']].map(([k, l]) => <button key={k} role="tab" aria-selected={f === k} className={f === k ? 'on' : ''} onClick={() => setF(k)}>{l}</button>)}</div>
+        {codes.length > 1 && <div className="kc-chips">{[['', byStatus.length], ...codes].map(([c, n]) => <button key={c || 'all'} className={code === c ? 'on' : ''} onClick={() => setCode(c)}>{c ? ISSUE_LABEL[c] || c : 'Semua jenis'}<em>{n}</em></button>)}</div>}
         <InfoTip label="Tentang temuan">Temuan dihitung ulang dari data terkini. Bila angka berubah, temuan lama otomatis diganti temuan baru dan perlu ditinjau lagi. Tidak ada temuan yang ditutup otomatis.</InfoTip>
       </div>
       {!list.length && <div className="card kc-empty"><CheckCircle2 size={28} /> Tidak ada temuan pada filter ini.</div>}
@@ -175,7 +249,7 @@ function Issues({ d, admin, reload }) {
         {list.map(i => { const I = ICON[i.level] || Info; return (
           <article key={i.key} className={`card kc-issue l-${i.level}`}>
             <span className="kc-ic"><I size={18} aria-hidden="true" /></span>
-            <div className="kc-it"><small className="muted">{i.unit ? `${i.unit} › ${i.line}` : i.ward || 'Seluruh rumah sakit'}</small><b>{i.title}</b><p>{i.detail}</p>
+            <div className="kc-it"><small className="muted"><span className="kc-code">{ISSUE_LABEL[i.code] || i.code}</span> {i.unit ? `${i.unit} › ${i.line}` : i.ward || 'Seluruh rumah sakit'}</small><b>{i.title}</b><p>{i.detail}</p>
               {i.review && <p className={`kc-rv r-${i.review.status}`}><ShieldCheck size={13} /> {d.review_status[i.review.status]}{i.review.actor_nama && ` · ${i.review.actor_nama}`} · {fd(i.review.updated_at)}{i.review.note && <> — {i.review.note}</>}</p>}</div>
             {admin && <button className="btn" onClick={() => setRv(i)}>{i.review ? 'Ubah' : 'Tinjau'}</button>}
           </article>); })}
