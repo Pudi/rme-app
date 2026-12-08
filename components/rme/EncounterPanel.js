@@ -5,6 +5,7 @@ import { AlertTriangle, BedDouble, Check, CheckCircle2, Clock, HeartCrack, Home,
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import Avatar from '../Avatar';
+import { BgLive } from './BreakGlass';
 import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, PatientAvatar, PatientIdLine, hm, dmy, dur } from './common';
 
 const CLASS_NAME = { EMER: 'IGD', AMB: 'Rawat Jalan', IMP: 'Rawat Inap' };
@@ -43,8 +44,8 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
   const closed = ['finished', 'done', 'cancelled'].includes(d.status);
   return (
     <aside ref={ref} className={`wl-panel${standalone ? ' standalone' : ''}`} aria-label={`Detail ${p.name}`}>
-      {d.access.via === 'break_glass' && <div className="wl-bg-live"><ShieldAlert size={16} /> Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} WIB — seluruh aktivitas dicatat & direview.
-        <button className="btn sm" onClick={async () => { await api(`/api/rme/break-glass/${d.access.session_id}`, 'POST', { action: 'revoke' }); toast('Sesi akses darurat diakhiri'); onClose?.(); }}>Akhiri sesi</button></div>}
+      {d.access.via === 'break_glass' && <BgLive expiresAt={d.access.expires_at} startedAt={d.access.started_at} onExpire={load}
+        onEnd={async () => { if (!confirm('Akhiri sesi akses darurat sekarang?')) return; try { await api(`/api/rme/break-glass/${d.access.session_id}`, 'POST', { action: 'revoke' }); toast('Sesi akses darurat diakhiri'); onClose?.(); } catch (e) { toast('Gagal', e.message, 'danger'); } }} />}
       <header className="wl-p-h">
         <div className="wl-p-id">
           <div className="wl-p-name"><PatientAvatar sex={p.sex} size={20} cls="wl-p-av" /><h3>{p.name}</h3></div>

@@ -109,7 +109,7 @@ export default function Worklist() {
           {d.unit.type === 'RI' && <Tool icon={BedDouble} label="Denah bed" href={`/bed/denah?ward=${d.unit.ward_id}`} link />}
           <Tool icon={view === 'split' ? Rows3 : LayoutPanelLeft} label={view === 'split' ? 'Tampilan daftar penuh' : 'Tampilan daftar + panel detail'} cls="wl-view-t" onClick={() => setView(v => (v === 'split' ? 'table' : 'split'))} />
           <Tool icon={LayoutGrid} label="Ganti unit" href="/rme" link />
-          {d.can?.breakglass && <Tool icon={Lock} label="Emergency Break Glass" cls="danger" onClick={() => setBg(true)} />}
+          {d.can?.breakglass && <Tool icon={Lock} label="Emergency Break Glass" cls="danger" on={bg} onClick={() => setBg(true)} />}
         </div>
       </header>
 

@@ -7011,3 +7011,84 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .fi-done-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; animation: fi-pop .35s ease-out; margin-bottom: 4px } @keyframes fi-pop { from { transform: scale(.4); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .fi-done-ic, .fi-skel span { animation: none } }
 @media (max-width: 760px) { .fi-dispo { grid-template-columns: repeat(2, minmax(0, 1fr)) } .fi-list, .fi-skel { grid-template-columns: minmax(0, 1fr) } .fi-go { min-width: 0; flex: 1 } .fi-opt { padding: 10px } .fi-opt-ic { width: 30px; height: 30px } }
+
+/* ===== Emergency Break Glass — alur 3 langkah & banner hitung mundur (v0.66.2), prefix bg- ===== */
+.bg-intro { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; color: var(--st-cancel); border: 1px solid color-mix(in srgb, var(--st-cancel) 35%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--st-cancel) 12%, var(--card)), var(--card)) }
+.bg-intro > div { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--ink) }
+.bg-rules { display: flex; flex-wrap: wrap; gap: 6px } .bg-rules span { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 8px; background: var(--card); color: var(--st-cancel); border: 1px solid color-mix(in srgb, var(--st-cancel) 25%, transparent) }
+.bg-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 14px 0 4px; padding: 0; counter-reset: s }
+.bg-steps li { position: relative } .bg-steps li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; border-radius: 2px; background: var(--line) }
+.bg-steps li.on::after, .bg-steps li.done::after { background: var(--st-cancel) }
+.bg-steps button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 2px 8px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); min-height: 38px }
+.bg-steps button:disabled { cursor: default } .bg-steps li.on button { color: var(--ink) } .bg-steps li.done button { color: var(--st-cancel) }
+.bg-steps button span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--bg); color: var(--muted); flex: none }
+.bg-steps li.on button span { background: var(--st-cancel); color: #fff } .bg-steps li.done button span { background: color-mix(in srgb, var(--st-cancel) 15%, var(--card)); color: var(--st-cancel) }
+.bg-pane { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; animation: bg-in .2s ease-out } @keyframes bg-in { from { opacity: 0; transform: translateY(6px) } }
+.bg-h { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px }
+.bg-search { position: relative; display: flex; align-items: center } .bg-search > svg:first-child { position: absolute; left: 13px; color: var(--faint) }
+.bg-search input { width: 100%; min-height: 46px; padding: 0 40px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); font-size: 15px }
+.bg-search input:focus { outline: none; border-color: var(--st-cancel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-cancel) 18%, transparent) }
+.bg-s-r { position: absolute; right: 10px; color: var(--muted); border: 0; background: none; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center }
+.bg-hint { margin: 0; font-size: 12.5px; color: var(--muted) } .bg-hint.warn { color: var(--warn); font-weight: 600 }
+.bg-err { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--danger-l); color: var(--danger); font-size: 13px; font-weight: 600; animation: bg-shake .3s }
+@keyframes bg-shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.bg-empty { display: flex; gap: 10px; align-items: center; padding: 14px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 13px }
+.bg-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow: auto }
+.bg-res button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); cursor: pointer; transition: border-color .12s, background .12s }
+.bg-res button.hi { border-color: var(--st-cancel); background: color-mix(in srgb, var(--st-cancel) 5%, var(--card)) } .bg-res button.off { opacity: .6; cursor: not-allowed }
+.bg-av { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--brand-l); color: var(--brand); flex: none } .bg-av.f { background: #fdf2f8; color: #be185d }
+.bg-res-m { display: flex; flex-direction: column; min-width: 0 } .bg-res-m small { color: var(--muted); font-size: 12.5px }
+.bg-eps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px } .bg-eps em { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 7px; background: var(--bg); color: var(--muted) }
+.bg-eps em.c-EMER { background: var(--danger-l); color: var(--danger) } .bg-eps em.c-IMP { background: var(--brand-l); color: var(--brand) } .bg-eps em.c-AMB { background: var(--ok-l); color: var(--ok) }
+.bg-go-ic { color: var(--faint) } .bg-res button.hi .bg-go-ic { color: var(--st-cancel) }
+.bg-pt { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 13px; background: var(--bg) } .bg-pt > div { display: flex; flex-direction: column; margin-right: auto; min-width: 0 } .bg-pt small { color: var(--muted); font-size: 12.5px }
+.bg-scope, .bg-dur { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 8px }
+.bg-scope button, .bg-dur button, .bg-reasons button { position: relative; display: flex; flex-direction: column; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; min-height: 52px; transition: border-color .12s, background .12s }
+.bg-scope button small, .bg-dur button small, .bg-reasons small { color: var(--muted); font-size: 12px }
+.bg-scope button.on, .bg-dur button.on, .bg-reasons button.on { border-color: var(--st-cancel); box-shadow: inset 0 0 0 1px var(--st-cancel); background: color-mix(in srgb, var(--st-cancel) 6%, var(--card)) }
+.bg-tick { position: absolute; right: 10px; top: 10px; color: var(--st-cancel) }
+.bg-dur { grid-template-columns: repeat(3, minmax(0, 1fr)) } .bg-dur button { align-items: center; text-align: center }
+.bg-reasons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.bg-reasons button { flex-direction: row; gap: 10px; align-items: center } .bg-reasons button > span:last-child { display: flex; flex-direction: column; min-width: 0 }
+.bg-r-ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--bg); color: var(--muted) } .bg-reasons button.on .bg-r-ic { background: var(--st-cancel); color: #fff }
+.bg-count { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: var(--warn-l); color: var(--warn) } .bg-count.ok { background: var(--ok-l); color: var(--ok) }
+.bg-needs { display: flex; flex-wrap: wrap; gap: 6px } .bg-needs button { border: 1px dashed var(--line); background: var(--card); padding: 5px 10px; border-radius: 99px; font-size: 12.5px; cursor: pointer; min-height: 34px; color: var(--muted) }
+.bg-needs button.on { border-style: solid; border-color: var(--st-cancel); color: var(--st-cancel); background: color-mix(in srgb, var(--st-cancel) 6%, var(--card)) }
+.bg-pane textarea { width: 100%; border-radius: 12px }
+.bg-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; border-radius: 13px; background: var(--bg) } .bg-sum div { display: flex; flex-direction: column; min-width: 0 } .bg-sum small { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em } .bg-sum b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis }
+.bg-until { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--muted) } .bg-until b { color: var(--st-cancel) }
+.bg-pw { position: relative; display: flex; align-items: center } .bg-pw > svg { position: absolute; left: 13px; color: var(--faint) }
+.bg-pw input { width: 100%; min-height: 46px; padding: 0 44px 0 40px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); font-size: 15px }
+.bg-pw input:focus { outline: none; border-color: var(--st-cancel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-cancel) 18%, transparent) }
+.bg-pw.err input { border-color: var(--danger); animation: bg-shake .3s } .bg-pw button { position: absolute; right: 6px; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; color: var(--muted); display: grid; place-items: center }
+.bg-ack { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); font-size: 13px; cursor: pointer } .bg-ack input { width: 18px; height: 18px; margin-top: 2px; flex: none }
+.bg-ack.on { border-style: solid; border-color: var(--st-cancel); background: color-mix(in srgb, var(--st-cancel) 5%, var(--card)) }
+.bg-next, .bg-go { display: inline-flex; align-items: center; gap: 6px; justify-content: center; min-width: 170px }
+/* banner sesi aktif */
+.bg-live { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px 13px; border-radius: 13px; margin-bottom: 12px; color: var(--st-cancel); border: 1px solid color-mix(in srgb, var(--st-cancel) 40%, transparent); background: var(--st-cancel-l) }
+.bg-live-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--st-cancel); color: #fff; flex: none; animation: bg-glow 2s infinite }
+@keyframes bg-glow { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--st-cancel) 18%, transparent) } }
+.bg-live-t { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; font-size: 13.5px } .bg-live-t small { color: var(--ink); opacity: .75; font-size: 12.5px; font-weight: 400 }
+.bg-live-c { display: inline-flex; align-items: center; gap: 5px; font: 700 18px ui-monospace, monospace; padding: 4px 10px; border-radius: 10px; background: var(--card); font-variant-numeric: tabular-nums }
+.bg-live-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--st-cancel); transition: width 1s linear }
+.bg-live.low { color: var(--warn); border-color: var(--warn-b); background: var(--warn-l) } .bg-live.low .bg-live-ic, .bg-live.low .bg-live-bar { background: var(--warn) } .bg-live.low .bg-live-c { animation: bg-blink 1s steps(2) infinite }
+@keyframes bg-blink { 50% { opacity: .55 } }
+.bg-live.over { color: var(--muted); border-color: var(--line); background: var(--bg) } .bg-live.over .bg-live-ic { background: var(--faint); animation: none }
+.wl-ib.danger.on { background: var(--st-cancel); color: #fff }
+@media (prefers-reduced-motion: reduce) { .bg-pane, .bg-live-ic, .bg-live.low .bg-live-c, .bg-err, .bg-pw.err input { animation: none } }
+@media (max-width: 760px) { .bg-reasons, .bg-sum { grid-template-columns: minmax(0, 1fr) } .bg-steps button { font-size: 12px; gap: 5px } .bg-next, .bg-go { min-width: 0; flex: 1 } .bg-live-c { font-size: 16px } }
+.modal label.bg-search, .modal label.bg-ack { display: flex; margin: 0; font-weight: 400; font-size: 13px } .modal label.bg-search { font-size: 15px; align-items: center }
+.bg-intro, .bg-intro > div, .bg-pane, .bg-steps, .bg-steps li, .bg-res, .bg-res li { min-width: 0 }
+.bg-steps button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 560px) {
+  .bg-reasons { grid-template-columns: minmax(0, 1fr) } .bg-reasons button { min-height: 48px; padding: 8px 12px }
+  .bg-sum { grid-template-columns: minmax(0, 1fr); gap: 6px } .bg-sum div { flex-direction: row; justify-content: space-between; gap: 10px } .bg-sum b { text-align: right }
+  .bg-dur button small { font-size: 11px } .bg-next, .bg-go { min-width: 0 }
+  .bg-intro { padding: 10px 12px; gap: 10px } .bg-rules span { font-size: 11px }
+}
+/* worklist: keterangan unit (tooltip ⓘ) dibatasi selebar kolom judul agar tidak meluber di ponsel */
+.main .wl-head .wl-head-t > h2 + p { width: auto; max-width: none; right: 0 }
+.modal .bg-steps button > span.bg-num { display: grid !important }
+.bg-until > span { flex: 1; min-width: 0 }
+.bg-go, .bg-next { white-space: nowrap } .modal-foot .bg-go { flex: 1.5 1 auto }

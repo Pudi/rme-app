@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, FileSignature, PersonSta
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
+import { BgLive } from '../rme/BreakGlass';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Diagnoses, Timeline } from './EhrClinical';
 import { Prescriptions, Services } from './EhrOrders';
@@ -89,7 +90,7 @@ export default function Ehr({ id: propId }) {
         </div>
       </header>
       {d._offline && <div className="offline-banner"><WifiOff size={17} /><span><b>Mode offline</b> — data tersimpan di perangkat per {new Date(d._cachedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}. Input TTV, CPPT, diagnosa, resep & order disimpan dan dikirim otomatis saat online.</span></div>}
-      {d.access.via === 'break_glass' && <div className="wl-bg-banner"><ShieldAlert size={18} /><span>Akses darurat (Break Glass) aktif s.d. {hm(d.access.expires_at)} — seluruh tindakan diaudit dan direview.</span></div>}
+      {d.access.via === 'break_glass' && <BgLive expiresAt={d.access.expires_at} startedAt={d.access.started_at} onExpire={() => load()} />}
       {d.critical.length > 0 && <button className="ehr-crit" onClick={() => go('pen')}><AlertTriangle size={18} /> <b>Nilai kritis belum dikonfirmasi:</b> {d.critical.map(c => `${c.name} ${c.value_num ?? c.value_text ?? ''} ${c.unit || ''}`).join(' · ')}</button>}
       <div className="ehr-body">
         <nav className="ehr-nav" aria-label="Bagian rekam medis">
