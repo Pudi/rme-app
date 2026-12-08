@@ -7212,3 +7212,68 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .pp-ready li > svg { flex: none; margin-top: 2px } .pp-ready li.ok > svg { color: var(--ok) } .pp-ready li.bad > svg { color: var(--danger) }
 .pp-ready li > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0 } .pp-ready li.ok b { font-weight: 500 } .pp-ready li small { color: var(--muted); font-size: 12px }
 .pp-ready li .btn { flex: none }
+/* ===== Akses PPDS redesain (v0.66.5): kartu peserta, progres rotasi, dialog Kelola bertab. Prefix pp- ===== */
+.pp { display: flex; flex-direction: column; gap: 12px }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px }
+.pp-card { --c: var(--line); display: flex; flex-direction: column; border-radius: 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--c); overflow: hidden; min-width: 0; transition: box-shadow .15s, transform .15s; animation: alIn .35s ease both; animation-delay: calc(var(--i, 0) * 30ms) }
+.pp-card:hover { box-shadow: 0 8px 24px -12px rgba(15, 23, 42, .25); transform: translateY(-1px) }
+.pp-card.ok { --c: var(--ok) } .pp-card.bad { --c: var(--danger) } .pp-card.idle { --c: var(--muted) }
+.pp-card.skl { min-height: 170px; background: linear-gradient(90deg, var(--card), var(--bg), var(--card)); background-size: 200% 100%; animation: ppSkl 1.2s infinite } @keyframes ppSkl { to { background-position: -200% 0 } }
+.pp-card-main { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 14px 10px; min-width: 0 }
+.pp-card-main:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: -2px }
+.pp-av { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(135deg, #6366f1, #0ea5e9) }
+.pp-id { display: flex; flex-direction: column; min-width: 0; flex: 1 } .pp-id b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pp-id small { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pp-id .pp-prog { color: var(--ink) }
+.pp-go { color: var(--muted); flex: none; transition: transform .15s } .pp-card-main:hover .pp-go { transform: translateX(3px); color: var(--brand) }
+.pp-rot { padding: 0 14px 10px; min-height: 44px; display: flex; flex-direction: column; gap: 6px }
+.pp-rot-h { display: flex; align-items: center; gap: 6px; font-size: 13px; min-width: 0; flex-wrap: wrap } .pp-rot-h svg { color: var(--brand); flex: none }
+.pp-rot-h small { color: var(--muted) } .pp-rot-h.warn svg { color: var(--warn) } .pp-rot-h.none { color: var(--muted) } .pp-rot-h.none svg { color: var(--muted) }
+.pp-rbar { display: flex; flex-direction: column; gap: 3px } .pp-rbar i { height: 6px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden }
+.pp-rbar i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--ok); transition: width .5s } .pp-rbar i.end::after { background: var(--warn) }
+.pp-rbar small { font-size: 11.5px; color: var(--muted) }
+.pp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, var(--card)); margin-top: auto }
+.pp-pill { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--band, var(--bg)); color: var(--muted); white-space: nowrap }
+.pp-pill.ok { background: var(--ok-l); color: var(--ok) } .pp-pill.warn { background: var(--warn-l); color: var(--warn) } .pp-pill.bad { background: var(--danger-l); color: var(--danger) }
+.pp-login { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; min-width: 0 } .pp-login.ok { color: var(--ok) } .pp-login.bad { color: var(--danger) }
+.pp-fix { margin-left: auto }
+/* dialog */
+.pp-mt, .pp-mh { display: inline-flex; align-items: center; gap: 10px; min-width: 0 } .pp-mh > span:last-child { display: flex; flex-direction: column; min-width: 0 }
+.pp-mh, .pp-mh * { -webkit-text-fill-color: currentColor } .pp-mh b { font-size: 16px; color: var(--ink) } .pp-mh small { font-size: 12.5px; color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pp-mh .pp-av { width: 38px; height: 38px; font-size: 14px }
+.pp-mbadges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px }
+.pp-tabs { display: flex; width: 100%; margin-bottom: 4px } .pp-tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; white-space: nowrap }
+.pp-pane { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; animation: bg-in .2s ease-out; min-width: 0 }
+.pp-ready header { gap: 8px } .pp-meter { flex: 1; min-width: 60px; max-width: 140px; height: 6px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden; margin-left: auto }
+.pp-meter i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); background: currentColor; border-radius: inherit } .pp-ready header small { margin-left: 0 }
+.pp-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 0 }
+.pp-kv div { padding: 8px 10px; border-radius: 10px; background: var(--bg); min-width: 0 } .pp-kv dt { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em } .pp-kv dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere }
+.pp-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end } .pp-acts .btn { display: inline-flex; align-items: center; gap: 6px }
+.pp-none { display: flex; gap: 10px; align-items: center; padding: 14px; border-radius: 12px; background: var(--bg); color: var(--muted); font-size: 13px }
+.pp-tl { list-style: none; margin: 0; padding: 0 0 0 6px; display: flex; flex-direction: column }
+.pp-tl li { --c: var(--muted); position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 0 0 12px 18px; border-left: 2px solid var(--line); min-width: 0 } .pp-tl li:last-child { border-left-color: transparent }
+.pp-tl li.ok { --c: var(--ok) } .pp-tl li.warn { --c: var(--warn) } .pp-tl li.bad { --c: var(--danger) }
+.pp-tl-dot { position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 3px solid var(--c) } .pp-tl li.ok .pp-tl-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent) }
+.pp-tl-b { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0 } .pp-tl-b > small { color: var(--muted); font-size: 12.5px }
+.pp-tl-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .pp-warn { display: inline-flex; align-items: center; gap: 4px; color: var(--warn) !important; font-weight: 600 }
+.pp-add { border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 8px }
+.pp-h { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13.5px }
+.pp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px }
+.modal .pp-form label, .pp-form label, .modal label.pp-note, .pp-note { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; min-width: 0 }
+.pp-form input, .pp-form select, .pp-note input { width: 100%; min-height: 40px; font-weight: 400 } .pp-form small { font-weight: 400; color: var(--muted); font-size: 11.5px } .pp-form small.bad { color: var(--danger) }
+.pp-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .pp-presets small { color: var(--muted) }
+.pp-presets button { min-height: 34px; padding: 4px 12px; border-radius: 99px; border: 1px dashed var(--line); background: var(--card); cursor: pointer; font-size: 12.5px; color: var(--ink) } .pp-presets button.on { border-style: solid; border-color: var(--brand); color: var(--brand); background: var(--brand-l) }
+.pp-sum, .pp-msg { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; flex-wrap: wrap } .pp-sum { color: var(--muted) }
+.pp-msg { padding: 8px 10px; border-radius: 10px } .pp-msg.warn { background: var(--warn-l); color: var(--warn) } .pp-msg.bad { background: var(--danger-l); color: var(--danger) } .pp-msg svg { flex: none }
+.pp-st { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px }
+.pp-st button { --c: var(--muted); display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; color: var(--ink); min-height: 56px; transition: border-color .15s, background .15s }
+.pp-st button.ok { --c: var(--ok) } .pp-st button.warn { --c: var(--warn) } .pp-st button.bad { --c: var(--danger) } .pp-st button svg { color: var(--c); flex: none; margin-top: 1px }
+.pp-st button span { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .pp-st button small { color: var(--muted); font-size: 12px } .pp-st button em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 12px }
+.pp-st button.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 7%, var(--card)) } .pp-st button:disabled { cursor: default }
+.pp-flow { list-style: none; display: flex; gap: 4px; padding: 0; margin: 0 0 6px; counter-reset: f; flex-wrap: wrap }
+.pp-flow li { counter-increment: f; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 4px 10px 4px 4px; border-radius: 99px; background: var(--bg) }
+.pp-flow li::before { content: counter(f); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--line); font-weight: 700; font-size: 11px } .pp-flow li.on { color: var(--brand); font-weight: 600 } .pp-flow li.on::before { background: var(--brand); color: #fff }
+.modal label.pp-check, .pp-check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 8px; font-weight: 400; font-size: 13px; cursor: pointer } .pp-check input { width: 18px; height: 18px; margin-top: 1px; flex: none }
+@media (max-width: 640px) {
+  .pp-tabs button { font-size: 12.5px; padding: 0 6px } .pp-tabs button svg { display: none }
+  .pp-acts .btn { flex: 1 1 auto; justify-content: center }
+  .pp-tl { padding-left: 4px }
+}
