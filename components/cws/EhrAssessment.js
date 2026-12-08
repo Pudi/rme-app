@@ -8,11 +8,11 @@ import { ASSESSMENT_FORMS, FORM, evaluate, suitable, levelLabel, painRecommend, 
 /* Pengkajian (Dynamic Assessment, Blueprint UCW 5.3) + Alergi pasien. Tata letak mengikuti menu "Pengkajian" RME RTN: kartu form → isian → riwayat. */
 const ICON = { ClipboardList, PersonStanding, Baby, Activity, Brain, Apple };
 const fmt = t => (t ? new Date(t).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-const LEVEL_CLS = { tinggi: 'bad', berat: 'bad', berisiko: 'bad', sedang: 'warn', ringan: 'ok', rendah: 'ok', tidak: 'ok', sedasi: 'warn' };
+export const LEVEL_CLS = { tinggi: 'bad', berat: 'bad', berisiko: 'bad', sedang: 'warn', ringan: 'ok', rendah: 'ok', tidak: 'ok', sedasi: 'warn' };
 const FACES = ['😀', '🙂', '😐', '🙁', '😣', '😭'];
 
 /* Rekaman terkini per form: draft milik sendiri didahulukan, lalu final terbaru */
-function latestBy(list) {
+export function latestBy(list) {
   const m = {};
   for (const a of list) {
     if (a.status === 'amended') continue;
