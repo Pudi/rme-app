@@ -6225,3 +6225,64 @@ button.sa-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px
 /* MPP – Evaluasi SAK (v0.63.0) — checkbox di dalam .sa-form tetap sebaris */
 .sa-form label.sa-chk, .sa-form label.sa-appr, .sa-form label.sa-chip { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; margin: 0 }
 .sa-form label.sa-chk input, .sa-form label.sa-appr input, .sa-chk input { width: 18px; height: 18px; flex: 0 0 auto; margin: 0 }
+/* Hak Akses – Per User (v0.63.1) — prefix ax-: header kolom & alat lengket, kelompok modul, ringkasan hak efektif */
+.ax-ustat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-left: auto; min-width: 0 }
+.ax-ustat > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 6px; padding: 8px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); min-width: 92px }
+.ax-ustat svg { grid-row: span 2; color: var(--c, var(--brand)) } .ax-ustat b { font-size: 18px; line-height: 1.1; color: var(--ink) } .ax-ustat small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ax-ustat .s-r { --c: var(--brand) } .ax-ustat .s-w { --c: var(--ok) } .ax-ustat .s-a { --c: var(--ok) } .ax-ustat .s-d { --c: var(--danger) }
+.ax-ov { overflow: visible; padding: 0 }
+.ax-ovstick { position: sticky; top: var(--top-h, 0px); z-index: 6; background: var(--card); border-radius: 16px 16px 0 0; border-bottom: 1px solid var(--line); box-shadow: 0 8px 14px -12px rgba(15, 23, 42, .35) }
+.ax-ovtools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px 10px }
+.ax-ovtools .kp-search { flex: 1 1 260px; margin: 0; min-width: 0 } .ax-ovtools .seg { flex: 0 0 auto } .ax-ovtools .ax-legend { flex: 1 1 100%; display: inline-flex; gap: 5px; align-items: center }
+.ax-ovstick .ax-ov-th { border-bottom: 0; background: color-mix(in srgb, var(--bg) 70%, var(--card)); padding-block: 8px }
+.ax-ovg-h { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: color-mix(in srgb, var(--brand-l) 45%, var(--card)); border-bottom: 1px solid var(--line); font-size: 13px; min-height: 40px }
+.ax-ovg-h:hover { background: var(--brand-l) } .ax-ovg-h:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px }
+.ax-ovg-h b { color: var(--ink) } .ax-ovg-i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--card); color: var(--brand); border: 1px solid var(--line) }
+.ax-ovg-c { margin-left: auto; color: var(--muted); transition: transform .2s } .ax-ovg-h.closed .ax-ovg-c { transform: rotate(-90deg) }
+.ax-ovg:last-child .ax-ov-row:last-child, .ax-ovg:last-child .ax-ovg-h.closed { border-bottom: 0; border-radius: 0 0 16px 16px }
+.ax-ov article.ax-ov-row { padding-left: calc(16px + var(--d, 0) * 18px); transition: background .15s }
+.ax-tri button { display: inline-flex; align-items: center; gap: 4px; min-height: 26px }
+.ax-ov-eff { display: flex !important; align-items: center; gap: 6px }
+.ax-effv { display: inline-flex; align-items: center; gap: 4px; color: var(--muted) } .ax-effv.diff { color: var(--warn) } .ax-effv.diff .perm { box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 45%, transparent) }
+.ax-ov-clr { all: unset; cursor: pointer; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted) }
+.ax-ov-clr:hover { background: var(--danger-l); color: var(--danger) } .ax-ov-clr:focus-visible { outline: 2px solid var(--ring) }
+.ax-ov-row { grid-template-columns: minmax(0, 1.5fr) 76px max-content max-content 96px }
+@media (max-width: 1280px) { .ax-ustat { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 1100px) {
+  .ax-ovstick .ax-ov-th { display: none }
+  .ax-ov-row { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ax-ov-eff { display: grid !important; grid-template-columns: auto auto; justify-content: start }
+  .ax-ov-eff::before { grid-column: 1 / -1 }
+}
+@media (max-width: 860px) { .ax-hero { flex-wrap: wrap } .ax-ustat { width: 100%; margin-left: 0; grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@media (max-width: 600px) {
+  .ax-ustat { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ax-ovtools { padding: 10px 12px } .ax-ovtools .seg { flex: 1 1 100%; display: flex } .ax-ovtools .seg button { flex: 1 }
+  .ax-ovtools .ax-legend { display: none }
+  .ax-ovg-h { padding-inline: 12px } .ax-ov article.ax-ov-row { padding-left: 12px; padding-right: 12px }
+}
+/* v0.63.1 lanjutan: kolom tetap (header sejajar) + container query mengikuti lebar panel, bukan layar */
+.ax-ov { container: axov / inline-size }
+.ax-ov .ax-ov-row { grid-template-columns: minmax(0, 1fr) 72px 178px 178px 92px; gap: 10px }
+.ax-ov .ax-tri { width: 100%; box-sizing: border-box } .ax-ov .ax-tri button { flex: 1 1 0; justify-content: center; padding: 4px 6px }
+.ax-ov .ax-tri button:not(.on) svg { display: none }
+.ax-ov .ax-ov-c[data-l^="Override"] { justify-items: stretch }
+.ax-ov .mm-meta code { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.ax-ov .mm-main { min-width: 0 } .ax-ov .mm-title { flex-wrap: wrap }
+.ax-ov .ax-ov-th > span:not(:first-child) { text-align: left }
+@container axov (max-width: 620px) {
+  .ax-ovstick .ax-ov-th { display: none }
+  .ax-ov .ax-ov-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px }
+  .ax-ov .ax-ov-m { grid-column: 1 / -1 }
+  .ax-ov .ax-ov-c { display: grid; gap: 3px }
+  .ax-ov .ax-ov-c::before { content: attr(data-l); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+  .ax-ov .ax-ov-eff { display: grid !important; grid-template-columns: auto auto; justify-content: start; align-items: center }
+  .ax-ov .ax-ov-eff::before { grid-column: 1 / -1 }
+}
+@container axov (max-width: 620px) {
+  .ax-ov .ax-ov-c[data-l="Efektif"] { order: 1 } .ax-ov .ax-ov-c[data-l^="Override"] { order: 2 } .ax-ov .ax-ov-x, .ax-ov .ax-why { order: 3 }
+  .ax-ov .ax-tri button { font-size: 11.5px; padding: 4px 2px }
+  .ax-ov .ax-ov-row .ax-ov-c[data-l^="Override"] { grid-column: auto }
+}
+@container axov (max-width: 300px) { .ax-ov .ax-ov-row .ax-ov-c[data-l^="Override"] { grid-column: 1 / -1 } }
+@media (min-width: 861px) and (max-width: 1440px) { .ax-grid { grid-template-columns: 240px minmax(0, 1fr) } }

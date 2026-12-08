@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Ban, CalendarClock, Eye, Globe, Info, Layers, MessageSquareText, PenLine, Save, Search, Undo2, UserCog, Users } from 'lucide-react';
+import { ArrowRight, Ban, CalendarClock, Check, ChevronDown, Eye, Globe, Info, Layers, MessageSquareText, PenLine, Save, Search, ShieldCheck, ShieldX, Undo2, UserCog, Users, X } from 'lucide-react';
 import Avatar from './Avatar';
 import { nf } from './cts/hubkit';
 import { api } from '@/lib/client';
@@ -236,7 +236,20 @@ function UserOverrides({ initial }) {
   }, [uid]);
   useEffect(() => { load(); }, [load]);
 
-  const rows = useMemo(() => (data ? flattenMenus(data.menus).filter(m => m.kind === 'PAGE' && !m.is_public) : []), [data]);
+  const rows = useMemo(() => {
+    if (!data) return [];
+    const out = []; let sec = null, grp = null;
+    flattenMenus(data.menus).forEach(m => {
+      if (m.kind === 'SECTION') { sec = m; grp = null; return; }
+      if (m.kind === 'GROUP' && m.depth <= 1) { grp = m; return; }
+      if (m.kind !== 'PAGE' || m.is_public) return;
+      if (m.depth <= (sec ? 1 : 0)) grp = null;
+      const g = grp || sec;
+      out.push({ ...m, gkey: g?.code || '_', glabel: g?.label || 'Lainnya', gicon: grp?.icon || null });
+    });
+    return out;
+  }, [data]);
+  const [fold, setFold] = useState({});
   const setField = (code, k, v) => setOv(o => ({ ...o, [code]: { ...(o[code] || {}), [k]: v } }));
   const changedOv = useMemo(() => [...new Set([...Object.keys(ov), ...Object.keys(base)])].filter(k => ovSig(ov[k]) !== ovSig(base[k])), [ov, base]);
   const dirty = !!data && changedOv.length > 0;
@@ -266,6 +279,17 @@ function UserOverrides({ initial }) {
   });
   const sel = users?.find(u => String(u.id) === String(uid));
   const dis = !canWrite || data?.user.is_system;
+  const groupsV = [];
+  visible.forEach(m => { if (groupsV.at(-1)?.key !== m.gkey) groupsV.push({ key: m.gkey, label: m.glabel, icon: m.gicon, items: [] }); groupsV.at(-1).items.push(m); });
+  const effOf = c => { const e = data?.effective[c] || {}; return e.write ? 'RW' : e.read ? 'R' : ''; };
+  const stat = useMemo(() => {
+    if (!data) return null;
+    let r = 0, w = 0, al = 0, dn = 0;
+    rows.forEach(m => { const v = effOf(m.code); if (v) r++; if (v === 'RW') w++; const o = ov[m.code] || {}; if (o.read === 'ALLOW' || o.write === 'ALLOW') al++; if (o.read === 'DENY' || o.write === 'DENY') dn++; });
+    return { r, w, al, dn, n: rows.length };
+  }, [data, rows, ov]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clearOv = code => setOv(o => ({ ...o, [code]: { ...(o[code] || {}), read: '', write: '' } }));
+  const TRI = [['', 'Ikuti', null], ['ALLOW', 'Izinkan', Check], ['DENY', 'Tolak', Ban]];
 
   return (
     <div className="ax-grid">
@@ -295,48 +319,70 @@ function UserOverrides({ initial }) {
                 {(data.attrs['user.units'] || []).slice(0, 3).map(x => <span key={x} className="ax-unit">{x}</span>)}
                 {(data.attrs['user.units'] || []).length > 3 && <span className="ax-unit">+{data.attrs['user.units'].length - 3}</span>}</span>
             </div>
-            <div className="ax-meter one"><div><span>Override</span><b>{nf(nOv)}</b><small className="muted">pengecualian aktif</small></div></div>
+            <div className="ax-ustat">
+              <div className="s-r"><Eye size={15} aria-hidden="true" /><b>{nf(stat.r)}</b><small>dapat diakses</small></div>
+              <div className="s-w"><PenLine size={15} aria-hidden="true" /><b>{nf(stat.w)}</b><small>dapat menulis</small></div>
+              <div className="s-a"><ShieldCheck size={15} aria-hidden="true" /><b>{nf(stat.al)}</b><small>override izinkan</small></div>
+              <div className="s-d"><ShieldX size={15} aria-hidden="true" /><b>{nf(stat.dn)}</b><small>override tolak</small></div>
+            </div>
           </div>
           {data.user.is_system && <Notice type="info" title="Golongan sistem" message="User ini Administrator Sistem dengan akses penuh; override tidak diperlukan." />}
 
-          <div className="um-tools">
-            <div className="field kp-search"><Search size={18} aria-hidden="true" /><input placeholder="Cari menu…" value={mq} onChange={e => setMq(e.target.value)} aria-label="Cari menu" /></div>
-            <div className="um-filters">
-              <div className="seg" role="tablist" aria-label="Filter">
-                {[['rel', 'Relevan'], ['ov', `Ada override`], ['', 'Semua menu']].map(([k, l]) => (
-                  <button key={k} role="tab" aria-selected={flt === k} className={flt === k ? 'on' : ''} onClick={() => setFlt(k)}>{l}{k === 'ov' && <em> {nf(nOv)}</em>}</button>))}
-              </div>
-              <span className="muted small ax-legend"><Info size={12} /> Tolak selalu menang atas Izinkan</span>
-            </div>
-          </div>
-
           <section className="card ax-ov">
-            <div className="ax-ov-row ax-ov-th" aria-hidden="true"><span>Menu</span><span>Golongan</span><span>Override baca</span><span>Override tulis</span><span>Efektif</span></div>
+            <div className="ax-ovstick">
+              <div className="ax-ovtools">
+                <div className="field kp-search"><Search size={17} aria-hidden="true" /><input type="search" placeholder="Cari menu atau kode…" value={mq} onChange={e => setMq(e.target.value)} aria-label="Cari menu" /></div>
+                <div className="seg" role="tablist" aria-label="Filter">
+                  {[['rel', 'Relevan'], ['ov', 'Ada override'], ['', 'Semua']].map(([k, l]) => (
+                    <button key={k} role="tab" aria-selected={flt === k} className={flt === k ? 'on' : ''} onClick={() => setFlt(k)}>{l}{k === 'ov' && <em> {nf(nOv)}</em>}</button>))}
+                </div>
+                <span className="muted small ax-legend"><Info size={12} aria-hidden="true" /> {nf(visible.length)} menu · Tolak selalu menang atas Izinkan</span>
+              </div>
+              <div className="ax-ov-row ax-ov-th" aria-hidden="true"><span>Menu</span><span>Golongan</span><span>Override baca</span><span>Override tulis</span><span>Efektif</span></div>
+            </div>
             {!visible.length && <div className="um-empty"><Search size={26} aria-hidden="true" /><b>Tidak ada menu</b><span className="muted small">Ubah filter atau kata kunci.</span></div>}
-            {visible.map(m => {
-              const o = ov[m.code] || {};
-              const eff = data.effective[m.code] || {};
-              const has = o.read || o.write;
-              const effV = eff.write ? 'RW' : eff.read ? 'R' : '';
-              const miss = has && String(o.reason || '').trim().length < 5;
+            {groupsV.map(gv => {
+              const closed = fold[gv.key] && !term;
+              const nOvG = gv.items.filter(m => ov[m.code]?.read || ov[m.code]?.write).length;
               return (
-                <article key={m.code} className={`ax-ov-row${has ? ' has' : ''}${changedOv.includes(m.code) ? ' chg' : ''}`}>
-                  <div className="ax-ov-m"><span className="mm-ico"><Icon name={m.icon} size={16} /></span><div className="mm-main"><div className="mm-title"><b>{m.label}</b><StatusTag m={m} /></div><div className="mm-meta"><code>{m.code}</code></div></div></div>
-                  <div className="ax-ov-c" data-l="Golongan"><Perm v={data.rolePerms[m.code]} /></div>
-                  {['read', 'write'].map(a => (
-                    <div key={a} className="ax-ov-c" data-l={a === 'read' ? 'Override baca' : 'Override tulis'}>
-                      <div className="ax-tri" role="radiogroup" aria-label={`Override ${a === 'read' ? 'baca' : 'tulis'} ${m.label}`}>
-                        {[['', 'Ikuti'], ['ALLOW', 'Izinkan'], ['DENY', 'Tolak']].map(([k, l]) => (
-                          <button key={k} type="button" role="radio" aria-checked={(o[a] || '') === k} disabled={dis} className={`${(o[a] || '') === k ? 'on' : ''} e-${k || 'i'}`} onClick={() => setField(m.code, a, k)}>{l}</button>))}
-                      </div>
-                    </div>))}
-                  <div className="ax-ov-c" data-l="Efektif"><Perm v={effV} title={(eff.reasons || []).join('\n')} /></div>
-                  {has && <div className="ax-ov-x">
-                    <label><CalendarClock size={13} /> Berlaku s/d<input type="date" value={o.valid_until || ''} disabled={dis} onChange={e => setField(m.code, 'valid_until', e.target.value)} /></label>
-                    <label className={`grow${miss ? ' miss' : ''}`}><MessageSquareText size={13} /> Alasan<input value={o.reason || ''} disabled={dis} placeholder="Wajib, mis. tugas sementara di unit lain (min. 5 karakter)" onChange={e => setField(m.code, 'reason', e.target.value)} /></label>
-                  </div>}
-                  {has && eff.reasons?.length > 0 && <div className="ax-why muted small">{eff.reasons.slice(0, 2).join(' · ')}</div>}
-                </article>);
+                <div key={gv.key} className="ax-ovg">
+                  <button type="button" className={`ax-ovg-h${closed ? ' closed' : ''}`} onClick={() => setFold(f => ({ ...f, [gv.key]: !f[gv.key] }))} aria-expanded={!closed}>
+                    <span className="ax-ovg-i">{gv.icon ? <Icon name={gv.icon} size={14} /> : <Layers size={14} />}</span>
+                    <b>{gv.label}</b><span className="muted small">{gv.items.length} menu</span>
+                    {nOvG > 0 && <span className="ax-ovn" title={`${nOvG} override`}>{nOvG}</span>}
+                    <ChevronDown size={16} className="ax-ovg-c" aria-hidden="true" />
+                  </button>
+                  {!closed && gv.items.map(m => {
+                    const o = ov[m.code] || {};
+                    const eff = data.effective[m.code] || {};
+                    const has = o.read || o.write;
+                    const effV = effOf(m.code);
+                    const roleV = data.rolePerms[m.code] || '';
+                    const diff = (roleV || '') !== effV;
+                    const miss = has && String(o.reason || '').trim().length < 5;
+                    return (
+                      <article key={m.code} className={`ax-ov-row${has ? ' has' : ''}${changedOv.includes(m.code) ? ' chg' : ''}`} style={{ '--d': Math.max(0, m.depth - 2) }}>
+                        <div className="ax-ov-m"><span className="mm-ico"><Icon name={m.icon} size={16} /></span><div className="mm-main"><div className="mm-title"><b>{m.label}</b><StatusTag m={m} />{changedOv.includes(m.code) && <span className="ax-chg">diubah</span>}</div><div className="mm-meta"><code>{m.code}</code></div></div></div>
+                        <div className="ax-ov-c" data-l="Golongan"><Perm v={roleV} /></div>
+                        {['read', 'write'].map(a => (
+                          <div key={a} className="ax-ov-c" data-l={a === 'read' ? 'Override baca' : 'Override tulis'}>
+                            <div className="ax-tri" role="radiogroup" aria-label={`Override ${a === 'read' ? 'baca' : 'tulis'} ${m.label}`}>
+                              {TRI.map(([k, l, I]) => (
+                                <button key={k} type="button" role="radio" aria-checked={(o[a] || '') === k} disabled={dis} className={`${(o[a] || '') === k ? 'on' : ''} e-${k || 'i'}`} onClick={() => setField(m.code, a, k)}>{I && <I size={12} aria-hidden="true" />}{l}</button>))}
+                            </div>
+                          </div>))}
+                        <div className="ax-ov-c ax-ov-eff" data-l="Efektif">
+                          <span className={`ax-effv${diff ? ' diff' : ''}`} title={(eff.reasons || []).join('\n') || undefined}>{diff && <ArrowRight size={12} aria-hidden="true" />}<Perm v={effV} /></span>
+                          {has && !dis && <button type="button" className="ax-ov-clr" onClick={() => clearOv(m.code)} aria-label={`Hapus override ${m.label}`} title="Kembalikan ke hak golongan"><X size={14} /></button>}
+                        </div>
+                        {has && <div className="ax-ov-x">
+                          <label><CalendarClock size={13} /> Berlaku s/d<input type="date" value={o.valid_until || ''} disabled={dis} onChange={e => setField(m.code, 'valid_until', e.target.value)} /></label>
+                          <label className={`grow${miss ? ' miss' : ''}`}><MessageSquareText size={13} /> Alasan<input value={o.reason || ''} disabled={dis} placeholder="Wajib, mis. tugas sementara di unit lain (min. 5 karakter)" onChange={e => setField(m.code, 'reason', e.target.value)} /></label>
+                        </div>}
+                        {has && eff.reasons?.length > 0 && <div className="ax-why muted small">{eff.reasons.slice(0, 2).join(' · ')}</div>}
+                      </article>);
+                  })}
+                </div>);
             })}
           </section>
           <p className="muted small" style={{ marginTop: 10 }}>Hak efektif = setelah override & kebijakan ABAC, dengan asumsi login password. Uji konteks lain di Kebijakan ABAC → Simulator.</p>
