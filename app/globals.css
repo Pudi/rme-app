@@ -5622,3 +5622,9 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
 .modal label.dr-dose { display: grid; margin: 0 }
 .dr-switch > span:last-child { flex: 1; min-width: 0 }
 @media (max-width: 340px) { .dr-doses { grid-template-columns: minmax(0, 1fr) } }
+
+/* ===== EWS hero: garis EKG tidak menumpuk info (v0.60.2) ===== */
+.ew-pulse { inset: auto 0 0 auto; width: min(52%, 560px); height: 42px; opacity: .3;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%) }
+.ew-kpi span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; overflow-wrap: anywhere }
+@media (max-width: 760px) { .ew-pulse { display: none } }
