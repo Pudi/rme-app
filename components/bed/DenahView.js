@@ -52,8 +52,8 @@ export default function DenahView() {
   if (!wards.length) return <div className="bm"><DarkHero title="Denah Bed" sub="Belum ada ruangan. Tambahkan di Master Data Integration › Lokasi & Ruangan." /></div>;
   const w = d?.ward;
   return (
-    <div className="bm">
-      <DarkHero title={w ? `${w.building_name} / Lantai ${w.level} / ${w.name}` : 'Denah Bed'} sub="Denah kamar dan bed • klik kartu bed untuk membuka detail"
+    <div className="bm dz">
+      <DarkHero title={w ? w.name : 'Denah Bed'} sub={w ? `${w.building_name} · Lantai ${w.level} · ketuk bed untuk detail & aksi` : 'Denah kamar dan bed'}
         right={<span className="bm-sync">{d ? `diperbarui ${syncAgo(d.at)}` : ''}</span>}>
         <div className="bm-hero-tools">
           <button className="dn-nav" disabled={wi <= 0} onClick={() => go(wards[wi - 1]?.ward_id)} aria-label="Ruangan sebelumnya" title="Ruangan sebelumnya"><ChevronLeft size={18} /></button>
@@ -65,28 +65,31 @@ export default function DenahView() {
           </div>
         </div>
       </DarkHero>
-      {w && <div className="dn-info">
-        <div className="dn-occ" style={{ '--p': occPct }} aria-label={`Okupansi ${occPct}%`}><span><b>{occPct}%</b><small>terisi</small></span></div>
-        <div className="dn-meta">
-          <div className="dn-tags"><span>{CARE[w.care_type]}</span>{w.class_code !== 'NONE' && <span>Kelas {w.class_code}</span>}{w.esi_zone && <span>{w.esi_zone}</span>}<span>{rooms.length} kamar · {nBed} bed</span>
-            {!w.verified_at && <span className="t-warn"><ShieldAlert size={14} /> belum diverifikasi fisik</span>}</div>
-          <div className="dn-filters" role="group" aria-label="Saring status bed">
-            <button className={!fs ? 'on' : ''} aria-pressed={!fs} onClick={() => setFs('')}>Semua <b>{nBed}</b></button>
-            {Object.entries(STATUS).map(([k, v]) => counts[k] ? <button key={k} className={`${v.cls}${fs === k ? ' on' : ''}`} aria-pressed={fs === k} onClick={() => setFs(fs === k ? '' : k)}><i className={`dot ${v.cls}`} aria-hidden="true" />{v.label} <b>{counts[k]}</b></button> : null)}
-          </div>
+      {w && <section className="dz-sum">
+        <div className="dz-head">
+          <div className="dn-occ" style={{ '--p': occPct }} aria-label={`Okupansi ${occPct}%`}><span><b>{occPct}%</b><small>terisi</small></span></div>
+          <div className="dz-ht"><b>{counts.occupied || 0} dari {nBed} bed terisi</b>
+            <span>{[CARE[w.care_type], w.class_code !== 'NONE' && `Kelas ${w.class_code}`, w.esi_zone, `${rooms.length} kamar`].filter(Boolean).join(' · ')}</span>
+            {!w.verified_at && <span className="dz-warn"><ShieldAlert size={13} /> Belum diverifikasi fisik</span>}</div>
+        </div>
+        <div className="dz-stats" role="group" aria-label="Saring status bed">
+          <button className={`dz-st all${!fs ? ' on' : ''}`} aria-pressed={!fs} onClick={() => setFs('')}><b>{nBed}</b><span>Semua</span></button>
+          {Object.entries(STATUS).filter(([k]) => counts[k] || k === 'available' || k === 'occupied').map(([k, v]) => { const I = ST_ICON[k]; return (
+            <button key={k} className={`dz-st ${v.cls}${fs === k ? ' on' : ''}`} aria-pressed={fs === k} disabled={!counts[k]} onClick={() => setFs(fs === k ? '' : k)}>
+              <b>{counts[k] || 0}</b><span><I size={12} aria-hidden="true" /> {v.label}</span><i style={{ width: `${nBed ? ((counts[k] || 0) / nBed) * 100 : 0}%` }} aria-hidden="true" /></button>); })}
         </div>
         <div className="field kp-search dn-search"><Search size={16} aria-hidden="true" /><input value={qq} onChange={e => setQq(e.target.value)} placeholder="Cari bed, kamar, atau pasien…" aria-label="Cari bed atau pasien" />{qq && <button className="icon-btn" onClick={() => setQq('')} aria-label="Hapus pencarian"><X size={14} /></button>}</div>
-      </div>}
+      </section>}
       {(fs || term) && d && <p className="dn-hint">{nMatch} dari {nBed} bed cocok · <button className="link" onClick={() => { setFs(''); setQq(''); }}>Tampilkan semua</button></p>}
 
       {!d ? <p className="muted">Memuat denah…</p> : !d.beds.length ? <p className="muted">Ruangan ini belum memiliki kamar/bed.</p> : view === 'map' ? (
         <div className="bm-rooms dn-rooms" key={wardId}>
           {rooms.map((r, ri) => { const free = r.beds.filter(b => b.status === 'available').length; const hit = r.beds.some(match); return (
             <section key={r.id} className={`bm-room dn-room${hit ? '' : ' dim'}`} style={{ '--ri': Math.min(ri, 12) }}>
-              <header><b>Kamar {r.code}</b>{r.name && <span>{r.name}</span>}{r.class_code && r.class_code !== 'NONE' && <span>Kelas {r.class_code}</span>}{r.isolation !== 'none' && <span className="iso">{ISO[r.isolation]}</span>}
+              <header><span className="dz-rt"><b>Kamar {r.code}</b>{r.name && r.name.toLowerCase().replace(/[^a-z0-9]/g, '') !== r.code.toLowerCase().replace(/[^a-z0-9]/g, '') && <span>{r.name}</span>}</span>{r.class_code && r.class_code !== 'NONE' && <span>Kelas {r.class_code}</span>}{r.isolation !== 'none' && <span className="iso">{ISO[r.isolation]}</span>}
                 <span className={`dn-free${free ? '' : ' none'}`}>{free ? `${free}/${r.beds.length} siap` : 'Penuh'}</span></header>
               <div className="dn-rbar" aria-hidden="true">{r.beds.map(b => <i key={b.bed_id} className={STATUS[b.status]?.cls} />)}</div>
-              <div className="bm-beds">{r.beds.map((b, bi) => <BedCard key={b.bed_id} b={b} i={ri * 3 + bi} dim={!match(b)} flash={!!changed[b.bed_id]} onOpen={() => setOpen(b.bed_id)} />)}</div>
+              <div className="dz-beds">{r.beds.map((b, bi) => <BedCard key={b.bed_id} b={b} room={r.code} i={ri * 3 + bi} dim={!match(b)} flash={!!changed[b.bed_id]} onOpen={() => setOpen(b.bed_id)} />)}</div>
             </section>); })}
         </div>
       ) : (
@@ -107,18 +110,21 @@ export default function DenahView() {
 const ST_ICON = { available: CheckCircle2, occupied: User, reserved: Clock3, cleaning: Sparkles, maintenance: Wrench, closed: Ban };
 const losDay = s => (s ? Math.max(1, Math.ceil((Date.now() - new Date(s)) / 86400000)) : null);
 
-function BedCard({ b, onOpen, i = 0, dim, flash }) {
+/* Kode bed ringkas: "HCU-MAWAR-PINK-A" di kamar "HCU-MAWAR-PINK" → "A" (kode lengkap tetap di aria-label & title) */
+const shortLabel = (label, room) => { const L = String(label || ''); const R = String(room || ''); return R && L.toUpperCase().startsWith(`${R.toUpperCase()}-`) && L.length > R.length + 1 ? L.slice(R.length + 1) : L; };
+
+function BedCard({ b, room, onOpen, i = 0, dim, flash }) {
   const o = b.occupant; const r = b.reservation; const I = ST_ICON[b.status] || CheckCircle2; const los = o && losDay(o.started_at);
+  const code = shortLabel(b.label, room);
+  const sub = o ? (o.patient_status === 'temporary' ? 'Tidak dikenal' : o.full_name)
+    : r ? `${r.status === 'confirmed' ? 'Siap · ' : 'Dipesan · '}${r.full_name}`
+      : b.task ? (b.task.kind === 'cleaning' ? 'Menunggu cleaning' : b.task.reason) : !b.is_operational ? 'Nonaktif' : 'Siap dipakai';
   return (
-    <button className={`bm-bed dn-bed ${STATUS[b.status]?.cls}${dim ? ' dim' : ''}${flash ? ' flash' : ''}`} style={{ '--i': Math.min(i, 30) }} onClick={onOpen} aria-label={`Bed ${b.label}, ${STATUS[b.status]?.label}`}>
-      <span className="bm-bed-band"><span>BED</span><span className="bm-caps"><Caps list={b.capabilities} /></span></span>
-      <span className="dn-bed-row"><span className="bm-bed-code">{b.label}</span><span className={`dn-ic s-${b.status}`} aria-hidden="true"><I size={16} /></span></span>
-      <StatusText s={b.status} />{los && <span className="dn-los">Hari ke-{los}</span>}
-      <span className="bm-bed-sub">
-        {o ? <><User size={12} aria-hidden="true" /> {o.patient_status === 'temporary' ? 'Tidak dikenal' : o.full_name}</>
-          : r ? <>{r.status === 'confirmed' ? 'Ruangan siap · ' : ''}{r.full_name}</>
-            : b.task ? (b.task.kind === 'cleaning' ? 'Menunggu cleaning' : b.task.reason) : !b.is_operational ? 'Nonaktif' : ' '}
-      </span>
+    <button className={`dz-bed dn-bed ${STATUS[b.status]?.cls}${dim ? ' dim' : ''}${flash ? ' flash' : ''}`} style={{ '--i': Math.min(i, 30) }} onClick={onOpen} title={b.label} aria-label={`Bed ${b.label}, ${STATUS[b.status]?.label}${o ? `, ${sub}` : ''}`}>
+      <span className="dz-bed-top"><span className={`dz-code${code.length > 4 ? ' long' : ''}`}>{code}</span><span className={`dn-ic s-${b.status}`} aria-hidden="true"><I size={15} /></span></span>
+      <span className="dz-state">{STATUS[b.status]?.label}{los ? ` · hari ke-${los}` : ''}</span>
+      <span className="dz-sub">{o && <User size={12} aria-hidden="true" />}{sub}</span>
+      {b.capabilities.length > 0 && <span className="bm-caps dz-caps"><Caps list={b.capabilities} size={13} /></span>}
     </button>
   );
 }

@@ -5628,3 +5628,48 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%) }
 .ew-kpi span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; overflow-wrap: anywhere }
 @media (max-width: 760px) { .ew-pulse { display: none } }
+
+/* ===== Denah Bed — redesain ringkas & responsif (v0.60.3) ===== */
+.dz .bm-hero h2 { text-transform: none; letter-spacing: 0; font-size: 24px }
+.dz-sum { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, 260px); gap: 14px; align-items: center; padding: 14px; margin-bottom: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); animation: un-rise .4s ease both }
+.dz-head { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.dz-head .dn-occ { flex: none; width: 60px; height: 60px } .dz-head .dn-occ > span { width: 46px; height: 46px } .dz-head .dn-occ b { font-size: 14px }
+.dz-ht { display: grid; gap: 2px; min-width: 0 } .dz-ht b { font-size: 15px } .dz-ht > span { font-size: 12.5px; color: var(--muted) }
+.dz-ht .dz-warn { display: inline-flex; gap: 4px; align-items: center; color: var(--warn); font-weight: 600; font-size: 12px }
+.dz-stats { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px }
+.dz-stats::-webkit-scrollbar { display: none }
+.dz-st { position: relative; overflow: hidden; flex: 1 0 auto; min-width: 84px; display: grid; gap: 1px; justify-items: start; padding: 8px 12px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; text-align: left; transition: border-color .15s, background .15s, transform .15s }
+.dz-st b { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--s, var(--ink)) }
+.dz-st span { display: inline-flex; gap: 4px; align-items: center; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap }
+.dz-st i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--s); border-radius: 0 3px 0 0; transition: width .6s ease }
+.dz-st:hover:not(:disabled) { border-color: var(--s, var(--brand)); transform: translateY(-1px) }
+.dz-st:disabled { opacity: .5; cursor: default }
+.dz-st.on { background: var(--sl, var(--brand-l)); border-color: var(--s, var(--brand)); box-shadow: inset 0 0 0 1px var(--s, var(--brand)) }
+.dz-st.all.on b { color: var(--brand) }
+.dz .dn-room > header { flex-wrap: nowrap; margin-bottom: 8px }
+.dz-rt { display: flex; gap: 2px 8px; flex-wrap: wrap; align-items: baseline; min-width: 0; flex: 1 }
+.dz-rt b { overflow-wrap: anywhere }
+.dz .dn-free { flex: none; white-space: nowrap }
+.dz-beds { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
+.dz-bed { position: relative; display: grid; gap: 2px; align-content: start; min-width: 0; text-align: left; padding: 10px 12px 12px; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--s); color: var(--ink); font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, var(--sl) 0, var(--card) 70%) }
+.dz-bed:focus-visible { outline: 3px solid var(--s); outline-offset: 2px }
+.dz-bed-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; min-height: 30px }
+.dz-bed .dn-ic { background: var(--card); box-shadow: 0 1px 2px rgba(15, 23, 42, .08) }
+.dz-code { font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere }
+.dz-code.long { font-size: 16px; line-height: 1.25 }
+.dz-state { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--s) }
+.dz-sub { display: flex; gap: 4px; align-items: center; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.dz-sub svg { flex: none }
+.bs-occupied .dz-sub { color: var(--ink); font-weight: 600 }
+@media (max-width: 1100px) { .dz-sum { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 720px) {
+  .dz .bm-hero h2 { font-size: 20px }
+  .dz-sum { padding: 12px; gap: 12px }
+  .dz-st { min-width: 76px; padding: 7px 10px 9px } .dz-st b { font-size: 18px }
+  .dz .bm-rooms { grid-template-columns: minmax(0, 1fr) }
+  .dz .bm-room { padding: 12px }
+  .dz-beds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+}
+.dz-bed-top { align-items: flex-start } .dz-bed-top .dz-code { min-width: 0 }
+.dz-caps { margin-top: 4px }
