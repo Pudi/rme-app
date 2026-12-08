@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { HeartHandshake, Gauge, Users, BellRing, ChartColumn, SlidersHorizontal } from 'lucide-react';
+import { HeartHandshake, Gauge, Users, BellRing, ChartColumn, SlidersHorizontal, ClipboardCheck } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useCan } from '@/components/Shell';
 export { CountUp } from '@/components/bed/common';
@@ -71,7 +71,7 @@ export function useOptions() {
 /* Navigasi modul MPP (tab atas) — hanya tampil menu yang boleh diakses */
 const NAV = [
   ['svc.mpp.dashboard', '/mpp', 'Dashboard', Gauge], ['svc.mpp.census', '/mpp/sensus', 'Sensus & Kasus', Users],
-  ['svc.mpp.tasks', '/mpp/tugas', 'Alert & Tugas', BellRing], ['svc.mpp.report', '/mpp/laporan', 'Laporan', ChartColumn],
+  ['svc.mpp.tasks', '/mpp/tugas', 'Alert & Tugas', BellRing], ['svc.mpp.sak', '/mpp/sak', 'Evaluasi SAK', ClipboardCheck], ['svc.mpp.report', '/mpp/laporan', 'Laporan', ChartColumn],
   ['svc.mpp.config', '/mpp/konfigurasi', 'Konfigurasi', SlidersHorizontal],
 ];
 export function MppHero({ title, sub, active, right, children }) {

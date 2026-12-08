@@ -18,6 +18,7 @@ const RWM = 'Blueprint Room & Ward Management Final v1.0';
 const PWL = 'Blueprint Patient Worklist Management RME v1.0';
 const EWS = 'Blueprint UVS-EWS v1.0';
 const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
+const SAK = 'Blueprint MPP – Evaluasi SAK v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
 
@@ -66,6 +67,12 @@ export const MENUS = [
   // hak di dalam halaman kasus (tidak tampil di sidebar)
   ['svc.mpp.census.case', 'Kelola Kasus MPP (aktivasi, override, penutupan)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ShieldCheck', MPP],
   ['svc.mpp.census.claim', 'Claim Readiness (Casemix)', 'PAGE', 'ACTIVE', '/mpp/sensus', 'ListChecks', MPP],
+  // Evaluasi SAK: audit mutu dokumentasi asuhan keperawatan lintas layanan (read-only terhadap RME)
+  ['svc.mpp.sak', 'Evaluasi SAK', 'PAGE', 'ACTIVE', '/mpp/sak', 'ClipboardCheck', SAK],
+  ['svc.mpp.sak.audit', 'Auditor SAK (sesi, sampling, validasi, finalisasi)', 'PAGE', 'ACTIVE', '/mpp/sak', 'ScanSearch', SAK],
+  ['svc.mpp.sak.rtl', 'Temuan & Rencana Tindak Lanjut Unit', 'PAGE', 'ACTIVE', '/mpp/sak', 'ListTodo', SAK],
+  ['svc.mpp.sak.instrument', 'Kelola Instrumen & Konfigurasi SAK', 'PAGE', 'ACTIVE', '/mpp/sak', 'Settings2', SAK],
+  ['svc.mpp.sak.approve', 'Pengesahan Instrumen, Verifikasi RTL & Buka Kembali Hasil', 'PAGE', 'ACTIVE', '/mpp/sak', 'BadgeCheck', SAK],
   // UVS-EWS: TTV terpusat tetap di EHR (cws.vital_sign); modul ini = monitor unit, alert/eskalasi, analitik & rulebook berversi
   ['svc.consent', 'Persetujuan Pasien', 'GROUP', 'ACTIVE', null, 'FileSignature', DCMS],
   ['svc.consent.dashboard', 'Dashboard Persetujuan', 'PAGE', 'ACTIVE', '/persetujuan', 'FileSignature', DCMS],
@@ -205,6 +212,13 @@ export const CTS_ROLES = [
   ['MPP', 'Manajer Pelayanan Pasien (Case Manager)', 'Skrining, asesmen, koordinasi, hambatan, discharge planning & claim readiness rawat inap',
     [['svc.mpp.dashboard', 'RW'], ['svc.mpp.census', 'RW'], ['svc.mpp.census.case', 'RW'], ['svc.mpp.census.claim', 'RW'], ['svc.mpp.tasks', 'RW'], ['svc.mpp.report', 'RW'], ['svc.mpp.config', 'R'],
      ['svc.rekam_medis.worklist', 'R'], ['svc.clinical_pathway', 'R'], ['svc.bed.dashboard', 'R'], ['svc.bed.denah', 'R']]],
+  // Evaluasi SAK (blueprint bab 4): auditor, kepala unit, admin & approver instrumen
+  ['SAK_AUDITOR', 'Auditor SAK', 'Membuat sesi evaluasi, sampling, memeriksa bukti RME, validasi/koreksi hasil, dan finalisasi',
+    [['svc.mpp.sak', 'RW'], ['svc.mpp.sak.audit', 'RW'], ['svc.mpp.sak.rtl', 'R'], ['svc.rekam_medis.worklist', 'R']]],
+  ['KARU', 'Kepala Unit / Kepala Ruangan', 'Melihat hasil unit, menanggapi temuan, menetapkan PIC dan RTL Evaluasi SAK',
+    [['svc.mpp.sak', 'R'], ['svc.mpp.sak.rtl', 'RW'], ['svc.rekam_medis.worklist', 'R']]],
+  ['SAK_ADMIN', 'Admin Instrumen SAK', 'Menyusun draft instrumen, indikator, aturan, unit & parameter sampling; mengajukan pengesahan',
+    [['svc.mpp.sak', 'R'], ['svc.mpp.sak.instrument', 'RW']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];

@@ -6,6 +6,7 @@ import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
 import { SIMKAR_SCHEMA, SIMKAR_BASELINE } from './simkar-schema.mjs';
+import { SAK_SCHEMA, SAK_SETTINGS, SAK_DOMAINS, SAK_INDICATORS } from './sak-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
@@ -570,6 +571,24 @@ try {
     CREATE INDEX IF NOT EXISTS ix_cws_note_tbak ON cws.clinical_note (encounter_id) WHERE (extra->>'tbak') = 'true' AND dpjp_verified_at IS NULL;`);
   // v0.53: MPP – Patient Care & Utilization Management (orchestration layer, membaca sumber RME)
   await db.query(MPP_SCHEMA);
+  // v0.63: MPP – Evaluasi SAK. Instrumen SAK A v1 diterbitkan sekali (immutable); parameter usulan menunggu pengesahan.
+  await db.query(SAK_SCHEMA);
+  for (const [k, v] of SAK_SETTINGS) await db.query(`INSERT INTO sak.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k, JSON.stringify(v)]);
+  {
+    const ins = await db.query(`INSERT INTO sak.instrument (code, name, description) VALUES ('SAK-A', 'Instrumen A – Evaluasi Standar Asuhan Keperawatan',
+      'Instrumen evaluasi dokumentasi asuhan keperawatan: 6 domain, 18 indikator, jawaban Ya/Tidak (Ya = 1, Tidak = 0).') ON CONFLICT (code) DO NOTHING RETURNING id`);
+    if (ins.rows[0]) {
+      const iid = ins.rows[0].id;
+      const { rows: [v] } = await db.query(`INSERT INTO sak.instrument_version (instrument_id, version_no, status, effective_from, notes, source, approved_at, published_at)
+        VALUES ($1, 1, 'PUBLISHED', '2026-01-01', 'Versi digital awal dari workbook. Definisi operasional & applicability adalah usulan dan perlu pengesahan pemilik instrumen.', 'EVALUASI SAK INSTRUMEN A.xlsx (14 worksheet unit)', now(), now()) RETURNING id`, [iid]);
+      const dom = {};
+      for (const [code, name, seq] of SAK_DOMAINS) dom[code] = (await db.query(`INSERT INTO sak.domain (version_id, code, name, seq) VALUES ($1,$2,$3,$4) RETURNING id`, [v.id, code, name, seq])).rows[0].id;
+      let seq = 0;
+      for (const [code, d, text, def, guide, mode, rule] of SAK_INDICATORS) await db.query(`INSERT INTO sak.indicator (version_id, domain_id, code, text, definition, guidance, mode, rule, seq)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [v.id, dom[d], code, text, def, guide, mode, JSON.stringify(rule), ++seq]);
+      console.log('[migrate] Instrumen Evaluasi SAK A v1 (18 indikator) diterbitkan.');
+    }
+  }
   for (const [k, v] of MPP_SETTINGS) await db.query(`INSERT INTO mpp.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k, JSON.stringify(v)]);
   for (const [code, label, domain, kind, weight, params, desc, sort] of MPP_CRITERIA) await db.query(`INSERT INTO mpp.screening_criterion (code, label, domain, kind, weight, params, description, sort)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (code) DO NOTHING`, [code, label, domain, kind, weight, JSON.stringify(params), desc, sort]);
@@ -976,6 +995,7 @@ try {
   const ewsNew = !(await has('svc.ews'));
   const dcmsNew = !(await has('svc.consent'));
   const bgNew = !(await has('svc.penunjang_medis.darah'));
+  const sakNew = !(await has('svc.mpp.sak'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1166,6 +1186,15 @@ try {
         ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
     }
     console.log('[migrate] Menu MPP (Manajemen Pelayanan Pasien) diaktifkan.');
+  }
+  if (sakNew) { // v0.63: hak awal Evaluasi SAK sekali saat menu dibuat (lingkup unit tetap dibatasi di server)
+    const G = { MPP: [['svc.mpp.sak', 0]], MANAJEMEN: [['svc.mpp.sak', 0]], AUDITOR: [['svc.mpp.sak', 0]], PERAWAT: [['svc.mpp.sak', 0]], BIDAN: [['svc.mpp.sak', 0]],
+      NURS_APPROVER: [['svc.mpp.sak', 0], ['svc.mpp.sak.approve', 1], ['svc.mpp.sak.rtl', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Evaluasi SAK diaktifkan.');
   }
   if (ewsNew) { // v0.54: hak awal UVS-EWS sekali saat menu dibuat
     const G = { DOKTER: [['svc.ews.monitor', 1]], DOKTER_SP: [['svc.ews.monitor', 1]], PPDS: [['svc.ews.monitor', 1]], PERAWAT: [['svc.ews.monitor', 1]], BIDAN: [['svc.ews.monitor', 1]],

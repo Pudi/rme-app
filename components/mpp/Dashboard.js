@@ -53,6 +53,12 @@ export default function MppDashboard() {
             <Kpi i={4} icon={UserCheck} tone="amber" label="Menunggu validasi case" n={k.pending} sub={`${k.active_cases} aktif · ${k.monitoring} monitoring`} href={census ? '/mpp/sensus?status=pending' : null} />
             <Kpi i={5} icon={ListTodo} tone="violet" label="Tugas terbuka" n={k.tasks_open} sub={k.tasks_overdue ? `${k.tasks_overdue} terlambat` : 'Tidak ada yang terlambat'} warn={k.tasks_overdue > 0} href="/mpp/tugas" />
           </section>
+          {d.sak && <Link href="/mpp/sak" className="card sa-mppstrip">
+            <span className="sa-mppstrip-ic" aria-hidden="true"><ClipboardCheck size={20} /></span>
+            <span className="sa-mppstrip-t"><b>Evaluasi SAK · {d.sak.name}</b><small>{d.sak.final}/{d.sak.sessions} unit final · {d.sak.findings_open} temuan terbuka{d.sak.findings_overdue ? ` · ${d.sak.findings_overdue} RTL terlambat` : ''}</small></span>
+            <span className="sa-mppstrip-v"><b>{d.sak.pct == null ? '—' : `${Math.round(d.sak.pct)}%`}</b><small>kepatuhan</small></span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>}
 
           <div className="mp-grid">
             <section className="card mp-card mp-span2" style={{ '--i': 1 }}>
