@@ -12,6 +12,7 @@ import { Prescriptions, Services } from './EhrOrders';
 import { BloodPanel, DietPanel, BgSummary } from '../bg/EhrBloodDiet';
 import { Droplet, Salad } from 'lucide-react';
 import { AdimeForm, SbarForm } from './EhrSbarAdime';
+import { AdviceChips, AdviceComposer, adviceToText, useProfessions } from './AdviceComposer';
 
 /* Workspace SOAP (v0.46) — satu layar kerja PPA:
    S  : pengkajian awal + teks bebas (suara → teks)
@@ -69,7 +70,7 @@ export function Soap(ctx) {
   function copyNote(n, label) {
     if ((f.s || f.o || f.a || f.p) && !confirm('Isian SOAP saat ini akan diganti dengan SOAP yang disalin. Lanjutkan?')) return;
     const nf = n.note_format === 'ADIME' && !gizi ? 'SOAP' : n.note_format || 'SOAP';
-    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: nf === 'SBAR' ? '' : n.instruction || '', plan_types: n.plan_types || [], note_format: nf, extra: nf === 'SOAP' ? {} : { ...(n.extra || {}), readback: false, tbak: undefined } }));
+    setF(x => ({ ...x, s: n.s || '', o: n.o || '', a: n.a || '', p: n.p || '', instruction: nf === 'SBAR' ? '' : n.instruction || '', plan_types: n.plan_types || [], note_format: nf, extra: nf === 'SOAP' ? (n.extra?.advice?.length ? { advice: n.extra.advice } : {}) : { ...(n.extra || {}), readback: false, tbak: undefined } }));
     toast('SOAP disalin', `${label || `Dari ${n.author_name}`} (${fmtTime(n.signed_at || n.created_at)}) — sesuaikan dengan kondisi saat ini.`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -171,7 +172,7 @@ export function Soap(ctx) {
         <PlanTypes value={f.plan_types} onChange={v => set('plan_types', v)} disabled={!can.cppt} />
         {(kind === 'nurse' || (kind === 'other' && d.nursing_care?.length > 0)) && <NursePlan {...ctx} onInsert={t => setF(x => ({ ...x, p: join(x.p, t) }))} />}
         <textarea rows={4} value={f.p} onChange={e => set('p', e.target.value)} placeholder={kind === 'nurse' ? 'Rencana & implementasi keperawatan…' : 'Terapi, rencana pemeriksaan, edukasi…'} disabled={!can.cppt} />
-        {f.instruction && <p className="sp-adv"><b>Advice/instruksi ke PPA:</b> {f.instruction} <button className="link" onClick={() => setModal('browseP')}>ubah</button></p>}
+        <AdviceChips advice={f.extra?.advice} instruction={f.instruction} onEdit={can.cppt ? () => setModal('browseP:adv') : null} />
       </Sec>
 
       {can.cppt && <div className="sp-save">
@@ -189,7 +190,7 @@ export function Soap(ctx) {
       {['histS', 'histO', 'histP'].includes(modal) && <TextHistory k={modal.slice(4).toLowerCase()} d={d} notes={prevNotes} hist={hist} onPick={t => { add(modal.slice(4).toLowerCase())(t); setModal(null); }} onClose={() => setModal(null)} />}
       {modal === 'histA' && <DxHistory {...ctx} kind={kind} hist={hist} onClose={() => setModal(null)} />}
       {modal === 'browseO' && <BrowseO {...ctx} hist={hist} onInsert={t => add('o')(t)} onClose={() => setModal(null)} />}
-      {modal?.startsWith('browseP') && <BrowseP {...ctx} initial={modal.split(':')[1]} instruction={f.instruction} setInstruction={v => set('instruction', v)} onInsert={t => add('p')(t)} onClose={() => setModal(null)} />}
+      {modal?.startsWith('browseP') && <BrowseP {...ctx} initial={modal.split(':')[1]} instruction={f.instruction} advice={f.extra?.advice} setAdvice={(list, text) => setF(x => ({ ...x, instruction: text, extra: { ...(x.extra || {}), advice: list } }))} onInsert={t => add('p')(t)} onClose={() => setModal(null)} />}
       {modal === 'sched' && <Schedule {...ctx} onDone={t => { add('p')(t); setModal(null); }} onClose={() => setModal(null)} />}
     </div>
   );
@@ -549,23 +550,23 @@ function Files({ d, id, reload, toast, can, onInsert }) {
 
 /* ===== Browser P: order resep, order penunjang, advice ke PPA ===== */
 function BrowseP(ctx) {
-  const { instruction, setInstruction, onClose, initial } = ctx;
+  const { instruction, advice, setAdvice, onClose, initial, d } = ctx;
+  const profs = useProfessions();
   const [tab, setTab] = useState(initial || 'rx');
-  const [adv, setAdv] = useState(instruction || '');
-  const TABS = [['rx', 'Order Resep', Pill], ['pen', 'Order Penunjang', FlaskConical], ['darah', 'Order Darah', Droplet], ['diet', 'Order Diet', Salad], ['adv', 'Advice PPA', Stethoscope]];
+  const [adv, setAdv] = useState(null);
+  const commit = () => { if (adv) { const list = adv.filter(a => a.text.trim()).map(a => ({ ...a, text: a.text.trim() })); setAdvice(list, adviceToText(list, profs)); } };
+  const close = () => { commit(); onClose(); };
+  const rxN = d.prescriptions.filter(x => x.status === 'ordered').length, penN = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
+  const advN = (adv || advice || []).filter(a => a.text?.trim()).length || (!advice?.length && instruction ? 1 : 0);
+  const TABS = [['rx', 'Resep', Pill, rxN], ['pen', 'Penunjang', FlaskConical, penN], ['darah', 'Darah', Droplet, 0], ['diet', 'Diet', Salad, 0], ['adv', 'Advice PPA', Stethoscope, advN]];
   return (
-    <Modal title="Browser Planning" wide onClose={() => { setInstruction(adv); onClose(); }}>
-      <nav className="sp-tabs">{TABS.map(([k, l, I]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="sp-tic"><I size={14} /></span>{l}</button>)}</nav>
+    <Modal title="Planning — order & advice" wide onClose={close} footer={tab === 'adv' ? <><span className="muted small po-foot-note">Advice tersimpan bersama SOAP saat disimpan/ditandatangani.</span><button className="btn primary" onClick={close}><Check size={15} /> Simpan ke SOAP</button></> : undefined}>
+      <nav className="sp-tabs po-tabs" role="tablist">{TABS.map(([k, l, I, n]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { if (tab === 'adv') commit(); setTab(k); }}><span className="sp-tic"><I size={14} /></span>{l}{n > 0 && <em className="po-tab-n">{n}</em>}</button>)}</nav>
       {tab === 'rx' && <div className="sp-embed"><Prescriptions {...ctx} /></div>}
       {tab === 'pen' && <div className="sp-embed"><Services {...ctx} /></div>}
       {tab === 'darah' && <div className="sp-embed"><BloodPanel id={ctx.id} toast={ctx.toast} can={ctx.can} go={ctx.go} onInsert={ctx.onInsert} embedded /></div>}
       {tab === 'diet' && <div className="sp-embed"><DietPanel id={ctx.id} toast={ctx.toast} can={ctx.can} onInsert={ctx.onInsert} embedded /></div>}
-      {tab === 'adv' && <div className="sp-adv-f">
-        <label>Advice / instruksi untuk PPA lain (perawat, farmasi, gizi, fisioterapi…) <span className="sp-inline-mic"><MicBtn onText={t => setAdv(v => join(v, t))} /></span>
-          <textarea rows={6} value={adv} onChange={e => setAdv(e.target.value)} placeholder="Mis. Observasi TTV tiap 4 jam; lapor DPJP bila TD > 160/100…" /></label>
-        <div className="row end"><button className="btn primary" onClick={() => { setInstruction(adv); onClose(); }}><Check size={15} /> Simpan ke SOAP</button></div>
-        <p className="muted small">Advice tersimpan bersama SOAP saat disimpan/ditandatangani.</p>
-      </div>}
+      {tab === 'adv' && <AdviceComposer value={adv || advice} legacy={!advice?.length ? instruction : ''} onChange={setAdv} Mic={MicBtn} />}
     </Modal>);
 }
 

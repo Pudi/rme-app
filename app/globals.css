@@ -7277,3 +7277,189 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
   .pp-acts .btn { flex: 1 1 auto; justify-content: center }
   .pp-tl { padding-left: 4px }
 }
+
+/* ===== Planning SOAP: order resep, penunjang & advice PPA (v0.67.0) — prefix po- / av- ===== */
+.po { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.po-al { margin: 0 }
+.po-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: start; min-width: 0 }
+.ehr-stack > .po-grid, .ehr-stack > .po-mswitch { min-width: 0 }
+.po-grid > .ehr-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; margin: 0 }
+.po-cart { position: sticky; top: calc(var(--top-h, 0px) + 84px) }
+.modal .po-cart { top: 0 }
+.po-mswitch { display: none }
+.po-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 700; margin-left: 6px }
+.po-ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.po-ch h3 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px; min-width: 0 }
+.po-ch h3 svg { color: var(--brand); flex: none }
+.po-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted) }
+.po-side, .po-kind, .po-prio, .av-prio { display: flex; width: 100% }
+.po-side button, .po-kind button, .po-prio button, .av-prio button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; white-space: nowrap }
+.po-q { min-height: 42px } .po-q input { flex: 1; min-width: 0; font-size: 14px } .po-q .icon-btn { width: 28px; height: 28px; min-height: 28px }
+/* sering diresepkan */
+.po-freq { display: flex; flex-direction: column; gap: 6px }
+.po-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.po-chips button { flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1px dashed var(--line); background: var(--card); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; min-height: 34px; white-space: nowrap }
+.po-chips button small { font-weight: 400; color: var(--muted) } .po-chips button:hover { border-color: var(--brand); background: var(--brand-l) }
+.po-chips button.on { border-style: solid; border-color: var(--ok-b); background: var(--ok-l); color: var(--ok) }
+/* daftar obat */
+.po-drugs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow: auto; padding-right: 2px }
+.modal .po-drugs { max-height: 46vh }
+.po-drugs li.skl { height: 54px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.po-drugs button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; min-height: 52px; transition: border-color .15s, background .15s, transform .15s }
+.po-drugs button:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-l) } .po-drugs button:active:not(:disabled) { transform: scale(.99) }
+.po-drugs button.on { border-color: var(--ok-b); background: var(--ok-l) }
+.po-dic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--brand-l); color: var(--brand) }
+.po-drugs button.on .po-dic { background: var(--ok); color: #fff }
+.po-dn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px } .po-dn b { font-size: 13.5px; overflow-wrap: anywhere }
+.po-dn small { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.po-dn i, .po-it-t i { font-style: normal } .po-fn { color: var(--ok); font-weight: 600 } .po-uv { color: var(--warn) }
+.po-add { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--brand); font-size: 12px } .po-add em { font-style: normal; font-weight: 600 }
+.po-drugs button.on .po-add { color: var(--ok) }
+.po-none { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 10px; color: var(--muted); text-align: center; list-style: none } .po-none p { margin: 0; font-size: 13px }
+/* keranjang resep */
+.po-cito { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 34px }
+.po-cito.on { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 4px 12px -4px var(--danger) }
+.po-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 24px 14px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted) }
+.po-empty svg { color: var(--brand); opacity: .55 } .po-empty b { color: var(--ink); font-size: 14px } .po-empty p { margin: 0; font-size: 12.5px; max-width: 340px }
+.po-empty.sm { padding: 16px 10px }
+.po-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.po-it { border: 1px solid var(--line); border-left: 4px solid var(--ok-b); border-radius: 12px; padding: 10px; background: var(--card); display: flex; flex-direction: column; gap: 8px; min-width: 0; animation: po-in .22s ease }
+.po-it.lv-warn { border-left-color: var(--warn) } .po-it.lv-danger { border-left-color: var(--danger); background: var(--danger-l) } .po-it.lv-info { border-left-color: var(--brand) }
+@keyframes po-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+.po-it-h { display: flex; align-items: flex-start; gap: 8px }
+.po-it-n { width: 22px; height: 22px; border-radius: 7px; background: var(--grad-primary); color: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex: none; margin-top: 1px }
+.po-it-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .po-it-t b { font-size: 14px; overflow-wrap: anywhere } .po-it-t small { color: var(--muted); font-size: 12px; display: flex; gap: 5px; align-items: center }
+.po-it .rx-ddd { align-self: flex-start }
+.po-it-f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start }
+.po-fl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em }
+.po-fl em { font-style: normal; color: var(--danger); text-transform: none; letter-spacing: 0; margin-left: 4px }
+.po-qty small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; text-align: center }
+.po-qty .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.po-qty .qty input { width: 48px; text-align: center; border: 0; min-height: 34px; padding: 0 } .po-qty .qty .icon-btn { border: 0; border-radius: 0; width: 34px; height: 34px; min-height: 34px }
+.po-sig input { width: 100% } .po-sig input.need, .po-cart textarea.need { border-color: var(--warn); background: var(--warn-l) }
+.po-sq { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px }
+.po-sq button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 11.5px; cursor: pointer; color: var(--ink); min-height: 28px }
+.po-sq button:hover { border-color: var(--brand) } .po-sq button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.po-note { width: 100%; font-size: 13px } .po-note-b { align-self: flex-start; display: inline-flex; align-items: center; gap: 3px }
+.modal label.po-fnote, label.po-fnote { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; margin: 0 }
+.po-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; align-items: center; padding-top: 4px; border-top: 1px solid var(--line) }
+.po-acts .btn { display: inline-flex; align-items: center; gap: 6px }
+.po-acts .btn.primary { min-height: 40px; padding: 0 16px }
+.po-float { display: none }
+.po-hist > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
+/* template */
+.po-tplw { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.po-tpl-f { display: flex; gap: 6px; flex-wrap: wrap } .po-tpl-f .search-box { flex: 1 1 160px } .po-tpl-f .search-box input { min-width: 0; flex: 1 }
+.po-tpls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.po-tpl { position: relative } .po-tpl.skl { height: 76px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.po-tpl-m { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; transition: border-color .15s, box-shadow .15s }
+.po-tpl-m:hover { border-color: var(--brand); box-shadow: 0 6px 18px -10px var(--brand) }
+.po-tpl-h { display: flex; align-items: center; gap: 6px; padding-right: 30px; min-width: 0 } .po-tpl-h svg { color: var(--brand); flex: none } .po-tpl-h b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.po-tpl-h em { font-style: normal; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; white-space: nowrap }
+.po-tpl-i { display: flex; flex-wrap: wrap; gap: 4px } .po-tpl-i i { font-style: normal; font-size: 11.5px; background: var(--bg); border-radius: 6px; padding: 2px 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .po-tpl-i i small { color: var(--muted) } .po-tpl-i i.more { color: var(--brand) }
+.po-tpl-ft { display: flex; justify-content: space-between; align-items: center; gap: 6px } .po-tpl-ft small { color: var(--muted); font-size: 11.5px }
+.po-use { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: var(--brand) }
+.po-tpl-del { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; min-height: 30px }
+/* grafik */
+.po-stats { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.po-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.po-kpis div { background: var(--grad-soft); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column } .po-kpis b { font-size: 20px; line-height: 1.1 } .po-kpis small { font-size: 11px; color: var(--muted) }
+.po-st { border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-width: 0 } .po-st h4 { margin: 0 0 6px; font-size: 13px }
+.po-st.skl { height: 120px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite; border: 0 }
+/* penunjang */
+.po-ptabs { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none } .po-ptabs button { flex: none; white-space: nowrap }
+.po-depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 8px }
+.po-dept { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; min-height: 96px; transition: border-color .15s, transform .15s, box-shadow .15s }
+.po-dept:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); box-shadow: 0 8px 20px -14px var(--brand) } .po-dept:disabled { opacity: .5; cursor: default }
+.po-dept.on { border-color: var(--brand); background: var(--brand-l) }
+.po-dept-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--grad-primary); color: #fff; margin-bottom: 6px }
+.po-dept b { font-size: 13.5px } .po-dept small { font-size: 11.5px; color: var(--muted) }
+.po-badge { position: absolute; top: 8px; right: 8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 700 }
+.po-gchips { display: flex; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding-bottom: 4px } .po-gchips button { flex: none }
+.po-svcs { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow: auto; padding-right: 2px } .modal .po-svcs { max-height: 46vh }
+.po-svc { position: relative; display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; background: var(--card); cursor: pointer; transition: border-color .15s, background .15s; margin: 0 }
+.modal label.po-svc { display: flex; margin: 0; font-weight: 400 }
+.po-svc:hover { border-color: var(--brand) } .po-svc.on { border-color: var(--brand); background: var(--brand-l) }
+.po-svc input { position: absolute; opacity: 0; width: 1px; height: 1px } .po-svc:focus-within { outline: 2px solid var(--ring); outline-offset: 1px }
+.po-ck { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); display: grid; place-items: center; flex: none; margin-top: 1px; background: var(--card) }
+.po-svc.on .po-ck { background: var(--brand); border-color: var(--brand); color: #fff }
+.po-svc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px } .po-svc-t b { font-size: 13.5px; overflow-wrap: anywhere } .po-svc-t small { font-size: 12px; color: var(--muted) }
+.po-dtag { font-style: normal; font-weight: 700; color: var(--brand); margin-right: 5px }
+.po-cg { display: flex; flex-direction: column; gap: 4px }
+.po-cl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+.po-cl li { display: flex; align-items: center; gap: 6px; justify-content: space-between; background: var(--bg); border-radius: 9px; padding: 4px 4px 4px 10px; font-size: 13px } .po-cl li span { min-width: 0; overflow-wrap: anywhere }
+.po-cl .icon-btn { width: 28px; height: 28px; min-height: 28px; flex: none }
+.po-field { display: flex; flex-direction: column; gap: 0; margin: 0 } .modal label.po-field { display: flex; margin: 0; font-weight: 400 }
+.po-field textarea { width: 100%; font: inherit }
+.po-prio .p-stat.on { background: var(--danger); color: #fff } .po-prio .p-urgent.on { background: var(--warn); color: #fff }
+.po-tpl-d { border-top: 1px solid var(--line); padding-top: 8px } .po-tpl-d summary { cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; list-style: none; min-height: 34px }
+.po-tpl-d summary::-webkit-details-marker { display: none } .po-tpl-d[open] summary { margin-bottom: 6px }
+/* tab browser planning */
+.po-tab-n { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center }
+.po-tabs button.on .po-tab-n { background: #fff; color: var(--brand) }
+.po-foot-note { margin-right: auto }
+
+/* advice PPA */
+.av { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: 14px; align-items: start; min-width: 0 }
+.av-pick { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card) }
+.av-pick-h { display: flex; flex-direction: column } .av-pick-h b { font-size: 14px } .av-pick-h small { color: var(--muted); font-size: 12px }
+.av-q input { flex: 1; min-width: 0 }
+.av-profs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 6px; max-height: 46vh; overflow: auto; padding: 1px }
+.av-prof { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; min-height: 46px; transition: border-color .15s, background .15s }
+.av-prof:hover { border-color: var(--brand) } .av-prof.on { border-color: var(--ok-b); background: var(--ok-l) }
+.av-prof > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column } .av-prof b { font-size: 12.5px; line-height: 1.25 } .av-prof small { font-size: 11px; color: var(--muted) }
+.av-prof > svg { color: var(--brand); flex: none } .av-prof .av-ok { color: var(--ok) }
+.av-prof.gen { border-style: dashed }
+.av-prof.skl { height: 46px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.av-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--brand-l); color: var(--brand) }
+.av-prof.on .av-ic { background: var(--ok); color: #fff }
+.av-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px } .av-more svg.up { transform: rotate(180deg) }
+.av-list { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.av-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 28px 14px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted) }
+.av-empty svg { color: var(--brand); opacity: .55 } .av-empty b { color: var(--ink) } .av-empty p { margin: 0; font-size: 12.5px; max-width: 320px }
+.av-it { border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; background: var(--card); animation: po-in .2s ease; min-width: 0 }
+.av-it.p-urgent { border-left-color: var(--warn) } .av-it.p-stat { border-left-color: var(--danger) }
+.av-it > header { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 4px }
+.av-it-h { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; padding: 6px; min-height: 40px; border-radius: 9px }
+.av-it-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .av-it-t b { font-size: 13.5px } .av-it-t small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.av-tag, .av-sum em { font-style: normal; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 1px 7px; background: var(--warn-l); color: var(--warn); border: 1px solid var(--warn-b); white-space: nowrap }
+.av-it.p-stat .av-tag, .av-sum li.p-stat em { background: var(--danger-l); color: var(--danger); border-color: var(--danger-b) }
+.av-it-b { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px }
+.av-ta { position: relative } .av-ta textarea { width: 100%; font: inherit; padding-right: 46px; min-height: 76px }
+.av-mic { position: absolute; top: 6px; right: 6px }
+.av-ph { display: flex; flex-wrap: wrap; gap: 5px }
+.av-ph button { display: inline-flex; align-items: center; gap: 3px; border: 1px dashed var(--line); background: var(--bg); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; min-height: 30px; text-align: left }
+.av-ph button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand) } .av-ph button:disabled { opacity: .45; cursor: default }
+.av-warn { margin: 0; font-size: 12px; color: var(--warn); display: flex; align-items: center; gap: 4px }
+.av-sum { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--grad-soft); display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.av-sum-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px }
+.av-sum ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px }
+.av-sum li { display: flex; gap: 8px; align-items: flex-start } .av-sum li > span:last-child { min-width: 0; display: flex; flex-direction: column }
+.av-sum li b { font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap } .av-sum li small { font-size: 12.5px; overflow-wrap: anywhere; white-space: pre-line }
+.av-sum .av-ic { width: 24px; height: 24px; border-radius: 7px }
+.av-legacy { margin: 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere }
+.cp-k.k-i p { white-space: pre-line }
+
+@media (max-width: 900px) {
+  .po-mswitch { display: flex; width: 100% } .po-mswitch button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px }
+  .po-grid { grid-template-columns: minmax(0, 1fr) } .po-grid.v-pick > .po-cart, .po-grid.v-cart > .po-pick { display: none }
+  .po-cart { position: static }
+  .po-drugs, .po-svcs, .modal .po-drugs, .modal .po-svcs { max-height: none; overflow: visible }
+  .po-float { position: sticky; bottom: 10px; z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 14px; padding: 10px 14px; background: var(--grad-primary); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(29, 78, 216, .7); min-height: 52px }
+  .po-float > span { flex: 1; display: flex; flex-direction: column } .po-float small { opacity: .85; font-size: 12px }
+  .av { grid-template-columns: minmax(0, 1fr) } .av-profs { max-height: none; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)) }
+}
+@media (max-width: 520px) {
+  .po-it-f { grid-template-columns: minmax(0, 1fr) } .po-qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .po-qty .po-fl { margin: 0; width: 100% } .po-qty small { margin: 0 }
+  .po-acts .btn.primary { flex: 1 1 100%; justify-content: center } .po-acts .btn.sm { flex: 1 1 0; justify-content: center }
+  .po-kpis b { font-size: 17px }
+  .po-depts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .av-profs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .modal-foot .po-foot-note { display: none }
+}
+.po-ch h3 .po-n, .po-ch h3 svg { -webkit-text-fill-color: currentColor } .po-ch h3 .po-n { color: #fff }
+.seg.po-ptabs { flex-wrap: nowrap !important }
+@media (max-width: 520px) {
+  .po-dept { flex-direction: row; align-items: center; gap: 8px; min-height: 58px; padding: 8px 10px } .po-dept-ic { width: 32px; height: 32px; margin: 0; flex: none }
+  .po-dept b { font-size: 13px } .po-dept small { display: none } .po-badge { top: -6px; right: -4px }
+}
