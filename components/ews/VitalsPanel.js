@@ -4,66 +4,27 @@ import { HeartPulse, Siren, Settings2, AlertTriangle, CheckCircle2, Info, Trash2
 import { api } from '@/lib/client';
 import { Modal } from '@/components/ui';
 import { LineChart } from '@/components/cws/Charts';
+import VitalsEntry from './VitalsEntry';
 import { evaluate, STATUS, toneClass } from '@/lib/ews';
 import { EwsBadge, ScoreDial, EwsTrend, AlertModal, ConcernModal, PriorityPill, AlertStatus, zeroBand, freqTxt, fmtT, ago, toneOfVital } from './common';
 
-const CORE = ['sbp', 'dbp', 'hr', 'rr', 'temp', 'spo2', 'o2', 'avpu'];
-const COL = { o2: 'o2_supplement', avpu: 'consciousness' };
-const nowLocal = () => { const x = new Date(); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
-const blank = () => ({ sbp: '', dbp: '', hr: '', rr: '', temp: '', spo2: '', o2_supplement: false, consciousness: '', pain: '', gcs_e: '', gcs_v: '', gcs_m: '', weight: '', height: '', note: '', measured_at: nowLocal(), late_reason: '', obs: {} });
 const ELIG = { OK: ['ok', CheckCircle2], VERIFY: ['warn', AlertTriangle], NOT_CONFIGURED: ['muted', Info], NOT_ELIGIBLE: ['muted', Info] };
 const PHASE = { ANTENATAL: 'Antenatal', INTRAPARTUM: 'Intrapartum', POSTPARTUM: 'Postpartum' };
 
 /* TTV & EWS di EHR (UVS-EWS FR-001..011): satu form TTV terpusat, instrumen dipilih otomatis, skor langsung & dapat dijelaskan */
 export default function VitalsPanel({ d, id, reload, toast, can }) {
   const [cx, setCx] = useState(null);
-  const [f, setF] = useState(blank);
-  const [busy, setBusy] = useState(false);
-  const [more, setMore] = useState(false);
   const [modal, setModal] = useState(null);
   const loadCx = useCallback(() => api(`/api/cws/encounters/${id}/vitals`, 'GET', null, { background: true }).then(setCx).catch(() => setCx({ error: true })), [id]);
   useEffect(() => { loadCx(); }, [loadCx]);
   const rs = cx?.eligibility?.ruleset || null;
   const M = cx?.master || {};
-  const used = useMemo(() => new Set((rs?.config?.params || []).map(p => p.code)), [rs]);
-  const extras = useMemo(() => [...new Set([...(rs?.config?.params || []).map(p => p.code), ...(rs?.config?.extras || [])])].filter(c => !CORE.includes(c) && M[c]), [rs, M]);
-  const val = code => (COL[code] ? f[COL[code]] : M[code]?.col ? f[M[code].col] : f.obs[code]);
-  const input = useMemo(() => { const o = {}; for (const c of Object.keys(M)) { const v = val(c); if (v !== undefined) o[c] = c === 'o2' ? !!v : v; } return o; }, [f, M]); // eslint-disable-line react-hooks/exhaustive-deps
-  const touched = ['sbp', 'hr', 'rr', 'temp', 'spo2'].some(k => f[k] !== '') || Object.keys(f.obs).length > 0;
-  const pv = useMemo(() => (rs && touched ? evaluate(rs, input, { master: M, spo2Scale: cx?.context?.spo2_scale || 1 }) : null), [rs, input, touched, M, cx]);
-  const lv = pv?.level ? rs.config.levels.find(l => l.code === pv.level) : null;
-  const sc = code => pv?.contributions.find(c => c.code === code);
-  const setK = (k, v) => setF(x => ({ ...x, [k]: v }));
-  const setObs = (k, v) => setF(x => { const obs = { ...x.obs }; if (v === '' || v == null || v === false) delete obs[k]; else obs[k] = v; return { ...x, obs }; });
-  const lateMin = cx?.policy?.late_entry_min || 60;
-  const late = f.measured_at && Date.now() - new Date(f.measured_at).getTime() > lateMin * 60000;
-
-  async function save(e) {
-    e.preventDefault(); setBusy(true);
-    try {
-      const r = await api(`/api/cws/encounters/${id}/vitals`, 'POST', { ...f, measured_at: f.measured_at ? new Date(f.measured_at).toISOString() : undefined });
-      const s = r.ews;
-      toast('TTV tersimpan', s?.score != null ? `${s.instrument} ${s.score} · ${s.level_info?.label || ''}` : s?.status ? `${s.instrument || 'EWS'}: ${STATUS[s.status]}` : '', s?.level_info?.alert ? 'warn' : 'ok');
-      if (r.alert?.alert_id && !r.alert.deduplicated) toast('Alert EWS dikirim', `${r.alert.recipients || 0} PPA aktif menerima notifikasi.`, 'warn');
-      setF(blank()); reload(); loadCx();
-    } catch (err) { toast('Gagal menyimpan', err.message, 'danger'); } finally { setBusy(false); }
-  }
   async function voidV(v) {
     const reason = prompt('Alasan menandai salah input (entered-in-error):'); if (!reason) return;
     try { await api(`/api/cws/vitals/${v.id}`, 'DELETE', { reason }); reload(); } catch (err) { toast('Gagal', err.message, 'danger'); }
   }
 
   const el = cx?.eligibility; const [eTone, EI] = ELIG[el?.status] || ['muted', Info];
-  const scoreChip = code => { const c = sc(code); if (!used.has(code) || !pv) return used.has(code) ? <i className="ew-use" title="Dipakai skor" /> : null; return c ? <em className={`ew-sc s${Math.min(3, c.score)}`}>+{c.score}</em> : pv.missing.includes(code) ? <em className="ew-sc miss">?</em> : pv.invalid.includes(code) ? <em className="ew-sc s3">!</em> : null; };
-  const numIn = (k, code = k) => { const m = M[code] || {}; return (
-    <label key={k} className={`ew-in${used.has(code) ? ' used' : ''}${pv?.invalid.includes(code) ? ' bad' : ''}`}><span>{m.label || k}{scoreChip(code)}</span>
-      <span className="ew-u"><input inputMode="decimal" type="number" step={m.step || 1} min={m.lo ?? undefined} max={m.hi ?? undefined} value={COL[code] || m.col ? f[m.col || k] : f.obs[code] ?? ''}
-        onChange={e => (m.col || COL[code] ? setK(m.col || k, e.target.value) : setObs(code, e.target.value))} />{m.unit && <small>{m.unit}</small>}</span></label>); };
-  const catIn = code => { const m = M[code]; if (!m) return null; const v = m.col ? f[m.col] : f.obs[code] ?? '';
-    return <label key={code} className={`ew-in${used.has(code) ? ' used' : ''}`}><span>{m.label}{scoreChip(code)}</span><select value={v} onChange={e => (m.col ? setK(m.col, e.target.value) : setObs(code, e.target.value))}><option value="">— belum dinilai —</option>{m.options.map(o => <option key={o.v} value={o.v}>{o.v.length <= 2 ? `${o.v} – ` : ''}{o.label}</option>)}</select></label>; };
-  const boolIn = code => { const m = M[code]; if (!m) return null; const v = m.col ? f[m.col] : !!f.obs[code];
-    return <label key={code} className={`ew-chk${used.has(code) ? ' used' : ''}${v ? ' on' : ''}`}><input type="checkbox" checked={!!v} onChange={e => (m.col ? setK(m.col, e.target.checked) : setObs(code, e.target.checked))} /><span>{m.label}{scoreChip(code)}</span></label>; };
-  const anyIn = code => (M[code]?.kind === 'cat' ? catIn(code) : M[code]?.kind === 'bool' ? boolIn(code) : numIn(code));
   const series = k => [...d.vitals].reverse().map(v => ({ t: v.measured_at, v: k === 'ews' ? v.ews_score : v[k], tone: toneOfVital(v), label: v.ews_detail?.level_info?.label, instrument: v.ews_instrument }));
 
   return (
@@ -91,47 +52,7 @@ export default function VitalsPanel({ d, id, reload, toast, can }) {
           <PriorityPill p={a.priority} /><span className="ew-alc-t"><b>{a.title}</b><small>{ago(a.created_at)} · tier {a.tier} · {a.recipients.filter(r => r.ack_at).length}/{a.recipients.length} ack</small></span><AlertStatus s={a.status} /></button>)}
       </section>}
 
-      {can.cppt && <form className="ew-entry" onSubmit={save}>
-        <div className="ehr-card ew-form-card">
-          <header><h3><HeartPulse size={17} /> Input Tanda Vital</h3><small className="muted">Satu kali input — dipakai EHR, SOAP, MPP & skor EWS</small></header>
-          <div className="ew-time">
-            <label className="ew-in"><span>Waktu pengukuran</span><input type="datetime-local" value={f.measured_at} max={nowLocal()} onChange={e => setK('measured_at', e.target.value)} /></label>
-            {late && <label className="ew-in ew-late"><span><Clock size={13} /> Alasan late entry (wajib)</span><input value={f.late_reason} onChange={e => setK('late_reason', e.target.value)} placeholder="mis. downtime sistem, kondisi gawat" maxLength={300} /></label>}
-          </div>
-          <div className="ew-grid">
-            {numIn('sbp')}{numIn('dbp')}{numIn('hr')}{numIn('rr')}{numIn('temp')}{numIn('spo2')}
-            {catIn('avpu')}{boolIn('o2')}
-          </div>
-          {!!extras.length && <><h4 className="ew-h4">Parameter {el?.instrument || 'tambahan'}<small> · sesuai instrumen aktif</small></h4><div className="ew-grid">{extras.map(anyIn)}</div></>}
-          <button type="button" className="ew-more" aria-expanded={more} onClick={() => setMore(!more)}><ChevronDown size={15} /> Parameter lanjutan (GCS, nyeri, BB/TB, catatan)</button>
-          {more && <div className="ew-grid ew-adv">
-            <label className="ew-in"><span>GCS E (1–4)</span><input type="number" inputMode="numeric" min={1} max={4} value={f.gcs_e} onChange={e => setK('gcs_e', e.target.value)} /></label>
-            <label className="ew-in"><span>GCS V (1–5)</span><input type="number" inputMode="numeric" min={1} max={5} value={f.gcs_v} onChange={e => setK('gcs_v', e.target.value)} /></label>
-            <label className="ew-in"><span>GCS M (1–6)</span><input type="number" inputMode="numeric" min={1} max={6} value={f.gcs_m} onChange={e => setK('gcs_m', e.target.value)} /></label>
-            {!extras.includes('pain') && numIn('pain')}
-            <label className="ew-in"><span>Berat badan</span><span className="ew-u"><input type="number" step="0.1" inputMode="decimal" value={f.weight} onChange={e => setK('weight', e.target.value)} /><small>kg</small></span></label>
-            <label className="ew-in"><span>Tinggi badan</span><span className="ew-u"><input type="number" step="0.1" inputMode="decimal" value={f.height} onChange={e => setK('height', e.target.value)} /><small>cm</small></span></label>
-            <label className="ew-in ew-wide"><span>Catatan</span><input value={f.note} onChange={e => setK('note', e.target.value)} maxLength={500} /></label>
-          </div>}
-          <div className="ew-save"><span className="muted small">GCS disimpan sebagai penilaian neurologis terpisah; skor memakai ACVPU sesuai instrumen.</span><button className="btn primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan TTV'}</button></div>
-        </div>
-
-        {/* Panel skor langsung (explainable, bab 8.5 & 9.5 Score panel) */}
-        <aside className={`ehr-card ew-score ew-t-${lv?.tone || 'none'}`} aria-live="polite">
-          <header><h3>Pratinjau skor</h3>{rs && <small className="muted">{rs.instrument} {rs.version_label}</small>}</header>
-          {!rs ? <div className="ew-noscore"><Info size={22} /><b>{STATUS[el?.status] || 'Skor tidak dihitung'}</b><p>{el?.note || el?.reason || 'Menunggu konteks.'}</p><small>Observasi tetap tersimpan dan tampil di tren.</small></div>
-            : !pv ? <div className="ew-noscore"><HeartPulse size={22} /><b>Isi tanda vital</b><p>Skor dihitung otomatis dengan rule {rs.instrument} {rs.version_label}.</p></div>
-              : <>
-                <ScoreDial score={pv.score} partial={pv.partial} tone={lv?.tone} label={lv?.label || (pv.status === 'INCOMPLETE' ? 'Belum lengkap' : STATUS[pv.status])} sub={pv.status === 'COMPLETE' && lv ? `Observasi: ${freqTxt(lv.freq_min).toLowerCase()}` : pv.status === 'INCOMPLETE' && lv ? `Level dari parameter merah` : ''} />
-                {pv.status === 'INCOMPLETE' && <p className="ew-miss"><AlertTriangle size={14} /><span>Belum diukur: {pv.missing.map(c => M[c]?.label || c).join(', ')} — <b>bukan berarti normal</b>.</span></p>}
-                {pv.status === 'INVALID' && <p className="ew-miss bad"><AlertTriangle size={14} /> Nilai tidak valid: {pv.invalid.map(c => M[c]?.label || c).join(', ')}.</p>}
-                {!!pv.singles.length && <p className="ew-miss bad"><Siren size={14} /> Parameter merah: {pv.singles.map(c => M[c]?.label || c).join(', ')}.</p>}
-                {lv && <p className={`ew-resp t-${lv.tone}`}><ShieldCheck size={15} /> {lv.response}</p>}
-                {lv?.alert && <p className="ew-will"><Siren size={14} /> Saat disimpan, alert <b>{lv.alert.toLowerCase()}</b> dikirim ke PPA aktif.</p>}
-                <ul className="ew-contrib sm">{pv.contributions.map(c => <li key={c.code} className={c.score >= 3 ? 'red' : c.score > 0 ? 'amb' : ''}><span>{c.label}</span><b>{c.value === true ? 'Ya' : c.value === false ? 'Tidak' : c.value}</b><small>{c.rule}</small><i style={{ '--w': `${Math.min(100, c.score * 33)}%` }} /><em>+{c.score}</em></li>)}</ul>
-              </>}
-        </aside>
-      </form>}
+      {can.cppt && <VitalsEntry id={id} cx={cx} last={d.vitals[0]} toast={toast} onSaved={() => { reload(); loadCx(); }} />}
 
       <section className="ehr-card">
         <header><h3>Tren skor EWS</h3><small className="muted">{d.vitals.length} observasi · zona warna = level respons rule {rs ? `${rs.instrument} ${rs.version_label}` : 'berlaku'}</small></header>

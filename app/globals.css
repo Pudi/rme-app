@@ -7092,3 +7092,111 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .modal .bg-steps button > span.bg-num { display: grid !important }
 .bg-until > span { flex: 1; min-width: 0 }
 .bg-go, .bg-next { white-space: nowrap } .modal-foot .bg-go { flex: 1.5 1 auto }
+/* ===== Input Tanda Vital (v0.66.3) — tile skor langsung, ACVPU/GCS tombol, bilah skor lengket. Prefix vx- ===== */
+.vx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 14px; align-items: start }
+.vx-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px }
+.vx.in-modal .vx-main { border: 0; padding: 0; background: none }
+.modal:has(.vx.in-modal) { max-width: 1000px }
+.vx-title { display: inline-flex; align-items: center; gap: 8px } .vx-title svg { color: var(--danger) }
+.vx-load { display: flex; align-items: center; gap: 8px; padding: 24px; color: var(--muted) }
+.vx-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between }
+.vx-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13.5px; color: var(--muted); min-width: 0 } .vx-when b { color: var(--ink) }
+.vx-when input { min-height: 36px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; background: var(--card); max-width: 100% }
+.vx-link { border: 0; background: none; color: var(--brand); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 2px; min-height: 34px }
+.vx-prog { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted) }
+.vx-prog i { width: 70px; height: 6px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden }
+.vx-prog i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--ok); border-radius: inherit; transition: width .3s var(--ew-ease) }
+.vx-late { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-l); color: var(--warn); font-size: 13px; font-weight: 600 }
+.vx-late span { display: inline-flex; align-items: center; gap: 6px } .vx-late input { min-height: 40px; border-radius: 10px; border: 1px solid var(--warn-b, var(--line)); padding: 0 10px; font-weight: 400; background: var(--card) }
+.vx-last { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted) }
+.vx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.vx-tiles.sm { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)) }
+.vx-t { --tc: var(--line); display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 12px 8px; border-radius: 14px; border: 1.5px solid var(--tc); background: var(--card); cursor: text; font-weight: 400; transition: border-color .2s, box-shadow .2s, background .2s; min-width: 0 }
+.vx-t:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent) }
+.vx-t.ok { --tc: color-mix(in srgb, var(--ew-ok) 55%, var(--line)) } .vx-t.warn { --tc: var(--ew-warn); background: color-mix(in srgb, var(--ew-warn) 6%, var(--card)) }
+.vx-t.bad { --tc: var(--ew-high); background: color-mix(in srgb, var(--ew-high) 6%, var(--card)) }
+.vx-t-h { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-width: 0 } .vx-t-h > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto }
+.vx-t-h svg { flex: none; color: var(--brand) } .vx-t.warn .vx-t-h svg { color: var(--ew-warn) } .vx-t.bad .vx-t-h svg { color: var(--ew-high) }
+.vx-t-v { display: flex; align-items: baseline; gap: 4px; min-width: 0 }
+.vx-t-v input { flex: 1 1 0; min-width: 0; width: 100%; border: 0; background: none; padding: 0; font: 700 26px/1.2 inherit; color: var(--ink); font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; appearance: textfield }
+.vx-t-v input::-webkit-outer-spin-button, .vx-t-v input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+.vx-t-v input::placeholder { color: var(--faint, var(--muted)); font-weight: 500 } .vx-t-v small { color: var(--muted); font-size: 12px; flex: none }
+.vx-t.sm .vx-t-v input { font-size: 20px }
+.vx-bp .vx-t-v input { flex: 1 1 0 } .vx-slash { font-size: 22px; color: var(--muted); font-weight: 300 }
+.vx-msg { font-size: 11.5px; color: var(--muted); min-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .vx-msg.bad { color: var(--ew-high); font-weight: 600 }
+.vx-msg b.up { color: var(--ew-med) } .vx-msg b.dn { color: var(--brand) }
+.vx-sc { margin-left: auto; flex: none; display: inline-flex; align-items: center; font-style: normal; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 8px; animation: vx-pop .25s var(--ew-ease) }
+.vx-sc.ok { background: color-mix(in srgb, var(--ew-ok) 14%, transparent); color: var(--ew-ok) } .vx-sc.warn { background: color-mix(in srgb, var(--ew-warn) 18%, transparent); color: color-mix(in srgb, var(--ew-warn) 75%, var(--ink)) }
+.vx-sc.bad { background: var(--ew-high); color: #fff } @keyframes vx-pop { from { transform: scale(.6); opacity: 0 } }
+.vx-dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); opacity: .5; flex: none }
+.vx-sw { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 14px; border: 1.5px dashed var(--line); cursor: pointer; font-weight: 600; font-size: 13px; min-height: 48px }
+.vx-sw input { position: absolute; opacity: 0; pointer-events: none } .vx-sw .vx-knob { width: 38px; height: 22px; border-radius: 12px; background: var(--line); position: relative; flex: none; transition: background .2s }
+.vx-sw .vx-knob::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s var(--ew-ease) }
+.vx-sw.on { border-style: solid; border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, var(--card)) } .vx-sw.on .vx-knob { background: var(--brand) } .vx-sw.on .vx-knob::after { transform: translateX(16px) }
+.vx-sw:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent) } .vx-sw.bad.on { border-color: var(--ew-high) }
+.vx-cat { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.vx-seg { display: flex; flex-wrap: wrap; gap: 6px }
+.vx-seg button { min-height: 36px; min-width: 38px; padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 13px; color: var(--ink); transition: background .15s, border-color .15s, transform .1s }
+.vx-seg button:active { transform: scale(.96) } .vx-seg button.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600 }
+.vx-cat.warn .vx-seg button.on { background: var(--ew-warn); border-color: var(--ew-warn) } .vx-cat.bad .vx-seg button.on { background: var(--ew-high); border-color: var(--ew-high) }
+.vx-seg.big { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.vx-seg.big button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px; min-height: 52px } .vx-seg.big b { font-size: 17px } .vx-seg.big small { font-size: 10.5px; color: var(--muted); line-height: 1.2; text-align: center }
+.vx-seg.big button.on small { color: rgba(255,255,255,.85) }
+.vx-seg.pain { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px } .vx-seg.pain button { min-width: 0; padding: 4px 0 }
+.vx-seg.pain button.on.p0, .vx-seg.pain button.on.p1, .vx-seg.pain button.on.p2, .vx-seg.pain button.on.p3 { background: var(--ew-ok); border-color: var(--ew-ok) }
+.vx-seg.pain button.on.p4, .vx-seg.pain button.on.p5, .vx-seg.pain button.on.p6 { background: var(--ew-warn); border-color: var(--ew-warn) }
+.vx-seg.pain button.on.p7, .vx-seg.pain button.on.p8, .vx-seg.pain button.on.p9, .vx-seg.pain button.on.p10 { background: var(--ew-high); border-color: var(--ew-high) }
+.vx-grp { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--line) }
+.vx-grp h4 { margin: 0; font-size: 13.5px } .vx-grp h4 small { color: var(--muted); font-weight: 400 }
+.vx-more { display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--brand); font-weight: 600; font-size: 13.5px; padding: 8px 0; cursor: pointer; min-height: 38px; text-align: left }
+.vx-more svg { transition: transform .2s } .vx-more[aria-expanded="true"] svg { transform: rotate(180deg) }
+.vx-badge { font-size: 11px; padding: 1px 8px; border-radius: 8px; background: var(--ok-l); color: var(--ok) }
+.vx-adv { animation: bg-in .2s ease-out }
+.vx-gcs { display: flex; flex-direction: column; gap: 6px } .vx-gcs-r { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center } .vx-gcs-r small { color: var(--muted); font-size: 12.5px }
+.vx-note { display: flex; flex-direction: column; gap: 6px; margin: 0; font-weight: 400 } .vx-note textarea { width: 100%; border-radius: 12px }
+/* panel skor */
+.vx-side { --tone: var(--ew-none); position: sticky; top: 76px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--tone); transition: border-color .3s; min-width: 0 }
+.vx-side.t-ok { --tone: var(--ew-ok) } .vx-side.t-low { --tone: var(--ew-low) } .vx-side.t-warn { --tone: var(--ew-warn) } .vx-side.t-med { --tone: var(--ew-med) } .vx-side.t-high { --tone: var(--ew-high) }
+.vx.in-modal .vx-side { top: 0 }
+.vx-side-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px } .vx-side-h small { color: var(--muted); font-size: 11.5px }
+.vx-none, .vx-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 10px 4px; color: var(--muted); font-size: 13px } .vx-none b, .vx-done b { color: var(--ink) }
+.vx-done { color: var(--ok); animation: vx-pop .3s var(--ew-ease) } .vx-done span { color: var(--muted) }
+.vx-live { display: flex; flex-direction: column; gap: 8px; min-width: 0 } .vx-dial { display: flex; justify-content: center }
+.vx-live-t { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.vx-mini { display: none } .vx-det-t { display: none }
+.vx-w, .vx-resp { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: var(--muted) } .vx-w svg, .vx-resp svg { flex: none; margin-top: 2px }
+.vx-w.bad { color: var(--ew-high) } .vx-resp { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 10%, var(--card)); color: var(--ink) }
+.vx-contrib { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px }
+.vx-contrib li { display: grid; grid-template-columns: minmax(0, 1fr) auto 34px; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 8px }
+.vx-contrib li span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .vx-contrib em { font-style: normal; font-weight: 700; text-align: right }
+.vx-contrib li.warn { background: color-mix(in srgb, var(--ew-warn) 10%, transparent) } .vx-contrib li.bad { background: color-mix(in srgb, var(--ew-high) 10%, transparent) } .vx-contrib li.bad em { color: var(--ew-high) }
+.vx-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--line) }
+.vx-block { flex-basis: 100%; font-size: 12px; color: var(--warn); font-weight: 600 }
+.vx-save { display: inline-flex; align-items: center; gap: 6px; justify-content: center; flex: 1 1 auto; min-height: 42px }
+.sn-hact { display: inline-flex; gap: 6px }
+@media (max-width: 980px) {
+  .vx { grid-template-columns: minmax(0, 1fr) }
+  .vx-side { position: sticky; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; padding: 10px 12px; gap: 8px; box-shadow: 0 -10px 30px -12px rgba(15, 23, 42, .35); border-top-width: 4px }
+  .vx.in-modal .vx-side { bottom: 0; margin: 0 -2px }
+  .vx-side-h, .vx-dial { display: none } .vx-none { flex-direction: row; text-align: left; padding: 0; gap: 8px; align-items: center } .vx-none span { display: none } .vx-done { flex-direction: row; padding: 0; gap: 8px }
+  .vx-mini { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700 } .vx-mini b { min-width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: #fff; background: var(--tone) }
+  .vx-resp { display: none } .vx-w { font-size: 12px }
+  .vx-det-t { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; border: 0; background: none; color: var(--brand); font-size: 12.5px; font-weight: 600; padding: 2px 0; cursor: pointer }
+  .vx-contrib { display: none; max-height: 30vh; overflow: auto } .vx-contrib.open { display: flex }
+  .vx-act { padding-top: 8px; flex-wrap: nowrap } .vx-act .btn { flex: 1 }
+  .vx-block { flex-basis: auto; flex: 1 1 100% }
+  .vx-act:has(.vx-block) { flex-wrap: wrap }
+}
+@media (max-width: 640px) {
+  .vx-main { padding: 12px }
+  .vx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px } .vx-bp { grid-column: 1 / -1 }
+  .vx-t-v input { font-size: 22px } .vx-t { padding: 8px 10px 6px }
+  .vx-seg.big b { font-size: 15px } .vx-seg.big small { display: none } .vx-seg.big button { min-height: 44px }
+  .vx-gcs-r { grid-template-columns: minmax(0, 1fr) } .vx-seg.pain button { font-size: 12px }
+}
+.vx label.vx-t, .vx label.vx-note, .vx label.vx-late, .vx label.vx-sw { display: flex; margin: 0; font-size: inherit } .vx label.vx-t, .vx label.vx-note { font-weight: 400 } .vx label.vx-sw { font-weight: 600; font-size: 13px }
+.vx .vx-sw input[type=checkbox] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; pointer-events: none; appearance: none; -webkit-appearance: none }
+.vx .vx-t-v input, .vx .vx-t-v input:focus { border: 0; box-shadow: none; outline: none; background: none; min-height: 0; height: auto; padding: 0; border-radius: 0 }
+.vx-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) } .vx-bp { grid-column: span 2 }
+@media (max-width: 640px) { .vx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .vx-bp { grid-column: 1 / -1 } }
+.vx-dial .ew-dial { --tone: inherit }

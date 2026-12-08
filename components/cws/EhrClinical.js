@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, Bot, Brain, CheckCircle2, ChevronDown, Clock, 
 import { api, fmtTime } from '@/lib/client';
 import { NEWS2_LEVEL } from '@/lib/ews';
 import VitalsPanel from '../ews/VitalsPanel';
+import VitalsEntry from '../ews/VitalsEntry';
 import { EwsBadge, toneOfVital } from '../ews/common';
 import { Modal } from '../ui';
 import { LineChart } from './Charts';
@@ -31,13 +32,17 @@ function Spark({ pts }) {
   const xy = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${22 - ((y - min) / r) * 18}`);
   return <svg className="sn-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points={xy.join(' ')} /><circle cx="100" cy={xy.at(-1).split(',')[1]} r="2.6" /></svg>;
 }
-function SnapVitals({ list, go }) {
+function SnapVitals({ list, go, id, toast, reload, can }) {
   const [more, setMore] = useState(false);
+  const [entry, setEntry] = useState(false);
   const v = list[0];
+  const openEntry = () => (can?.cppt ? setEntry(true) : go('ttv'));
+  const dlg = entry && <Modal title={<span className="vx-title"><HeartPulse size={18} aria-hidden="true" /> Input Tanda Vital</span>} onClose={() => setEntry(false)} wide footer={false}>
+    <VitalsEntry id={id} last={v} toast={toast} inModal onCancel={() => setEntry(false)} onSaved={() => { setEntry(false); reload(); }} /></Modal>;
   if (!v) return (
     <section className="ehr-card sn sn-empty"><span className="sn-empty-ic"><HeartPulse size={26} /></span>
       <div><h3>Belum ada tanda vital</h3><p className="muted small">Catat TTV pertama untuk menghitung skor EWS dan jadwal observasi.</p></div>
-      <button className="btn primary" onClick={() => go('ttv')}><Plus size={15} /> Input TTV</button></section>);
+      <button className="btn primary" onClick={openEntry}><Plus size={15} /> Input TTV</button>{dlg}</section>);
   const tone = toneOfVital(v) || 'none';
   const li = v.ews_detail?.level_info || NEWS2_LEVEL[v.ews_level] || null;
   const freq = li?.freq_min || FREQ[v.ews_level];
@@ -50,8 +55,8 @@ function SnapVitals({ list, go }) {
       <header className="sn-h">
         <div className="sn-ht"><h3>Tanda Vital & EWS</h3>
           <small><Clock size={13} aria-hidden="true" /> {ago(v.measured_at)} · {v.recorded_by_name || '—'}</small></div>
-        <button className="btn primary sm" onClick={() => go('ttv')}><Plus size={15} /> Input TTV</button>
-      </header>
+        <span className="sn-hact"><button className="btn sm" onClick={() => go('ttv')}>Tren</button><button className="btn primary sm" onClick={openEntry}><Plus size={15} /> Input TTV</button></span>
+      </header>{dlg}
       <div className="sn-ews">
         <div className="sn-score" aria-label={`Skor ${v.ews_instrument || 'EWS'} ${v.ews_score ?? 'tidak dihitung'}`}><b>{v.ews_score ?? '–'}</b><small>{v.ews_instrument || 'EWS'}</small></div>
         <div className="sn-ews-t">
@@ -80,14 +85,14 @@ function SnapVitals({ list, go }) {
 }
 
 /* ---------- Snapshot Klinis ---------- */
-export function Summary({ d, go }) {
+export function Summary({ d, go, id, toast, reload, can }) {
   const primary = d.diagnoses.find(x => x.rank === 'primary');
   const lastNote = d.notes.find(n => n.status !== 'draft');
   const results = d.orders.flatMap(o => o.items.filter(i => i.result && i.result.status !== 'preliminary').map(i => ({ ...i, number: o.number }))).slice(0, 8);
   const active = d.prescriptions.filter(p => ['ordered', 'verified', 'dispensed'].includes(p.status));
   return (
     <div className="ehr-grid">
-      <SnapVitals list={d.vitals} go={go} />
+      <SnapVitals list={d.vitals} go={go} id={id} toast={toast} reload={reload} can={can} />
       <AsmSummary d={d} go={go} />
       <section className="ehr-card">
         <header><h3>Diagnosa</h3><button className="link" onClick={() => go('dx')}>Kelola</button></header>
