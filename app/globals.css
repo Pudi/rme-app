@@ -7200,3 +7200,15 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .vx-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) } .vx-bp { grid-column: span 2 }
 @media (max-width: 640px) { .vx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .vx-bp { grid-column: 1 / -1 } }
 .vx-dial .ew-dial { --tone: inherit }
+/* ===== Akses PPDS: kesiapan login (v0.66.4). Prefix pp- ===== */
+.pp-why { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0 } .pp-why small { color: var(--muted); font-size: 11.5px }
+.pp-ready { margin: 12px 0 4px; border-radius: 14px; border: 1px solid var(--line); padding: 10px 12px; background: var(--card) }
+.pp-ready.ok { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 5%, var(--card)) }
+.pp-ready.bad { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: color-mix(in srgb, var(--danger) 4%, var(--card)) }
+.pp-ready header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .pp-ready header small { margin-left: auto; color: var(--muted) }
+.pp-ready.ok header { color: var(--ok) } .pp-ready.bad header { color: var(--danger) }
+.pp-ready ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+.pp-ready li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; font-size: 13px; border-top: 1px dashed var(--line); min-width: 0 }
+.pp-ready li > svg { flex: none; margin-top: 2px } .pp-ready li.ok > svg { color: var(--ok) } .pp-ready li.bad > svg { color: var(--danger) }
+.pp-ready li > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0 } .pp-ready li.ok b { font-weight: 500 } .pp-ready li small { color: var(--muted); font-size: 12px }
+.pp-ready li .btn { flex: none }

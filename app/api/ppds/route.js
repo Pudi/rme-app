@@ -10,10 +10,12 @@ export const GET = authed(async () => {
   const [trainees, institutions, units, supervisors] = await Promise.all([
     q(`SELECT u.id, u.username, u.nama, u.nip, u.email, u.phone, u.active, u.password_hash IS NOT NULL AS activated,
          u.email_verified_at IS NOT NULL AS email_verified, u.phone_verified_at IS NOT NULL AS phone_verified, u.last_login,
-         t.program, t.tingkat, t.status, t.status_note, i.nama AS institusi, t.institution_id,
+         t.program, t.tingkat, t.status, t.status_note, u.must_change, u.temp_password_expires,
+         (SELECT locked_until FROM auth_throttle WHERE key = 'u:' || u.id AND locked_until > now()) AS locked_until,
+         ((now() AT TIME ZONE 'Asia/Jakarta')::date)::text AS today, i.nama AS institusi, t.institution_id,
          (SELECT json_agg(json_build_object('id', r.id, 'unit', un.nama, 'unit_id', r.unit_id, 'supervisor', s.nama,
             'supervisor_user_id', r.supervisor_user_id, 'start_date', r.start_date, 'end_date', r.end_date, 'status', r.status,
-            'berlaku', r.status = 'ACTIVE' AND current_date BETWEEN r.start_date AND r.end_date) ORDER BY r.start_date DESC)
+            'berlaku', r.status = 'ACTIVE' AND (now() AT TIME ZONE 'Asia/Jakarta')::date BETWEEN r.start_date AND r.end_date) ORDER BY r.start_date DESC)
           FROM rotations r JOIN units un ON un.id = r.unit_id JOIN users s ON s.id = r.supervisor_user_id WHERE r.user_id = u.id) AS rotations
        FROM trainees t JOIN users u ON u.id = t.user_id JOIN institutions i ON i.id = t.institution_id ORDER BY u.nama`),
     q('SELECT id, kode, nama FROM institutions WHERE is_active ORDER BY nama'),

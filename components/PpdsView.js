@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, GraduationCap } from 'lucide-react';
+import { Plus, GraduationCap, CheckCircle2, XCircle, LogIn, Unlock } from 'lucide-react';
 import { api, fmtDate, fmtTime } from '@/lib/client';
 import { Badge, Modal, useToast } from './ui';
 import Notice from './Notice';
@@ -9,7 +9,26 @@ import ActivateDefaultModal from './ActivateDefaultModal';
 import { useCan, ReadOnlyBadge } from './Shell';
 
 const STATUS = { PENDING: ['warn', 'Pending'], ACTIVE: ['ok', 'Aktif'], SUSPENDED: ['bad', 'Ditangguhkan'], EXPIRED: ['gray', 'Berakhir'], REVOKED: ['bad', 'Dicabut'] };
-const today = () => new Date().toISOString().slice(0, 10);
+// tanggal hari ini menurut WIB (bukan UTC) agar sama dengan aturan login
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+
+/* Kesiapan login PPDS: semua syarat yang diperiksa server saat login, dalam satu daftar */
+export function readiness(t) {
+  const d = t.today || today();
+  const act = (t.rotations || []).filter(r => r.status === 'ACTIVE');
+  const cur = act.find(r => r.berlaku);
+  const next = act.filter(r => String(r.start_date).slice(0, 10) > d).sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))[0];
+  const tempExpired = t.must_change && t.temp_password_expires && new Date(t.temp_password_expires) < new Date();
+  const checks = [
+    { ok: t.active !== false, short: 'Akun nonaktif', label: 'Akun pengguna aktif', fail: 'Akun pengguna dinonaktifkan — aktifkan di Master User.' },
+    { ok: !!t.activated, short: 'Password belum diaktivasi', label: 'Password sudah diaktivasi', fail: 'Password belum diaktivasi — gunakan "Aktivasi (password default)" atau tautan/kode.', fix: 'activate' },
+    { ok: !tempExpired, short: 'Password default kedaluwarsa', label: 'Password default masih berlaku', fail: 'Password default sudah kedaluwarsa — reset ke password default lagi.', fix: 'activate' },
+    { ok: t.status === 'ACTIVE', short: `Status ${STATUS[t.status]?.[1] || t.status}`, label: 'Status peserta Aktif', fail: `Status peserta ${STATUS[t.status]?.[1] || t.status} — ubah ke Aktif di bawah.` },
+    { ok: !!cur, short: next ? `Rotasi mulai ${fmtDate(next.start_date)}` : 'Tidak ada rotasi berlaku', label: 'Rotasi berlaku hari ini', fail: next ? `Rotasi baru mulai ${fmtDate(next.start_date)} — login bisa sejak tanggal itu (atau majukan tanggal mulai).` : 'Tidak ada rotasi yang berlaku hari ini — tambahkan rotasi.' },
+    { ok: !t.locked_until, short: 'Diblokir sementara', label: 'Tidak sedang diblokir', fail: `Login diblokir sementara (salah password berulang) s/d ${fmtTime(t.locked_until)}.`, fix: 'unlock' },
+  ];
+  return { checks, ready: checks.every(c => c.ok), first: checks.find(c => !c.ok) };
+}
 
 /* Clinical Education Access Management (blueprint PPDS bab VII):
    registrasi peserta, institusi, rotasi & unit, supervisor, aktivasi/penonaktifan. */
@@ -42,7 +61,7 @@ export default function PpdsView() {
       </div>
       <div className="card tbl-wrap cards">
         <table>
-          <thead><tr><th>Peserta</th><th>Program</th><th>Rotasi berlaku</th><th>Status</th><th>Akun</th><th></th></tr></thead>
+          <thead><tr><th>Peserta</th><th>Program</th><th>Rotasi berlaku</th><th>Status</th><th>Login</th><th></th></tr></thead>
           <tbody>
             {data.trainees.length === 0 && <tr><td colSpan={6} className="muted">Belum ada peserta.</td></tr>}
             {data.trainees.map(t => {
@@ -52,9 +71,10 @@ export default function PpdsView() {
                 <tr key={t.id}>
                   <td className="main-cell"><b>{t.nama}</b> <span className="muted small">{t.username} · {t.institusi}</span></td>
                   <td data-label="Program">{t.program}{t.tingkat ? ` · ${t.tingkat}` : ''}</td>
-                  <td data-label="Rotasi" className="small wrap">{cur ? `${cur.unit} · s/d ${fmtDate(cur.end_date)} · ${cur.supervisor}` : <Badge kind="gray">Tidak ada</Badge>}</td>
+                  <td data-label="Rotasi" className="small wrap">{cur ? `${cur.unit} · s/d ${fmtDate(cur.end_date)} · ${cur.supervisor}` : (() => { const nx = (t.rotations || []).filter(r => r.status === 'ACTIVE' && String(r.start_date).slice(0, 10) > today()).sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))[0];
+                    return nx ? <><Badge kind="warn">Akan datang</Badge> {nx.unit} · mulai {fmtDate(nx.start_date)}</> : <Badge kind="gray">Tidak ada</Badge>; })()}</td>
                   <td data-label="Status"><Badge kind={k}>{l}</Badge></td>
-                  <td data-label="Akun">{t.activated ? <Badge kind="ok">Teraktivasi</Badge> : <Badge kind="warn">Belum aktivasi</Badge>}</td>
+                  <td data-label="Login">{(() => { const r = readiness(t); return r.ready ? <Badge kind="ok">Siap login</Badge> : <span className="pp-why"><Badge kind="bad">Tidak bisa login</Badge><small>{r.first.short}</small></span>; })()}</td>
                   <td className="actions"><button className="btn sm" onClick={() => setDetail(t)}>{canWrite ? 'Kelola' : 'Detail'}</button></td>
                 </tr>
               );
@@ -110,7 +130,7 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
   // Berhasil simpan → daftar dimuat ulang dan form otomatis tertutup; gagal → form tetap terbuka agar bisa diperbaiki
   const call = async (fn, msg) => { try { await fn(); toast(msg); onChanged(); onClose(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   const addRotation = () => call(() => api(`/api/ppds/${t.id}/rotations`, 'POST', rot), 'Rotasi ditambahkan');
-  const saveStatus = () => call(() => api(`/api/ppds/${t.id}`, 'PUT', status), 'Status diperbarui');
+  const saveStatus = () => call(async () => { const r = await api(`/api/ppds/${t.id}`, 'PUT', status); if (r.warn) toast('Perhatian', r.warn, 'warn'); }, 'Status diperbarui');
 
   return (
     <Modal title={t.nama} onClose={onClose} footer={canWrite
@@ -121,13 +141,15 @@ function DetailModal({ t, data, canWrite, onClose, onChanged, onRecover, onActiv
         <dt>Program</dt><dd>{t.program}{t.tingkat ? ` · ${t.tingkat}` : ''}</dd>
         <dt>Akun</dt><dd>{t.activated ? `Teraktivasi · login terakhir ${fmtTime(t.last_login)}` : 'Belum aktivasi'}</dd>
       </dl>
+      <Readiness t={t} canWrite={canWrite} onActivate={onActivate} onChanged={onChanged} />
       {canWrite && <div className="row" style={{ marginTop: 10 }}><button className="btn sm primary" onClick={onActivate}>{t.activated ? 'Reset ke password default' : 'Aktivasi (password default)'}</button><button className="btn sm" onClick={onRecover}>{t.activated ? 'Pemulihan via tautan/kode' : 'Aktivasi via tautan/kode'}</button></div>}
 
       <h3 style={{ marginTop: 18 }} className="row"><GraduationCap size={18} /> Rotasi & supervisor</h3>
+      {!(t.rotations || []).length && <p className="muted small">Belum ada rotasi.</p>}
       {(t.rotations || []).map(r => (
         <div key={r.id} className="row between" style={{ padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
           <div className="small"><b>{r.unit}</b> · {fmtDate(r.start_date)} – {fmtDate(r.end_date)} · {r.supervisor}<br />
-            {r.berlaku ? <Badge kind="ok">Berlaku</Badge> : <Badge kind="gray">{r.status === 'ACTIVE' ? (r.start_date > today() ? 'Akan datang' : 'Lewat') : r.status}</Badge>}</div>
+            {r.berlaku ? <Badge kind="ok">Berlaku</Badge> : <Badge kind="gray">{r.status === 'ACTIVE' ? (String(r.start_date).slice(0, 10) > today() ? 'Akan datang' : 'Lewat') : r.status}</Badge>}</div>
           {canWrite && r.status === 'ACTIVE' && <button className="btn sm" onClick={() => setEnding(r)}>Akhiri</button>}
         </div>
       ))}
@@ -168,5 +190,20 @@ function EndRotation({ r, onClose, onDone }) {
       <label htmlFor="en">Alasan</label>
       <input id="en" value={note} onChange={e => setNote(e.target.value)} placeholder="mis. Rotasi selesai lebih awal" autoFocus />
     </Modal>
+  );
+}
+
+function Readiness({ t, canWrite, onActivate, onChanged }) {
+  const toast = useToast();
+  const { checks, ready } = readiness(t);
+  const unlock = async () => { try { await api(`/api/ppds/${t.id}`, 'POST', { action: 'unlock' }); toast('Blokir login dibuka'); onChanged(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
+  return (
+    <section className={`pp-ready ${ready ? 'ok' : 'bad'}`} aria-label="Kesiapan login">
+      <header><LogIn size={16} aria-hidden="true" /><b>{ready ? 'Siap login' : 'Belum bisa login'}</b><small>{checks.filter(c => c.ok).length}/{checks.length} syarat terpenuhi</small></header>
+      <ul>{checks.map(c => <li key={c.label} className={c.ok ? 'ok' : 'bad'}>{c.ok ? <CheckCircle2 size={15} aria-hidden="true" /> : <XCircle size={15} aria-hidden="true" />}
+        <span><b>{c.label}</b>{!c.ok && <small>{c.fail}</small>}</span>
+        {!c.ok && canWrite && c.fix === 'unlock' && <button type="button" className="btn sm" onClick={unlock}><Unlock size={14} aria-hidden="true" /> Buka blokir</button>}
+        {!c.ok && canWrite && c.fix === 'activate' && <button type="button" className="btn sm primary" onClick={onActivate}>{t.activated ? 'Reset password' : 'Aktivasi'}</button>}</li>)}</ul>
+    </section>
   );
 }

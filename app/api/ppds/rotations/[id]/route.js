@@ -10,7 +10,7 @@ export const POST = authed(async (req, { user, params }) => {
   const r = await one(`SELECT r.*, u.username FROM rotations r JOIN users u ON u.id = r.user_id WHERE r.id = $1 AND r.status = 'ACTIVE'`, [Number(params.id)]);
   if (!r) return err('Rotasi tidak ditemukan atau sudah tidak aktif.', 404);
   const status = action === 'end' ? 'ENDED' : 'REVOKED';
-  await q(`UPDATE rotations SET status = $2, end_date = LEAST(end_date, current_date) WHERE id = $1`, [r.id, status]);
+  await q(`UPDATE rotations SET status = $2, end_date = LEAST(end_date, (now() AT TIME ZONE 'Asia/Jakarta')::date) WHERE id = $1`, [r.id, status]);
   await logAuth(req, { userId: r.user_id, username: r.username, method: 'ADMIN', event: `PPDS_ROTATION_${status}`, status: 'SUCCESS', reason: `rotasi #${r.id} oleh ${user.username}: ${String(note).trim().slice(0, 200)}` });
   return json({ ok: true });
 }, 'master.iam.ppds');
