@@ -5949,3 +5949,27 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
   .kc-fbar { flex-wrap: nowrap } .kc-fbar .kc-chips { flex: 1; min-width: 0 } .kc-fbar > .link { flex: none; font-size: 13px }
 }
 .kc, .kc-panel, .kc-sec { grid-template-columns: minmax(0, 1fr) }
+
+/* ===== Pilih Layanan: pencarian & filter jenis layanan (v0.62.2) — prefix us- ===== */
+.us-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 4px 0 6px; min-width: 0 }
+.us-search { position: relative; margin: 0 !important; min-width: 0 }
+.us-search input { padding-right: 44px }
+.us-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer }
+.us-clear:hover { background: var(--bg); color: var(--text, inherit) }
+.us-kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 600 11px/1 ui-monospace, monospace; color: var(--muted); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 4px 7px; pointer-events: none }
+.us-types { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0 }
+.us-types button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s; max-width: 100% }
+.us-types button em { font-style: normal; font-size: 12px; font-weight: 700; min-width: 22px; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); text-align: center }
+.us-types button:hover { border-color: var(--brand) }
+.us-types button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.us-types button.on em { background: rgba(255,255,255,.22); color: #fff }
+.us-res { margin: 0 0 4px }
+.us-empty { margin-top: 6px }
+.wl-unit mark { background: color-mix(in srgb, var(--warn) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px }
+.us-spin { animation: us-spin .8s linear infinite } @keyframes us-spin { to { transform: rotate(360deg) } }
+@media (min-width: 760px) { .us-bar { grid-template-columns: minmax(260px, 1fr) auto; align-items: center } .us-types { justify-content: flex-end } }
+@media (max-width: 520px) { .us-kbd { display: none } .us-types button { font-size: 13px; padding: 6px 10px } }
+.us-types button.t-igd svg, .us-types button.t-rj svg, .us-types button.t-ri svg { color: var(--tc) }
+.us-types button.on.t-igd, .us-types button.on.t-rj, .us-types button.on.t-ri { background: var(--tc); border-color: var(--tc) } .us-types button.on svg { color: #fff }
+.us-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none }
+.us-types button.zero:not(.on) { opacity: .55 }
