@@ -219,13 +219,10 @@ function RequestPanel({ id, can, onClose, onChanged }) {
     .catch(e => { toast('Gagal', e.message, 'danger'); onClose(); }), [id, toast, onClose]);
   useEffect(() => { load(); }, [load]);
   const row = rows.find(r => r.request_id === id);
-  // Perawat ruangan tujuan (tanpa hak alokasi) menerima langsung: reservasi → konfirmasi → alokasi dalam satu langkah
-  const wardOnly = !can.allocate && can.ward;
+  // Perawat hanya mengonfirmasi/mengalokasikan reservasi di ruangan unit kerjanya
   const mine = wid => !!(can.wardAll || (can.wards || []).includes(wid));
   async function reserve(bed, override_reason) {
-    const accept = wardOnly;
-    try { await api('/api/bed/reservations', 'POST', { request_id: id, bed_id: bed.bed_id, override_reason, accept });
-      toast(accept ? 'Pasien diterima di ruangan' : 'Bed direservasi', accept ? `${candLoc(bed)} · pasien tampil di worklist ruangan` : `${candLoc(bed)} · 30 menit`); setOv(null); setReason(''); load(); onChanged(); }
+    try { await api('/api/bed/reservations', 'POST', { request_id: id, bed_id: bed.bed_id, override_reason }); toast('Bed direservasi', `${candLoc(bed)} · 30 menit`); setOv(null); setReason(''); load(); onChanged(); }
     catch (e) { if (e.code === 'OVERRIDE_REASON') setOv(bed); else { toast('Reservasi gagal', e.message, 'danger'); load(); } }
   }
   async function res(action, msg, extra = {}) {
@@ -259,11 +256,9 @@ function RequestPanel({ id, can, onClose, onChanged }) {
       {row?.assignment && <div className="nc-callout"><CheckCircle2 size={16} /> <span>Teralokasi sejak {fmtTime(row.assignment.started_at)}{row.assignment.status !== 'active' ? ' (penempatan awal; pasien sudah dipindah/pulang)' : ''}:</span><Loc x={row.assignment} /></div>}
 
       {r.status === 'submitted' && <section className="nc-sec">
-        <h4>{d.scoped ? `Bed kosong di ruangan Anda (${d.total} lolos kriteria keselamatan)` : `Rekomendasi bed (${d.total} lolos kriteria keselamatan)`}</h4>
-        {wardOnly && <p className="nc-callout small"><CheckCircle2 size={15} /> <span>Anda perawat ruangan tujuan: pilih bed lalu <b>Terima pasien</b> — reservasi, konfirmasi, dan alokasi diproses sekaligus sehingga pasien langsung tampil di worklist ruangan Anda.</span></p>}
-        {wardOnly && !(can.wards || []).length && <div className="nc-callout warn"><AlertTriangle size={16} /> <span>Akun Anda belum terhubung ke ruangan rawat inap mana pun. Minta admin mengisi <b>Penempatan unit</b> di Master User (mis. TULIP), atau hubungi Admisi.</span></div>}
+        <h4>Rekomendasi bed ({d.total} lolos kriteria keselamatan)</h4>
         {d.excludedTotal > 0 && <div className="bm-excl">{Object.entries(d.excluded).map(([k, n]) => <span key={k}>{n} × {k}</span>)}</div>}
-        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> {d.scoped ? 'Tidak ada bed kosong yang sesuai di ruangan Anda (cek status bed di Denah, atau jenis unit/kebutuhan pada permintaan).' : 'Tidak ada bed yang lolos hard constraints. Koordinasikan dengan ruangan/IPSRS atau tinjau kebutuhan.'}</div>}
+        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> Tidak ada bed yang lolos hard constraints. Koordinasikan dengan ruangan/IPSRS atau tinjau kebutuhan.</div>}
         <ol className="bm-cands">{d.candidates.map((c, i) => (
           <li key={c.bed_id} className={i === 0 ? 'is-best' : ''}>
             <div className="bm-cand-h"><span className="bm-rank">{i + 1}</span><div style={{ flex: 1, minWidth: 0 }}><b>{candLoc(c)}</b>
@@ -271,9 +266,8 @@ function RequestPanel({ id, can, onClose, onChanged }) {
               <span className="bm-score" title="Skor kecocokan">{c.score}</span></div>
             <ul className="bm-why">{c.reasons.map(x => <li key={x} className="ok">{x}</li>)}{c.notes.map(x => <li key={x} className="warn">{x}</li>)}</ul>
             {can.allocate && <button className={`btn sm${i === 0 ? ' primary' : ''}`} onClick={() => reserve(c)}>{i === 0 ? 'Reservasi rekomendasi' : 'Pilih bed ini'}</button>}
-            {wardOnly && <button className={`btn sm${i === 0 ? ' primary' : ''}`} onClick={() => reserve(c)}><CheckCircle2 size={14} /> Terima pasien di bed ini</button>}
           </li>))}</ol>
-        {!can.allocate && !can.ward && <p className="muted small">Reservasi dilakukan Admisi / koordinator bed, atau perawat ruangan tujuan menerima pasien langsung.</p>}
+        {!can.allocate && <p className="nc-callout small"><Clock3 size={15} /> <span>Langkah berikutnya: <b>Admisi/Pendaftaran</b> menentukan kamar (reservasi), lalu perawat ruangan tujuan mengonfirmasi kesiapan dan pasien dialokasikan.</span></p>}
       </section>}
 
       <section className="nc-sec"><h4>Jejak audit</h4>
