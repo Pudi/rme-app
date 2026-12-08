@@ -562,6 +562,12 @@ try {
   await db.query(RWM_FUNCTIONS);
   await db.query(WL_SCHEMA);
   await db.query(CWS_SCHEMA);
+  // v0.62: format catatan terintegrasi — SOAP (default), SBAR (serah terima / lapor DPJP + read-back), ADIME (asuhan gizi)
+  await db.query(`ALTER TABLE cws.clinical_note ADD COLUMN IF NOT EXISTS note_format varchar(8) NOT NULL DEFAULT 'SOAP';
+    ALTER TABLE cws.clinical_note ADD COLUMN IF NOT EXISTS extra jsonb NOT NULL DEFAULT '{}';
+    DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_note_format') THEN
+      ALTER TABLE cws.clinical_note ADD CONSTRAINT ck_note_format CHECK (note_format IN ('SOAP','SBAR','ADIME')); END IF; END $$;
+    CREATE INDEX IF NOT EXISTS ix_cws_note_tbak ON cws.clinical_note (encounter_id) WHERE (extra->>'tbak') = 'true' AND dpjp_verified_at IS NULL;`);
   // v0.53: MPP – Patient Care & Utilization Management (orchestration layer, membaca sumber RME)
   await db.query(MPP_SCHEMA);
   for (const [k, v] of MPP_SETTINGS) await db.query(`INSERT INTO mpp.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k, JSON.stringify(v)]);

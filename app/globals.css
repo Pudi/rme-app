@@ -5823,3 +5823,46 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
 .dz-cls { justify-self: start; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; background: var(--warn-l); color: var(--warn) }
 .dz-cls.c-TRANSIT { background: var(--brand-l); color: var(--brand) }
 .kc-snap .kc-snapbtn { display: grid; gap: 2px } .kc-more { display: block; width: 100%; padding: 12px; border-top: 1px solid var(--line); text-align: center }
+
+/* ===== Format catatan SBAR & ADIME (nf-, v0.62.0) ===== */
+.sp-fmt button { min-height: 32px; padding: .3em .8em; font-weight: 700; letter-spacing: .03em } .sp-fmt button:disabled { opacity: .45; cursor: not-allowed }
+.sp-ews { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .sp-ews .btn { margin-left: auto }
+.nf { display: grid; gap: 10px; min-width: 0 }
+.nf-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.nf-mode button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); min-height: 52px; color: var(--muted) }
+.nf-mode button span { display: grid; min-width: 0 } .nf-mode button b { color: var(--ink); font-size: 14px } .nf-mode button small { font-size: 12px }
+.nf-mode button.on { border-color: var(--brand); background: var(--brand-l); color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset } .nf-mode button.on b { color: var(--brand) }
+.nf-mode button:focus-visible { outline: 2px solid var(--ring) } .nf-mode button:disabled { cursor: default }
+.nf-alert { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; background: var(--danger-l); color: var(--danger); font-size: 13px }
+.nf-meta { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; align-items: end }
+.nf-meta label, .nf-grid label, .nf-pes label { margin: 0; font-size: 12.5px; color: var(--muted); display: grid; gap: 4px } .nf-meta input, .nf-meta select { margin: 0 }
+.nf-fill { min-height: 40px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
+.nf-sec { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--nc, var(--brand)); border-radius: var(--radius); padding: 10px 12px; display: grid; gap: 8px; min-width: 0 }
+.nf-sec.k-s { --nc: #2563eb } .nf-sec.k-o { --nc: #7c3aed } .nf-sec.k-a { --nc: #d97706 } .nf-sec.k-p { --nc: #16a34a }
+.nf-sec > header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0 } .nf-sec > header b { font-size: 14.5px } .nf-sec > header small { color: var(--muted); font-size: 12px; flex-basis: 100%; margin-left: 42px; margin-top: -6px }
+.nf-l { min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff; background: var(--nc, var(--brand)) }
+.nf-sec textarea { width: 100%; min-width: 0; resize: vertical; font: inherit; font-size: 14px; margin: 0 }
+.nf-chips { display: flex; gap: 6px; flex-wrap: wrap }
+.nf-chips button { all: unset; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; padding: 5px 10px; min-height: 22px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--nc, var(--brand)) 55%, var(--line)); color: var(--ink); background: var(--bg) }
+.nf-chips button:hover { border-style: solid; border-color: var(--nc, var(--brand)) } .nf-chips button:focus-visible { outline: 2px solid var(--ring) } .nf-chips button:disabled { opacity: .5; cursor: default }
+.nf-tbak { --nc: var(--danger) } .nf-tbak.on { background: color-mix(in srgb, var(--danger-l) 55%, var(--card)) }
+.nf-rb { display: flex !important; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--danger); background: var(--card); cursor: pointer }
+.nf-rb input { width: 20px; height: 20px; margin: 2px 0 0; flex: none } .nf-rb span { display: grid; gap: 2px } .nf-rb b { font-size: 13.5px } .nf-rb small { color: var(--muted); font-size: 12px }
+.nf-calc { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line) }
+.nf-calc-h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--brand) } .nf-calc-h b { color: var(--ink); font-size: 13.5px } .nf-calc-h small { margin-left: auto }
+.nf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px } .nf-grid input, .nf-grid select { margin: 0; min-height: 36px }
+.nf-res { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px }
+.nf-res span { display: grid; padding: 8px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); min-width: 0 }
+.nf-res small { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em } .nf-res b { font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere } .nf-res em { font-style: normal; font-size: 11.5px; color: var(--muted) }
+.nf-calc > .btn { justify-self: start; display: inline-flex; gap: 6px; align-items: center }
+.nf-pes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end } .nf-pes input { margin: 0 } .nf-pes .btn { min-height: 38px }
+.nf-preview { grid-column: 1 / -1; margin: 0; font-size: 13px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, #7c3aed 10%, var(--card)); color: var(--ink) }
+.cp-type.t-sbar { background: #b45309 } .cp-type.t-adime { background: #0f766e }
+.cp-tag.bad { color: var(--danger); border-color: var(--danger) } .cp-tag svg { vertical-align: -1px }
+.cp-k.k-i.tbak > b { background: var(--danger); color: #fff } .cp-rb { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ok) }
+.cp-soap.f-sbar .cp-k > b, .cp-soap.f-adime .cp-k > b { width: auto; min-width: 22px; padding: 0 5px; box-sizing: border-box } .cp-k.k-meta { grid-column: 1 / -1 } .cp-k.k-meta b { background: #b45309 }
+@media (max-width: 760px) {
+  .nf-mode, .nf-meta { grid-template-columns: minmax(0, 1fr) } .nf-fill { justify-content: center }
+  .nf-res { grid-template-columns: repeat(3, minmax(0, 1fr)) } .nf-pes { grid-template-columns: minmax(0, 1fr) }
+  .nf-sec > header small { margin-left: 0; margin-top: 0 }
+}

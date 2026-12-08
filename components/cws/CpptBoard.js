@@ -6,6 +6,8 @@ import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
 import { rm7 } from '@/lib/mrn';
 import { PLAN_LABEL, planTypeText } from './plan-types';
+import { FORMAT_LABELS, FORMAT_TITLES } from './EhrSbarAdime';
+import { PhoneCall } from 'lucide-react';
 
 /* Papan CPPT (v0.46.4) — kartu per catatan bertanda tangan, warna bingkai = profesi penulis.
    Tab Aktif (kunjungan ini) & History (kunjungan lalu). Validasi opsional oleh dokter/PPA lain (bukan penulis):
@@ -19,16 +21,22 @@ export const PROF = {
 };
 export const profOf = n => Object.keys(PROF).find(k => PROF[k].test(String(n.author_group || '').toUpperCase()));
 const TYPE = { CPPT: 'CPPT', ASSESSMENT: 'Pengkajian awal', RESUME: 'Resume', HANDOVER: 'Serah terima' };
+const L = n => FORMAT_LABELS[n.note_format] || FORMAT_LABELS.SOAP;
+const typeOf = n => (n.note_format === 'SBAR' ? `SBAR · ${n.extra?.mode === 'report' ? `Lapor DPJP${n.extra?.channel === 'telepon' ? ' (telepon)' : ''}` : 'Serah terima'}` : n.note_format === 'ADIME' ? 'ADIME · Asuhan gizi' : TYPE[n.note_type] || n.note_type);
+/* Instruksi lisan/telepon (TBAK) wajib diverifikasi DPJP ≤ 24 jam */
+const tbakDue = n => { if (!n.extra?.tbak || n.dpjp_verified_at || n.status !== 'signed') return null; const h = 24 - (Date.now() - new Date(n.signed_at || n.created_at)) / 36e5; return h; };
 const dayKey = t => (t ? new Date(t).toLocaleDateString('sv-SE') : '');
 const longDate = t => new Date(t).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const hhmm = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 const initials = s => String(s || '?').replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 function Soap({ n, clamp }) {
-  return <div className={`cp-soap${clamp ? ' clamp' : ''}`}>
-    {['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k} className={`cp-k k-${k}`}><b>{k.toUpperCase()}</b><p>{n[k]}</p></div> : null)}
+  const lb = L(n), tt = FORMAT_TITLES[n.note_format];
+  return <div className={`cp-soap${clamp ? ' clamp' : ''}${n.note_format && n.note_format !== 'SOAP' ? ` f-${n.note_format.toLowerCase()}` : ''}`}>
+    {n.note_format === 'SBAR' && (n.extra?.to || n.extra?.to_ward) && <div className="cp-k k-meta"><b>{n.extra?.mode === 'report' ? 'Kepada' : 'Diterima'}</b><p>{[n.extra.to, n.extra.to_ward].filter(Boolean).join(' · ')}</p></div>}
+    {['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k} className={`cp-k k-${k}`}><b title={tt?.[k]}>{lb[k]}</b><p>{n[k]}</p></div> : null)}
     {n.plan_types?.length > 0 && <div className="cp-k k-pt"><b>Jenis P</b><p className="pt-tags">{n.plan_types.map(k => <span key={k} className={`pt-tag t-${k}`}>{PLAN_LABEL[k] || k}</span>)}</p></div>}
-    {n.instruction && <div className="cp-k k-i"><b>Advice</b><p>{n.instruction}</p></div>}
+    {n.instruction && <div className={`cp-k k-i${n.extra?.tbak ? ' tbak' : ''}`}><b>{n.extra?.tbak ? 'TBAK' : 'Advice'}</b><p>{n.instruction}{n.extra?.tbak && <small className="cp-rb">{n.extra.readback ? '✓ Dibacakan ulang & dikonfirmasi pemberi instruksi' : 'Belum dikonfirmasi read-back'}</small>}</p></div>}
     {n.amend_reason && <p className="muted small">Alasan addendum: {n.amend_reason}</p>}
   </div>;
 }
@@ -50,7 +58,7 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
   const aktif = d.notes.filter(n => n.status !== 'draft');
   const hist = (history?.notes || []).filter(n => n.encounter_id !== id);
   const src = tab === 'aktif' ? aktif : hist;
-  const canValidate = n => tab === 'aktif' && can.cppt && n.status === 'signed' && !n.dpjp_verified_at && n.author_id !== meId;
+  const canValidate = n => tab === 'aktif' && can.cppt && n.status === 'signed' && !n.dpjp_verified_at && n.author_id !== meId && (!n.extra?.tbak || d.me?.kind === 'doctor');
   const pending = aktif.filter(n => n.status === 'signed' && !n.dpjp_verified_at).length;
   const days = useMemo(() => [...new Set(src.map(n => dayKey(n.signed_at || n.created_at)))], [src]);
   const list = src.filter(n => (!grp || profOf(n) === grp) && (!day || dayKey(n.signed_at || n.created_at) === day) && (!onlyPending || (n.status === 'signed' && !n.dpjp_verified_at)));
@@ -84,7 +92,8 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
         <header>
           <span className="cp-no">{numOf[n.id]}</span>
           <div className="cp-t">
-            <div className="cp-t1"><b>CPPT #{numOf[n.id]}</b><span className="cp-type">{TYPE[n.note_type] || n.note_type}</span>
+            <div className="cp-t1"><b>CPPT #{numOf[n.id]}</b><span className={`cp-type${n.note_format && n.note_format !== 'SOAP' ? ` t-${n.note_format.toLowerCase()}` : ''}`}>{typeOf(n)}</span>
+              {tbakDue(n) != null && <span className={`cp-tag ${tbakDue(n) < 0 ? 'bad' : 'warn'}`} title="Instruksi lisan/telepon wajib diverifikasi DPJP dalam 1×24 jam"><PhoneCall size={11} /> {tbakDue(n) < 0 ? `Verifikasi DPJP lewat ${Math.ceil(-tbakDue(n))} j` : `Verifikasi DPJP sisa ${Math.ceil(tbakDue(n))} j`}</span>}
               {n.version > 1 && <span className="cp-tag warn">Addendum v{n.version}</span>}{stale && <span className="cp-tag">Digantikan</span>}
               {n.ai_assisted && <span className="cp-tag" title="Dibantu AI, ditinjau penulis">AI</span>}
               {tab === 'history' && n.encounter_number && <span className="cp-tag">{n.encounter_number}{n.clinic ? ` · ${n.clinic}` : ''}</span>}</div>
@@ -142,22 +151,22 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
         {canValidate(view.n) && <button className="btn primary" onClick={() => { validate(view.n); setView(null); }}><ShieldCheck size={15} /> Validasi</button>}
         <button className="btn" onClick={() => setView(null)}><X size={15} /> Tutup</button></>}>
         <div className={view.full ? 'cp-full' : ''}>
-          <p className="muted small">{view.n.author_group_name || view.n.profession} · {TYPE[view.n.note_type]} · {fmtTime(view.n.signed_at || view.n.created_at)}
+          <p className="muted small">{view.n.author_group_name || view.n.profession} · {typeOf(view.n)} · {fmtTime(view.n.signed_at || view.n.created_at)}
             {view.n.dpjp_verified_at ? ` · Divalidasi ${view.n.verified_by_name} (${fmtTime(view.n.dpjp_verified_at)})` : ' · Belum divalidasi'}</p>
           <Soap n={view.n} />
         </div>
       </Modal>}
       {amend && <Modal title={`Addendum CPPT #${numOf[amend.id]}`} wide onClose={() => setAmend(null)} footer={<><button className="btn" onClick={() => setAmend(null)}>Batal</button><button className="btn primary" disabled={!amend.reason?.trim()} onClick={saveAmend}>Simpan addendum</button></>}>
-        <div className="soap-form">{['s', 'o', 'a', 'p'].map(k => <label key={k}><b>{k.toUpperCase()}</b><textarea rows={3} value={amend[k]} onChange={e => setAmend(x => ({ ...x, [k]: e.target.value }))} /></label>)}
+        <div className="soap-form">{['s', 'o', 'a', 'p'].map(k => <label key={k}><b>{L(amend)[k]}{FORMAT_TITLES[amend.note_format] ? ` · ${FORMAT_TITLES[amend.note_format][k]}` : ''}</b><textarea rows={3} value={amend[k]} onChange={e => setAmend(x => ({ ...x, [k]: e.target.value }))} /></label>)}
           <label className="span2">Alasan addendum (wajib)<input value={amend.reason} onChange={e => setAmend(x => ({ ...x, reason: e.target.value }))} /></label></div>
       </Modal>}
       {view?.full && <style>{'.modal.xl{max-width:min(1400px,100vw - 16px)!important;height:calc(100vh - 16px);max-height:none!important}'}</style>}
       {printing && createPortal(<section className="cp-print">
         <h1>Catatan Perkembangan Pasien Terintegrasi (CPPT)</h1>
         <p>{d.patient.name} • No. RM {rm7(d.patient.mrn) || '-'} • {d.encounter.clinic || ''} • dicetak {fmtTime(new Date())} • dokumen rahasia</p>
-        <table><thead><tr><th>#</th><th>Tanggal/Jam</th><th>PPA</th><th>S / O / A / P</th><th>Validasi</th></tr></thead><tbody>
+        <table><thead><tr><th>#</th><th>Tanggal/Jam</th><th>PPA</th><th>Catatan (SOAP / SBAR / ADIME)</th><th>Validasi</th></tr></thead><tbody>
           {printing.map(n => <tr key={n.id}><td>{numOf[n.id]}</td><td>{fmtTime(n.signed_at || n.created_at)}</td><td>{n.author_name}<br />{n.author_group_name || n.profession}</td>
-            <td>{['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k}><b>{k.toUpperCase()}:</b> {n[k]}</div> : null)}{n.plan_types?.length > 0 && <div><b>Jenis P:</b> {planTypeText(n.plan_types)}</div>}{n.instruction && <div><b>Advice:</b> {n.instruction}</div>}</td>
+            <td>{n.note_format && n.note_format !== 'SOAP' && <div><b>{typeOf(n)}</b></div>}{['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k}><b>{L(n)[k]}:</b> {n[k]}</div> : null)}{n.plan_types?.length > 0 && <div><b>Jenis P:</b> {planTypeText(n.plan_types)}</div>}{n.instruction && <div><b>{n.extra?.tbak ? 'Instruksi lisan (TBAK)' : 'Advice'}:</b> {n.instruction}{n.extra?.readback ? ' — read-back dikonfirmasi' : ''}</div>}</td>
             <td>{n.dpjp_verified_at ? <>{n.verified_by_name}<br />{fmtTime(n.dpjp_verified_at)}</> : '-'}</td></tr>)}</tbody></table>
       </section>, document.body)}
     </section>);
