@@ -6722,3 +6722,12 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
   .or-cta .btn { width: 100%; justify-content: center }
   .or-nav button { padding: 10px 12px } .or-nav button:not(.on) .or-nav-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 }
+
+/* ===== ORMS — pencarian ICD otomatis & tim operasi dari user terdaftar (v0.65.1) ===== */
+.or-cs { position: relative; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0 }
+.or-cs > svg { position: absolute; left: 11px; top: 13px; color: var(--faint); pointer-events: none }
+.or-cs input { flex: 1; min-width: 0; padding-left: 34px }
+.or-cs .or-chip { flex: none }
+.or-team-r { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto; align-items: start }
+.or-team-r .or-pick-v, .or-team-r .or-pick { min-width: 0 }
+@media (max-width: 760px) { .or-team-r { grid-template-columns: minmax(0, 1fr) auto } .or-team-r > input { grid-column: 1 / -1 } }

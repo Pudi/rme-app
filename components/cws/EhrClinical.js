@@ -1,6 +1,6 @@
 'use client';
 import { AsmSummary } from './EhrAssessment';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, Bot, Brain, CheckCircle2, ChevronDown, Clock, FilePen, Gauge, HeartPulse, Plus, Search, ShieldCheck, Thermometer, Trash2, TrendingDown, TrendingUp, Wind } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { NEWS2_LEVEL } from '@/lib/ews';
@@ -183,7 +183,13 @@ export function Diagnoses({ d, id, reload, toast, can }) {
   const [term, setTerm] = useState('');
   const [list, setList] = useState([]);
   const [rank, setRank] = useState(d.diagnoses.some(x => x.rank === 'primary') ? 'secondary' : 'primary');
-  async function search(e) { e?.preventDefault(); if (term.trim().length < 2) return; try { setList(await api(`/api/cws/icd?q=${encodeURIComponent(term)}`)); } catch (er) { toast('Gagal', er.message, 'danger'); } }
+  // pencarian otomatis saat mengetik (debounce) — tanpa harus menekan tombol Cari
+  useEffect(() => {
+    const t = term.trim(); if (t.length < 2) { setList([]); return; }
+    const h = setTimeout(() => api(`/api/cws/icd?q=${encodeURIComponent(t)}`, 'GET', undefined, { background: true }).then(r => setList(Array.isArray(r) ? r : [])).catch(() => setList([])), 250);
+    return () => clearTimeout(h);
+  }, [term]);
+  const search = e => e?.preventDefault();
   async function add(x) { try { await api(`/api/cws/encounters/${id}/diagnoses`, 'POST', { code: x.code, display: x.display, rank }); toast('Diagnosa ditambahkan', `${x.code} ${x.display}`); setList([]); setTerm(''); setRank('secondary'); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
   async function del(x) { const reason = prompt(`Hapus ${x.code}? Tuliskan alasan:`); if (!reason) return; try { await api(`/api/cws/diagnoses/${x.id}`, 'DELETE', { reason }); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
   return (
@@ -192,7 +198,7 @@ export function Diagnoses({ d, id, reload, toast, can }) {
         <header><h3>Tambah Diagnosa (ICD-10)</h3></header>
         <form className="row" onSubmit={search}><div className="search-box grow"><Search size={16} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Ketik kode (A91) atau nama penyakit…" /></div>
           <select value={rank} onChange={e => setRank(e.target.value)} aria-label="Jenis"><option value="primary">Diagnosa utama</option><option value="secondary">Diagnosa sekunder</option></select>
-          <button className="btn primary">Cari</button></form>
+</form>
         {list.length > 0 && <ul className="pick-list">{list.map((x, i) => <li key={x.code + i}><button onClick={() => add(x)}><span className="code">{x.code}</span> {x.display} <small className="muted">{x.src}</small><Plus size={14} /></button></li>)}</ul>}
       </section>}
       <section className="ehr-card">

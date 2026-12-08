@@ -7,7 +7,7 @@ import { providers } from '@/lib/worklist';
 export const GET = wlRoute(async (req, { user, can }) => {
   const s = new URL(req.url).searchParams; const v = s.get('view') || 'board';
   if (v === 'episode') return json(await or.episode(user, s.get('encounter'), can));
-  if (v === 'doctors') return json({ rows: await providers(s.get('q') || '', s.get('kind') === 'ppa' ? 'ppa' : 'doctor') });
+  if (v === 'doctors') return json({ rows: await providers(s.get('q') || '', ['ppa', 'nurse'].includes(s.get('kind')) ? s.get('kind') : 'doctor', s.get('prefer') || '') });
   if (v === 'case') return json(await or.caseDetail(user, s.get('id'), can));
   if (!can(or.MENU.view, 'read')) return json({ error: 'Tidak memiliki hak akses Jadwal Operasi.' }, 403);
   if (v === 'queue') return json(await or.queueList(user, can, { status: s.get('status') || 'open', source: s.get('source') || '', urgency: s.get('urgency') || '', q: s.get('q') || '' }));

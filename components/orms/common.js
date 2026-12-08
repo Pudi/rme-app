@@ -24,11 +24,11 @@ export const Lat = ({ v }) => (v && v !== 'NA' ? <span className={`or-lat ${v.to
 export { URGENCY, LATERALITY, DESTINATION, SOURCE, ANESTHESIA };
 
 /* Pilih dokter (operator / anestesi) dari master pengguna aktif */
-export function DoctorPick({ value, label, onChange, placeholder = 'Cari nama dokter…', kind = 'doctor' }) {
+export function DoctorPick({ value, label, onChange, placeholder = 'Cari nama dokter…', kind = 'doctor', prefer = '' }) {
   const [term, setTerm] = useState('');
   const [rows, setRows] = useState([]);
   const [open, setOpen] = useState(false);
-  useEffect(() => { if (!open) return; const t = setTimeout(() => api(`/api/orms?view=doctors&kind=${kind}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(r => setRows(r.rows || [])).catch(() => setRows([])), 220); return () => clearTimeout(t); }, [term, open, kind]);
+  useEffect(() => { if (!open) return; const t = setTimeout(() => api(`/api/orms?view=doctors&kind=${kind}&prefer=${prefer}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(r => setRows(r.rows || [])).catch(() => setRows([])), 220); return () => clearTimeout(t); }, [term, open, kind, prefer]);
   if (value && label) return <div className="or-pick-v"><span>{label}</span><button type="button" className="icon-btn" aria-label="Hapus pilihan" onClick={() => onChange(null, '')}><X size={15} /></button></div>;
   return (
     <div className="or-pick">
@@ -39,6 +39,26 @@ export function DoctorPick({ value, label, onChange, placeholder = 'Cari nama do
     </div>
   );
 }
+
+/* Kolom teks + saran kode ICD otomatis saat mengetik (tanpa tombol Cari) */
+export function CodeSearch({ system, text, code, onText, onPick, placeholder, label }) {
+  const [term, setTerm] = useState(''); const [hits, setHits] = useState([]);
+  useEffect(() => {
+    if (term.trim().length < 2) { setHits([]); return; }
+    const t = setTimeout(() => api(`/api/cws/${system === 'ICD9' ? 'icd9' : 'icd'}?q=${encodeURIComponent(term.trim())}`, 'GET', undefined, { background: true })
+      .then(r => setHits((Array.isArray(r) ? r : r?.rows || []).slice(0, 8))).catch(() => setHits([])), 250);
+    return () => clearTimeout(t);
+  }, [term, system]);
+  return <div className="or-cs">
+    <Search size={15} aria-hidden="true" />
+    <input value={text} placeholder={placeholder} aria-label={label} autoComplete="off" onChange={e => { onText(e.target.value); setTerm(e.target.value); }} onBlur={() => setTimeout(() => setHits([]), 180)} />
+    {code && <span className="or-chip">{system === 'ICD9' ? 'ICD-9' : 'ICD-10'} {code}</span>}
+    {hits.length > 0 && <div className="or-pick-list" role="listbox">{hits.map((h, i) => <button type="button" role="option" aria-selected="false" key={h.code + i} onMouseDown={e => e.preventDefault()} onClick={() => { onPick(h); setHits([]); setTerm(''); }}><b>{h.code}</b><small>{h.display}</small></button>)}</div>}
+  </div>;
+}
+
+/* Petugas tim operasi: dipilih dari user perawat/bidan terdaftar; peran menentukan golongan yang diprioritaskan */
+const preferOf = role => (/anest/i.test(role || '') ? 'PERAWAT_ANESTESI' : /bidan/i.test(role || '') ? 'BIDAN' : 'PERAWAT_BEDAH');
 
 export function ConflictList({ list }) {
   if (!list?.length) return null;
@@ -96,7 +116,9 @@ export function ScheduleModal({ request, kase, rooms, preset = {}, canOverride, 
           <DoctorPick value={f.ops[i]?.id} label={f.ops[i]?.name} onChange={(id, n) => setF(x => ({ ...x, ops: x.ops.map((o, j) => (j === i ? { id, name: n } : o)) }))} placeholder="Cari operator…" /></div>)}</div></>}
       {!kase && <><label>Tim kamar operasi</label>
         <div className="or-team">{f.team.map((t, i) => <div key={i} className="or-team-r"><input value={t.role} aria-label="Peran" onChange={e => set('team', f.team.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} />
-          <input value={t.name} placeholder="Nama petugas" aria-label={`Nama ${t.role}`} onChange={e => set('team', f.team.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} /></div>)}
+          <DoctorPick kind="nurse" prefer={preferOf(t.role)} value={t.user_id || (t.name ? -1 : null)} label={t.name} placeholder={`Cari ${t.role.toLowerCase() || 'petugas'}…`}
+            onChange={(id, n) => set('team', f.team.map((x, j) => (j === i ? { ...x, user_id: id, name: n } : x)))} />
+          {f.team.length > 1 && <button type="button" className="icon-btn" aria-label={`Hapus ${t.role}`} onClick={() => set('team', f.team.filter((_, j) => j !== i))}><X size={15} /></button>}</div>)}
           <button type="button" className="btn sm" onClick={() => set('team', [...f.team, { role: 'Asisten', name: '' }])}>+ Anggota tim</button></div></>}
       {kase && <label>Alasan perubahan jadwal<input value={f.reason} onChange={e => set('reason', e.target.value)} placeholder="mis. pasien belum puasa, alat belum steril, permintaan operator" /></label>}
       <div className="or-check-h">{conf.length ? <b>Hasil pemeriksaan jadwal</b> : f.room && f.start ? <span className="or-ok-line">✓ Tidak ada konflik kamar, operator, maupun anestesi.</span> : null}</div>

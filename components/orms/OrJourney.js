@@ -7,7 +7,7 @@ import { api } from '@/lib/client';
 import { Modal } from '../ui';
 import { useRealtime } from '@/lib/realtime-client';
 import { CHECKLIST, PREP_ITEMS, ALDRETE, ALDRETE_OK, EVENT, PATHWAY, aldreteTotal } from '@/lib/orms-const';
-import { CasePill, ReqPill, ProcPill, UrgPill, SrcPill, Lat, DoctorPick, ScheduleModal, URGENCY, LATERALITY, DESTINATION, ANESTHESIA, SOURCE, fmt, hm, dmy, mins, nowInput } from './common';
+import { CasePill, ReqPill, ProcPill, UrgPill, SrcPill, Lat, DoctorPick, CodeSearch, ScheduleModal, URGENCY, LATERALITY, DESTINATION, ANESTHESIA, SOURCE, fmt, hm, dmy, mins, nowInput } from './common';
 
 /* Perjalanan Operasi (EHR) — roadmap pasien bedah dari permintaan hingga serah terima pascapemulihan.
    Satu kartu per case (sesi operasi) atau permintaan yang belum dijadwalkan; tahapan dapat diklik untuk membuka panel kerjanya. */
@@ -439,12 +439,10 @@ function AddProcModal({ kase, act, onClose }) {
   </Modal>;
 }
 function ProcEditor({ p, onChange, onRemove }) {
-  const [hits, setHits] = useState([]); const [term, setTerm] = useState('');
-  useEffect(() => { if (term.length < 2) { setHits([]); return; } const t = setTimeout(() => api(`/api/cws/icd9?q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(r => setHits(Array.isArray(r) ? r.slice(0, 8) : [])).catch(() => setHits([])), 250); return () => clearTimeout(t); }, [term]);
   return <div className="or-pe">
-    <div className="or-pe-name"><input value={p.name} placeholder="Nama tindakan atau cari ICD-9-CM…" aria-label="Nama tindakan" onChange={e => { onChange({ ...p, name: e.target.value, code: '' }); setTerm(e.target.value); }} onBlur={() => setTimeout(() => setHits([]), 180)} />
-      {p.code && <span className="or-chip">ICD-9 {p.code}</span>}{onRemove && <button type="button" className="icon-btn" aria-label="Hapus tindakan" onClick={onRemove}><Trash2 size={15} /></button>}
-      {hits.length > 0 && <div className="or-pick-list">{hits.map(h => <button type="button" key={h.code} onMouseDown={e => e.preventDefault()} onClick={() => { onChange({ ...p, name: h.display, code: h.code }); setHits([]); }}><b>{h.code}</b><small>{h.display}</small></button>)}</div>}</div>
+    <div className="or-pe-name"><CodeSearch system="ICD9" text={p.name} code={p.code} label="Nama tindakan" placeholder="Nama tindakan atau cari ICD-9-CM…"
+      onText={v => onChange({ ...p, name: v, code: '' })} onPick={h => onChange({ ...p, name: h.display, code: h.code })} />
+      {onRemove && <button type="button" className="icon-btn" aria-label="Hapus tindakan" onClick={onRemove}><Trash2 size={15} /></button>}</div>
     <div className="or-seg lat" role="group" aria-label="Lateralitas">{Object.entries(LATERALITY).map(([k, v]) => <button type="button" key={k} className={p.laterality === k ? `on ${k.toLowerCase()}` : ''} onClick={() => onChange({ ...p, laterality: k })}>{k === 'NA' ? 'N/A' : v}</button>)}</div>
     <div className="or-grid">
       <label>KSM / spesialisasi<input value={p.specialty} onChange={e => onChange({ ...p, specialty: e.target.value })} placeholder="mis. Orthopedi" /></label>
@@ -484,8 +482,9 @@ function RequestModal({ d, encounterId, src, edit, onClose, onDone, toast }) {
     <label>Klasifikasi urgensi<div className="or-seg urg">{Object.entries(URGENCY).map(([k, v]) => <button type="button" key={k} className={f.urgency === k ? `on ${k.toLowerCase()}` : ''} onClick={() => set('urgency', k)}><b>{v.short}</b><small>{v.target}</small></button>)}</div></label>
     {['EMERGENCY', 'URGENT'].includes(f.urgency) && <label>Alasan klinis urgensi<input value={f.urgency_reason} onChange={e => set('urgency_reason', e.target.value)} placeholder="mis. akut abdomen dengan tanda peritonitis" /></label>}
     <label>Jalur pelayanan <small className="or-hint">(terpisah dari urgensi)</small><div className="or-seg">{Object.entries(PATHWAY).map(([k, v]) => <button type="button" key={k} className={f.pathway === k ? 'on' : ''} onClick={() => set('pathway', k)}>{v}</button>)}</div></label>
-    <div className="or-grid"><label className="span2">Diagnosis{dx && !edit && <small className="or-hint"> · dari RME</small>}<input value={f.diagnosis} onChange={e => set('diagnosis', e.target.value)} /></label>
-      <label>Kode ICD-10<input value={f.diagnosis_code || ''} onChange={e => set('diagnosis_code', e.target.value)} /></label></div>
+    <label>Diagnosis{dx && !edit && <small className="or-hint"> · dari RME</small>}</label>
+    <CodeSearch system="ICD10" text={f.diagnosis} code={f.diagnosis_code} label="Diagnosis" placeholder="Ketik nama atau kode ICD-10…"
+      onText={v => setF(x => ({ ...x, diagnosis: v, diagnosis_code: '' }))} onPick={h => setF(x => ({ ...x, diagnosis: h.display, diagnosis_code: h.code }))} />
     <label>Indikasi operasi<textarea rows={2} value={f.indication} onChange={e => set('indication', e.target.value)} /></label>
     <div className="or-sub"><h5><Scissors size={15} aria-hidden="true" /> Rencana tindakan <small>· total {total} mnt</small></h5>
       {f.procedures.map((p, i) => <ProcEditor key={i} p={p} onChange={np => set('procedures', f.procedures.map((x, j) => (j === i ? np : x)))} onRemove={f.procedures.length > 1 ? () => set('procedures', f.procedures.filter((_, j) => j !== i)) : null} />)}
