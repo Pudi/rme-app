@@ -6977,3 +6977,37 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
   .ox-vol { grid-template-columns: auto minmax(0, 1fr) } .ox-vol-s { grid-column: 1 / -1; justify-content: space-between } .ox-vol-s span { align-items: flex-start }
   .ox-rh { display: none } .ox-rr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'id a' 'h h' 'to st' } .ox-rr-id { grid-area: id } .ox-rr-hours { grid-area: h } .ox-rr-to { grid-area: to; font-size: 12.5px; color: var(--muted) } .ox-rr-to::before { content: 'Turnover ' } .ox-rr > span:nth-child(4) { grid-area: st; justify-self: end } .ox-rr-a { grid-area: a }
 }
+
+/* ===== Selesaikan pelayanan IGD (v0.66.1), prefix fi- ===== */
+.btn.is-busy, .btn[aria-busy=true] { cursor: progress } .btn:disabled { opacity: .6; cursor: not-allowed } .btn .spin { vertical-align: -2px; margin-right: 4px }
+.btn.dark { background: #1f2937; border-color: #1f2937; color: #fff }
+.fi-open { display: inline-flex; align-items: center; gap: 6px; border-color: var(--ok); color: var(--ok); font-weight: 600 } .fi-open:hover { background: var(--ok-l) }
+.fi-go { display: inline-flex; align-items: center; gap: 6px; min-width: 200px; justify-content: center; transition: background .15s, transform .1s } .fi-go:not(:disabled):active { transform: scale(.98) }
+.fi-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); margin-bottom: 4px }
+.fi-head > div { display: flex; flex-direction: column; margin-right: auto; min-width: 0 } .fi-head small { color: var(--muted); font-size: 12.5px }
+.fi-los { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 9px; background: var(--card); border: 1px solid var(--line) } .fi-los.long { color: var(--warn); border-color: var(--warn-b); background: var(--warn-l) }
+.fi-h { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 13.5px } .fi-h small { color: var(--muted); font-weight: 400 }
+.fi-h em { font-style: normal; font-size: 12px; padding: 1px 8px; border-radius: 9px } .fi-h em.ok { background: var(--ok-l); color: var(--ok) } .fi-h em.warn { background: var(--warn-l); color: var(--warn) }
+.fi-refresh { margin-left: auto; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); cursor: pointer; display: grid; place-items: center; color: var(--muted) }
+.fi-dispo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.fi-opt { --tc: var(--brand); position: relative; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); cursor: pointer; min-height: 64px; transition: border-color .15s, background .15s, box-shadow .15s }
+.fi-opt.t-ok { --tc: var(--ok) } .fi-opt.t-warn { --tc: var(--warn) } .fi-opt.t-dark { --tc: #334155 }
+.fi-opt:hover { border-color: var(--tc) } .fi-opt.on { border-color: var(--tc); box-shadow: inset 0 0 0 1px var(--tc); background: color-mix(in srgb, var(--tc) 7%, var(--card)) }
+.fi-opt-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, transparent) }
+.fi-opt > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; padding-right: 14px } .fi-opt small { color: var(--muted); font-size: 12px; line-height: 1.35 }
+.fi-tick { position: absolute; right: 10px; top: 10px; color: var(--tc) }
+.fi-tag { align-self: flex-start; margin-top: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--warn-l); color: var(--warn) }
+.fi-call { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px }
+.fi-call span { flex: 1 1 200px } .fi-call.warn { background: var(--warn-l); color: var(--warn); border: 1px solid var(--warn-b) } .fi-call.dark { background: var(--bg); border: 1px solid var(--line) }
+.fi-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.fi-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line) }
+.fi-list li > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0 } .fi-list b { font-size: 13px } .fi-list small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fi-li-ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center } .fi-list li.ok .fi-li-ic { background: var(--ok-l); color: var(--ok) } .fi-list li.no { border-color: var(--warn-b); background: var(--warn-l) } .fi-list li.no .fi-li-ic { background: var(--card); color: var(--warn) }
+.fi-fix { font-size: 12.5px; font-weight: 600; color: var(--brand); padding: 6px 8px; border-radius: 8px; white-space: nowrap } .fi-fix:hover { background: var(--card) }
+.fi-info { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px }
+.fi-ack { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--warn-b); font-size: 13px; cursor: pointer } .fi-ack input { margin-top: 3px; width: 18px; height: 18px; flex: none }
+.fi-skel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px } .fi-skel span { height: 50px; border-radius: 11px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fi-sh 1.2s infinite } @keyframes fi-sh { to { background-position: -200% 0 } }
+.fi-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 12px 0 4px } .fi-done span { color: var(--muted) } .fi-done strong { color: var(--ink) } .fi-done small { color: var(--muted) }
+.fi-done-ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; animation: fi-pop .35s ease-out; margin-bottom: 4px } @keyframes fi-pop { from { transform: scale(.4); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .fi-done-ic, .fi-skel span { animation: none } }
+@media (max-width: 760px) { .fi-dispo { grid-template-columns: repeat(2, minmax(0, 1fr)) } .fi-list, .fi-skel { grid-template-columns: minmax(0, 1fr) } .fi-go { min-width: 0; flex: 1 } .fi-opt { padding: 10px } .fi-opt-ic { width: 30px; height: 30px } }

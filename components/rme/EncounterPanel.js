@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BedDouble, Check, History, LayoutDashboard, Handshake, Ambulance, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
+import { AlertTriangle, BedDouble, Check, CheckCircle2, Clock, HeartCrack, Home, Loader2, LogOut, Repeat, Send, History, LayoutDashboard, Handshake, Ambulance, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import Avatar from '../Avatar';
@@ -20,10 +20,14 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
   useEffect(() => { load(); }, [load]);
   // layar sempit: panel berada di bawah daftar → gulir ke panel setelah pasien dipilih
   useEffect(() => { if (!standalone && ref.current && window.innerWidth < 1200) ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [id, standalone, !!d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [busy, setBusy] = useState(''); // tombol status yang sedang diproses (cegah klik ganda + umpan balik)
   const done = msg => { toast(msg); setModal(null); load(); onChanged?.(); };
-  async function setStatus(body, msg) {
-    try { await api(`/api/rme/encounters/${id}/status`, 'POST', { ...body, version: d.state.version }); done(msg); }
-    catch (e) { toast('Gagal', e.message, 'danger'); if (e.status === 409) load(); }
+  async function setStatus(body, msg, { keep } = {}) {
+    if (busy) return false;
+    setBusy(body.status || 'x');
+    try { await api(`/api/rme/encounters/${id}/status`, 'POST', { ...body, version: d.state.version }); if (keep) { toast(msg); load(); onChanged?.(); } else done(msg); return true; }
+    catch (e) { toast('Gagal', e.message, 'danger'); if (e.status === 409) load(); return false; }
+    finally { setBusy(''); }
   }
   if (error) return (
     <aside className={`wl-panel${standalone ? ' standalone' : ''}`}>
@@ -82,7 +86,7 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
               {d.can?.status && <button className="icon-btn" onClick={() => setModal({ kind: 'note', note: d.state.note || '' })} aria-label="Ubah catatan"><Pencil size={14} /></button>}</h4>
             <p className={d.state.note ? '' : 'muted small'}>{d.state.note || 'Belum ada catatan ringkas. Dokumentasi klinis lengkap (asesmen, SOAP) berada di modul RME terkait.'}</p>
           </section>
-          {d.can?.status && !closed && <div className="wl-actions"><span className="muted small">Ubah status:</span><StatusActions d={d} setStatus={setStatus} setModal={setModal} /></div>}
+          {d.can?.status && !closed && <div className="wl-actions"><span className="muted small">Ubah status:</span><StatusActions d={d} setStatus={setStatus} setModal={setModal} busy={busy} /></div>}
           {d.type === 'RI' && <p className="muted small">Pindah kamar/bed & pasien pulang diproses di <Link href={`/bed/denah`}>Bed Management › Denah Bed</Link> agar histori bed tetap konsisten.</p>}
         </>}
 
@@ -107,23 +111,23 @@ export default function EncounterPanel({ id, onClose, onChanged, standalone }) {
       {modal?.kind === 'note' && <Modal title="Catatan terkini" onClose={() => setModal(null)} footer={<><button className="btn" onClick={() => setModal(null)}>Batal</button><button className="btn primary" onClick={() => setStatus({ note: modal.note }, 'Catatan disimpan')}>Simpan</button></>}>
         <textarea rows={4} maxLength={500} value={modal.note} onChange={ev => setModal({ ...modal, note: ev.target.value })} placeholder="Ringkasan kondisi/label klinis singkat (minimum-necessary)" />
         <p className="muted small">Maks. 500 karakter. Jangan menuliskan diagnosis sensitif yang tidak diperlukan tim.</p></Modal>}
-      {modal?.kind === 'finish' && <Modal title={d.type === 'IGD' ? 'Selesaikan pelayanan IGD' : 'Rujuk / rawat inap'} onClose={() => setModal(null)}
-        footer={<><button className="btn" onClick={() => setModal(null)}>Batal</button><button className="btn primary" disabled={!modal.disposition} onClick={() => setStatus({ status: modal.status, disposition: modal.disposition }, 'Status diperbarui')}>Simpan</button></>}>
+      {modal?.kind === 'finish' && d.type === 'IGD' && <FinishIgd d={d} id={id} setStatus={setStatus} busy={busy} onClose={() => setModal(null)} />}
+      {modal?.kind === 'finish' && d.type !== 'IGD' && <Modal title="Rujuk / rawat inap" onClose={() => setModal(null)}
+        footer={<><button className="btn" onClick={() => setModal(null)}>Batal</button><button className="btn primary" disabled={!modal.disposition || !!busy} onClick={() => setStatus({ status: modal.status, disposition: modal.disposition }, 'Status diperbarui')}>{busy ? 'Menyimpan…' : 'Simpan'}</button></>}>
         <p className="muted small">Pilih disposisi:</p>
-        <div className="bm-choices">{Object.entries(DISPOSITION).filter(([k]) => d.type === 'IGD' || ['admit', 'refer', 'transfer'].includes(k)).map(([k, l]) =>
+        <div className="bm-choices">{Object.entries(DISPOSITION).filter(([k]) => ['admit', 'refer', 'transfer'].includes(k)).map(([k, l]) =>
           <button key={k} type="button" className={modal.disposition === k ? 'on' : ''} onClick={() => setModal({ ...modal, disposition: k })}>{l}</button>)}</div>
-        {modal.disposition === 'admit' && d.type === 'IGD' && <p className="nc-callout warn small">Rawat inap dicatat setelah bed dialokasikan lewat <Link href={`/bed/permintaan?encounter=${id}`}>Permintaan Bed</Link>.</p>}
       </Modal>}
     </aside>
   );
 }
 
-function StatusActions({ d, setStatus, setModal }) {
-  const B = (status, label, primary) => <button key={status} className={`btn sm${primary ? ' primary' : ''}`} onClick={() => setStatus({ status }, `Status: ${label}`)}>{label}</button>;
+function StatusActions({ d, setStatus, setModal, busy }) {
+  const B = (status, label, primary) => <button key={status} className={`btn sm${primary ? ' primary' : ''}${busy === status ? ' is-busy' : ''}`} disabled={!!busy} aria-busy={busy === status} onClick={() => setStatus({ status }, `Status: ${label}`)}>{busy === status && <Loader2 size={14} className="spin" aria-hidden="true" />}{label}</button>;
   if (d.type === 'IGD') return <>
     {d.status !== 'in_service' && B('in_service', 'Dilayani', d.status === 'waiting')}
     {d.status !== 'monitoring' && B('monitoring', 'Monitoring')}
-    <button className="btn sm" onClick={() => setModal({ kind: 'finish', status: 'finished' })}>Selesai & disposisi</button></>;
+    <button className="btn sm fi-open" disabled={!!busy} onClick={() => setModal({ kind: 'finish', status: 'finished' })}><CheckCircle2 size={15} aria-hidden="true" /> Selesaikan pelayanan</button></>;
   if (d.type === 'RJ') return <>
     {d.status === 'waiting' && B('called', 'Panggil', true)}
     {['waiting', 'called'].includes(d.status) && B('examining', 'Periksa', d.status === 'called')}
@@ -259,4 +263,68 @@ function TeamTab({ d, id, onDone }) {
         <Chips items={END_HINT} onPick={x => setEnd({ ...end, reason: x })} /></div>
       <p className="muted small">Penugasan tidak dihapus; waktu berakhir & alasan disimpan sebagai histori.</p></Modal>}
   </div>;
+}
+
+/* ---------- Dialog Selesaikan pelayanan IGD (v0.66.1): disposisi bergambar, kelengkapan dinamis, status bed, umpan balik simpan ---------- */
+const DISPO_UI = {
+  discharge: [Home, 'Pasien pulang ke rumah', 'ok'], admit: [BedDouble, 'Lanjut rawat inap — butuh bed teralokasi', 'brand'], refer: [Send, 'Dirujuk ke fasilitas lain', 'brand'],
+  transfer: [Repeat, 'Pindah ke unit layanan lain', 'brand'], aps: [LogOut, 'Pulang atas permintaan sendiri', 'warn'], deceased: [HeartCrack, 'Pasien meninggal dunia', 'dark'],
+};
+const losText = m => (m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam ${m % 60} menit`);
+function FinishIgd({ d, id, setStatus, busy, onClose }) {
+  const [chk, setChk] = useState(null);
+  const [disp, setDisp] = useState('');
+  const [note, setNote] = useState('');
+  const [ack, setAck] = useState(false);
+  const [ok, setOk] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const load = useCallback(() => api(`/api/rme/encounters/${id}/status`, 'GET', undefined, { background: true }).then(setChk).catch(() => setChk({ items: [], info: [], bed: null })), [id]);
+  useEffect(() => { load(); }, [load]);
+  // segarkan saat kembali dari tab EHR (setelah melengkapi data) + jam LOS berjalan
+  useEffect(() => { const f = () => !document.hidden && load(); document.addEventListener('visibilitychange', f); const t = setInterval(() => setNow(Date.now()), 30000); return () => { document.removeEventListener('visibilitychange', f); clearInterval(t); }; }, [load]);
+  const arrival = chk?.arrival_at || d.encounter.arrival_at;
+  const los = arrival ? Math.max(0, Math.round((now - new Date(arrival)) / 60000)) : null;
+  const items = chk?.items || [];
+  const miss = items.filter(i => !i.ok);
+  const needBed = disp === 'admit' && !chk?.bed;
+  const needAck = miss.length > 0 && disp && disp !== 'deceased';
+  const can = disp && !needBed && (!needAck || ack) && !busy && chk;
+  const label = disp ? DISPOSITION[disp] : '';
+  async function submit() {
+    if (!can) return;
+    const body = { status: 'finished', disposition: disp }; if (note.trim()) body.note = note.trim();
+    if (await setStatus(body, `Pelayanan IGD selesai · ${label}`, { keep: true })) setOk({ disp, los });
+  }
+  if (ok) return <Modal title="Pelayanan IGD selesai" onClose={onClose} footer={<><Link className="btn" href={`/rme/ehr/${id}`}><FileHeart size={15} aria-hidden="true" /> Buka RME</Link><button className="btn primary" onClick={onClose}>Selesai</button></>}>
+    <div className="fi-done" role="status"><span className="fi-done-ic"><Check size={30} aria-hidden="true" /></span><b>{d.patient.name}</b>
+      <span>Disposisi <strong>{DISPOSITION[ok.disp]}</strong>{ok.los != null ? ` · lama di IGD ${losText(ok.los)}` : ''}</span>
+      {ok.disp === 'discharge' && <small>Lanjutkan resume medis & resep pulang di RME bila belum.</small>}
+      {ok.disp === 'refer' && <small>Lengkapi surat rujukan di RME pasien.</small>}</div>
+  </Modal>;
+  return <Modal title="Selesaikan pelayanan IGD" onClose={busy ? () => {} : onClose} wide
+    footer={<><button className="btn" onClick={onClose} disabled={!!busy}>Batal</button>
+      <button className={`btn ${disp === 'deceased' ? 'dark' : 'primary'} fi-go`} disabled={!can} onClick={submit} aria-busy={!!busy}>
+        {busy ? <><Loader2 size={16} className="spin" aria-hidden="true" /> Menyimpan…</> : disp ? <><CheckCircle2 size={16} aria-hidden="true" /> Selesaikan · {label}</> : 'Pilih disposisi dulu'}</button></>}>
+    <div className="fi-head">
+      <div><b>{d.patient.name}</b><small>{d.patient.mrn} · {d.encounter.encounter_number}</small></div>
+      <span className={`fi-los${los > 360 ? ' long' : ''}`} title="Lama di IGD sejak kedatangan"><Clock size={14} aria-hidden="true" />{los != null ? losText(los) : '—'}</span>
+      {d.encounter.esi ? <span className={`wl-badge esi-${d.encounter.esi}`}>ESI {d.encounter.esi}</span> : <span className="wl-badge esi-0">Belum triase</span>}
+    </div>
+    <h4 className="fi-h">1 · Disposisi pasien</h4>
+    <div className="fi-dispo" role="radiogroup" aria-label="Disposisi">{Object.entries(DISPOSITION).map(([k, l]) => { const [I, desc, tone] = DISPO_UI[k] || [Check, '', 'brand'];
+      const bedWarn = k === 'admit' && chk && !chk.bed;
+      return <button key={k} type="button" role="radio" aria-checked={disp === k} className={`fi-opt t-${tone}${disp === k ? ' on' : ''}`} onClick={() => { setDisp(k); setAck(false); }}>
+        <span className="fi-opt-ic" aria-hidden="true"><I size={18} /></span><span><b>{l}</b><small>{k === 'admit' && chk?.bed ? `Bed siap: ${chk.bed.ward} · ${chk.bed.bed}` : desc}</small>{bedWarn && <em className="fi-tag">bed belum ada</em>}</span>{disp === k && <Check size={16} className="fi-tick" aria-hidden="true" />}</button>; })}</div>
+    {needBed && <div className="fi-call warn"><BedDouble size={16} aria-hidden="true" /><span>Rawat inap baru bisa dicatat setelah bed dialokasikan.</span><Link className="btn sm" href={`/bed/permintaan?encounter=${id}`}>Buat permintaan bed</Link></div>}
+    {disp === 'deceased' && <div className="fi-call dark"><HeartCrack size={16} aria-hidden="true" /><span>Pastikan waktu kematian dan surat keterangan kematian dicatat di RME.</span></div>}
+    <h4 className="fi-h">2 · Kelengkapan rekam medis {chk && <em className={miss.length ? 'warn' : 'ok'}>{items.length - miss.length}/{items.length}</em>}
+      <button type="button" className="fi-refresh" onClick={load} aria-label="Periksa ulang kelengkapan" title="Periksa ulang"><Repeat size={13} /></button></h4>
+    {!chk ? <div className="fi-skel"><span /><span /><span /></div> : <ul className="fi-list">{items.map(i => <li key={i.key} className={i.ok ? 'ok' : 'no'}>
+      <span className="fi-li-ic" aria-hidden="true">{i.ok ? <Check size={14} /> : <AlertTriangle size={14} />}</span><span><b>{i.label}</b><small>{i.hint}</small></span>
+      {!i.ok && i.tab && <Link className="fi-fix" href={`/rme/ehr/${id}#${i.tab}`} target="_blank">Lengkapi</Link>}</li>)}</ul>}
+    {chk?.info?.length > 0 && <ul className="fi-info">{chk.info.map(t => <li key={t}>{t}</li>)}</ul>}
+    {needAck && <label className="fi-ack"><input type="checkbox" checked={ack} onChange={e => setAck(e.target.checked)} /> <span>{miss.length} item belum lengkap. Saya tetap menyelesaikan pelayanan dan akan melengkapinya kemudian.</span></label>}
+    <h4 className="fi-h">3 · Catatan serah terima <small>(opsional)</small></h4>
+    <textarea rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="mis. kondisi saat pulang, instruksi kontrol, ruangan tujuan" onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />
+  </Modal>;
 }
