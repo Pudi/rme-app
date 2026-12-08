@@ -124,6 +124,7 @@ function BedCard({ b, room, onOpen, i = 0, dim, flash }) {
       <span className="dz-bed-top"><span className={`dz-code${code.length > 4 ? ' long' : ''}`}>{code}</span><span className={`dn-ic s-${b.status}`} aria-hidden="true"><I size={15} /></span></span>
       <span className="dz-state">{STATUS[b.status]?.label}{los ? ` · hari ke-${los}` : ''}</span>
       <span className="dz-sub">{o && <User size={12} aria-hidden="true" />}{sub}</span>
+      {b.bed_class && b.bed_class !== 'STANDARD' && <span className={`dz-cls c-${b.bed_class}`} title={b.class_to ? `Berlaku s.d. ${b.class_to}` : undefined}>{{ EXTRA: 'Tambahan', TRANSIT: 'Transit', TEMPORARY: 'Sementara' }[b.bed_class]}</span>}
       {b.capabilities.length > 0 && <span className="bm-caps dz-caps"><Caps list={b.capabilities} size={13} /></span>}
     </button>
   );

@@ -35,6 +35,9 @@ export const MENUS = [
   ['svc.bed.dashboard', 'Command Center', 'PAGE', 'ACTIVE', '/bed', 'Gauge', RWM],
   ['svc.bed.denah', 'Denah Bed', 'PAGE', 'ACTIVE', '/bed/denah', 'Map', RWM],
   ['svc.bed.request', 'Permintaan Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ClipboardList', RWM],
+  ['svc.bed.capacity', 'Kapasitas & SK (SIMKAR)', 'PAGE', 'ACTIVE', '/bed/kapasitas', 'Scale', RWM],
+  // hak di dalam halaman Kapasitas: verifikasi fisik & klasifikasi bed (Kepala Ruang / tim inventarisasi)
+  ['svc.bed.capacity.verify', 'Verifikasi Fisik & Klasifikasi Bed', 'PAGE', 'ACTIVE', '/bed/kapasitas', 'BadgeCheck', RWM],
   // hak di dalam halaman (tidak tampil di sidebar)
   ['svc.bed.request.allocate', 'Reservasi & Alokasi Bed', 'PAGE', 'ACTIVE', '/bed/permintaan', 'ShieldCheck', RWM],
   ['svc.bed.denah.ward', 'Konfirmasi Ruangan, Transfer & Pulang', 'PAGE', 'ACTIVE', '/bed/denah', 'Hospital', RWM],

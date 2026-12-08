@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BedDouble, Brush, Building2, CheckCircle2, ClipboardPlus, Clock3, Gauge, MapPinned, RefreshCw, Siren, UserRound } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BedDouble, Brush, Building2, CheckCircle2, ClipboardPlus, Clock3, Gauge, MapPinned, RefreshCw, Siren, UserRound } from 'lucide-react';
 import { api } from '@/lib/client';
 import { CARE, CountUp, DarkHero, ESI_TAG, PRIORITY, REQ_STATUS, syncAgo, useChanged, useClock } from './common';
 import { ESI } from '../reg/IgdList';
@@ -88,6 +88,15 @@ export default function CommandCenter() {
         <div className="cc-distr" role="img" aria-label={distr.map(([k, n]) => `${k} ${n || 0}`).join(', ')}>
           {distr.filter(([, n]) => n).map(([k, n]) => <i key={k} className={`d-${k}`} style={{ flexGrow: n }} title={`${n}`} />)}
         </div>
+
+        {d.capacity && <Link href="/bed/kapasitas" className="cc-cap" title="Buka Kapasitas & SK">
+          <span><small>TT SK</small><b>{d.capacity.lines.sk_open}</b></span>
+          <span><small>TT real (SIMKAR)</small><b>{d.capacity.lines.real}</b></span>
+          <span><small>Bed sistem</small><b>{d.capacity.system.beds}</b></span>
+          <span className={d.capacity.system.verified < d.capacity.system.beds ? 'warn' : 'ok'}><small><BadgeCheck size={11} /> Terverifikasi</small><b>{d.capacity.system.verified}</b></span>
+          <span><small>Tambahan · transit</small><b>{d.capacity.system.extra} · {d.capacity.system.transit}</b></span>
+          <em>Kapasitas & SK <ArrowRight size={13} /></em>
+        </Link>}
 
         <div className="bm-grid">
           <section className="bm-card cc-map">

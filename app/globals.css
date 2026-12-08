@@ -5725,3 +5725,101 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
 @media (prefers-reduced-motion: reduce) { .sn-score, .sn-v { animation: none !important; transition: none !important } }
 .sn-spark { width: 0 } .sn-v-f { min-width: 0 }
 .sn-na { font-size: 11px; color: var(--faint); font-style: italic }
+
+/* ===== Kapasitas & SK — SIMKAR v2 (kc-, v0.61.0) ===== */
+.kc { display: grid; gap: 14px; min-width: 0 }
+.kc .bm-hero { margin-bottom: 0 }
+.kc-kpi { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+.kc-skel { min-height: 86px; background: linear-gradient(90deg, var(--card), var(--band), var(--card)); background-size: 200% 100%; animation: kcSh 1.2s linear infinite }
+@keyframes kcSh { to { background-position: -200% 0 } }
+.kc-note { margin: -4px 0 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--muted) } .kc-note svg { flex: none; margin-top: 2px }
+.kc-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); padding-bottom: 2px } .kc-tabs::-webkit-scrollbar { display: none }
+.kc-tabs button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; padding: 9px 12px; min-height: 22px; border-radius: 10px 10px 0 0; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent }
+.kc-tabs button.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600 } .kc-tabs button:focus-visible { outline: 2px solid var(--ring) }
+.kc-sec { display: grid; gap: 12px; min-width: 0 }
+.kc-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .kc-tools .kp-search { flex: 1; min-width: 220px; margin: 0 }
+.kc-grow { flex: 1; min-width: 0 }
+.kc-empty { display: flex; gap: 10px; align-items: center; justify-content: center; text-align: center; padding: 28px 18px; color: var(--muted); flex-wrap: wrap }
+.kc-pill { display: inline-flex; gap: 4px; align-items: center; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap }
+.kc-pill.t-ok { background: var(--ok-l); color: var(--ok) } .kc-pill.t-warn { background: var(--warn-l); color: var(--warn) } .kc-pill.t-bad { background: var(--danger-l); color: var(--danger) }
+.kc-pill.t-info { background: var(--brand-l); color: var(--brand) } .kc-pill.t-gray { background: var(--band); color: var(--muted) }
+.kc-unit { padding: 0; overflow: hidden }
+.kc-unit > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: var(--band); border-bottom: 1px solid var(--line) }
+.kc-unit h3 { margin: 0; font-size: 14.5px; letter-spacing: .02em }
+.kc-sum { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: baseline } .kc-sum b { color: var(--ink); font-size: 15px } .kc-sum i { font-style: normal }
+.kc-sum em, .kc-sk em { font-style: normal; font-weight: 700; font-size: 12px; margin-left: 4px }
+.kc .up { color: var(--warn) } .kc .down { color: var(--danger) }
+.kc-line { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1.2fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line) }
+.kc-line:first-of-type { border-top: 0 } .kc-line.off { opacity: .7; background: repeating-linear-gradient(-45deg, transparent 0 8px, var(--band) 8px 9px) }
+.kc-name { display: grid; gap: 3px; min-width: 0 } .kc-name b { font-size: 14px; overflow-wrap: anywhere } .kc-name small { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px }
+.kc-nums { display: flex; gap: 4px } .kc-nums span { display: grid; justify-items: center; min-width: 50px; padding: 4px 6px; border-radius: 10px; background: var(--band) }
+.kc-nums small { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em } .kc-nums b { font-size: 16px; font-variant-numeric: tabular-nums } .kc-nums b.nil { font-size: 11.5px; color: var(--warn); font-weight: 600; line-height: 1.9 }
+.kc-map { display: grid; gap: 4px; min-width: 0 }
+.kc-sel { display: flex; gap: 6px; align-items: center; min-width: 0; color: var(--muted) } .kc-sel select { flex: 1; min-width: 0; margin: 0; min-height: 36px }
+.kc-sys { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12px; flex-wrap: wrap }
+.kc-form { display: grid; gap: 12px } .kc-form label { margin: 0 } .kc-form p { margin: 0 }
+.kc-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.modal label.kc-check, .kc-check { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 500; cursor: pointer; min-height: 34px } .kc-check input { width: 18px; height: 18px; margin: 0; flex: none }
+.kc-choice { display: grid; gap: 6px } .modal .kc-choice label { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500 }
+.modal .kc-choice label.on { border-color: var(--brand); background: var(--brand-l); color: var(--brand); font-weight: 600 } .kc-choice input { margin: 0; width: 16px; height: 16px; flex: none }
+.kc-cks { border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px 8px; margin: 0; display: grid } .kc-cks legend { font-size: 13px; font-weight: 600; padding: 0 4px }
+.kc-danger { border: 1px dashed var(--danger); border-radius: 12px; padding: 8px 12px } .kc-danger summary { cursor: pointer; color: var(--danger); font-weight: 600; font-size: 13.5px }
+.kc-danger[open] { display: grid; gap: 8px } .kc-danger .btn { justify-self: start }
+.kc-quote { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--warn); background: var(--band); border-radius: 0 10px 10px 0 }
+.kc-issues { display: grid; gap: 8px }
+.kc-issue { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-left: 4px solid var(--c, var(--line)) } .kc-issue.l-warn { --c: var(--warn); --cl: var(--warn-l) } .kc-issue.l-info { --c: var(--brand); --cl: var(--brand-l) }
+.kc-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--cl); color: var(--c) }
+.kc-it { flex: 1; min-width: 0; display: grid; gap: 3px } .kc-it b { font-size: 14.5px } .kc-it p { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere } .kc-it small { font-size: 12px }
+.kc-it p.kc-rv { color: var(--ok); display: block; font-size: 12.5px } .kc-it p.kc-rv svg { vertical-align: -2px } .kc-it p.r-ditinjau { color: var(--warn) }
+.kc-issue > .btn { flex: none }
+.kc-sks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px }
+.kc-sk { display: grid; gap: 10px; padding: 14px } .kc-sk.on { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset }
+.kc-sk header { display: flex; gap: 10px; align-items: flex-start } .kc-sk header > div { flex: 1; min-width: 0; display: grid } .kc-sk header b { overflow-wrap: anywhere }
+.kc-sk dl { margin: 0; display: grid; gap: 4px } .kc-sk dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px } .kc-sk dt { color: var(--muted) } .kc-sk dd { margin: 0; text-align: right; overflow-wrap: anywhere }
+.kc-sk > .btn { justify-self: start }
+.kc-drop { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 16px; border: 1.5px dashed var(--brand); background: var(--brand-l) } .kc-drop > svg { color: var(--brand); flex: none } .kc-drop p { margin: 4px 0 0 }
+.kc-file { position: relative; overflow: hidden; display: inline-flex; gap: 6px; align-items: center; margin: 0; cursor: pointer } .kc-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.kc-err { flex-basis: 100%; margin: 0; color: var(--danger); font-size: 13px }
+.kc-book { padding: 0; overflow: hidden } .kc-book header, .kc-book footer, .kc-hist header, .kc-trend header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px }
+.kc-book header, .kc-hist header, .kc-trend header { border-bottom: 1px solid var(--line) } .kc-book header .link { margin-left: auto } .kc-book footer { justify-content: flex-end; border-top: 1px solid var(--line) }
+.kc-sheets { max-height: 380px; overflow: auto; display: grid }
+.kc-sheet { display: flex; gap: 10px; align-items: center; padding: 8px 16px; margin: 0; cursor: pointer; border-top: 1px solid var(--line); font-weight: 400 } .kc-sheet:first-child { border-top: 0 } .kc-sheet.on { background: var(--brand-l) }
+.kc-sheet input { width: 18px; height: 18px; margin: 0; flex: none } .kc-sheet .kc-grow, .kc-snapbtn { display: grid; gap: 2px } .kc-sheet small, .kc-snap small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
+.kc-hist { padding: 0; overflow: hidden } .kc-pad { padding: 12px 16px; margin: 0 }
+.kc-snap { display: flex; gap: 10px; align-items: center; padding: 8px 16px; border-top: 1px solid var(--line); flex-wrap: wrap } .kc-snap:first-of-type { border-top: 0 }
+.kc-snapbtn { all: unset; cursor: pointer; flex: 1; min-width: 200px } .kc-snapbtn:hover b { color: var(--brand) } .kc-snapbtn:focus-visible { outline: 2px solid var(--ring) }
+.kc-trend { padding: 0; overflow: hidden } .kc-trend header { justify-content: space-between }
+.kc-bars { display: flex; gap: 4px; align-items: flex-end; height: 140px; padding: 12px 16px 8px; overflow-x: auto }
+.kc-bars span { flex: 1 0 20px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px }
+.kc-bars i { width: 100%; max-width: 26px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--brand), color-mix(in srgb, var(--brand) 55%, transparent)); min-height: 2px }
+.kc-bars small { font-size: 10px; color: var(--muted) }
+.kc-rows { display: grid; gap: 0 } .kc-rows > p { margin: 0 0 8px }
+.kc-r { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); flex-wrap: wrap } .kc-r .kc-grow { display: grid; min-width: 160px } .kc-r small { color: var(--muted); font-size: 12px }
+.kc-rn { font-size: 12px; color: var(--muted); min-width: 64px } .kc-rn b { color: var(--ink); font-size: 13.5px }
+.kc-wbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px } .kc-wbar small { flex: 1; min-width: 200px; color: var(--muted) }
+.kc-prog { flex-basis: 100%; height: 8px; border-radius: 99px; background: var(--band); overflow: hidden } .kc-prog span { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .4s }
+.kc-beds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px }
+.kc-bed { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-left: 4px solid var(--line) } .kc-bed.ok { border-left-color: var(--ok) } .kc-bed.sel { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand) inset }
+.kc-bed > input { width: 18px; height: 18px; margin: 2px 0 0; flex: none } .kc-bed .kc-grow { display: grid; gap: 3px } .kc-bed b { overflow-wrap: anywhere }
+.kc-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center }
+.kc-save { bottom: 12px }
+@media (max-width: 1100px) { .kc-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 760px) {
+  .kc-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kc-line { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px } .kc-line .kc-nums { grid-column: 1 / -1; grid-row: 2 } .kc-line .kc-map { grid-column: 1 / -1; grid-row: 3 }
+  .kc-line > .icon-btn { grid-column: 2; grid-row: 1 } .kc-nums span { flex: 1 }
+  .kc-issue { flex-wrap: wrap } .kc-it { flex-basis: calc(100% - 46px) } .kc-issue > .btn { margin-left: 46px }
+  .kc-tools .kp-search { min-width: 0; flex-basis: 100% } .kc-tools > .btn { flex: 1; justify-content: center }
+  .kc-2 { grid-template-columns: minmax(0, 1fr) }
+}
+/* Command Center — strip kapasitas SIMKAR (cc-cap, v0.61.0) */
+.cc-cap { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; margin: 12px 0 16px; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-decoration: none; color: inherit; transition: border-color .15s }
+.cc-cap:hover { border-color: var(--brand) } .cc-cap span { display: grid; padding: 2px 12px; border-left: 1px solid var(--line); min-width: 0 } .cc-cap span:first-child { border-left: 0; padding-left: 4px }
+.cc-cap small { font-size: 11px; color: var(--muted); display: inline-flex; gap: 3px; align-items: center; white-space: nowrap } .cc-cap b { font-size: 17px; font-variant-numeric: tabular-nums }
+.cc-cap span.warn b { color: var(--warn) } .cc-cap span.ok b { color: var(--ok) }
+.cc-cap em { margin-left: auto; align-self: center; font-style: normal; font-size: 13px; font-weight: 600; color: var(--brand); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap }
+@media (max-width: 760px) { .cc-cap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px } .cc-cap span { border-left: 0; padding: 0 4px } .cc-cap em { grid-column: 1 / -1; margin: 0 } }
+/* Denah — label klasifikasi bed SIMKAR (dz-cls, v0.61.0) */
+.dz-cls { justify-self: start; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; background: var(--warn-l); color: var(--warn) }
+.dz-cls.c-TRANSIT { background: var(--brand-l); color: var(--brand) }
+.kc-snap .kc-snapbtn { display: grid; gap: 2px } .kc-more { display: block; width: 100%; padding: 12px; border-top: 1px solid var(--line); text-align: center }

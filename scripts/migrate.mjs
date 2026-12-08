@@ -5,6 +5,7 @@ import { RELEASES, ARTICLES } from './help-content.mjs';
 import { REG_SCHEMA, CLINICS, PAYERS } from './reg-schema.mjs';
 import { NURSING_SCHEMA, NURSING_CLASSIFICATION } from './nursing-schema.mjs';
 import { RWM_SCHEMA, RWM_FUNCTIONS } from './rwm-schema.mjs';
+import { SIMKAR_SCHEMA, SIMKAR_BASELINE } from './simkar-schema.mjs';
 import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
@@ -992,6 +993,13 @@ try {
     ALTER TABLE rwm.room ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
     ALTER TABLE rwm.bed ADD COLUMN IF NOT EXISTS satusehat_id varchar(80);
     UPDATE menus SET label = 'Konfirmasi Ruangan, Transfer & Pulang', updated_at = now() WHERE code = 'svc.bed.denah.ward' AND label = 'Konfirmasi Bangsal, Transfer & Pulang';`);
+  // v0.61.0: SIMKAR v2 — registri SK & baseline kapasitas, klasifikasi & verifikasi bed, staging impor workbook (aditif).
+  // Baseline dari workbook hanya disisipkan bila belum ada (ON CONFLICT DO NOTHING) — perubahan admin tidak ditimpa.
+  await db.query(SIMKAR_SCHEMA);
+  for (const [unit, line, sk, real, kind, note, sort, row] of SIMKAR_BASELINE) {
+    await db.query(`INSERT INTO rwm.capacity_line (unit_name, line_name, sk_count, real_count, kind, note, sort_order, source, source_row)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, 'Workbook SIMKAR · MASTER', $8) ON CONFLICT (unit_name, line_name) DO NOTHING`, [unit, line, sk, real, kind, note, sort, row]);
+  }
   if (regWasPage) {
     // Hak lama pada "Pendaftaran Pasien" diteruskan ke halaman operasional (merge & integrasi tetap khusus)
     const ops = ['svc.pendaftaran.loket', 'svc.pendaftaran.igd', 'svc.pendaftaran.mandiri', 'svc.pendaftaran.mandiri.antrean'];
