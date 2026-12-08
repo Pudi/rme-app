@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
 import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
+import { ORMS_SCHEMA, ORMS_ROOMS } from './orms-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -630,6 +631,10 @@ try {
   await db.query(BG_SCHEMA);
 
   // v0.54: UVS-EWS — engine skor berversi di atas cws.vital_sign (repositori TTV tunggal). Seed tidak menimpa perubahan admin.
+  // v0.65: ORMS (Instalasi Bedah Sentral) — permintaan, episode bedah, case, prosedur, checklist WHO, timeline. Seed kamar tidak menimpa perubahan admin.
+  await db.query(ORMS_SCHEMA);
+  for (const [code, name, kind, spec, open, close, turn, emer, sort] of ORMS_ROOMS) await db.query(`INSERT INTO orms.room (code, name, kind, specialty, open_time, close_time, turnover_min, emergency_ready, sort)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (code) DO NOTHING`, [code, name, kind, spec, open, close, turn, emer, sort]);
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
   for (const [code, label, unit, kind, col, options, lo, hi, step, grp, sort] of EWS_PARAMS) await db.query(`INSERT INTO ews.parameter (code, label, unit, kind, col, options, lo, hi, step, grp, sort)
@@ -1010,6 +1015,7 @@ try {
   const bgNew = !(await has('svc.penunjang_medis.darah'));
   const sakNew = !(await has('svc.mpp.sak'));
   const hdmNew = !(await has('svc.consent.docs'));
+  const ormsNew = !(await has('svc.ibs'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1247,6 +1253,19 @@ try {
     // label grup lama (bila belum diubah admin) → mencakup dokumen & surat
     await db.query(`UPDATE menus SET label = 'Dokumen & Persetujuan Pasien' WHERE code = 'svc.consent' AND label = 'Persetujuan Pasien'`).catch(() => {});
     console.log('[migrate] Menu Dokumen & Surat (HDM) diaktifkan.');
+  }
+  if (ormsNew) { // v0.65: hak awal ORMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const REQ = [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.request', 1]];
+    const PERI = [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.periop', 1]];
+    const G = { DOKTER: [...REQ, ['svc.ibs.jadwal.periop', 1]], DOKTER_SP: [...REQ, ['svc.ibs.jadwal.periop', 1]], PPDS: REQ, PERAWAT: [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.request', 1]],
+      PERAWAT_BEDAH: [...PERI, ['svc.ibs.jadwal.manage', 1], ['svc.ibs.jadwal.request', 1]], PERAWAT_ANESTESI: PERI, BIDAN: [['svc.ibs.jadwal', 0]],
+      KARU: [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.manage', 1], ['svc.ibs.jadwal.override', 1], ['svc.ibs.jadwal.room', 1]],
+      MANAJEMEN: [['svc.ibs.jadwal', 0]], AUDITOR: [['svc.ibs.jadwal', 0]], MPP: [['svc.ibs.jadwal', 0]], REKAM_MEDIS: [['svc.ibs.jadwal', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Instalasi Bedah Sentral (ORMS) diaktifkan.');
   }
   if (bgNew) { // v0.58: hak awal Bank Darah & Instalasi Gizi sekali saat menu dibuat (selanjutnya diatur admin)
     const G = { TTD: [['svc.penunjang_medis.darah', 1]], ANALIS: [['svc.penunjang_medis.darah', 1]], DOKTER_SP_LAB: [['svc.penunjang_medis.darah', 1]],

@@ -21,6 +21,7 @@ const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
 const SAK = 'Blueprint MPP – Evaluasi SAK v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
+const ORMS = 'Blueprint IMSMP / ORMS RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
 
 export const MENUS = [
@@ -88,6 +89,14 @@ export const MENUS = [
   ['svc.consent.docs.revoke', 'Cabut / Terbit Ulang Surat', 'PAGE', 'ACTIVE', '/persetujuan/dokumen', 'ShieldCheck', HDM],
   ['svc.consent.review', 'Review & Audit Persetujuan', 'PAGE', 'ACTIVE', '/persetujuan/review', 'ShieldCheck', DCMS],
   ['svc.consent.template', 'Template & Consent Gate', 'PAGE', 'ACTIVE', '/persetujuan/template', 'ScrollText', DCMS],
+  ['svc.ibs', 'Instalasi Bedah Sentral', 'GROUP', 'ACTIVE', null, 'Scissors', ORMS],
+  ['svc.ibs.jadwal', 'Jadwal Operasi', 'PAGE', 'ACTIVE', '/operasi', 'CalendarClock', ORMS],
+  // hak di dalam halaman Jadwal Operasi & tab Operasi di EHR (tidak tampil di sidebar)
+  ['svc.ibs.jadwal.request', 'Buat Permintaan Operasi (dari RME)', 'PAGE', 'ACTIVE', '/operasi', 'ClipboardPlus', ORMS],
+  ['svc.ibs.jadwal.manage', 'Verifikasi, Triase & Penjadwalan Operasi', 'PAGE', 'ACTIVE', '/operasi', 'ListChecks', ORMS],
+  ['svc.ibs.jadwal.periop', 'Dokumentasi Perioperatif (Checklist WHO, Laporan, PACU)', 'PAGE', 'ACTIVE', '/operasi', 'Stethoscope', ORMS],
+  ['svc.ibs.jadwal.override', 'Override Emergensi & Konflik Jadwal', 'PAGE', 'ACTIVE', '/operasi', 'ShieldCheck', ORMS],
+  ['svc.ibs.jadwal.room', 'Master Kamar Operasi', 'PAGE', 'ACTIVE', '/operasi', 'Settings', ORMS],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
   ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],

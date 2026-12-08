@@ -67,6 +67,7 @@ export const RT_TRIGGERS = [
   ['cws.service_order', 'orders', 'ROW'], ['cws.service_order_item', 'orders', 'STATEMENT'], ['cws.result', 'orders', 'STATEMENT'],
   ['cws.prescription', 'pharmacy', 'ROW'],
   ['cws.blood_request', 'orders', 'ROW'], ['cws.blood_unit', 'orders', 'ROW'], ['cws.transfusion_obs', 'orders', 'ROW'], ['cws.diet_order', 'orders', 'ROW'], ['cws.diet_meal', 'orders', 'ROW'],
+  ['orms.request', 'orms', 'ROW'], ['orms.surgical_case', 'orms', 'ROW'], ['orms.procedure', 'orms', 'STATEMENT'], ['orms.checklist', 'orms', 'STATEMENT'],
   ['rwm.bed', 'bed', 'STATEMENT'], ['rwm.bed_request', 'bed', 'STATEMENT'], ['rwm.assignment', 'bed', 'STATEMENT'], ['rwm.reservation', 'bed', 'STATEMENT'],
   ['rwm.transfer', 'bed', 'STATEMENT'], ['rwm.cleaning_task', 'bed', 'STATEMENT'], ['rwm.maintenance_ticket', 'bed', 'STATEMENT'],
 ];
