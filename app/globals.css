@@ -5673,3 +5673,55 @@ body:has(.side-bg) .pwa-update, body:has(.modal-bg) .pwa-update, body:has(.side-
 }
 .dz-bed-top { align-items: flex-start } .dz-bed-top .dz-code { min-width: 0 }
 .dz-caps { margin-top: 4px }
+
+/* ===== Snapshot Klinis: Tanda Vital & EWS (v0.60.4) ===== */
+.ehr-grid .sn { grid-column: 1 / -1 }
+.sn { --t: var(--brand); --tl: var(--brand-l); display: grid; gap: 12px; min-width: 0; border-top: 4px solid var(--t) }
+.sn.t-ok, .sn.t-low { --t: var(--ok); --tl: var(--ok-l) } .sn.t-warn { --t: var(--warn); --tl: var(--warn-l) }
+.sn.t-med { --t: #ea580c; --tl: color-mix(in srgb, #ea580c 12%, var(--card)) } .sn.t-high { --t: var(--danger); --tl: var(--danger-l) }
+.sn-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 }
+.sn-ht { display: grid; gap: 2px; min-width: 0 } .sn-ht h3 { margin: 0 }
+.sn-ht small { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); font-size: 12.5px }
+.sn-h .btn { flex: none; display: inline-flex; gap: 4px; align-items: center }
+.sn-ews { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--tl); border: 1px solid color-mix(in srgb, var(--t) 28%, transparent) }
+.sn-score { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; align-content: center; background: var(--t); color: #fff; box-shadow: 0 6px 16px -8px var(--t); line-height: 1 }
+.sn-score b { font-size: 26px; font-variant-numeric: tabular-nums } .sn-score small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; opacity: .9; margin-top: 2px }
+.sn.t-high .sn-score { animation: snPulse 1.8s ease-in-out infinite }
+@keyframes snPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t) 45%, transparent) } 50% { box-shadow: 0 0 0 8px transparent } }
+.sn-ews-t { display: grid; gap: 2px; min-width: 0 } .sn-ews-t > b { color: var(--t); font-size: 15px }
+.sn-ews-t p { margin: 0; font-size: 13px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.sn-ews-t p.open { display: block }
+.sn-more { justify-self: start; display: inline-flex; gap: 2px; align-items: center; border: 0; background: none; padding: 2px 0; color: var(--t); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer }
+.sn-more[aria-expanded=true] svg { transform: rotate(180deg) }
+.sn-due { display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--card); font-size: 12px; color: var(--muted); max-width: 200px }
+.sn-due b { color: var(--ink) } .sn-due.late { color: var(--danger); background: var(--danger-l) } .sn-due.late b { color: var(--danger) }
+.sn-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }
+.sn-v { --c: var(--muted); position: relative; display: grid; gap: 4px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); overflow: hidden; transition: transform .2s, box-shadow .2s }
+.sn-v::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--c) }
+.sn-v:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -16px rgba(15, 23, 42, .5) }
+.sn-v.ok { --c: var(--ok) } .sn-v.warn { --c: var(--warn); background: var(--warn-l) } .sn-v.bad { --c: var(--danger); background: var(--danger-l) } .sn-v.na { --c: var(--line) }
+.sn-v-h { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.sn-v-ic { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent) }
+.sn-v-l { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sn-sc { flex: none; font-size: 11px; font-weight: 800; color: #fff; background: var(--c); border-radius: 99px; padding: 1px 7px }
+.sn-v-b { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; min-width: 0 }
+.sn-v-b b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink) }
+.sn-v.warn .sn-v-b b { color: var(--warn) } .sn-v.bad .sn-v-b b { color: var(--danger) }
+.sn-v-b small { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere }
+.sn-v-f { display: flex; align-items: center; gap: 6px; min-height: 22px }
+.sn-spark { flex: 1; min-width: 0; height: 22px } .sn-spark polyline { fill: none; stroke: var(--c); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round } .sn-spark circle { fill: var(--c) }
+.sn-spark.none { border-bottom: 1px dashed var(--line); height: 1px; align-self: center }
+.sn-d { flex: none; display: inline-flex; gap: 2px; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted) }
+.sn-empty { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-top: 4px solid var(--line) }
+.sn-empty > div { flex: 1; min-width: 180px } .sn-empty h3 { margin: 0 }
+.sn-empty-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand) }
+@media (max-width: 1100px) { .sn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 640px) {
+  .sn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .sn-ews { grid-template-columns: auto minmax(0, 1fr) } .sn-due { grid-column: 1 / -1; max-width: none }
+  .sn-score { width: 54px; height: 54px } .sn-score b { font-size: 22px }
+  .sn-v-b b { font-size: 22px }
+}
+@media (prefers-reduced-motion: reduce) { .sn-score, .sn-v { animation: none !important; transition: none !important } }
+.sn-spark { width: 0 } .sn-v-f { min-width: 0 }
+.sn-na { font-size: 11px; color: var(--faint); font-style: italic }

@@ -1,11 +1,11 @@
 'use client';
 import { AsmSummary } from './EhrAssessment';
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Bot, CheckCircle2, FilePen, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import { Activity, AlertTriangle, Bot, Brain, CheckCircle2, ChevronDown, Clock, FilePen, Gauge, HeartPulse, Plus, Search, ShieldCheck, Thermometer, Trash2, TrendingDown, TrendingUp, Wind } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { NEWS2_LEVEL } from '@/lib/ews';
 import VitalsPanel from '../ews/VitalsPanel';
-import { EwsBadge } from '../ews/common';
+import { EwsBadge, toneOfVital } from '../ews/common';
 import { Modal } from '../ui';
 import { LineChart } from './Charts';
 
@@ -13,27 +13,81 @@ export { EwsBadge };
 // skor per parameter: format baru (contributions) atau lama (detail)
 const psc = (v, k) => v?.ews_detail?.contributions ? v.ews_detail.contributions.find(c => c.code === (k === 'acvpu' ? 'avpu' : k))?.score : v?.ews_detail?.detail?.[k];
 const ago = s => { const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 60 ? `${m} mnt lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : `${Math.floor(m / 1440)} hari lalu`; };
-const vitalTiles = v => [
-  ['TD', v?.sbp != null ? `${v.sbp}/${v.dbp ?? '-'}` : '–', 'mmHg', psc(v, 'sbp')], ['Nadi', v?.hr ?? '–', 'x/mnt', psc(v, 'hr')],
-  ['Suhu', v?.temp ?? '–', '°C', psc(v, 'temp')], ['RR', v?.rr ?? '–', 'x/mnt', psc(v, 'rr')],
-  ['SpO2', v?.spo2 ?? '–', `%${v?.o2_supplement ? ' +O2' : ''}`, psc(v, 'spo2')], ['GCS', v?.gcs_e ? `${v.gcs_e + v.gcs_v + v.gcs_m}` : (v?.consciousness || '–'), v?.gcs_e ? `E${v.gcs_e}V${v.gcs_v}M${v.gcs_m}` : 'ACVPU', psc(v, 'acvpu')],
+
+/* ---------- Snapshot TTV: level EWS, tile per parameter dengan skor, tren & selisih (v0.60.4) ---------- */
+const FREQ = { zero: 720, low: 240, low_medium: 60, medium: 60, high: 15 };
+const VDEF = [
+  ['sbp', 'Tensi', Gauge, 'mmHg', v => (v.sbp != null ? `${v.sbp}/${v.dbp ?? '–'}` : null), v => v.sbp],
+  ['hr', 'Nadi', HeartPulse, 'x/mnt', v => v.hr, v => v.hr],
+  ['rr', 'Napas', Wind, 'x/mnt', v => v.rr, v => v.rr],
+  ['spo2', 'SpO₂', Activity, '%', v => v.spo2, v => v.spo2],
+  ['temp', 'Suhu', Thermometer, '°C', v => (v.temp != null ? Number(v.temp).toFixed(1) : null), v => (v.temp != null ? Number(v.temp) : null)],
+  ['acvpu', 'Kesadaran', Brain, '', v => (v.gcs_e ? v.gcs_e + v.gcs_v + v.gcs_m : v.consciousness), v => (v.gcs_e ? v.gcs_e + v.gcs_v + v.gcs_m : null)],
 ];
+const AVPU = { A: 'Alert', C: 'Confusion', V: 'Voice', P: 'Pain', U: 'Unresponsive' };
+function Spark({ pts }) {
+  if (pts.length < 2) return <span className="sn-spark none" aria-hidden="true" />;
+  const min = Math.min(...pts), max = Math.max(...pts), r = max - min || 1;
+  const xy = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${22 - ((y - min) / r) * 18}`);
+  return <svg className="sn-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points={xy.join(' ')} /><circle cx="100" cy={xy.at(-1).split(',')[1]} r="2.6" /></svg>;
+}
+function SnapVitals({ list, go }) {
+  const [more, setMore] = useState(false);
+  const v = list[0];
+  if (!v) return (
+    <section className="ehr-card sn sn-empty"><span className="sn-empty-ic"><HeartPulse size={26} /></span>
+      <div><h3>Belum ada tanda vital</h3><p className="muted small">Catat TTV pertama untuk menghitung skor EWS dan jadwal observasi.</p></div>
+      <button className="btn primary" onClick={() => go('ttv')}><Plus size={15} /> Input TTV</button></section>);
+  const tone = toneOfVital(v) || 'none';
+  const li = v.ews_detail?.level_info || NEWS2_LEVEL[v.ews_level] || null;
+  const freq = li?.freq_min || FREQ[v.ews_level];
+  const ageMin = (Date.now() - new Date(v.measured_at)) / 60000;
+  const late = freq ? ageMin - freq : null;
+  const hist = list.slice(0, 8).reverse();
+  const prev = list[1];
+  return (
+    <section className={`ehr-card sn t-${tone}`}>
+      <header className="sn-h">
+        <div className="sn-ht"><h3>Tanda Vital & EWS</h3>
+          <small><Clock size={13} aria-hidden="true" /> {ago(v.measured_at)} · {v.recorded_by_name || '—'}</small></div>
+        <button className="btn primary sm" onClick={() => go('ttv')}><Plus size={15} /> Input TTV</button>
+      </header>
+      <div className="sn-ews">
+        <div className="sn-score" aria-label={`Skor ${v.ews_instrument || 'EWS'} ${v.ews_score ?? 'tidak dihitung'}`}><b>{v.ews_score ?? '–'}</b><small>{v.ews_instrument || 'EWS'}</small></div>
+        <div className="sn-ews-t">
+          <b>{li?.label ? `Risiko ${li.label.toLowerCase()}` : 'Skor belum lengkap'}</b>
+          {li?.response && <p className={more ? 'open' : ''}>{li.response}</p>}
+          {!li && <p>Lengkapi {VDEF.filter(([, , , , show]) => show(v) == null).map(x => x[1]).join(', ') || 'parameter'} untuk menghitung skor.</p>}
+          {li?.response && li.response.length > 70 && <button type="button" className="sn-more" onClick={() => setMore(x => !x)} aria-expanded={more}>{more ? 'Ringkas' : 'Selengkapnya'} <ChevronDown size={13} /></button>}
+        </div>
+        {freq && <div className={`sn-due${late > 0 ? ' late' : ''}`}><Clock size={14} aria-hidden="true" />
+          <span>{late > 0 ? <>Observasi <b>terlambat {late >= 1440 ? `${Math.floor(late / 1440)} hari` : late >= 60 ? `${Math.floor(late / 60)} jam` : `${Math.round(late)} mnt`}</b></> : <>Observasi berikut <b>{Math.max(0, Math.round(-late)) >= 60 ? `${Math.floor(-late / 60)} jam lagi` : `${Math.max(0, Math.round(-late))} mnt lagi`}</b></>}</span></div>}
+      </div>
+      <div className="sn-grid">{VDEF.map(([k, label, I, unit, show, num]) => {
+        const val = show(v); const sc = psc(v, k); const cls = sc >= 3 ? 'bad' : sc >= 1 ? 'warn' : val != null ? 'ok' : 'na';
+        const pts = hist.map(num).filter(x => x != null && !Number.isNaN(Number(x))).map(Number);
+        const dv = prev && num(v) != null && num(prev) != null ? Number(num(v)) - Number(num(prev)) : null;
+        const u = k === 'spo2' && v.o2_supplement ? '% · O₂' : k === 'acvpu' ? (v.gcs_e ? `GCS E${v.gcs_e}V${v.gcs_v}M${v.gcs_m}` : AVPU[v.consciousness] || 'ACVPU') : unit;
+        return (
+          <div key={k} className={`sn-v ${cls}`}>
+            <div className="sn-v-h"><span className="sn-v-ic"><I size={14} aria-hidden="true" /></span><span className="sn-v-l">{label}</span>{sc > 0 && <span className="sn-sc" title="Skor parameter">+{sc}</span>}</div>
+            <div className="sn-v-b"><b>{val ?? '–'}</b><small>{u}</small></div>
+            <div className="sn-v-f">{val != null ? <Spark pts={pts} /> : <span className="sn-na">tidak diukur</span>}{dv ? <span className={`sn-d ${dv > 0 ? 'up' : 'dn'}`}>{dv > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{Math.abs(Math.round(dv * 10) / 10)}</span> : null}</div>
+          </div>);
+      })}</div>
+    </section>
+  );
+}
 
 /* ---------- Snapshot Klinis ---------- */
 export function Summary({ d, go }) {
-  const v = d.vitals[0];
   const primary = d.diagnoses.find(x => x.rank === 'primary');
   const lastNote = d.notes.find(n => n.status !== 'draft');
   const results = d.orders.flatMap(o => o.items.filter(i => i.result && i.result.status !== 'preliminary').map(i => ({ ...i, number: o.number }))).slice(0, 8);
   const active = d.prescriptions.filter(p => ['ordered', 'verified', 'dispensed'].includes(p.status));
   return (
     <div className="ehr-grid">
-      <section className="ehr-card snap">
-        <header><h3>Snapshot Klinis</h3>{v && <small>Pengukuran {ago(v.measured_at)} · {v.recorded_by_name}</small>}</header>
-        <div className="ttv-tiles">{vitalTiles(v).map(([k, val, u, sc]) => <div key={k} className={`ttv-tile${sc >= 3 ? ' bad' : sc >= 1 ? ' warn' : ''}`}><span>{k}</span><b>{val}</b><small>{u}</small></div>)}</div>
-        <div className="snap-ews"><EwsBadge v={v} />{(v?.ews_detail?.level_info?.response || NEWS2_LEVEL[v?.ews_level]?.response) && <span className="muted small">{v.ews_detail?.level_info?.response || NEWS2_LEVEL[v.ews_level].response}</span>}
-          <button className="btn sm" onClick={() => go('ttv')}>Input TTV</button></div>
-      </section>
+      <SnapVitals list={d.vitals} go={go} />
       <AsmSummary d={d} go={go} />
       <section className="ehr-card">
         <header><h3>Diagnosa</h3><button className="link" onClick={() => go('dx')}>Kelola</button></header>

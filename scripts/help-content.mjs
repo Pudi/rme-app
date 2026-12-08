@@ -125,6 +125,7 @@ export const RELEASES = [
   ['0.60.1', '2026-12-08', 'Form aturan DDD lebih ringkas', '- Form tambah/ubah aturan DDD ditata ulang: identitas zat di atas, pilihan rute berupa kotak ringkas, isian dosis dengan satuan menyatu\n- Pratinjau zona alert (normal, peringatan, bahaya) langsung terlihat saat mengisi DDD dan dosis maksimum\n- Sumber berupa tombol segmen dan status aktif berupa sakelar; tombol Simpan aktif bila kode ATC & DDD valid'],
   ['0.60.2', '2026-12-08', 'Tampilan Early Warning System lebih bersih', '- Animasi garis EKG di header EWS dipindah ke samping menu sehingga tidak lagi menutupi angka KPI\n- Label kartu KPI tidak terpotong lagi (tampil hingga dua baris)'],
   ['0.60.3', '2026-12-08', 'Denah Bed lebih ringkas & nyaman di ponsel', '- Judul denah menampilkan nama ruangan; gedung & lantai di bawahnya\n- Ringkasan okupansi dan kartu status (Tersedia, Terisi, Reservasi, dst.) sekaligus menjadi filter, dengan bilah proporsi\n- Kartu bed lebih ringkas: kode bed singkat (mis. A, B), status, dan nama pasien/keterangan; tidak lagi meluber ke samping di ponsel'],
+  ['0.60.4', '2026-12-08', 'Snapshot tanda vital lebih informatif', '- Kartu Tanda Vital & EWS di Snapshot Klinis: skor EWS besar berwarna sesuai risiko, anjuran respons ringkas (bisa dibuka), dan pengingat jadwal observasi berikutnya / terlambat\n- Setiap parameter (TD, nadi, napas, SpO2, suhu, kesadaran) punya ikon, skor parameter, grafik tren mini, dan selisih dari pengukuran sebelumnya\n- Warna kartu mengikuti skor: hijau normal, kuning perlu perhatian, merah bahaya'],
 
 
 ];
