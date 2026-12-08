@@ -49,7 +49,8 @@ export default function RequestView() {
         {rows?.map(r => (
           <li key={r.request_id}><button className={`bm-req p-${r.clinical_priority} s-${r.status}`} onClick={() => { setOpen(r.request_id); router.replace(`/bed/permintaan?id=${r.request_id}`, { scroll: false }); }}>
             <div className="bm-req-top"><span className={`bm-prio p-${r.clinical_priority}`}>{PRIORITY[r.clinical_priority][0]}</span><EsiChip level={r.esi_level} /><span className="mono muted small">{r.request_number}</span>
-              <span className={`bm-proc s-${r.status}`}>{REQ_STATUS[r.status]}</span></div>
+              <span className={`bm-proc s-${r.status}`}>{REQ_STATUS[r.status]}</span>
+              {can.ward && !can.wardAll && ((can.wards || []).includes(r.preferred_ward_id) || (can.wards || []).includes(r.reservation?.ward_id)) && <span className="bm-mine">Ke ruangan Anda</span>}</div>
             <div className="bm-req-name">{r.patient_status === 'temporary' ? 'Pasien tidak dikenal' : r.full_name} <span className="mono muted small">{r.encounter_number}</span></div>
             <div className="muted small">{CARE[r.target_care_type]}{r.needs?.length ? ` • ${r.needs.map(n => CAP[n]?.label).join(', ')}` : ''}{r.isolation_need !== 'none' ? ` • ${ISO[r.isolation_need]}` : ''} • DPJP {r.dpjp_display || r.dpjp_name}</div>
             {(r.reservation || r.assignment) && <div className="bm-req-bed">{r.assignment ? `Teralokasi: ${locText(r.assignment)}` : `${locText(r.reservation)} · ${r.reservation.status === 'confirmed' ? 'ruangan siap' : 'menunggu konfirmasi'}`}</div>}
@@ -218,8 +219,13 @@ function RequestPanel({ id, can, onClose, onChanged }) {
     .catch(e => { toast('Gagal', e.message, 'danger'); onClose(); }), [id, toast, onClose]);
   useEffect(() => { load(); }, [load]);
   const row = rows.find(r => r.request_id === id);
+  // Perawat ruangan tujuan (tanpa hak alokasi) menerima langsung: reservasi → konfirmasi → alokasi dalam satu langkah
+  const wardOnly = !can.allocate && can.ward;
+  const mine = wid => !!(can.wardAll || (can.wards || []).includes(wid));
   async function reserve(bed, override_reason) {
-    try { await api('/api/bed/reservations', 'POST', { request_id: id, bed_id: bed.bed_id, override_reason }); toast('Bed direservasi', `${candLoc(bed)} · 30 menit`); setOv(null); setReason(''); load(); onChanged(); }
+    const accept = wardOnly;
+    try { await api('/api/bed/reservations', 'POST', { request_id: id, bed_id: bed.bed_id, override_reason, accept });
+      toast(accept ? 'Pasien diterima di ruangan' : 'Bed direservasi', accept ? `${candLoc(bed)} · pasien tampil di worklist ruangan` : `${candLoc(bed)} · 30 menit`); setOv(null); setReason(''); load(); onChanged(); }
     catch (e) { if (e.code === 'OVERRIDE_REASON') setOv(bed); else { toast('Reservasi gagal', e.message, 'danger'); load(); } }
   }
   async function res(action, msg, extra = {}) {
@@ -245,17 +251,19 @@ function RequestPanel({ id, can, onClose, onChanged }) {
       {row?.reservation && <section className="bm-resv">
         <div><Loc x={row.reservation} />
           <div className="muted small"><Clock3 size={13} /> berlaku sampai {fmtTime(row.reservation.expires_at)}{row.reservation.override_reason ? ` · override: ${row.reservation.override_reason}` : ''}</div></div>
-        <div className="row">{row.reservation.status === 'active' && can.ward && <button className="btn primary" onClick={() => res('confirm', 'Ruangan siap menerima')}>Konfirmasi ruangan siap</button>}
-          {row.reservation.status === 'active' && !can.ward && <span className="muted small">Menunggu konfirmasi ruangan tujuan</span>}
-          {row.reservation.status === 'confirmed' && (can.allocate || can.ward) && <button className="btn primary" onClick={() => res('allocate', 'Pasien dialokasikan')}>Alokasikan & pindahkan</button>}
-          {(can.allocate || can.ward) && <button className="btn" onClick={() => { const x = prompt('Alasan melepas reservasi:'); if (x) res('release', 'Reservasi dilepas', { reason: x }); }}>Lepas</button>}</div>
+        <div className="row">{row.reservation.status === 'active' && can.ward && mine(row.reservation.ward_id) && <button className="btn primary" onClick={() => res('confirm', 'Ruangan siap menerima')}>Konfirmasi ruangan siap</button>}
+          {row.reservation.status === 'active' && !(can.ward && mine(row.reservation.ward_id)) && <span className="muted small">Menunggu konfirmasi ruangan tujuan ({row.reservation.ward})</span>}
+          {row.reservation.status === 'confirmed' && (can.allocate || (can.ward && mine(row.reservation.ward_id))) && <button className="btn primary" onClick={() => res('allocate', 'Pasien dialokasikan')}>Alokasikan & pindahkan</button>}
+          {(can.allocate || (can.ward && mine(row.reservation.ward_id))) && <button className="btn" onClick={() => { const x = prompt('Alasan melepas reservasi:'); if (x) res('release', 'Reservasi dilepas', { reason: x }); }}>Lepas</button>}</div>
       </section>}
       {row?.assignment && <div className="nc-callout"><CheckCircle2 size={16} /> <span>Teralokasi sejak {fmtTime(row.assignment.started_at)}{row.assignment.status !== 'active' ? ' (penempatan awal; pasien sudah dipindah/pulang)' : ''}:</span><Loc x={row.assignment} /></div>}
 
       {r.status === 'submitted' && <section className="nc-sec">
-        <h4>Rekomendasi bed ({d.total} lolos kriteria keselamatan)</h4>
+        <h4>{d.scoped ? `Bed kosong di ruangan Anda (${d.total} lolos kriteria keselamatan)` : `Rekomendasi bed (${d.total} lolos kriteria keselamatan)`}</h4>
+        {wardOnly && <p className="nc-callout small"><CheckCircle2 size={15} /> <span>Anda perawat ruangan tujuan: pilih bed lalu <b>Terima pasien</b> — reservasi, konfirmasi, dan alokasi diproses sekaligus sehingga pasien langsung tampil di worklist ruangan Anda.</span></p>}
+        {wardOnly && !(can.wards || []).length && <div className="nc-callout warn"><AlertTriangle size={16} /> <span>Akun Anda belum terhubung ke ruangan rawat inap mana pun. Minta admin mengisi <b>Penempatan unit</b> di Master User (mis. TULIP), atau hubungi Admisi.</span></div>}
         {d.excludedTotal > 0 && <div className="bm-excl">{Object.entries(d.excluded).map(([k, n]) => <span key={k}>{n} × {k}</span>)}</div>}
-        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> Tidak ada bed yang lolos hard constraints. Koordinasikan dengan ruangan/IPSRS atau tinjau kebutuhan.</div>}
+        {!d.candidates.length && <div className="nc-callout warn"><AlertTriangle size={16} /> {d.scoped ? 'Tidak ada bed kosong yang sesuai di ruangan Anda (cek status bed di Denah, atau jenis unit/kebutuhan pada permintaan).' : 'Tidak ada bed yang lolos hard constraints. Koordinasikan dengan ruangan/IPSRS atau tinjau kebutuhan.'}</div>}
         <ol className="bm-cands">{d.candidates.map((c, i) => (
           <li key={c.bed_id} className={i === 0 ? 'is-best' : ''}>
             <div className="bm-cand-h"><span className="bm-rank">{i + 1}</span><div style={{ flex: 1, minWidth: 0 }}><b>{candLoc(c)}</b>
@@ -263,8 +271,9 @@ function RequestPanel({ id, can, onClose, onChanged }) {
               <span className="bm-score" title="Skor kecocokan">{c.score}</span></div>
             <ul className="bm-why">{c.reasons.map(x => <li key={x} className="ok">{x}</li>)}{c.notes.map(x => <li key={x} className="warn">{x}</li>)}</ul>
             {can.allocate && <button className={`btn sm${i === 0 ? ' primary' : ''}`} onClick={() => reserve(c)}>{i === 0 ? 'Reservasi rekomendasi' : 'Pilih bed ini'}</button>}
+            {wardOnly && <button className={`btn sm${i === 0 ? ' primary' : ''}`} onClick={() => reserve(c)}><CheckCircle2 size={14} /> Terima pasien di bed ini</button>}
           </li>))}</ol>
-        {!can.allocate && <p className="muted small">Reservasi dilakukan petugas berwenang (Admisi / koordinator bed).</p>}
+        {!can.allocate && !can.ward && <p className="muted small">Reservasi dilakukan Admisi / koordinator bed, atau perawat ruangan tujuan menerima pasien langsung.</p>}
       </section>}
 
       <section className="nc-sec"><h4>Jejak audit</h4>

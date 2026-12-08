@@ -30,7 +30,7 @@ export function Discharge({ d, id, reload, toast, can, go }) {
         <p className="small">Ditetapkan {cur.decided_by_name} · {fmtTime(cur.decided_at)}{cur.followup_date && ` · Kontrol ${fmtDate(cur.followup_date)}`}{cur.refer_to && ` · Tujuan: ${cur.refer_to}`}</p>
         {cur.note && <p>{cur.note}</p>}
         {(() => { const x = d.dispositions.find(y => y.code === cur.disposition); return x?.bpjs ? <p className="muted small">Cara pulang e-Klaim: {x.bpjs} – {d.bpjs_cara_pulang[x.bpjs]} · SATUSEHAT dischargeDisposition: <code>{x.hl7}</code></p> : null; })()}
-        {cur.disposition === 'mrs' && <Link className="btn primary" href="/bed/permintaan">Lanjut ke Permintaan Bed</Link>}
+        {cur.disposition === 'mrs' && <Link className="btn primary" href={`/bed/permintaan?encounter=${id}`}>Lanjut ke Permintaan Bed</Link>}
         {d.type === 'RI' && cur.disposition !== 'mrs' && <p className="nc-callout">Pasien rawat inap: keputusan ini menandai <b>Rencana Pulang</b>. Pelepasan bed dilakukan perawat ruangan di Denah Bed.</p>}
       </section>}
       {!cur && <section className="ehr-card">
