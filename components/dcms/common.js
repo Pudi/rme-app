@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, ClipboardList, Eraser, FileSignature, Info, LayoutDashboard, LockKeyhole, ShieldCheck, Stethoscope, FileStack, ScanSearch } from 'lucide-react';
+import { BadgeCheck, ClipboardList, Eraser, FileSignature, Info, LayoutDashboard, LockKeyhole, ShieldCheck, Stethoscope, FileStack, ScanSearch, FileText } from 'lucide-react';
 import { useCan } from '../Shell';
 
 /* DCMS — elemen bersama: label status, ikon domain, hero, pad tanda tangan. Prefix CSS: dc- */
@@ -34,7 +34,7 @@ export const decisionOf = r => (r.domain === 'INFORM' ? r.delivery_status : r.de
 export const fmt = t => (t ? new Date(t).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-');
 export const fmtD = t => (t ? new Date(t).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric' }) : '-');
 
-const NAV = [['svc.consent.dashboard', '/persetujuan', 'Dashboard', LayoutDashboard], ['svc.consent.review', '/persetujuan/review', 'Review & Audit', ScanSearch],
+const NAV = [['svc.consent.dashboard', '/persetujuan', 'Dashboard', LayoutDashboard], ['svc.consent.docs', '/persetujuan/dokumen', 'Dokumen & Surat', FileText], ['svc.consent.review', '/persetujuan/review', 'Review & Audit', ScanSearch],
   ['svc.consent.template', '/persetujuan/template', 'Template & Gate', FileStack]];
 export function DcHero({ title, sub, active, right, children }) {
   const perms = NAV.map(([c]) => useCan(c).read); // eslint-disable-line react-hooks/rules-of-hooks
@@ -43,7 +43,7 @@ export function DcHero({ title, sub, active, right, children }) {
       <span className="dc-orb a" aria-hidden="true" /><span className="dc-orb b" aria-hidden="true" />
       <div className="dc-hero-top">
         <span className="dc-hero-ic" aria-hidden="true"><FileSignature size={22} /></span>
-        <div className="dc-hero-t"><small>Digital Consent Management</small><h2>{title}</h2>{sub && <span className="dc-hero-sub">{sub}</span>}</div>
+        <div className="dc-hero-t"><small>Dokumen & Persetujuan Pasien</small><h2>{title}</h2>{sub && <span className="dc-hero-sub">{sub}</span>}</div>
         {right && <div className="dc-hero-right">{right}</div>}
       </div>
       <nav className="dc-nav" aria-label="Menu persetujuan">

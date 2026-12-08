@@ -5,6 +5,7 @@ import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
 import ConsentWizard from './ConsentWizard';
+import { EpisodeDocs } from './DocumentCenter';
 import { DOMAIN, DECISION, LIFE, VERIFY, Pill, decisionOf, fmt, Empty, Skel } from './common';
 
 /* Hub persetujuan per episode — dipakai di EHR (tab Persetujuan) & halaman /persetujuan/[episode].
@@ -87,6 +88,8 @@ export default function ConsentHub({ encounterId, compact }) {
               <span className="dc-row-p"><Pill map={DECISION} v={decisionOf(r)} /><Pill map={LIFE} v={r.lifecycle_status} />{r.lifecycle_status !== 'DRAFT' && <Pill map={VERIFY} v={r.verification_status} />}</span>
               <ChevronRight size={16} className="dc-row-go" /></button></li>; })}</ul>}
       </section>
+
+      <EpisodeDocs encounterId={encounterId} />
 
       {pick && <TemplatePicker d={d} domain={pick} canSpecial={canSpecial} onClose={() => setPick(null)} onCreate={create} />}
       {emerg && <EmergencyModal g={emerg} encounterId={encounterId} onClose={() => setEmerg(null)} onDone={() => { setEmerg(null); load(); }} />}

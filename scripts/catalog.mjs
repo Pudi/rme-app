@@ -21,6 +21,7 @@ const MPP = 'Blueprint MPP – Patient Care & Utilization Management v1.0';
 const SAK = 'Blueprint MPP – Evaluasi SAK v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
+const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -81,6 +82,10 @@ export const MENUS = [
   ['svc.consent.dashboard.special', 'Penjelasan & Persetujuan Tindakan (Special Consent)', 'PAGE', 'ACTIVE', '/persetujuan', 'Stethoscope', DCMS],
   ['svc.consent.dashboard.emergency', 'Pengecualian Gawat Darurat Consent', 'PAGE', 'ACTIVE', '/persetujuan', 'Ambulance', DCMS],
   ['svc.consent.dashboard.revoke', 'Pembatalan (Revoke) oleh Otoritas', 'PAGE', 'ACTIVE', '/persetujuan', 'ShieldCheck', DCMS],
+  ['svc.consent.docs', 'Dokumen & Surat Pasien', 'PAGE', 'ACTIVE', '/persetujuan/dokumen', 'FileText', HDM],
+  ['svc.consent.docs.create', 'Buat & Ajukan Surat Keterangan', 'PAGE', 'ACTIVE', '/persetujuan/dokumen', 'ClipboardPlus', HDM],
+  ['svc.consent.docs.sign', 'Tandatangani & Terbitkan Surat', 'PAGE', 'ACTIVE', '/persetujuan/dokumen', 'PenLine', HDM],
+  ['svc.consent.docs.revoke', 'Cabut / Terbit Ulang Surat', 'PAGE', 'ACTIVE', '/persetujuan/dokumen', 'ShieldCheck', HDM],
   ['svc.consent.review', 'Review & Audit Persetujuan', 'PAGE', 'ACTIVE', '/persetujuan/review', 'ShieldCheck', DCMS],
   ['svc.consent.template', 'Template & Consent Gate', 'PAGE', 'ACTIVE', '/persetujuan/template', 'ScrollText', DCMS],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],

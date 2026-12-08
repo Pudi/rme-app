@@ -18,6 +18,7 @@ import { CP_SCHEMA, CP_DM2 } from './cp-schema.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
+import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -610,6 +611,18 @@ try {
     }
   }
   for (const [mt, mv, tc, mode, note] of DCMS_GATE_RULES) await db.query(`INSERT INTO dcms.gate_rule (match_type, match_value, template_code, mode, note) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, [mt, mv, tc, mode, note]);
+  // v0.64: HDM (surat keterangan/pengantar/pernyataan) di dalam Persetujuan Pasien. Seed tidak menimpa jenis/template yang diubah admin.
+  await db.query(HDM_SCHEMA);
+  for (const [code, cat, name, desc, owner, sens, scope, signer, sod, disc, lab, link, pattern, aliases, sort, content] of HDM_DOC_TYPES) {
+    const t = await db.query(`INSERT INTO hdm.doc_type (code, category, name, description, owner_unit, sensitivity, service_scope, signer_kind, sod, requires_disclosure, requires_lab, link_target, number_pattern, aliases, sort)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT (code) DO NOTHING RETURNING doc_type_id`, [code, cat, name, desc, owner, sens, scope, signer, sod, disc, lab, link, pattern, aliases, sort]);
+    if (t.rows[0] && content) {
+      const json = JSON.stringify(content);
+      await db.query(`INSERT INTO hdm.template_version (doc_type_id, version_no, content, content_hash, status, source, note, approved_at)
+        VALUES ($1, 1, $2, $3, 'APPROVED', 'SEED', 'Baseline dari formulir SUKET/SUPER RSUD — wajib divalidasi Rekam Medis, Komite Medik & Hukum', now()) ON CONFLICT DO NOTHING`,
+      [t.rows[0].doc_type_id, json, createHash('sha256').update(json).digest('hex')]);
+    }
+  }
   // Item klaim MPP "Informed consent lengkap" kini otomatis dari DCMS (hanya bila masih manual bawaan)
   await db.query(`UPDATE mpp.claim_item_def SET rule = 'DCMS_CONSENT' WHERE code = 'CONSENT' AND rule IS NULL`).catch(() => {});
 
@@ -996,6 +1009,7 @@ try {
   const dcmsNew = !(await has('svc.consent'));
   const bgNew = !(await has('svc.penunjang_medis.darah'));
   const sakNew = !(await has('svc.mpp.sak'));
+  const hdmNew = !(await has('svc.consent.docs'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1218,6 +1232,21 @@ try {
         ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
     }
     console.log('[migrate] Menu DCMS (Persetujuan Pasien) diaktifkan.');
+  }
+  if (hdmNew) { // v0.64: hak awal Dokumen & Surat (HDM) sekali saat menu dibuat — mengikuti pemilik hak Dashboard Persetujuan
+    await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT group_id, 'svc.consent.docs', true, false FROM role_menu_permissions
+      WHERE menu_code = 'svc.consent.dashboard' AND can_read ON CONFLICT (group_id, menu_code) DO NOTHING`);
+    const CR = [['svc.consent.docs', 1], ['svc.consent.docs.create', 1]];
+    const G = { DOKTER: [...CR, ['svc.consent.docs.sign', 1]], DOKTER_SP: [...CR, ['svc.consent.docs.sign', 1]], PPDS: CR, PERAWAT: CR, BIDAN: [...CR, ['svc.consent.docs.sign', 1]],
+      PENDAFTARAN: [...CR, ['svc.consent.docs.sign', 1]], ADMINISTRASI: [...CR, ['svc.consent.docs.sign', 1]],
+      REKAM_MEDIS: [...CR, ['svc.consent.docs.sign', 1], ['svc.consent.docs.revoke', 1]], MANAJEMEN: [['svc.consent.docs', 0]], AUDITOR: [['svc.consent.docs', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    // label grup lama (bila belum diubah admin) → mencakup dokumen & surat
+    await db.query(`UPDATE menus SET label = 'Dokumen & Persetujuan Pasien' WHERE code = 'svc.consent' AND label = 'Persetujuan Pasien'`).catch(() => {});
+    console.log('[migrate] Menu Dokumen & Surat (HDM) diaktifkan.');
   }
   if (bgNew) { // v0.58: hak awal Bank Darah & Instalasi Gizi sekali saat menu dibuat (selanjutnya diatur admin)
     const G = { TTD: [['svc.penunjang_medis.darah', 1]], ANALIS: [['svc.penunjang_medis.darah', 1]], DOKTER_SP_LAB: [['svc.penunjang_medis.darah', 1]],

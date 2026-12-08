@@ -5,6 +5,7 @@ import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
 import { DcHero, DOMAIN, EVENT, fmt, Empty, Skel } from './common';
+import { LetterTemplates, LetterImport } from './LetterAdmin';
 
 /* ---------- Review pascakejadian & jejak audit (FR-017, FR-019) ---------- */
 const XST = { PENDING: ['Menunggu review', 'warn', Hourglass], APPROVED: ['Sesuai kriteria', 'ok', CheckCircle2], FLAGGED: ['Ditandai', 'bad', Flag] };
@@ -132,10 +133,17 @@ export function ConsentTemplates() {
   const load = useCallback(async () => { try { setD(await api('/api/dcms/templates')); } catch (e) { toast('Gagal memuat', e.message, 'danger'); } }, [toast]);
   useEffect(() => { load(); }, [load]);
   const act = async (payload, msg) => { try { await api('/api/dcms/templates', 'POST', payload); toast(msg, '', 'ok'); load(); return true; } catch (e) { toast('Gagal', e.message, 'warn'); return false; } };
+  const [tab, setTab] = useState('consent');
+  useEffect(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); if (['consent', 'letters', 'import'].includes(t)) setTab(t); } catch { /* abaikan */ } }, []);
+  const go = t => { setTab(t); try { const u = new URL(window.location.href); u.searchParams.set('tab', t); window.history.replaceState(null, '', u); } catch { /* abaikan */ } };
   return (
     <div className="dc">
-      <DcHero title="Template & Consent Gate" active="svc.consent.template" sub="Template berversi: draft → diajukan → disahkan (pemisahan tugas). Versi yang disahkan terkunci; perubahan selalu sebagai versi baru. Aturan gate menentukan tindakan yang mewajibkan Persetujuan Tindakan." />
-      {!d ? <Skel n={5} h={70} /> : <>
+      <DcHero title="Template & Consent Gate" active="svc.consent.template" sub="Template berversi: draft → diajukan → disahkan (pemisahan tugas). Versi yang disahkan terkunci; perubahan selalu sebagai versi baru. Consent klinis, surat keterangan, dan impor formulir dikelola di satu tempat.">
+        <div className="seg hd-adm-tabs" role="tablist">{[['consent', 'Consent & Gate', ShieldCheck], ['letters', 'Template Surat', FileText], ['import', 'Impor PDF/ZIP', FilePlus2]].map(([k, l, I]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => go(k)}><I size={14} /> {l}</button>)}</div>
+      </DcHero>
+      {tab === 'letters' && <LetterTemplates />}
+      {tab === 'import' && <LetterImport onDone={() => go('letters')} />}
+      {tab === 'consent' && (!d ? <Skel n={5} h={70} /> : <>
         <p className="nc-callout warn small"><ShieldCheck size={15} /> Isi template v1 adalah <b>baseline</b> dari Blueprint DCMS — wajib divalidasi Komite Medik/Keperawatan, Rekam Medis & Hukum sebelum ditetapkan sebagai kebijakan RS.</p>
         <section className="dc-tpls">{d.templates.map((t, i) => { const D = DOMAIN[t.domain]; const I = D.icon; const cur = t.versions.find(v => v.status === 'APPROVED'); const isOpen = openT === t.template_id; return (
           <article key={t.template_id} className={`dc-tpl t-${D.tone}${isOpen ? ' open' : ''}${t.active ? '' : ' off'}`} style={{ '--i': i }}>
@@ -159,7 +167,7 @@ export function ConsentTemplates() {
           {d.rules.length === 0 ? <Empty title="Belum ada aturan" /> : <ul className="dc-rows">{d.rules.map(r => <li key={r.rule_id}><button type="button" className={`dc-rule${r.active ? '' : ' off'}`} onClick={() => canW && setRule({ ...r })} disabled={!canW}>
             <span className={`dc-pill ${r.mode === 'BLOCK' ? 'bad' : 'warn'}`}>{r.mode}</span><b>{r.match_type === 'SERVICE_CATEGORY' ? 'Kategori' : 'Kode layanan'} {r.match_value}</b><span>→ {r.template_code}</span><small>{r.note || ''}{r.active ? '' : ' · nonaktif'}</small></button></li>)}</ul>}
         </section>
-      </>}
+      </>)}
       {edit && <VersionEditor e={edit} onClose={() => setEdit(null)} onSave={async (content, note) => { if (await act(edit.v ? { action: 'save_draft', template_id: edit.t.template_id, version_id: edit.v.id, content, note } : { action: 'new_version', template_id: edit.t.template_id, content, note }, edit.v ? 'Draft disimpan' : 'Versi draft dibuat')) setEdit(null); }} />}
       {rule && <RuleModal r={rule} d={d} onClose={() => setRule(null)} onSave={async r => { if (await act({ action: 'save_rule', ...r }, 'Aturan disimpan')) setRule(null); }} />}
       {appr && <ApproveModal v={appr} onClose={() => setAppr(null)} onSave={async ref => { if (await act({ action: 'approve', version_id: appr.id, approval_ref: ref }, 'Versi disahkan & berlaku')) setAppr(null); }} />}
