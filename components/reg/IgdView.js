@@ -8,6 +8,7 @@ import KtpScanner from './KtpScanner';
 import { PrintSetupButton, printWithNotice } from './AdmissionTools';
 import { ConflictDialog, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, useRegMaster } from './common';
 import IgdList, { ESI } from './IgdList';
+import BedRequestInbox from './BedRequestInbox';
 import { rm7 } from '@/lib/mrn';
 
 const CODE = 'svc.pendaftaran.igd';
@@ -74,6 +75,7 @@ export default function IgdView() {
         <div><h2>Pendaftaran IGD</h2><p className="muted">Triase dan tindakan tidak boleh tertunda — data administratif dapat dilengkapi kemudian.</p></div>
         <div className="row"><span className="rg-emergency"><Siren size={16} aria-hidden="true" /> Mode Darurat</span><PrintSetupButton /><ReadOnlyBadge code={CODE} />{(done || patient) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pasien berikutnya</button>}</div>
       </div>
+      <BedRequestInbox source="igd" />
       <Steps steps={STEPS} current={step} />
 
       {done ? (

@@ -7,6 +7,7 @@ import { Badge, useToast } from '../ui';
 import { useCan, ReadOnlyBadge } from '../Shell';
 import KtpScanner from './KtpScanner';
 import IgdList from './IgdList';
+import BedRequestInbox from './BedRequestInbox';
 import { GuardPanel, LINE_LABEL, PrintSetupButton, SepDialog, SkdpDialog, SwitchIgdDialog, ackMissing, printWithNotice, useGuard } from './AdmissionTools';
 import { ConflictDialog, DeviceNotice, IdentifyMethods, PatientCard, PatientForm, PatientSearch, SS_KIND, SS_LABEL, Steps, openPrint, useRegMaster } from './common';
 import { rm7 } from '@/lib/mrn';
@@ -105,6 +106,7 @@ export default function LoketView() {
         <div><h2>Pendaftaran Pasien</h2><p className="muted">Loket Admisi · identifikasi, verifikasi, dan registrasi kunjungan.</p></div>
         <div className="row"><PrintSetupButton /><ReadOnlyBadge code={CODE} />{(patient || newP || done) && <button className="btn" onClick={reset}><RotateCcw size={16} /> Pendaftaran baru</button>}</div>
       </div>
+      <BedRequestInbox />
       <Steps steps={STEPS} current={step} />
 
       {done ? <Done r={done} onNew={reset} master={master} /> : <>
