@@ -12,7 +12,7 @@ export const GET = wlRoute(async (req, { user, can }) => {
   if (!can(or.MENU.view, 'read')) return json({ error: 'Tidak memiliki hak akses Jadwal Operasi.' }, 403);
   if (v === 'queue') return json(await or.queueList(user, can, { status: s.get('status') || 'open', source: s.get('source') || '', urgency: s.get('urgency') || '', q: s.get('q') || '' }));
   if (v === 'rooms') return json({ rows: await or.rooms(), can: { room: can(or.MENU.room, 'write') } });
-  if (v === 'quality') return json(await or.quality());
+  if (v === 'quality') return json(await or.quality(s.get('days')));
   return json(await or.board(user, can, { day: s.get('day') || '' }));
 }, ['svc.rekam_medis.worklist', or.MENU.view], 'read');
 
