@@ -191,7 +191,7 @@ function RequestForm({ init, onClose, onSaved }) {
         <p className="muted small">Saat pasien dialokasikan, dokter ini otomatis menjadi DPJP utama episode.</p>
       </> })}
 
-      {Sec({ k: 'klinis', n: 4, title: 'Kebutuhan klinis', hint: 'Opsional — hanya bed yang memenuhi kebutuhan ini yang direkomendasikan.', children: <>
+      {Sec({ k: 'klinis', n: 4, title: 'Kebutuhan klinis', hint: 'Opsional — ventilator & inkubator wajib tersedia di bed; alat lain (oksigen, pump, suction, monitor) diutamakan, bila tidak ada disiapkan portabel.', children: <>
         <div className="bm-choices">{Object.entries(CAP).map(([k, v]) => { const I = v.icon; return <button key={k} type="button" className={f.needs.includes(k) ? 'on' : ''} aria-pressed={f.needs.includes(k)} onClick={() => toggle(k)}><I size={15} /> {v.label}</button>; })}</div>
         <label className="rq-lbl">Isolasi</label>
         <div className="bm-choices">{Object.entries(ISO).map(([k, l]) => <button key={k} type="button" className={f.isolation_need === k ? 'on' : ''} aria-pressed={f.isolation_need === k} onClick={() => set({ isolation_need: k })}>{l}</button>)}</div>
