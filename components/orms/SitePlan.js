@@ -3,10 +3,10 @@
    Dua status terpisah dan tidak saling menggantikan: Rencana digital (peta 3D) dan Penandaan fisik (dilakukan → diverifikasi).
    Satu komponen dipakai ulang di Persiapan, Time Out, dan Tindakan — tidak ada layar penandaan kedua. */
 import { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, Eye, Layers, MapPin, Minus, Move3d, Plus, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react';
-import { Modal } from '../ui';
+import { AlertTriangle, Check, Eye, Layers, MapPin, Minus, Move3d, Plus, Printer, RotateCcw, Rotate3d, Ruler, ShieldCheck, Trash2 } from 'lucide-react';
+import { Modal, useToast } from '../ui';
 import { Lat, LATERALITY, fmt, hm } from './common';
-import Body3D, { SIDE } from './Body3D';
+import Body3D, { SIDE, printBlueprint, sheetLayout } from './Body3D';
 
 export const PROC_COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 const TYPES = { SITE: 'Lokasi tindakan', INCISION: 'Rencana insisi', ACCESS: 'Akses / port', AREA: 'Area tindakan' };
@@ -66,8 +66,12 @@ export function SiteMarking({ p, kase, can, act, setModal, compact = false, onOp
   );
 }
 
-/* ---------- Workspace peta 3D ---------- */
-export function SitePlanModal({ kase, procId, editable, act, onClose }) {
+/* ---------- Workspace peta 3D (v0.71.0) ----------
+   Alur sistematis 3 langkah: 1 Tandai lokasi → 2 Periksa sisi → 3 Konfirmasi. Penampil dengan bilah alat melayang;
+   mode "Cetak biru" menampilkan kerangka berskala dengan tinggi total dari TTV pasien. */
+const SCALES = [5, 10, 15, 20, 25];
+export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) {
+  const toast = useToast();
   const procs = kase.procedures.filter(p => !['NOT_PERFORMED', 'ABORTED'].includes(p.status));
   const [active, setActive] = useState(procId);
   const p = procs.find(x => x.procedure_id === active) || procs[0];
@@ -78,6 +82,12 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
   const [sel, setSel] = useState(null);
   const [layers, setLayers] = useState({ skin: true, organ: false, bone: false });
   const [opacity, setOpacity] = useState(1);
+  const [mode, setMode] = useState('anatomy');
+  const [spin, setSpin] = useState(false);
+  const [cur, setCur] = useState('anterior');
+  const ttvH = anthro?.height ? Math.round(Number(anthro.height)) : null;
+  const [hIn, setHIn] = useState(String(ttvH || (sex === 'female' ? 155 : 165)));
+  const [scale, setScale] = useState(10);
   const [consent, setConsent] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,6 +95,10 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
   const view = useRef(null);
   const sets = useMemo(() => procs.map(x => ({ id: x.procedure_id, color: PROC_COLORS[(x.seq - 1) % PROC_COLORS.length], tag: procs.length > 1 ? `#${x.seq}·` : '', active: x.procedure_id === p?.procedure_id, markers: drafts[x.procedure_id] || [] })),
     [kase.procedures, drafts, p?.procedure_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hNum = Number(hIn);
+  const hOk = Number.isFinite(hNum) && hNum >= 40 && hNum <= 250;
+  const hSource = ttvH && hNum === ttvH ? `Tinggi badan TTV ${fmt(anthro.measured_at)}` : ttvH ? 'Input manual (berbeda dari TTV)' : 'Estimasi — TTV belum mencatat tinggi badan';
+  const bp = useMemo(() => (hOk ? { height: hNum, scale, source: hSource } : null), [hOk, hNum, scale, hSource]);
   if (!p) return null;
   const plan = p.marking?.plan;
   const can = editable && !['COMPLETED', 'NOT_PERFORMED', 'ABORTED'].includes(p.status);
@@ -95,7 +109,11 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
   const confirmedOld = plan?.status === 'CONFIRMED';
   const selM = sel && sel.set === p.procedure_id ? markers[sel.i] : null;
   const editM = (i, patch) => setMarkers(markers.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const iso = k => { setLayers({ skin: k === 'skin', organ: k === 'organ', bone: k === 'bone' }); setOpacity(k === 'skin' ? 1 : 0.25); if (k === 'organ') view.current?.focus(1.16, 1.75); else view.current?.view('reset'); };
+  const color = PROC_COLORS[(p.seq - 1) % PROC_COLORS.length];
+  const bpm = mode === 'blueprint';
+  const preset = k => { setLayers({ skin: k === 'skin', organ: k === 'organ', bone: k === 'bone' }); setOpacity(k === 'skin' ? 1 : 0.25); if (k === 'organ') view.current?.focus(1.16, 1.75); else view.current?.view('reset'); };
+  const switchProc = id => { setActive(id); setSel(null); setConsent(false); setReason(''); };
+  const step = !markers.length ? 1 : issue ? 2 : 3;
   const submit = async status => {
     setBusy(true);
     try {
@@ -105,57 +123,96 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
       onClose();
     } catch { /* pesan server tampil sebagai toast */ } finally { setBusy(false); }
   };
-  const lateral = { RIGHT: 'Lateral kanan', LEFT: 'Lateral kiri' };
+  const printSheet = () => {
+    if (!hOk) return;
+    const L = sheetLayout(hNum, scale);
+    if (!L.fitsA4) { toast('Skala terlalu besar untuk A4', `Gambar 1:${scale} setinggi ${(hNum / scale).toLocaleString('id-ID', { maximumFractionDigits: 1 })} cm tidak muat di A4 — pilih skala 1:${SCALES.find(s => sheetLayout(hNum, s).fitsA4) || 25}.`, 'warn'); return; }
+    const img = view.current?.sheetImage(); if (!img) return;
+    printBlueprint({ img, height: hNum, scale, source: hSource, sex, title: `Kerangka — ${p.name}` });
+  };
+  const sideView = { RIGHT: 'right', LEFT: 'left' }[p.laterality];
   return (
     <Modal wide title={<span className="or-mt"><Move3d size={18} aria-hidden="true" /> Peta lokasi operasi 3D</span>} onClose={onClose}
       footer={<>
+        <span className="lp-foot">{can && dirty ? <><i className="lp-dirty" aria-hidden="true" /> Perubahan belum disimpan</> : plan ? `Tersimpan · v${plan.version}` : ''}</span>
         <button className="btn" onClick={onClose}>{can && dirty ? 'Batal' : 'Tutup'}</button>
         {can && <button className="btn" disabled={busy || (!dirty && plan) || (confirmedOld && reason.trim().length < 5)} onClick={() => submit('DRAFT')}>Simpan draf</button>}
-        {can && <button className="btn primary" disabled={busy || !!issue || !consent || (confirmedOld && reason.trim().length < 5) || (!dirty && confirmedOld)} onClick={() => submit('CONFIRMED')}><ShieldCheck size={15} aria-hidden="true" /> Konfirmasi rencana digital</button>}
+        {can && <button className="btn primary" disabled={busy || !!issue || !consent || (confirmedOld && reason.trim().length < 5) || (!dirty && confirmedOld)} onClick={() => submit('CONFIRMED')}><ShieldCheck size={15} aria-hidden="true" /> Konfirmasi rencana</button>}
       </>}>
-      <div className="sp-ws">
+      <div className="sp-ws lp-ws">
         <div className="sp-stage">
           {procs.length > 1 && <div className="sp-procs" role="tablist" aria-label="Prosedur">{procs.map(x => <button key={x.procedure_id} role="tab" aria-selected={x.procedure_id === p.procedure_id} className={x.procedure_id === p.procedure_id ? 'on' : ''}
-            style={{ '--pc': PROC_COLORS[(x.seq - 1) % PROC_COLORS.length] }} onClick={() => { setActive(x.procedure_id); setSel(null); setConsent(false); setReason(''); }}><i aria-hidden="true" />#{x.seq} {x.name}<small>{x.operator_name || 'Operator belum ditetapkan'}</small></button>)}</div>}
-          <div className="sp-tools">
-            <div className="sp-views" role="group" aria-label="Arah pandang">
-              {[['anterior', 'Anterior'], ['posterior', 'Posterior'], ['right', 'Lateral kanan'], ['left', 'Lateral kiri']].map(([k, l]) => <button key={k} type="button" onClick={() => view.current?.view(k)}>{l}</button>)}
-              <button type="button" onClick={() => view.current?.view('reset')} aria-label="Atur ulang tampilan" title="Atur ulang"><RotateCcw size={14} /></button>
-              <button type="button" onClick={() => view.current?.zoom(0.8)} aria-label="Perbesar" title="Perbesar"><Plus size={14} /></button>
-              <button type="button" onClick={() => view.current?.zoom(1.25)} aria-label="Perkecil" title="Perkecil"><Minus size={14} /></button>
+            style={{ '--pc': PROC_COLORS[(x.seq - 1) % PROC_COLORS.length] }} onClick={() => switchProc(x.procedure_id)}><i aria-hidden="true" />#{x.seq} {x.name}<small>{x.operator_name || 'Operator belum ditetapkan'}</small></button>)}</div>}
+
+          <div className="sp-canvas lp-canvas">
+            <Body3D ref={view} sex={sex} sets={sets} editable={can} adding={adding && can} selected={sel} layers={layers} opacity={opacity} height={520}
+              mode={mode} bp={bp} autoRotate={spin} onView={setCur}
+              onPick={mk => { if (markers.length >= 12) { toast('Batas penanda', 'Maksimal 12 penanda per prosedur.', 'warn'); return; } setMarkers([...markers, { ...mk, type: 'SITE', note: '' }]); setSel({ set: p.procedure_id, i: markers.length }); setAdding(false); }}
+              onSelect={s => { if (s && s.set !== p.procedure_id) switchProc(s.set); setSel(s); }} />
+            <div className="lp-fl lp-tl">
+              <div className="lp-seg" role="group" aria-label="Mode tampilan">
+                <button type="button" className={!bpm ? 'on' : ''} aria-pressed={!bpm} onClick={() => setMode('anatomy')}><Move3d size={14} aria-hidden="true" /> Anatomi</button>
+                <button type="button" className={bpm ? 'on' : ''} aria-pressed={bpm} onClick={() => { setMode('blueprint'); setSpin(false); setAdding(false); }}><Ruler size={14} aria-hidden="true" /> Cetak biru</button>
+              </div>
             </div>
-            {can && <button type="button" className={`btn sm ${adding ? 'primary' : ''}`} aria-pressed={adding} onClick={() => setAdding(v => !v)}><MapPin size={14} aria-hidden="true" /> {adding ? 'Ketuk model untuk menandai' : 'Tambah penanda'}</button>}
+            <div className="lp-fl lp-tr">
+              <div className="lp-seg lp-views" role="group" aria-label="Arah pandang">
+                {[['anterior', 'A', 'Anterior'], ['posterior', 'P', 'Posterior'], ['right', 'Ka', 'Lateral kanan'], ['left', 'Ki', 'Lateral kiri']].map(([k, s, l]) =>
+                  <button key={k} type="button" className={cur === k ? 'on' : ''} title={l} aria-label={l} onClick={() => view.current?.view(k)}>{s}</button>)}
+              </div>
+              <div className="lp-seg lp-ic" role="group" aria-label="Kamera">
+                <button type="button" onClick={() => view.current?.zoom(0.8)} aria-label="Perbesar" title="Perbesar"><Plus size={15} /></button>
+                <button type="button" onClick={() => view.current?.zoom(1.25)} aria-label="Perkecil" title="Perkecil"><Minus size={15} /></button>
+                <button type="button" onClick={() => view.current?.view('reset')} aria-label="Atur ulang tampilan" title="Atur ulang"><RotateCcw size={15} /></button>
+                {!bpm && <button type="button" className={spin ? 'on' : ''} aria-pressed={spin} onClick={() => setSpin(v => !v)} aria-label="Putar otomatis" title="Putar otomatis"><Rotate3d size={15} /></button>}
+              </div>
+            </div>
+            {can && !bpm && <button type="button" className={`lp-fab${adding ? ' on' : ''}`} aria-pressed={adding} onClick={() => setAdding(v => !v)} style={{ '--pc': color }}>
+              <MapPin size={16} aria-hidden="true" /> {adding ? 'Ketuk lokasi pada model…' : 'Tambah penanda'}</button>}
           </div>
-          <div className="sp-canvas">
-            <Body3D ref={view} sex={sex} sets={sets} editable={can} adding={adding && can} selected={sel} layers={layers} opacity={opacity} height={440}
-              onPick={mk => { if (markers.length >= 12) return; setMarkers([...markers, { ...mk, type: 'SITE', note: '' }]); setSel({ set: p.procedure_id, i: markers.length }); setAdding(false); }}
-              onSelect={s => { if (s && s.set !== p.procedure_id) { setActive(s.set); setConsent(false); setReason(''); } setSel(s); }} />
-          </div>
-          <div className="sp-layers">
-            <span className="sp-ll"><Layers size={14} aria-hidden="true" /> Lapisan</span>
-            {[['skin', 'Kulit'], ['organ', 'Organ'], ['bone', 'Tulang']].map(([k, l]) => <label key={k} className={`sp-chip${layers[k] ? ' on' : ''}`}><input type="checkbox" checked={layers[k]} onChange={e => setLayers({ ...layers, [k]: e.target.checked })} />{l}</label>)}
-            <label className="sp-op">Transparansi kulit<input type="range" min="0.1" max="1" step="0.05" value={opacity} disabled={!layers.skin} onChange={e => { const v = Number(e.target.value); setOpacity(v); if (v < 0.9 && !layers.organ && !layers.bone) setLayers(l => ({ ...l, organ: true })); }} /></label>
-            <span className="sp-iso">Isolasi:{[['skin', 'Kulit'], ['organ', 'Organ'], ['bone', 'Tulang']].map(([k, l]) => <button key={k} type="button" onClick={() => iso(k)}>{l}</button>)}</span>
-          </div>
-          <small className="or-hint">Seret untuk memutar 360° · cubit/roda untuk zoom · dua jari/klik kanan untuk menggeser · ketuk dua kali untuk fokus. Kurangi transparansi kulit untuk menandai organ.</small>
+
+          {!bpm ? <div className="lp-bar">
+            <span className="lp-bl"><Layers size={14} aria-hidden="true" /> Lapisan</span>
+            <div className="lp-seg" role="group" aria-label="Lapisan">
+              {[['skin', 'Kulit'], ['organ', 'Organ'], ['bone', 'Tulang']].map(([k, l]) => <button key={k} type="button" className={layers[k] ? 'on' : ''} aria-pressed={layers[k]}
+                onClick={() => { const n = { ...layers, [k]: !layers[k] }; if (!n.skin && !n.organ && !n.bone) return; setLayers(n); if (k !== 'skin' && n[k] && n.skin && opacity > 0.6) setOpacity(0.3); }}>{l}</button>)}
+            </div>
+            <div className="lp-op"><span>Kulit</span><input type="range" min="0.1" max="1" step="0.05" value={opacity} disabled={!layers.skin} aria-label="Transparansi kulit"
+              onChange={e => { const v = Number(e.target.value); setOpacity(v); if (v < 0.9 && !layers.organ && !layers.bone) setLayers(l => ({ ...l, organ: true })); }} /><b>{Math.round(opacity * 100)}%</b></div>
+            <span className="lp-pre">{[['skin', 'Permukaan'], ['organ', 'Organ'], ['bone', 'Kerangka']].map(([k, l]) => <button key={k} type="button" onClick={() => preset(k)}>{l}</button>)}</span>
+          </div> : <div className="lp-bar lp-bpbar">
+            <div className="lp-f"><span>Tinggi total</span><span className="lp-in"><input type="number" inputMode="decimal" min="40" max="250" value={hIn} onChange={e => setHIn(e.target.value)} aria-invalid={!hOk} aria-label="Tinggi total (cm)" /><i>cm</i></span></div>
+            <div className="lp-f"><span>Skala</span><select aria-label="Skala gambar" value={scale} onChange={e => setScale(Number(e.target.value))}>{SCALES.map(s => <option key={s} value={s}>1:{s}</option>)}</select></div>
+            <span className="lp-calc">{hOk ? <>1 cm gambar = {scale} cm asli → tinggi gambar <b>{(hNum / scale).toLocaleString('id-ID', { maximumFractionDigits: 1 })} cm</b></> : 'Isi tinggi 40–250 cm'}
+              <small className={ttvH && hNum === ttvH ? 'ok' : 'warn'}>{hSource}</small></span>
+            <button type="button" className="btn sm" disabled={!hOk} onClick={printSheet}><Printer size={14} aria-hidden="true" /> Cetak berskala (A4)</button>
+          </div>}
+          <small className="or-hint">{bpm ? 'Kerangka tampak ortografik tanpa distorsi perspektif; grid mengikuti zoom (kotak besar = 1 cm gambar). Cetak pada skala 100%.'
+            : 'Seret untuk memutar 360° · cubit/roda untuk zoom · dua jari/klik kanan untuk menggeser · ketuk dua kali untuk fokus.'}</small>
         </div>
 
         <aside className="sp-side">
-          <section className="sp-info" style={{ '--pc': PROC_COLORS[(p.seq - 1) % PROC_COLORS.length] }}>
-            <b>#{p.seq} {p.name}</b>
-            <div className="sp-kv"><span>Operator</span><b>{p.operator_name || '—'}</b></div>
-            <div className="sp-kv"><span>Lateralitas</span><b>{p.laterality !== 'NA' ? <Lat v={p.laterality} /> : 'Tidak berlaku'}</b></div>
-            {p.code && <div className="sp-kv"><span>Kode</span><b>ICD-9 {p.code}</b></div>}
-            <div className="sp-kv"><span>Model</span><b>{known ? `${SEX_L[known]} (identitas pasien)` : SEX_L[sex]}</b></div>
+          <section className="lp-info" style={{ '--pc': color }}>
+            <div className="lp-ih"><b>#{p.seq} {p.name}</b>{p.laterality !== 'NA' && <Lat v={p.laterality} />}</div>
+            <div className="lp-meta">
+              <span><i>Operator</i>{p.operator_name || '—'}</span>
+              {p.code && <span><i>ICD-9</i>{p.code}</span>}
+              <span><i>Model</i>{known ? `${SEX_L[known]} · identitas` : SEX_L[sex]}</span>
+              <span><i>Tinggi</i>{ttvH ? `${ttvH} cm · TTV` : 'belum ada di TTV'}</span>
+            </div>
             {!known && <div className="sp-sex"><small>Jenis kelamin di identitas belum diketahui — pilih model sementara:</small>
               <div className="or-seg">{['male', 'female'].map(s => <button type="button" key={s} className={sex === s ? 'on' : ''} onClick={() => setSex(s)}>{SEX_L[s]}</button>)}</div></div>}
           </section>
 
-          <section>
-            <h5>Penanda ({markers.length})</h5>
-            {!markers.length && <p className="or-hint">{can ? 'Tekan "Tambah penanda", lalu ketuk lokasi pada model.' : 'Belum ada penanda.'}</p>}
+          <ol className="lp-steps" aria-label="Langkah">
+            {[[1, 'Tandai lokasi'], [2, 'Periksa sisi'], [3, 'Konfirmasi']].map(([n, l]) => <li key={n} className={step > n ? 'done' : step === n ? 'cur' : ''}><em>{step > n ? <Check size={12} /> : n}</em>{l}</li>)}
+          </ol>
+
+          <section className="lp-sec">
+            <h5><span>1</span> Penanda <small>{markers.length}/12</small></h5>
+            {!markers.length && <p className="or-hint">{can ? 'Tekan "Tambah penanda" di peta, lalu ketuk lokasi pada model. Kurangi transparansi kulit untuk menandai organ.' : 'Belum ada penanda.'}</p>}
             <ol className="sp-mlist">{markers.map((mk, i) => <li key={i} className={selM === mk ? 'sel' : ''}>
-              <button type="button" className="sp-mh" onClick={() => setSel({ set: p.procedure_id, i })}><em>{i + 1}</em><span><b>{mk.anatomy}</b><small>{TYPES[mk.type]} · lapisan {mk.layer === 'organ' ? 'organ' : mk.layer === 'bone' ? 'tulang' : 'kulit'}</small></span>
+              <button type="button" className="sp-mh" onClick={() => setSel(selM === mk ? null : { set: p.procedure_id, i })}><em style={{ background: color }}>{i + 1}</em><span><b>{mk.anatomy}</b><small>{TYPES[mk.type]} · {mk.layer === 'organ' ? 'organ' : mk.layer === 'bone' ? 'tulang' : 'kulit'}</small></span>
                 <strong className={`sp-side-${mk.side.toLowerCase()}`}>{SIDE[mk.side]}</strong></button>
               {selM === mk && <div className="sp-medit">
                 <label>Jenis<select value={mk.type} disabled={!can} onChange={e => editM(i, { type: e.target.value })}>{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -163,11 +220,18 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
                 {can && <button type="button" className="btn sm danger" onClick={() => { setMarkers(markers.filter((_, j) => j !== i)); setSel(null); }}><Trash2 size={13} aria-hidden="true" /> Hapus</button>}
               </div>}
             </li>)}</ol>
-            {markers.length > 0 && issue && <p className="sp-warn"><AlertTriangle size={14} aria-hidden="true" /> {issue}</p>}
-            {markers.length > 0 && !issue && LAT_REQ.includes(p.laterality) && <p className="sp-okm"><Check size={14} aria-hidden="true" /> Sisi penanda sesuai lateralitas {LATERALITY[p.laterality]}.</p>}
           </section>
 
-          {can && <section className="sp-confirm">
+          <section className="lp-sec">
+            <h5><span>2</span> Kesesuaian sisi</h5>
+            {!markers.length ? <p className="or-hint">Menunggu penanda.</p>
+              : issue ? <p className="sp-warn"><AlertTriangle size={14} aria-hidden="true" /> {issue}</p>
+                : <p className="sp-okm"><Check size={14} aria-hidden="true" /> {LAT_REQ.includes(p.laterality) ? `Sisi penanda sesuai lateralitas ${LATERALITY[p.laterality]}.` : 'Lateralitas tidak berlaku — penanda siap dikonfirmasi.'}</p>}
+            {sideView && <button type="button" className="btn sm" onClick={() => view.current?.view(sideView)}>Tampilkan sisi {LATERALITY[p.laterality].toLowerCase()}</button>}
+          </section>
+
+          {can && <section className="lp-sec sp-confirm">
+            <h5><span>3</span> Konfirmasi</h5>
             {confirmedOld && <label>Alasan perubahan *<textarea rows={2} value={reason} onChange={e => setReason(e.target.value)} placeholder="Versi lama tetap tersimpan; bila lokasi berubah, penandaan fisik wajib diverifikasi ulang." /></label>}
             <label className="or-tick"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> Rencana digital sesuai rencana klinis dan persetujuan tindakan.</label>
           </section>}
@@ -184,7 +248,6 @@ export function SitePlanModal({ kase, procId, editable, act, onClose }) {
               {v.thumb ? <img src={v.thumb} alt={`Versi ${v.version}`} /> : <span className="sp-nothumb" />}
               <span><b>v{v.version} · {v.status === 'CONFIRMED' ? 'Dikonfirmasi' : 'Draf'}</b><small>{v.by_name} · {fmt(v.at)}</small><small>{(v.markers || []).map(x => `${x.anatomy} (${SIDE[x.side]})`).join(', ') || '—'}</small>{v.reason && <small>Alasan: {v.reason}</small>}</span></li>)}</ol>}
           </section>}
-          {lateral[p.laterality] && <button type="button" className="btn sm" onClick={() => view.current?.view(p.laterality === 'RIGHT' ? 'right' : 'left')}>Tampilkan sisi {LATERALITY[p.laterality].toLowerCase()}</button>}
         </aside>
       </div>
     </Modal>

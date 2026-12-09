@@ -89,7 +89,7 @@ export default function OrJourney({ d, id, toast, go }) {
       {modal?.t === 'reason' && <ReasonModal {...modal} act={act} onClose={() => setModal(null)} />}
       {modal?.t === 'report' && <ReportModal p={modal.p} kase={kase} me={data.me} act={act} onClose={() => setModal(null)} />}
       {modal?.t === 'addproc' && <AddProcModal kase={kase} act={act} onClose={() => setModal(null)} />}
-      {modal?.t === 'siteplan' && kase && <SitePlanModal kase={kase} procId={modal.procId} editable={data.can.periop && !MARK_LOCKED.includes(kase.status)} act={act} onClose={() => setModal(null)} />}
+      {modal?.t === 'siteplan' && kase && <SitePlanModal kase={kase} anthro={data.anthro} procId={modal.procId} editable={data.can.periop && !MARK_LOCKED.includes(kase.status)} act={act} onClose={() => setModal(null)} />}
     </div>
   );
 }
