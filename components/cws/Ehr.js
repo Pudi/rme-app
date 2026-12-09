@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Bot, ClipboardCheck, FileSignature, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bot, ChevronDown, Fingerprint, GitMerge, UserRoundSearch, ClipboardCheck, FileSignature, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
@@ -70,9 +70,9 @@ export default function Ehr({ id: propId }) {
       <header className="ehr-head eh2">
         <Link href={`/rme/worklist?encounter=${id}`} className="icon-btn" aria-label="Kembali ke worklist"><ArrowLeft size={18} /></Link>
         <div className="ehr-id">
-          <h2><PatientAvatar sex={p.sex} size={16} cls="eh2-av" /><span className="eh2-name">{tmp ? tmp[1] : p.name}</span>{p.temporary && <span className="wl-badge esi-0">Identitas sementara</span>}</h2>
+          <h2><PatientAvatar sex={p.sex} size={16} cls="eh2-av" /><span className="eh2-name">{tmp ? tmp[1] : p.name}</span>{p.temporary && <span className="eh2-tmp" title="Identitas sementara — pasien belum teridentifikasi"><UserRoundSearch size={12} aria-hidden="true" /><span className="eh2-tmp-l">Identitas </span>sementara</span>}</h2>
           <div className="eh2-chips">
-            {tmp ? <span className="chip"><b>ID</b> {tmp[2]}</span> : <span className="chip" title="No. RM"><b>{rm7(p.mrn) || '-'}</b></span>}
+            {tmp ? <span className="chip eh2-tid" title="ID sementara (tertera di gelang)"><Fingerprint size={11} aria-hidden="true" /> <b>{tmp[2]}</b></span> : <span className="chip" title="No. RM"><b>{rm7(p.mrn) || '-'}</b></span>}
             <span className="chip">{SEX_NAME[p.sex] || '-'} · {ageFull(p.birth_date) || `${p.age ?? '?'} th`}</span>
             <span className="chip"><b>{d.type === 'IGD' ? 'IGD' : d.type === 'RI' ? 'RI' : 'RJ'}</b> {bed ? `${bed.ward} · ${bed.room}/${bed.bed}` : e.clinic || ''}</span>
             {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
@@ -89,6 +89,7 @@ export default function Ehr({ id: propId }) {
           {d.can.cppt && <button type="button" className="eh2-ic ai" onClick={() => setAi(true)} title="AI Assistant" aria-label="AI Assistant"><Bot size={18} /></button>}
         </div>
       </header>
+      {p.temporary && <TempIdentity tmpId={tmp?.[2]} e={e} sex={SEX_NAME[p.sex]} age={p.age} pid={p.patient_id} />}
       {d._offline && <div className="offline-banner"><WifiOff size={17} /><span><b>Mode offline</b> — data tersimpan di perangkat per {new Date(d._cachedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}. Input TTV, CPPT, diagnosa, resep & order disimpan dan dikirim otomatis saat online.</span></div>}
       {d.access.via === 'break_glass' && <BgLive expiresAt={d.access.expires_at} startedAt={d.access.started_at} onExpire={() => load()} />}
       {d.critical.length > 0 && <button className="ehr-crit" onClick={() => go('pen')}><AlertTriangle size={18} /> <b>Nilai kritis belum dikonfirmasi:</b> {d.critical.map(c => `${c.name} ${c.value_num ?? c.value_text ?? ''} ${c.unit || ''}`).join(' · ')}</button>}
@@ -127,5 +128,37 @@ export default function Ehr({ id: propId }) {
       </div>
       {ai && <AiDrawer {...ctx} onClose={() => setAi(false)} />}
     </div>
+  );
+}
+
+/* Panel identitas sementara (v0.69.5): pasien tanpa identitas (Mr. X / Mrs. Y) — nama tidak ditutupi badge,
+   ID gelang menonjol, waktu tanpa identitas berjalan, dan jalan pintas rekonsiliasi bagi petugas MPI. */
+function TempIdentity({ tmpId, e, sex, age, pid }) {
+  const merge = useCan('master.mdi.mpi.merge');
+  const key = `eh2-tmp:${pid}`;
+  const [open, setOpen] = useState(true);
+  const [, tick] = useState(0);
+  useEffect(() => { try { const v = sessionStorage.getItem(key); if (v === '0' || (v == null && window.matchMedia('(max-width: 560px)').matches)) setOpen(false); } catch {} const t = setInterval(() => tick(x => x + 1), 60000); return () => clearInterval(t); }, [key]);
+  const toggle = () => setOpen(v => { try { sessionStorage.setItem(key, v ? '0' : '1'); } catch {} return !v; });
+  const since = e.arrival_at ? Math.max(0, Math.round((Date.now() - new Date(e.arrival_at)) / 60000)) : null;
+  return (
+    <section className={`eh2-ti${open ? ' open' : ''}`} aria-label="Identitas sementara">
+      <button type="button" className="eh2-ti-h" onClick={toggle} aria-expanded={open}>
+        <span className="eh2-ti-ic" aria-hidden="true"><UserRoundSearch size={18} /></span>
+        <span className="eh2-ti-t"><b>Pasien belum teridentifikasi</b>
+          <small>ID gelang <code>{tmpId || '—'}</code>{since != null ? ` · tanpa identitas ${since >= 1440 ? `${Math.floor(since / 1440)} hari ${Math.floor((since % 1440) / 60)} j` : dur(since)}` : ''}</small></span>
+        <ChevronDown size={16} className="eh2-ti-cv" aria-hidden="true" />
+      </button>
+      {open && <div className="eh2-ti-b">
+        <ul className="eh2-ti-k">
+          <li><small>Perkiraan</small><b>{[sex, age != null ? `±${age} th` : null].filter(Boolean).join(' · ') || '—'}</b></li>
+          <li><small>Tiba</small><b>{e.arrival_at ? `${dmy(e.arrival_at)} ${hm(e.arrival_at)}` : '—'}</b></li>
+          {e.arrival_source && <li><small>Cara datang</small><b>{e.arrival_source}</b></li>}
+        </ul>
+        <p className="eh2-ti-n"><Fingerprint size={14} aria-hidden="true" /> <span>Verifikasi dengan <b>ID sementara di gelang</b> sebelum memberi obat, transfusi, mengambil sampel, atau tindakan. Seluruh catatan otomatis pindah ke rekam medis asli setelah identitas digabungkan.</span></p>
+        {merge.write ? <Link className="btn sm primary eh2-ti-a" href="/master/mpi/rekonsiliasi"><GitMerge size={14} aria-hidden="true" /> Lengkapi / gabungkan identitas</Link>
+          : <p className="muted small eh2-ti-a">Identitas dilengkapi petugas pendaftaran di MPI › Rekonsiliasi & Merge setelah keluarga/dokumen tersedia.</p>}
+      </div>}
+    </section>
   );
 }

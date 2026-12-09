@@ -7640,3 +7640,26 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .bi-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px } .bi-m b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .bi-m small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .bi-t em { font-style: normal; font-weight: 600; color: var(--ink) }
 .bi-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px } .bi-r small { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 3px }
 @media (max-width: 640px) { .bi-row { flex-wrap: wrap } .bi-p { order: 0 } .bi-m { flex-basis: 100%; order: 1 } .bi-r { order: 2; flex-direction: row; align-items: center; justify-content: space-between; width: 100% } .bi-m small { white-space: normal } }
+/* EHR — identitas sementara (v0.69.5) — prefix eh2-tmp / eh2-ti */
+.eh2 .ehr-id h2 { gap: 8px; min-width: 0 } .eh2-name { flex: 0 1 auto }
+.eh2-tmp { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 999px; background: var(--warn-l); color: var(--warn); border: 1px solid var(--warn-b); -webkit-text-fill-color: currentColor; letter-spacing: .01em }
+.eh2-tmp svg { -webkit-text-fill-color: initial }
+.eh2-tid { border-color: var(--warn-b) !important; background: var(--warn-l) !important; color: var(--warn) !important; display: inline-flex; align-items: center; gap: 3px } .eh2-tid b { font-family: ui-monospace, monospace; letter-spacing: .02em; color: var(--warn) !important; -webkit-text-fill-color: currentColor }
+.eh2-ti { margin: 8px 0 10px; border: 1px solid var(--warn-b); border-radius: 14px; background: linear-gradient(135deg, var(--warn-l), var(--card) 75%); overflow: hidden; animation: alIn .3s ease both }
+.eh2-ti-h { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; min-height: 44px }
+.eh2-ti-h:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px }
+.eh2-ti-ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--warn); color: #fff; position: relative }
+.eh2-ti-ic::after { content: ''; position: absolute; inset: -3px; border-radius: 12px; border: 2px solid var(--warn); opacity: 0; animation: ehTiPulse 2.4s ease-out infinite }
+@keyframes ehTiPulse { 0% { opacity: .55; transform: scale(.9) } 100% { opacity: 0; transform: scale(1.25) } }
+@media (prefers-reduced-motion: reduce) { .eh2-ti-ic::after { animation: none } }
+.eh2-ti-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px } .eh2-ti-t b { font-size: 13.5px } .eh2-ti-t small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.eh2-ti-t code { font-size: 11.5px; font-weight: 700; color: var(--warn); background: none; padding: 0 }
+.eh2-ti-cv { flex: none; color: var(--muted); transition: transform .2s } .eh2-ti.open .eh2-ti-cv { transform: rotate(180deg) }
+.eh2-ti-b { padding: 0 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: end }
+.eh2-ti-k { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; grid-column: 1 / -1 }
+.eh2-ti-k li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.eh2-ti-k small { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) } .eh2-ti-k b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.eh2-ti-n { margin: 0; font-size: 12.5px; display: flex; gap: 6px; align-items: flex-start; min-width: 0 } .eh2-ti-n svg { flex: none; margin-top: 2px; color: var(--warn) }
+.eh2-ti-a { justify-self: end; margin: 0 }
+@media (max-width: 760px) { .eh2-ti-b { grid-template-columns: minmax(0, 1fr) } .eh2-ti-a { justify-self: stretch; justify-content: center } }
+@media (max-width: 560px) { .eh2-tmp-l { display: none } .eh2-ti-t small { white-space: normal } }
