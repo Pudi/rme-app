@@ -672,6 +672,9 @@ try {
   // v0.25: kebijakan 1 akun 1 perangkat — alasan pencabutan sesi
   await db.query(`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS revoke_reason text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ua text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ip text;
     CREATE INDEX IF NOT EXISTS sessions_user_active ON sessions (user_id) WHERE revoked_at IS NULL;`);
+  // v0.74: login REST/JWT — rotasi refresh token & deteksi pemakaian ulang
+  await db.query(`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS refresh_prev_hash text;
+    CREATE INDEX IF NOT EXISTS sessions_refresh_prev ON sessions (refresh_prev_hash) WHERE refresh_prev_hash IS NOT NULL;`);
   // v0.24: kehadiran pengguna (online) untuk Chat
   await db.query(`CREATE TABLE IF NOT EXISTS user_presence (user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, seen_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS ix_user_presence_seen ON user_presence (seen_at DESC);`);
