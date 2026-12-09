@@ -47,12 +47,11 @@ def page(typ, p, size, expect):
     raise RuntimeError(f'halaman {p} tetap kosong')
 
 def cmd_list(a):
-    out = os.path.join(a.work, f'list-{a.type}.jsonl'); os.makedirs(a.work, exist_ok=True); SZ = 500
+    out = os.path.join(a.work, f'list-{a.type}.jsonl'); os.makedirs(a.work, exist_ok=True); SZ = 100
     total = get(f'/kfa-v2/products/all?page=1&size=1&product_type={a.type}')['total']; pages = -(-total // SZ)
-    done = set()
-    if os.path.exists(out):
-        for l in open(out): done.add(json.loads(l)['_pg'])
-    print(f'{a.type}: {total} produk, {pages} halaman, {len(done)} sudah ada', flush=True)
+    have = sum(1 for _ in open(out)) if os.path.exists(out) else 0       # lanjutkan: urutan halaman stabil, lewati yang sudah ada
+    done = set(range(1, have // SZ + 1))
+    print(f'{a.type}: {total} produk, {pages} halaman, {have} baris sudah ada', flush=True)
     with open(out, 'a') as f:
         for p in range(1, pages + 1):
             if p in done: continue
