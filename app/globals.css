@@ -7663,3 +7663,8 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .eh2-ti-a { justify-self: end; margin: 0 }
 @media (max-width: 760px) { .eh2-ti-b { grid-template-columns: minmax(0, 1fr) } .eh2-ti-a { justify-self: stretch; justify-content: center } }
 @media (max-width: 560px) { .eh2-tmp-l { display: none } .eh2-ti-t small { white-space: normal } }
+/* Perjalanan Operasi — penghambat checklist WHO (v0.69.6) */
+.or-blk { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.or-blk li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--warn-l); border: 1px solid var(--warn-b); font-size: 13px; min-width: 0 }
+.or-blk li > svg { flex: none; color: var(--warn) } .or-blk li > span { flex: 1 1 200px; min-width: 0 }
+.or-cta.wait { opacity: .92 } .or-cta.wait small { color: var(--warn) }

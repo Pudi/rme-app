@@ -42,7 +42,7 @@ export default function OrJourney({ d, id, toast, go }) {
   if (!data) return <div className="or-ehr"><div className="dc-skel"><span style={{ height: 120 }} /><span style={{ height: 260 }} /></div></div>;
   const req = active?.r || null;
   const kase = active?.k || null;
-  const ctx = { data, kase, req, act, toast, go, setModal, rooms, reload: () => load(true) };
+  const ctx = { data, kase, req, act, toast, go, setModal, rooms, reload: () => load(true), toStage: setStage };
   return (
     <div className="or-ehr">
       <header className="or-top">
@@ -275,25 +275,43 @@ function Body({ lat }) {
 }
 
 /* ---------- Panel: Checklist WHO ---------- */
-function PanelChecklist({ phase, kase, data, act, setModal }) {
+function PanelChecklist({ phase, kase, data, act, setModal, toStage }) {
   const def = CHECKLIST[phase];
   const cl = kase?.checklists.find(c => c.phase === phase);
   const [busy, setBusy] = useState(false);
   if (!kase) return <Note>Checklist keselamatan bedah aktif setelah pasien dijadwalkan.</Note>;
   const done = cl?.status === 'DONE';
   const items = cl?.items || {};
-  const statusOk = { SIGN_IN: ['IN_OR'], TIME_OUT: ['SIGNED_IN'], SIGN_OUT: ['IN_PROCEDURE'] }[phase].includes(kase.status);
   const can = data.can.periop && !done && !['COMPLETED', 'CANCELLED', 'ABORTED'].includes(kase.status);
-  const req = def.items.filter(x => x[2]); const okN = req.filter(([k]) => items[k]?.v).length;
-  const toggle = (key, v) => act({ action: 'checklist', case_id: kase.case_id, phase, items: { [key]: v } }).catch(() => {});
+  const req = def.items.filter(x => x[2]);
+  const [opt, setOpt] = useState({}); // centang tampil seketika; dikembalikan bila server menolak
+  const toggle = (key, v) => { setOpt(o => ({ ...o, [key]: v })); act({ action: 'checklist', case_id: kase.case_id, phase, items: { [key]: v } }).catch(() => {}).finally(() => setOpt(o => { const n = { ...o }; delete n[key]; return n; })); };
+  const isOn = k => (k in opt ? opt[k] : !!items[k]?.v);
+  const okN = req.filter(([k]) => isOn(k)).length;
+  // Penghambat penguncian — dijelaskan spesifik beserta aksi langsung (sebelumnya hanya "Tahap sebelumnya belum selesai")
+  const phDone = p => kase.checklists.some(c => c.phase === p && c.status === 'DONE');
+  const preOr = ['CONFIRMED', 'PREPARATION'].includes(kase.status);
+  const latBad = kase.procedures.filter(p => ['RIGHT', 'LEFT', 'BILATERAL'].includes(p.laterality) && !['NOT_PERFORMED', 'ABORTED'].includes(p.status) && (p.marking?.status !== 'PHYSICAL_VERIFIED' || (p.marking?.laterality && p.marking.laterality !== p.laterality)));
+  const procOpen = kase.procedures.filter(p => ['PLANNED', 'VERIFIED', 'IN_PROGRESS'].includes(p.status));
+  const blockers = [];
+  if (phase === 'SIGN_IN' && preOr) blockers.push({ k: 'inor', text: 'Pasien belum tercatat masuk kamar operasi.' });
+  if (phase === 'TIME_OUT' && !phDone('SIGN_IN')) blockers.push({ k: 'prev', text: 'Sign In belum dikunci.', stage: 'signin', btn: 'Buka Sign In' });
+  if (phase === 'TIME_OUT' && latBad.length) blockers.push({ k: 'lat', text: `Penandaan lokasi (sisi) belum diverifikasi fisik: ${latBad.map(p => p.name).join(', ')}.` });
+  if (phase === 'SIGN_OUT' && !phDone('TIME_OUT')) blockers.push({ k: 'prev', text: 'Time Out belum dikunci.', stage: 'timeout', btn: 'Buka Time Out' });
+  if (phase === 'SIGN_OUT' && phDone('TIME_OUT') && procOpen.length) blockers.push({ k: 'proc', text: `${procOpen.length} prosedur belum selesai / belum ditandai tidak dikerjakan.`, stage: 'procedure', btn: 'Buka Tindakan' });
+  const remain = req.length - okN;
+  const ready = !blockers.length && remain === 0;
   return <>
     <div className="or-cl-h"><span className="or-cl-when">{def.when}</span><span className={`or-cl-n ${okN === req.length ? 'ok' : ''}`}>{okN}/{req.length} wajib</span>{done && <span className="dc-pill ok"><Lock size={12} aria-hidden="true" /> {cl.by_name} · {hm(cl.completed_at)}</span>}</div>
-    {phase === 'SIGN_IN' && ['CONFIRMED', 'PREPARATION'].includes(kase.status) && <Note tone="warn">Catat <b>pasien masuk kamar operasi</b> di tahap Persiapan sebelum Sign In.</Note>}
+    {can && blockers.length > 0 && <ul className="or-blk">{blockers.map(b => <li key={b.k}><AlertTriangle size={15} aria-hidden="true" /><span>{b.text}</span>
+      {b.k === 'inor' && <InOrButton kase={kase} ready={kase.readiness} act={act} setModal={setModal} />}
+      {b.stage && <button type="button" className="btn sm" onClick={() => toStage?.(b.stage)}>{b.btn}</button>}</li>)}</ul>}
     {phase === 'TIME_OUT' && kase.procedures.some(p => p.laterality !== 'NA') && <div className="or-lat-band">{kase.procedures.filter(p => p.laterality !== 'NA').map(p => <span key={p.procedure_id}><b>{p.name}</b><Lat v={p.laterality} />{p.marking?.status === 'PHYSICAL_VERIFIED' ? <small className="ok">✓ penandaan fisik</small> : <small className="bad">✗ belum terverifikasi</small>}</span>)}</div>}
+    {phase === 'TIME_OUT' && can && latBad.length > 0 && <div className="or-sub">{latBad.map(p => <Marking key={p.procedure_id} p={p} kase={kase} can={data.can.periop} act={act} setModal={setModal} />)}</div>}
     <ul className="or-checks">{def.items.map(([k, label, r]) => { const v = items[k]; return (
-      <li key={k}><label className={`or-cb${v?.v ? ' on' : ''}`}><input type="checkbox" checked={!!v?.v} disabled={!can} onChange={e => toggle(k, e.target.checked)} /><span>{label}{r && <i title="Wajib">*</i>}</span>{v?.v && <small>{v.by_name} · {hm(v.at)}</small>}</label></li>); })}</ul>
-    {can && <div className="or-cta"><div><b>Selesaikan {def.label}</b><small>{statusOk ? 'Konfirmasi dilakukan verbal bersama tim; identitas pengisi & waktu tercatat.' : 'Tahap sebelumnya belum selesai.'}</small></div>
-      <button className="btn primary" disabled={busy || okN < req.length || !statusOk} onClick={() => { setBusy(true); act({ action: 'checklist', case_id: kase.case_id, phase, complete: true }, `${def.label} selesai`).catch(() => {}).finally(() => setBusy(false)); }}><Lock size={15} aria-hidden="true" /> Kunci {def.label}</button></div>}
+      <li key={k}><label className={`or-cb${isOn(k) ? ' on' : ''}`}><input type="checkbox" checked={isOn(k)} disabled={!can} onChange={e => toggle(k, e.target.checked)} /><span>{label}{r && <i title="Wajib">*</i>}</span>{isOn(k) && v?.v && <small>{v.by_name} · {hm(v.at)}</small>}</label></li>); })}</ul>
+    {can && <div className={`or-cta${ready ? '' : ' wait'}`}><div><b>{ready ? `Siap mengunci ${def.label}` : `Kunci ${def.label}`}</b><small>{ready ? 'Konfirmasi dilakukan verbal bersama tim; identitas pengisi & waktu tercatat.' : blockers.length ? 'Selesaikan hal di atas lebih dulu.' : `${remain} item wajib (*) belum dicentang.`}</small></div>
+      <button className="btn primary" disabled={busy || !ready || Object.keys(opt).length > 0} onClick={() => { setBusy(true); act({ action: 'checklist', case_id: kase.case_id, phase, complete: true }, `${def.label} selesai`).catch(() => {}).finally(() => setBusy(false)); }}><Lock size={15} aria-hidden="true" /> Kunci {def.label}</button></div>}
     {phase === 'SIGN_IN' && done && data.can.periop && !kase.times?.anesthesia_start && ['SIGNED_IN', 'IN_PROCEDURE'].includes(kase.status) &&
       <div className="or-acts"><button className="btn sm" onClick={() => act({ action: 'advance', step: 'anesthesia_start', case_id: kase.case_id }, 'Induksi anestesi dicatat').catch(() => {})}><Syringe size={14} aria-hidden="true" /> Catat induksi anestesi sekarang</button></div>}
     {phase === 'SIGN_IN' && kase.times?.anesthesia_start && <Note>Induksi anestesi: {fmt(kase.times.anesthesia_start)}</Note>}

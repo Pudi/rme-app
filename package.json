@@ -1,6 +1,6 @@
 {
   "name": "rme-app",
-  "version": "0.69.5",
+  "version": "0.69.6",
   "private": true,
   "description": "RME - Rekam Medis Elektronik (Next.js + Neon Postgres)",
   "scripts": {
