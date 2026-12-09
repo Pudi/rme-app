@@ -2,12 +2,22 @@
 /* Penandaan lokasi operasi per prosedur (Blueprint ORMS v2.0 bab 15 & 16.4).
    Dua status terpisah dan tidak saling menggantikan: Rencana digital (peta 3D) dan Penandaan fisik (dilakukan → diverifikasi).
    Satu komponen dipakai ulang di Persiapan, Time Out, dan Tindakan — tidak ada layar penandaan kedua. */
-import { useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, Eye, Layers, MapPin, Minus, Move3d, Plus, Printer, RotateCcw, Rotate3d, Ruler, ShieldCheck, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Check, ChevronDown, Eye, Info, Layers, MapPin, Minus, Move3d, Plus, Printer, RotateCcw, Rotate3d, Ruler, ShieldCheck, Tags, Trash2, X } from 'lucide-react';
 import { Modal, useToast } from '../ui';
 import { Lat, LATERALITY, fmt, hm } from './common';
 import Body3D, { SIDE, printBlueprint, sheetLayout } from './Body3D';
+import { INFO, SYSTEMS } from './anatomy';
 
+const ORG = ['resp', 'cardio', 'digest', 'urin', 'repro', 'endo', 'lymph'];
+const PRESETS = {
+  surface: { label: 'Permukaan', sys: ['integ'], opac: { skin: 1, muscle: 1, bone: 1 } },
+  muscle: { label: 'Otot', sys: ['muscle'], opac: { skin: 1, muscle: 1, bone: 1 }, labels: true },
+  organ: { label: 'Organ dalam', sys: ['integ', 'skel', ...ORG], opac: { skin: 0.18, muscle: 1, bone: 0.35 }, labels: true, focus: [1.12, 2.0] },
+  skel: { label: 'Kerangka', sys: ['skel'], opac: { skin: 1, muscle: 1, bone: 1 }, labels: true },
+  nerve: { label: 'Saraf & pembuluh', sys: ['integ', 'skel', 'nerve', 'cardio', 'lymph'], opac: { skin: 0.15, muscle: 1, bone: 0.3 }, labels: true },
+  split: { label: 'Belah otot | organ', sys: ['integ', 'muscle', 'skel', 'nerve', ...ORG], opac: { skin: 0.3, muscle: 1, bone: 1 }, split: true, labels: true },
+};
 export const PROC_COLORS = ['#e11d48', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 const TYPES = { SITE: 'Lokasi tindakan', INCISION: 'Rencana insisi', ACCESS: 'Akses / port', AREA: 'Area tindakan' };
 const LAT_REQ = ['RIGHT', 'LEFT', 'BILATERAL'];
@@ -80,8 +90,13 @@ export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) 
   const [drafts, setDrafts] = useState(() => Object.fromEntries(procs.map(x => [x.procedure_id, (x.marking?.plan?.markers || []).map(mk => ({ ...mk }))])));
   const [adding, setAdding] = useState(editable && !(p?.marking?.plan?.markers || []).length);
   const [sel, setSel] = useState(null);
-  const [layers, setLayers] = useState({ skin: true, organ: false, bone: false });
-  const [opacity, setOpacity] = useState(1);
+  const [systems, setSystems] = useState({ integ: true });
+  const [opac, setOpac] = useState({ skin: 1, muscle: 1, bone: 1 });
+  const [split, setSplit] = useState(false);
+  const [labels, setLabels] = useState(false);
+  const [info, setInfo] = useState(null);
+  const [exp, setExp] = useState(true);
+  useEffect(() => { try { if (window.innerWidth < 700) setExp(false); } catch { /* abaikan */ } }, []);
   const [mode, setMode] = useState('anatomy');
   const [spin, setSpin] = useState(false);
   const [cur, setCur] = useState('anterior');
@@ -111,7 +126,12 @@ export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) 
   const editM = (i, patch) => setMarkers(markers.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const color = PROC_COLORS[(p.seq - 1) % PROC_COLORS.length];
   const bpm = mode === 'blueprint';
-  const preset = k => { setLayers({ skin: k === 'skin', organ: k === 'organ', bone: k === 'bone' }); setOpacity(k === 'skin' ? 1 : 0.25); if (k === 'organ') view.current?.focus(1.16, 1.75); else view.current?.view('reset'); };
+  const preset = k => { const P = PRESETS[k]; setSystems(Object.fromEntries(P.sys.map(x => [x, true]))); setOpac(P.opac); setSplit(!!P.split); if (P.labels != null) setLabels(P.labels); setInfo(null);
+    if (P.focus) view.current?.focus(...P.focus); else view.current?.view('reset'); };
+  const toggleSys = k => setSystems(v => { const n = { ...v, [k]: !v[k] }; if (!Object.values(n).some(Boolean)) return v;
+    if (k !== 'integ' && n[k] && n.integ && opac.skin > 0.6) setOpac(o => ({ ...o, skin: 0.25 })); // tampilkan isi: kulit dibuat transparan
+    if (k !== 'muscle' && k !== 'integ' && n[k] && n.muscle && opac.muscle > 0.6) setOpac(o => ({ ...o, muscle: 0.35 }));
+    return n; });
   const switchProc = id => { setActive(id); setSel(null); setConsent(false); setReason(''); };
   const step = !markers.length ? 1 : issue ? 2 : 3;
   const submit = async status => {
@@ -145,7 +165,7 @@ export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) 
             style={{ '--pc': PROC_COLORS[(x.seq - 1) % PROC_COLORS.length] }} onClick={() => switchProc(x.procedure_id)}><i aria-hidden="true" />#{x.seq} {x.name}<small>{x.operator_name || 'Operator belum ditetapkan'}</small></button>)}</div>}
 
           <div className="sp-canvas lp-canvas">
-            <Body3D ref={view} sex={sex} sets={sets} editable={can} adding={adding && can} selected={sel} layers={layers} opacity={opacity} height={520}
+            <Body3D ref={view} sex={sex} sets={sets} editable={can} adding={adding && can} selected={sel} systems={systems} opac={opac} split={split} labels={labels} onInfo={setInfo} insetLeft={!bpm && exp ? 222 : 0} height={540}
               mode={mode} bp={bp} autoRotate={spin} onView={setCur}
               onPick={mk => { if (markers.length >= 12) { toast('Batas penanda', 'Maksimal 12 penanda per prosedur.', 'warn'); return; } setMarkers([...markers, { ...mk, type: 'SITE', note: '' }]); setSel({ set: p.procedure_id, i: markers.length }); setAdding(false); }}
               onSelect={s => { if (s && s.set !== p.procedure_id) switchProc(s.set); setSel(s); }} />
@@ -167,19 +187,32 @@ export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) 
                 {!bpm && <button type="button" className={spin ? 'on' : ''} aria-pressed={spin} onClick={() => setSpin(v => !v)} aria-label="Putar otomatis" title="Putar otomatis"><Rotate3d size={15} /></button>}
               </div>
             </div>
+            {!bpm && <div className={`lp-exp${exp ? ' open' : ''}`}>
+              <button type="button" className="lp-exp-h" aria-expanded={exp} onClick={() => setExp(v => !v)}><Layers size={14} aria-hidden="true" /> Penjelajah Anatomi<ChevronDown size={14} aria-hidden="true" /></button>
+              {exp && <div className="lp-exp-b">
+                <ul>{SYSTEMS.map(([k, l, c]) => <li key={k}><span className="lp-dotc" style={{ background: c }} aria-hidden="true" /><span className="lp-sn">{l}</span>
+                  <button type="button" role="switch" aria-checked={!!systems[k]} aria-label={l} className={`lp-sw${systems[k] ? ' on' : ''}`} onClick={() => toggleSys(k)}><i /></button></li>)}</ul>
+                <div className="lp-sl">{[['skin', 'Kulit', 'integ'], ['muscle', 'Otot', 'muscle'], ['bone', 'Tulang', 'skel']].map(([k, l, sy]) => <div key={k} className={systems[sy] ? '' : 'off'}>
+                  <span>{l}</span><input type="range" min="0.05" max="1" step="0.05" value={opac[k]} aria-label={`Transparansi ${l.toLowerCase()}`} disabled={!systems[sy]} onChange={e => setOpac(o => ({ ...o, [k]: Number(e.target.value) }))} /><b>{Math.round(opac[k] * 100)}%</b></div>)}</div>
+                <div className="lp-tg">
+                  <button type="button" className={labels ? 'on' : ''} aria-pressed={labels} onClick={() => setLabels(v => !v)}><Tags size={13} aria-hidden="true" /> Label</button>
+                  <button type="button" className={split ? 'on' : ''} aria-pressed={split} onClick={() => { const n = !split; setSplit(n); if (n) { setSystems(v => ({ ...v, integ: true, muscle: true })); setOpac(o => ({ ...o, muscle: 1 })); } }}>◐ Belah</button>
+                </div>
+              </div>}
+            </div>}
+            {!bpm && info && <div className="lp-info-card" role="status">
+              <button type="button" className="lp-x" aria-label="Tutup info" onClick={() => setInfo(null)}><X size={14} /></button>
+              <i><Info size={12} aria-hidden="true" /> Struktur</i><b>{info.label}</b>
+              <span className="lp-tags">{SYSTEMS.filter(x => x[0] === info.sys).map(x => <em key={x[0]} style={{ '--c': x[2] }}>{x[1]}</em>)}<em>{SIDE[info.side]}</em></span>
+              <p>{INFO[info.code] || INFO[info.layer === 'muscle' ? 'muscle' : info.layer === 'skin' ? 'skin' : ''] || 'Struktur anatomi pada model generik.'}</p>
+            </div>}
             {can && !bpm && <button type="button" className={`lp-fab${adding ? ' on' : ''}`} aria-pressed={adding} onClick={() => setAdding(v => !v)} style={{ '--pc': color }}>
               <MapPin size={16} aria-hidden="true" /> {adding ? 'Ketuk lokasi pada model…' : 'Tambah penanda'}</button>}
           </div>
 
           {!bpm ? <div className="lp-bar">
-            <span className="lp-bl"><Layers size={14} aria-hidden="true" /> Lapisan</span>
-            <div className="lp-seg" role="group" aria-label="Lapisan">
-              {[['skin', 'Kulit'], ['organ', 'Organ'], ['bone', 'Tulang']].map(([k, l]) => <button key={k} type="button" className={layers[k] ? 'on' : ''} aria-pressed={layers[k]}
-                onClick={() => { const n = { ...layers, [k]: !layers[k] }; if (!n.skin && !n.organ && !n.bone) return; setLayers(n); if (k !== 'skin' && n[k] && n.skin && opacity > 0.6) setOpacity(0.3); }}>{l}</button>)}
-            </div>
-            <div className="lp-op"><span>Kulit</span><input type="range" min="0.1" max="1" step="0.05" value={opacity} disabled={!layers.skin} aria-label="Transparansi kulit"
-              onChange={e => { const v = Number(e.target.value); setOpacity(v); if (v < 0.9 && !layers.organ && !layers.bone) setLayers(l => ({ ...l, organ: true })); }} /><b>{Math.round(opacity * 100)}%</b></div>
-            <span className="lp-pre">{[['skin', 'Permukaan'], ['organ', 'Organ'], ['bone', 'Kerangka']].map(([k, l]) => <button key={k} type="button" onClick={() => preset(k)}>{l}</button>)}</span>
+            <span className="lp-bl"><Layers size={14} aria-hidden="true" /> Tampilan cepat</span>
+            <span className="lp-pre">{Object.entries(PRESETS).map(([k, P]) => <button key={k} type="button" onClick={() => preset(k)}>{P.label}</button>)}</span>
           </div> : <div className="lp-bar lp-bpbar">
             <div className="lp-f"><span>Tinggi total</span><span className="lp-in"><input type="number" inputMode="decimal" min="40" max="250" value={hIn} onChange={e => setHIn(e.target.value)} aria-invalid={!hOk} aria-label="Tinggi total (cm)" /><i>cm</i></span></div>
             <div className="lp-f"><span>Skala</span><select aria-label="Skala gambar" value={scale} onChange={e => setScale(Number(e.target.value))}>{SCALES.map(s => <option key={s} value={s}>1:{s}</option>)}</select></div>
@@ -188,7 +221,7 @@ export function SitePlanModal({ kase, procId, editable, act, onClose, anthro }) 
             <button type="button" className="btn sm" disabled={!hOk} onClick={printSheet}><Printer size={14} aria-hidden="true" /> Cetak berskala (A4)</button>
           </div>}
           <small className="or-hint">{bpm ? 'Kerangka tampak ortografik tanpa distorsi perspektif; grid mengikuti zoom (kotak besar = 1 cm gambar). Cetak pada skala 100%.'
-            : 'Seret untuk memutar 360° · cubit/roda untuk zoom · dua jari/klik kanan untuk menggeser · ketuk dua kali untuk fokus.'}</small>
+            : 'Seret untuk memutar 360° · cubit/roda untuk zoom · dua jari/klik kanan untuk menggeser · ketuk struktur untuk info · ketuk dua kali untuk fokus.'}</small>
         </div>
 
         <aside className="sp-side">

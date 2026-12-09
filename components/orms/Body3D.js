@@ -6,7 +6,7 @@
    three.js dimuat saat runtime dari CDN (bukan dependensi npm).
    Koordinat: sumbu y ke atas, pasien menghadap +z (anterior). Sisi KANAN pasien = x negatif. Ilustrasi standar, bukan citra pasien. */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { MODEL_TOP, buildEyes, buildOrgans, buildSkeleton, buildSkin, skinLabel } from './anatomy';
+import { MODEL_TOP, anchors, buildEyes, buildMuscle, buildOrgans, buildSkeleton, buildSkin, buildSystems, conformInside, muscleLabel, muscleMaterial, skinLabel, systemOf } from './anatomy';
 
 const SRC = ['https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', 'https://unpkg.com/three@0.149.0/build/three.min.js'];
 let loading = null;
@@ -38,37 +38,42 @@ const BP_Y0 = -0.05, BP_Y1 = 1.82, BP_HALF_W = 0.5; // bingkai lembar cetak (sat
 /* ---------- Model (dibangun sekali per jenis kelamin; geometri di-cache di anatomy.js) ---------- */
 function buildBody(T, sex, lite) {
   const root = new T.Group();
-  const layers = { skin: [], organ: [], bone: [] }, extras = [], hulls = [];
-  const sk = buildSkin(T, sex, lite ? 0.0068 : 0.0058);
+  const meshes = [], extras = [], hulls = [];
+  const res = lite ? 0.0068 : 0.0058, sk = buildSkin(T, sex, res);
   const skinMat = new T.MeshPhysicalMaterial({ color: sex === 'female' ? 0xe2ae92 : 0xd6a184, roughness: 0.52, sheen: 0.5, sheenColor: new T.Color(0xffc7ae), sheenRoughness: 0.5, clearcoat: 0.06, clearcoatRoughness: 0.6, transparent: true, opacity: 1 });
-  const add = (geo, mat, layer, code, label) => { const m = new T.Mesh(geo, mat); m.userData = { layer, code, label }; root.add(m); if (layer) layers[layer].push(m); else extras.push(m); return m; };
-  add(sk.skin, skinMat, 'skin', 'skin', 'Kulit');
-  add(sk.hair, new T.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.85 }), null, 'hair', 'Rambut');
-  for (const [n, geo] of buildEyes(T)) add(geo, new T.MeshStandardMaterial({ color: n === 'eye' ? 0xf4f1ea : 0x3a2a20, roughness: 0.25 }), null, n, 'Mata');
-  for (const o of buildOrgans(T, sex)) add(o.geo, new T.MeshPhysicalMaterial({ color: o.color, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.35 }), 'organ', o.code, o.label);
+  const muscleMat = muscleMaterial(T);
+  const add = (geo, mat, sys, layer, code, label) => { const m = new T.Mesh(geo, mat); m.userData = { sys, layer, code, label }; root.add(m); if (layer) meshes.push(m); else extras.push(m); return m; };
+  add(sk.skin, skinMat, 'integ', 'skin', 'skin', 'Kulit');
+  add(sk.hair, new T.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.85 }), 'integ', null, 'hair', 'Rambut');
+  for (const [n, geo] of buildEyes(T)) add(geo, new T.MeshStandardMaterial({ color: n === 'eye' ? 0xf4f1ea : 0x3a2a20, roughness: 0.25 }), 'integ', null, n, 'Mata');
+  add(buildMuscle(T, sex, res), muscleMat, 'muscle', 'muscle', 'muscle', 'Otot');
+  const om = c => new T.MeshPhysicalMaterial({ color: c, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  for (const o of conformInside(T, sex, buildOrgans(T, sex))) add(o.geo, om(o.color), systemOf(o.code) || 'digest', 'organ', o.code, o.label);
+  for (const o of conformInside(T, sex, buildSystems(T, sex))) add(o.geo, om(o.color), o.sys, 'organ', o.code, o.label);
   // Kerangka: material anatomi + material cetak biru (isian biru) + garis tepi putih (inverted hull)
-  const boneMat = new T.MeshStandardMaterial({ color: 0xeee4cc, roughness: 0.6 }), cartMat = new T.MeshStandardMaterial({ color: 0xcfe2ea, roughness: 0.5 });
+  const boneMat = new T.MeshStandardMaterial({ color: 0xeee4cc, roughness: 0.6, transparent: true }), cartMat = new T.MeshStandardMaterial({ color: 0xcfe2ea, roughness: 0.5, transparent: true });
   const bpFill = new T.MeshLambertMaterial({ color: 0x2a62a6, emissive: 0x10376a, toneMapped: false }); // isian biru menutup garis belakang
   const hullMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.BackSide, toneMapped: false });
   hullMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position ) + normal * 0.0026;'); };
-  for (const o of buildSkeleton(T, sex)) {
-    const m = add(o.geo, o.code === 'cartilage' ? cartMat : boneMat, 'bone', o.code, o.label);
+  for (const o of conformInside(T, sex, buildSkeleton(T, sex))) {
+    const m = add(o.geo, o.code === 'cartilage' ? cartMat : boneMat, 'skel', 'bone', o.code, o.label);
     m.userData.mat = m.material;
     const h = new T.Mesh(o.geo, hullMat); h.visible = false; h.renderOrder = -1; m.add(h); hulls.push(h);
   }
-  return { root, layers, extras, hulls, skinMat, bpFill, sex };
+  const planes = { right: new T.Plane(new T.Vector3(-1, 0, 0), 0), left: new T.Plane(new T.Vector3(1, 0, 0), 0) };
+  return { root, meshes, extras, hulls, skinMat, muscleMat, boneMats: [boneMat, cartMat], bpFill, planes, sex, anchors: anchors(sex) };
 }
 const sideFromLabel = l => (/ kanan\b/i.test(l || '') ? 'RIGHT' : / kiri\b/i.test(l || '') ? 'LEFT' : null);
 
 /* ---------- Komponen penampil ---------- */
 const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = false, adding = false, selected = null, onPick, onSelect, onHover,
-  layers = { skin: true, organ: false, bone: false }, opacity = 1, height = 460, mode = 'anatomy', bp = null, autoRotate = false, onView }, ref) {
-  const wrap = useRef(null), canvasRef = useRef(null), labelBox = useRef(null), orient = useRef(null), dim = useRef(null), tblock = useRef(null);
+  systems = DEFAULT_SYS, opac = DEFAULT_OPAC, split = false, labels = false, onInfo, insetLeft = 0, height = 460, mode = 'anatomy', bp = null, autoRotate = false, onView }, ref) {
+  const wrap = useRef(null), canvasRef = useRef(null), labelBox = useRef(null), callRef = useRef(null), orient = useRef(null), dim = useRef(null), tblock = useRef(null);
   const st = useRef(null);
   const [state, setState] = useState('loading'); // loading | building | ready | error
   const [errMsg, setErrMsg] = useState('');
   const [tip, setTip] = useState(null);
-  const props = useRef({}); props.current = { editable, adding, onPick, onSelect, onHover, sets, selected, mode, bp, autoRotate, onView };
+  const props = useRef({}); props.current = { editable, adding, onPick, onSelect, onHover, sets, selected, mode, bp, autoRotate, onView, systems, opac, split, labels, onInfo, insetLeft };
 
   useImperativeHandle(ref, () => ({
     view: name => { const s = st.current; if (!s) return; const v = VIEWS[name]; const ph = s.mode === 'blueprint' ? 0 : 0.06;
@@ -98,7 +103,7 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
       const renderer = new T.WebGLRenderer({ canvas: canvasRef.current, antialias: true, alpha: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-      renderer.setClearColor(0x000000, 0);
+      renderer.setClearColor(0x000000, 0); renderer.localClippingEnabled = true;
       const scene = new T.Scene();
       const persp = new T.PerspectiveCamera(30, 1, 0.05, 30), ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.05, 30);
       // pencahayaan tiga titik
@@ -129,9 +134,12 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
         const cam = s.cam();
         cam.position.set(s.target.x + s.dist * Math.sin(s.theta) * Math.cos(s.phi), s.target.y + s.dist * Math.sin(s.phi), s.target.z + s.dist * Math.cos(s.theta) * Math.cos(s.phi));
         if (bpm) { const hh = s.dist * TAN, a = s.w / Math.max(1, s.h); ortho.left = -hh * a; ortho.right = hh * a; ortho.top = hh; ortho.bottom = -hh; ortho.updateProjectionMatrix(); }
+        const ins = !bpm && s.w > 560 ? P.insetLeft || 0 : 0; // geser model ke kanan bila panel penjelajah terbuka
+        if (ins) cam.setViewOffset(s.w, s.h, -ins * 0.45, 0, s.w, s.h); else if (cam.view?.enabled) cam.clearViewOffset();
         cam.lookAt(s.target);
         renderer.render(scene, cam);
         placeLabels(s, cam, labelBox.current, P.selected);
+        drawCallouts(s, cam, callRef.current, P);
         const vName = viewOf(s.theta);
         const o = orient.current; if (o) { const [l, r] = vName === 'anterior' ? ['Kanan pasien', 'Kiri pasien'] : vName === 'posterior' ? ['Kiri pasien', 'Kanan pasien'] : vName === 'right' ? ['Posterior', 'Anterior'] : ['Anterior', 'Posterior'];
           if (o.dataset.v !== vName) { o.dataset.v = vName; o.children[0].textContent = `◀ ${l}`; o.children[1].textContent = VIEW_NAME[vName]; o.children[2].textContent = `${r} ▶`; } }
@@ -164,15 +172,22 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
   useEffect(() => {
     const s = st.current; if (state !== 'ready' || !s?.body) return;
     const bpm = mode === 'blueprint', B = s.body; const was = s.mode; s.mode = bpm ? 'blueprint' : 'anatomy';
-    for (const [k2, list] of Object.entries(B.layers)) for (const m of list) m.visible = bpm ? k2 === 'bone' : !!layers[k2];
-    for (const m of B.extras) m.visible = !bpm && !!layers.skin && opacity > 0.55;
-    for (const m of B.layers.bone) m.material = bpm ? B.bpFill : m.userData.mat;
+    for (const m of B.meshes) m.visible = bpm ? m.userData.layer === 'bone' : !!systems[m.userData.sys];
+    for (const m of B.extras) m.visible = !bpm && !!systems.integ && opac.skin > 0.55;
+    for (const m of B.meshes) if (m.userData.layer === 'bone') m.material = bpm ? B.bpFill : m.userData.mat;
     for (const h of B.hulls) h.visible = bpm;
-    B.skinMat.opacity = opacity; B.skinMat.depthWrite = opacity > 0.95; B.skinMat.needsUpdate = true;
+    const so = split ? Math.min(opac.skin, 0.35) : opac.skin;
+    B.skinMat.opacity = so; B.skinMat.depthWrite = so > 0.95;
+    B.muscleMat.opacity = opac.muscle; B.muscleMat.depthWrite = opac.muscle > 0.95;
+    for (const bm of B.boneMats) { bm.opacity = opac.bone; bm.depthWrite = opac.bone > 0.95; }
+    const sp = split && !bpm; B.skinMat.clippingPlanes = sp ? [B.planes.left] : []; B.muscleMat.clippingPlanes = sp ? [B.planes.right] : [];
+    for (const m of [B.skinMat, B.muscleMat, ...B.boneMats]) m.needsUpdate = true;
     s.floor.visible = !bpm;
     if (was && was !== s.mode) s.goal = { theta: bpm ? snapTheta(s.theta) : s.theta, phi: bpm ? 0 : 0.06, dist: HOME, target: [0, CENTER_Y, 0] };
     s.dirty = true;
-  }, [state, sex, layers, opacity, mode]);
+  }, [state, sex, systems, opac, split, mode]);
+
+  useEffect(() => { const s = st.current; if (s) s.dirty = true; }, [labels, insetLeft]);
 
   useEffect(() => { const s = st.current; if (s) s.dirty = true; }, [bp]);
 
@@ -204,14 +219,19 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
       s.ray.setFromCamera(ndc(e), s.cam());
       const mk = s.ray.intersectObjects(s.markers.map(x => x.dot), false)[0];
       if (mk) return { marker: mk.object.userData.marker };
-      const skinOk = s.body.skinMat.opacity >= 0.55;
-      const cand = s.body.root.children.filter(o => o.isMesh && o.visible && o.userData.layer && (o.userData.layer !== 'skin' || skinOk));
-      const hit = s.ray.intersectObjects(cand, false)[0]; if (!hit) return null;
+      const P = props.current, bpm = s.mode === 'blueprint', sp = P.split && !bpm, so = sp ? Math.min(P.opac.skin, 0.35) : P.opac.skin;
+      const cand = s.body.meshes.filter(o => o.visible);
+      const hit = s.ray.intersectObjects(cand, false).find(h => { const L = h.object.userData.layer, x = h.point.x; // lewati lapisan transparan & sisi yang terpotong
+        if (L === 'skin') return so >= 0.55 && !(sp && x < 0);
+        if (L === 'muscle') return P.opac.muscle >= 0.55 && !(sp && x > 0);
+        if (L === 'bone') return bpm || P.opac.bone >= 0.4;
+        return true; });
+      if (!hit) return null;
       const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new s.T.Vector3(0, 0, 1);
       const { layer, code, label: lb } = hit.object.userData;
-      const p = hit.point; const label = layer === 'skin' ? skinLabel([p.x, p.y, p.z], s.body.sex) : lb;
+      const p = hit.point; const label = layer === 'skin' ? skinLabel([p.x, p.y, p.z], s.body.sex) : layer === 'muscle' ? muscleLabel([p.x, p.y, p.z], s.body.sex) : lb;
       const side = sideFromLabel(lb) || sideOf(p.x);
-      return { point: p, normal: n, layer, code, label, side };
+      return { point: p, normal: n, layer, code, label, side, sys: hit.object.userData.sys };
     };
     const onDown = e => { el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); s.goal = null; s.drag = true; s.idle = Date.now();
       if (pts.size === 1) down = { x: e.clientX, y: e.clientY, t: Date.now(), pan: e.button === 2 || e.shiftKey, moved: 0 };
@@ -233,7 +253,7 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
         if (tap) { const r = pick(e); const P = props.current;
           if (r?.marker) P.onSelect?.(r.marker);
           else if (r && P.editable && P.adding) P.onPick?.({ x: r3(r.point.x), y: r3(r.point.y), z: r3(r.point.z), nx: r3(r.normal.x), ny: r3(r.normal.y), nz: r3(r.normal.z), anatomy: r.label, anatomy_code: r.code, layer: r.layer, side: r.side });
-          else if (r) { const rect = el.getBoundingClientRect(); setTip({ x: e.clientX - rect.left, y: e.clientY - rect.top, text: `${r.label} · ${SIDE[r.side]}`, sticky: true }); P.onSelect?.(null); } else setTip(null); }
+          else if (r) { const rect = el.getBoundingClientRect(); if (!P.onInfo) setTip({ x: e.clientX - rect.left, y: e.clientY - rect.top, text: `${r.label} · ${SIDE[r.side]}`, sticky: true }); else setTip(null); P.onSelect?.(null); P.onInfo?.({ code: r.layer === 'muscle' ? 'muscle' : r.code, label: r.label, sys: r.sys, side: r.side, layer: r.layer }); } else { setTip(null); P.onInfo?.(null); } }
       }
     };
     const onWheel = e => { e.preventDefault(); s.goal = null; s.idle = Date.now(); s.dist = clamp(s.dist * (e.deltaY > 0 ? 1.1 : 0.9), 0.6, 6); s.dirty = true; };
@@ -248,10 +268,11 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
 
   const bpm = mode === 'blueprint';
   return (
-    <div ref={wrap} className={`b3-view${adding ? ' adding' : ''}${bpm ? ' bp' : ''}`} style={{ height }}>
+    <div ref={wrap} className={`b3-view${adding ? ' adding' : ''}${bpm ? ' bp' : ' dk'}`} style={{ height }}>
       <canvas ref={canvasRef} className="b3-canvas" aria-label="Model anatomi 3D: seret untuk memutar, cubit atau roda untuk zoom, dua jari atau klik kanan untuk menggeser" />
       {bpm && state === 'ready' && <svg ref={dim} className="b3-dim" aria-hidden="true" />}
       {bpm && state === 'ready' && <div ref={tblock} className="b3-tblock" />}
+      {!bpm && state === 'ready' && <svg ref={callRef} className="b3-call" aria-hidden="true" />}
       <div ref={labelBox} className="b3-labels" aria-hidden="true" />
       {state === 'ready' && !bpm && <div ref={orient} className="b3-orient" aria-hidden="true"><span /><b /><span /></div>}
       {tip && <span className="b3-tip" style={{ left: tip.x, top: tip.y }}>{tip.text}</span>}
@@ -262,6 +283,7 @@ const Body3D = forwardRef(function Body3D({ sex = 'male', sets = [], editable = 
 });
 export default Body3D;
 
+const DEFAULT_SYS = { integ: true }, DEFAULT_OPAC = { skin: 1, muscle: 1, bone: 1 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r3 = v => Math.round(v * 1000) / 1000;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -366,4 +388,40 @@ export function printBlueprint({ img, height, scale, source, sex, title }) {
   const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { /* dibatalkan */ } setTimeout(() => f.remove(), 60000); };
   const im = d.querySelector('img'); if (im.complete) setTimeout(go, 60); else im.onload = () => setTimeout(go, 60);
   return L;
+}
+
+/* Label bergaris penunjuk (callout) untuk struktur utama sistem yang tampil; disusun dua kolom kiri/kanan tanpa tumpang tindih. */
+const LEVEL = { integ: 0, muscle: 1 };
+function drawCallouts(s, cam, svg, P) {
+  if (!svg) return;
+  if (!P.labels || !s.body || s.mode === 'blueprint') { if (svg.dataset.k) { svg.innerHTML = ''; svg.dataset.k = ''; } return; }
+  const T = s.T, w = s.w, h = s.h, sys = P.systems, op = P.opac, sp = P.split;
+  const so = sp ? Math.min(op.skin, 0.35) : op.skin;
+  const camDir = new T.Vector3(), fwd = new T.Vector3(); cam.getWorldDirection(fwd);
+  const c = new T.Vector3(s.target.x, s.target.y, s.target.z).project(cam), cx = ((c.x + 1) / 2) * w;
+  const pxU = h / (2 * s.dist * TAN), col = clamp(0.3 * pxU, 70, w / 2 - 120);
+  const L = [], R = [], ins = s.w > 560 ? P.insetLeft || 0 : 0;
+  for (const [code, text, sy, p, n] of s.body.anchors) {
+    if (!sys[sy]) continue;
+    const lv = LEVEL[sy] ?? 2, x = p[0];
+    const skinCov = sys.integ && so > 0.6 && !(sp && x < 0), muscCov = sys.muscle && op.muscle > 0.6 && !(sp && x > 0);
+    if (lv === 2 && (skinCov || muscCov)) continue;
+    if (lv === 1 && skinCov) continue;
+    if (sy === 'skel' && op.bone < 0.3) continue;
+    const wp = new T.Vector3(p[0], p[1], p[2]); camDir.subVectors(cam.position, wp).normalize();
+    if (camDir.dot(new T.Vector3(n[0], n[1], n[2])) < -0.15) continue;
+    const q = wp.project(cam); if (q.z > 1) continue;
+    const ax = ((q.x + 1) / 2) * w, ay = ((1 - q.y) / 2) * h; if (ax < 0 || ax > w || ay < 0 || ay > h) continue;
+    (ax < cx ? L : R).push({ text, ax, ay });
+  }
+  const max = Math.max(3, Math.floor((h - 40) / 22));
+  const lay = (arr, left) => { arr.splice(max); arr.sort((a, b) => a.ay - b.ay); let y = 18;
+    for (const it of arr) { it.ly = Math.max(it.ay, y); y = it.ly + 20; }
+    const over = y - 20 - (h - 14); if (over > 0) for (const it of arr) it.ly -= over; // geser ke atas bila meluber ke bawah
+    const x = left ? cx - col : Math.min(w - 8, cx + col);
+    return arr.map(it => { const tw = it.text.length * 6.4; let ex = left ? Math.min(x, it.ax - 12) : Math.max(x, it.ax + 12); if (left) ex = Math.max(ex, ins + 10 + tw); else ex = Math.max(it.ax + 6, Math.min(ex, w - 10 - tw)); const tx = left ? ex - 4 : ex + 4;
+      return `<g><circle cx="${it.ax}" cy="${it.ay}" r="2.6"/><polyline points="${it.ax},${it.ay} ${ex + (left ? 8 : -8)},${it.ly} ${ex},${it.ly}"/><text x="${tx}" y="${it.ly + 4}" text-anchor="${left ? 'end' : 'start'}">${esc(it.text)}</text></g>`; }).join(''); };
+  const html = lay(L, true) + lay(R, false);
+  if (svg.dataset.k === html) return; svg.dataset.k = html;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h); svg.innerHTML = html;
 }

@@ -159,6 +159,7 @@ export const RELEASES = [
 // [slug, kind, category, title, menu, since, updated, body]
 export const ARTICLES = [
   // ===== PANDUAN =====
+  ['0.72.0', '2026-12-09', 'Penjelajah Anatomi 3D: sistem tubuh, otot, label & tampilan belah', '- Peta lokasi operasi 3D kini punya panel "Penjelajah Anatomi": nyalakan/matikan 11 sistem tubuh (kulit, otot, rangka, saraf, pembuluh darah, pernapasan, pencernaan, urinari, reproduksi, limfatik, endokrin).\n- Lapisan otot baru dengan serat dan alur otot, plus saraf utama, arteri & vena, kelenjar getah bening, timus, dan medula spinalis.\n- Penggeser transparansi kulit, otot, dan tulang; label penunjuk nama struktur bisa ditampilkan.\n- Tampilan "Belah otot | organ": separuh tubuh menampilkan otot, separuh lain kulit transparan dengan organ dan kerangka.\n- Ketuk struktur untuk melihat panel info (nama, sistem, sisi, keterangan singkat).\n- Tombol "Tampilan cepat": Permukaan, Otot, Organ dalam, Kerangka, Saraf & pembuluh, Belah.\n- Organ dan tulang kini dijamin berada di dalam kulit; mode cetak biru tetap seperti sebelumnya.'],
   ['masuk-ke-rme', 'GUIDE', 'Akun & Login', 'Masuk ke RME', null, '0.1.0', '0.5.0', `## Masuk dengan password
 1. Buka halaman login RME.
 2. Isi **Username atau NIP**.

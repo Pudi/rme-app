@@ -20,7 +20,7 @@ export const MODEL_TOP = 1.75;
 // round cone (kapsul berjari-jari variabel) a→b
 function cap(a, b, ra, rb, k = 0.02, op = 'u') {
   const ba = sub(b, a), l2 = dot(ba, ba) || 1e-9, r = Math.max(ra, rb);
-  return { k, op, box: [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r],
+  return { k, op, ax: norm(ba), box: [Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r],
     f: (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2]; let t = (px * ba[0] + py * ba[1] + pz * ba[2]) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const dx = px - ba[0] * t, dy = py - ba[1] * t, dz = pz - ba[2] * t; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (ra + (rb - ra) * t); } };
 }
@@ -33,8 +33,8 @@ function rotBasis([rx, ry, rz]) {
 }
 function ell(c, r, k = 0.02, rot = null, op = 'u', basis = null) {
   const [u, v, w] = basis || (rot ? rotBasis(rot) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
-  const R = Math.max(r[0], r[1], r[2]);
-  return { k, op, box: [c[0] - R, c[1] - R, c[2] - R, c[0] + R, c[1] + R, c[2] + R],
+  const R = Math.max(r[0], r[1], r[2]); const ax = [u, v, w][r.indexOf(R)];
+  return { k, op, ax, box: [c[0] - R, c[1] - R, c[2] - R, c[0] + R, c[1] + R, c[2] + R],
     f: (x, y, z) => { const px = x - c[0], py = y - c[1], pz = z - c[2];
       const lx = (px * u[0] + py * u[1] + pz * u[2]) / r[0], ly = (px * v[0] + py * v[1] + pz * v[2]) / r[1], lz = (px * w[0] + py * w[1] + pz * w[2]) / r[2];
       const k0 = Math.sqrt(lx * lx + ly * ly + lz * lz); const k1 = Math.sqrt((lx / r[0]) ** 2 + (ly / r[1]) ** 2 + (lz / r[2]) ** 2) || 1e-9; return (k0 * (k0 - 1)) / k1; } };
@@ -142,8 +142,11 @@ function bodyPrims(sex) {
   u(ell([0, 1.275, -0.006], F ? [0.128, 0.145, 0.09] : [0.145, 0.158, 0.1], 0.06));
   u(ell([0, 1.36, -0.012], F ? [0.135, 0.045, 0.08] : [0.152, 0.048, 0.088], 0.05));
   for (const s of [-1, 1]) u(cap([s * 0.03, 1.47, -0.03], [s * (F ? 0.15 : 0.17), 1.405, -0.018], F ? 0.03 : 0.036, 0.02, 0.04)); // trapezius
+  u(ell([0, 1.405, 0.012], [F ? 0.118 : 0.132, 0.046, 0.074], 0.04)); // dada atas / regio klavikula
+  u(ell([0, 1.2, -0.032], [F ? 0.108 : 0.116, 0.17, 0.086], 0.05)); // ketebalan punggung (prosesus spinosus)
+  u(ell([0, 1.175, 0.0], [F ? 0.138 : 0.15, 0.075, 0.094], 0.05)); // iga bawah
   for (const s of [-1, 1]) {
-    if (F) { u(ell([s * 0.066, 1.252, 0.066], [0.052, 0.05, 0.046], 0.03)); u(ell([s * 0.068, 1.24, 0.074], [0.044, 0.04, 0.038], 0.025)); }
+    if (F) { u(ell([s * 0.066, 1.252, 0.066], [0.052, 0.05, 0.046], 0.03)); P[P.length - 1].tag = 'breast'; u(ell([s * 0.068, 1.24, 0.074], [0.044, 0.04, 0.038], 0.025)); P[P.length - 1].tag = 'breast'; u(ell([s * 0.07, 1.31, 0.05], [0.07, 0.045, 0.035], 0.03, [0, 0, s * 0.25])); P[P.length - 1].tag = 'pect'; }
     else u(ell([s * 0.07, 1.33, 0.056], [0.08, 0.054, 0.04], 0.035, [0, 0, s * 0.25]));
     u(ell([s * (F ? 0.095 : 0.108), 1.28, -0.035], F ? [0.035, 0.08, 0.045] : [0.042, 0.09, 0.052], 0.04)); // latissimus
     u(ell([s * 0.07, 0.905, -0.058], F ? [0.082, 0.09, 0.07] : [0.075, 0.085, 0.062], 0.035)); // gluteus
@@ -436,4 +439,191 @@ export function skinLabel(p, sex) {
   if (y > 1.06) return ax < 0.04 ? 'Epigastrium' : 'Hipokondrium';
   if (y > 0.97) return ax < 0.04 ? 'Umbilikal' : ax > 0.11 ? 'Pinggang lateral (flank)' : 'Lumbal abdomen';
   return ax < 0.035 ? 'Suprapubik' : 'Inguinal / iliaka';
+}
+
+/* ================= v0.72.0 — Penjelajah Anatomi: sistem tubuh tambahan ================= */
+/* Otot: permukaan tubuh yang digeser 3,5 mm ke dalam. Alur pemisah antarotot diwarnai dari selisih jarak dua primitif
+   terdekat (tempat dua otot bertemu), tendon memutih di sekitar pergelangan, lutut, dan pergelangan kaki. */
+export function buildMuscle(T, sex, res = 0.0058) {
+  const key = `muscle:${sex}:${res}`;
+  if (!cache.has(key)) {
+    const base = bodyPrims(sex).filter(p => p.tag !== 'breast'), off = 0.002;
+    const prims = base.map(p => ({ ...p, f: p.op === 's' ? (x, y, z) => p.f(x, y, z) - off : (x, y, z) => p.f(x, y, z) + off }));
+    const d = polygonize(prims, res); const fr = frame(sex), P = d.position, n = P.length / 3, col = new Float32Array(n * 3);
+    const U = base.filter(p => p.op === 'u'), M = [0.21, 0.017, 0.014], G = [0.045, 0.004, 0.003], TD = [0.72, 0.6, 0.47], fd = new Float32Array(n * 3); // linear
+    const tendons = []; for (const s of [-1, 1]) { tendons.push([mir(fr.W, s), 0.045], [mir(fr.A, s), 0.05], [add(mir(fr.K, s), [0, -0.03, 0.04]), 0.035]); }
+    for (let i = 0; i < n; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let d1 = 9, d2 = 9, ax = null;
+      for (const p of U) { const b = p.box; if (x < b[0] - 0.03 || x > b[3] + 0.03 || y < b[1] - 0.03 || y > b[4] + 0.03 || z < b[2] - 0.03 || z > b[5] + 0.03) continue;
+        const v = p.f(x, y, z); if (v < d1) { d2 = d1; d1 = v; ax = p.ax; } else if (v < d2) d2 = v; }
+      if (ax) { fd[i * 3] = ax[0]; fd[i * 3 + 1] = ax[1]; fd[i * 3 + 2] = ax[2]; } else fd[i * 3 + 1] = 1;
+      let g = Math.max(0, 1 - (d2 - d1) / 0.007); g = g * g * (y > 1.53 ? 0.25 : 0.75);
+      let t = 0; for (const [c, r] of tendons) { const q = len(sub([x, y, z], c)); if (q < r) t = Math.max(t, 1 - q / r); }
+      t = Math.min(1, t * 1.4) * 0.85;
+      for (let k = 0; k < 3; k++) { const m = M[k] + (G[k] - M[k]) * g; col[i * 3 + k] = m + (TD[k] - m) * t; }
+    }
+    d.color = col; d.fdir = fd; cache.set(key, d);
+  }
+  const c = cache.get(key), g = geoFrom(T, c); g.setAttribute('color', new T.BufferAttribute(c.color, 3)); g.setAttribute('fdir', new T.BufferAttribute(c.fdir, 3)); return g;
+}
+
+/* Pembuluh perifer, saraf, dan sistem limfatik (tabung mengikuti landmark sendi). */
+export function buildSystems(T, sex) {
+  const fr = frame(sex), F = fr.F, O = [];
+  const o = (code, label, color, geo, sys) => O.push({ code, label, color, geo, sys });
+  const art = [], vein = [];
+  for (const s of [-1, 1]) {
+    const S = mir(fr.S, s), E = mir(fr.E, s), W = mir(fr.W, s), dF = mir(fr.dF, s), H = mir(fr.H, s), K = mir(fr.K, s), A = mir(fr.A, s), med = -s;
+    const palm = add(W, mul(dF, 0.05));
+    // arteri: karotis, subklavia→brakialis→radialis, iliaka→femoralis→poplitea→tibialis
+    art.push(tube(T, [[s * 0.012, 1.335, 0.01], [s * 0.022, 1.45, 0.03], [s * 0.03, 1.55, 0.03], [s * 0.036, 1.63, 0.0]], 0.0042, 24, 8));
+    art.push(tube(T, [[s * 0.03, 1.336, -0.004], [s * 0.08, 1.4, 0.004], add(S, [med * 0.03, -0.04, 0.02]), add(lerp(S, E, 0.5), [med * 0.018, 0, 0.012]), add(E, [0, 0, 0.022]), add(W, [0, 0, 0.016]), palm], t => 0.0038 - t * 0.0016, 64, 8));
+    art.push(tube(T, [[s * 0.062, 0.888, -0.008], [s * 0.08, 0.83, 0.05], add(lerp(H, K, 0.5), [med * 0.025, 0, 0.03]), add(K, [0, 0.03, -0.028]), add(lerp(K, A, 0.5), [0, 0, -0.012]), add(A, [0, 0.01, 0.02]), [A[0], 0.035, 0.1]], t => 0.0048 - t * 0.0022, 72, 8));
+    // vena: jugularis, sefalika/brakialis, femoralis + safena magna
+    vein.push(tube(T, [[s * 0.022, 1.33, 0.016], [s * 0.035, 1.45, 0.034], [s * 0.042, 1.55, 0.026], [s * 0.046, 1.62, -0.01]], 0.0045, 24, 8));
+    vein.push(tube(T, [[s * 0.03, 1.338, 0.006], [s * 0.085, 1.405, 0.016], add(S, [s * 0.01, -0.03, 0.035]), add(lerp(S, E, 0.5), [s * 0.016, 0, 0.026]), add(E, [s * 0.012, 0, 0.03]), add(W, [s * 0.008, 0, 0.022])], t => 0.0036 - t * 0.0012, 56, 8));
+    vein.push(tube(T, [[s * 0.05, 0.89, -0.004], [s * 0.07, 0.83, 0.058], add(lerp(H, K, 0.5), [med * 0.045, 0, 0.022]), add(K, [med * 0.04, 0, 0.004]), add(lerp(K, A, 0.5), [med * 0.03, 0, 0.012]), add(A, [med * 0.026, 0.005, 0.012])], t => 0.004 - t * 0.0016, 64, 8));
+  }
+  o('artery', 'Arteri perifer', 0xc8323c, merge(T, art), 'cardio');
+  o('vein', 'Vena perifer', 0x3d63c4, merge(T, vein), 'cardio');
+  // saraf
+  const cord = []; for (let y = 1.575; y >= 0.93; y -= 0.025) cord.push([0, y, (y > 1.44 ? -0.03 + (y - 1.44) * 0.12 : y > 1.13 ? -0.058 - Math.sin(((1.44 - y) / 0.31) * Math.PI) * 0.016 : -0.05 + Math.sin(((1.13 - y) / 0.15) * Math.PI) * 0.014) - 0.02]);
+  o('spinal_cord', 'Medula spinalis', 0xf0c94a, tube(T, cord, t => (t < 0.85 ? 0.0055 : 0.004), 60, 8), 'nerve');
+  for (const s of [-1, 1]) {
+    const S = mir(fr.S, s), E = mir(fr.E, s), W = mir(fr.W, s), dF = mir(fr.dF, s), H = mir(fr.H, s), K = mir(fr.K, s), A = mir(fr.A, s), med = -s, sd = s < 0 ? ' kanan' : ' kiri';
+    o('nerve_arm', 'Saraf lengan (medianus/ulnaris)' + sd, 0xf0c94a, merge(T, [
+      tube(T, [[s * 0.02, 1.44, -0.035], [s * 0.09, 1.39, -0.008], add(S, [med * 0.035, -0.05, 0.004]), add(lerp(S, E, 0.5), [med * 0.022, 0, 0.002]), add(E, [med * 0.012, 0, 0.012]), add(W, [0, 0, 0.012]), add(W, mul(dF, 0.06))], 0.0026, 56, 6),
+      tube(T, [add(S, [med * 0.03, -0.05, -0.01]), add(lerp(S, E, 0.45), [s * 0.01, 0, -0.03]), add(E, [s * 0.02, 0, -0.005]), add(lerp(E, W, 0.6), [s * 0.012, 0, 0.0])], 0.0022, 40, 6)]), 'nerve');
+    o('nerve_leg', 'Saraf iskiadikus' + sd, 0xf0c94a, merge(T, [
+      tube(T, [[s * 0.025, 0.94, -0.06], [s * 0.075, 0.865, -0.072], add(lerp(H, K, 0.45), [0, 0, -0.045]), add(K, [0, 0.05, -0.035]), add(lerp(K, A, 0.5), [0, 0, -0.03]), add(A, [med * 0.012, 0, -0.02]), [A[0], 0.02, 0.06]], t => 0.0042 - t * 0.0022, 72, 6),
+      tube(T, [add(K, [0, 0.05, -0.035]), add(K, [s * 0.035, 0, -0.012]), add(lerp(K, A, 0.4), [s * 0.025, 0, 0.012]), add(A, [s * 0.006, 0.01, 0.03]), [A[0] + s * 0.01, 0.035, 0.11]], 0.0022, 40, 6),
+      tube(T, [[s * 0.05, 0.96, -0.025], [s * 0.088, 0.85, 0.045], add(lerp(H, K, 0.4), [0, 0, 0.05])], 0.0028, 24, 6)]), 'nerve');
+  }
+  // limfatik
+  o('thymus', 'Timus', 0x6cbf74, sdfGeo(T, 'lym:thymus', [ell([-0.012, 1.355, 0.06], [0.016, 0.03, 0.01], 0.01), ell([0.012, 1.35, 0.06], [0.016, 0.032, 0.01], 0.01)], 0.003), 'lymph');
+  const nodes = []; const node = (p, r) => nodes.push(placed(T, new T.SphereGeometry(r, 10, 8), p));
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) node([s * (0.035 + i * 0.004), 1.52 - i * 0.025, 0.02 - i * 0.006], 0.0055);
+    const S = mir(fr.S, s); for (let i = 0; i < 4; i++) node(add(S, [-s * (0.045 + (i % 2) * 0.012), -0.05 - i * 0.014, 0.004 - (i % 2) * 0.012]), 0.006);
+    for (let i = 0; i < 4; i++) node([s * (0.07 + i * 0.008), 0.85 - i * 0.008, 0.052 - i * 0.003], 0.006);
+  }
+  for (let i = 0; i < 6; i++) node([Math.sin(i * 2.1) * 0.03, 1.0 + Math.cos(i * 1.3) * 0.02, -0.01], 0.005);
+  o('lymph_node', 'Kelenjar getah bening', 0x6cbf74, merge(T, nodes), 'lymph');
+  o('thoracic_duct', 'Duktus torasikus', 0x8fd48f, tube(T, [[0.004, 0.99, -0.03], [0.006, 1.15, -0.05], [0.01, 1.3, -0.045], [0.025, 1.42, -0.015], [0.036, 1.45, 0.008]], 0.0022, 40, 6), 'lymph');
+  return O;
+}
+
+/* Sistem tubuh untuk Penjelajah Anatomi */
+export const SYSTEMS = [
+  ['integ', 'Integumen (kulit)', '#e0ab8f'], ['muscle', 'Muskular (otot)', '#c0453a'], ['skel', 'Skeletal (rangka)', '#e9e0c9'],
+  ['nerve', 'Saraf', '#f0c94a'], ['cardio', 'Kardiovaskular', '#d6333f'], ['resp', 'Respirasi', '#e79aa6'],
+  ['digest', 'Pencernaan', '#d98c62'], ['urin', 'Urinari', '#d9b65c'], ['repro', 'Reproduksi', '#d07a9c'],
+  ['lymph', 'Limfatik', '#6cbf74'], ['endo', 'Endokrin', '#b9475e'],
+];
+const SYS_OF = { brain: 'nerve', thyroid: 'endo', trachea: 'resp', lung_r: 'resp', lung_l: 'resp', esophagus: 'digest', heart: 'cardio', aorta: 'cardio', vena: 'cardio',
+  liver: 'digest', gallbladder: 'digest', stomach: 'digest', spleen: 'lymph', pancreas: 'digest', kidney_r: 'urin', kidney_l: 'urin', ureter: 'urin', bladder: 'urin',
+  small_int: 'digest', colon: 'digest', appendix: 'digest', uterus: 'repro', tube: 'repro', ovary_r: 'repro', ovary_l: 'repro', prostate: 'repro' };
+export const systemOf = code => SYS_OF[code] || null;
+
+/* Label otot dari titik permukaan (untuk lapisan otot) */
+export function muscleLabel(p, sex) {
+  const l = skinLabel(p, sex), z = p[2], y = p[1];
+  const map = { 'Dada': 'M. pektoralis mayor', 'Dada atas (infraklavikula)': 'M. pektoralis mayor', 'Aksila / dada lateral': 'M. serratus anterior', 'Bahu': 'M. deltoid',
+    'Lengan atas': z < -0.01 ? 'M. triseps brakii' : 'M. biseps brakii', 'Lengan bawah': z < 0 ? 'Otot ekstensor lengan bawah' : 'Otot fleksor lengan bawah',
+    'Epigastrium': 'M. rektus abdominis', 'Umbilikal': 'M. rektus abdominis', 'Suprapubik': 'M. rektus abdominis', 'Hipokondrium': 'M. oblikus eksternus',
+    'Lumbal abdomen': 'M. oblikus eksternus', 'Pinggang lateral (flank)': 'M. oblikus eksternus', 'Inguinal / iliaka': 'Ligamen inguinal / M. oblikus',
+    'Punggung atas': 'M. trapezius', 'Punggung (skapula)': y > 1.3 ? 'M. trapezius' : 'M. latissimus dorsi', 'Pinggang (lumbal)': 'M. erektor spina',
+    'Bokong (gluteal)': 'M. gluteus maksimus', 'Bokong bawah': 'M. gluteus maksimus', 'Sakrum': 'M. gluteus maksimus',
+    'Paha': z < -0.02 ? 'Otot hamstring' : 'M. kuadriseps femoris', 'Betis': 'M. gastroknemius', 'Tungkai bawah (kruris)': 'M. tibialis anterior',
+    'Lutut': 'Tendon patela', 'Lipat lutut (poplitea)': 'Fosa poplitea', 'Leher': 'M. sternokleidomastoideus', 'Tengkuk': 'M. trapezius', 'Supraklavikula': 'M. sternokleidomastoideus',
+    'Wajah': 'Otot wajah', 'Dahi': 'M. frontalis', 'Dagu / mulut': 'M. orbikularis oris', 'Kepala': 'Otot kepala', 'Pergelangan tangan': 'Tendon pergelangan tangan', 'Pergelangan kaki': 'Tendon Achilles / pergelangan kaki' };
+  return map[l] || `Otot ${l.toLowerCase()}`;
+}
+
+/* Titik label bergaris penunjuk: [kode, teks, sistem, titik, normal] */
+export function anchors(sex) {
+  const fr = frame(sex), r = v => mir(v, -1), S = r(fr.S), E = r(fr.E), H = r(fr.H), K = r(fr.K), A = r(fr.A);
+  const fwd = [0, 0, 1], back = [0, 0, -1];
+  return [
+    ['brain', 'Serebrum', 'nerve', [0.03, 1.71, 0.02], [0, 0.6, 0.8]], ['heart', 'Jantung', 'cardio', [0.03, 1.235, 0.075], fwd], ['lung_l', 'Paru-paru', 'resp', [0.1, 1.29, 0.05], fwd],
+    ['liver', 'Hati', 'digest', [-0.09, 1.12, 0.07], fwd], ['stomach', 'Lambung', 'digest', [0.08, 1.11, 0.075], fwd], ['small_int', 'Usus halus', 'digest', [0.02, 0.99, 0.065], fwd],
+    ['colon', 'Usus besar', 'digest', [-0.095, 0.98, 0.05], fwd], ['kidney_l', 'Ginjal', 'urin', [0.075, 1.06, -0.08], back], ['bladder', 'Kandung kemih', 'urin', [0, 0.88, 0.08], fwd],
+    ['thyroid', 'Tiroid', 'endo', [0.02, 1.455, 0.05], fwd], ['spleen', 'Limpa', 'lymph', [0.13, 1.13, -0.03], [1, 0, 0]], ['thymus', 'Timus', 'lymph', [0, 1.36, 0.07], fwd],
+    ['lymph_node', 'Kelenjar getah bening', 'lymph', add(S, [0.045, -0.06, 0.0]), fwd], ['aorta', 'Aorta', 'cardio', [0.03, 1.33, 0.0], fwd], ['artery', 'Arteri femoralis', 'cardio', add(lerp(H, K, 0.4), [0.022, 0, 0.035]), fwd],
+    ['spinal_cord', 'Medula spinalis', 'nerve', [0, 1.25, -0.085], back], ['nerve_leg', 'Saraf iskiadikus', 'nerve', add(lerp(H, K, 0.4), [0, 0, -0.05]), back],
+    ['skull', 'Tengkorak', 'skel', [-0.05, 1.68, 0.05], fwd], ['clavicle', 'Klavikula', 'skel', [-0.1, 1.445, 0.05], fwd], ['rib', 'Tulang iga', 'skel', [-0.11, 1.22, 0.07], fwd],
+    ['humerus', 'Humerus', 'skel', lerp(S, E, 0.5), fwd], ['pelvis', 'Panggul', 'skel', [-0.11, 0.95, 0.03], fwd], ['femur', 'Femur', 'skel', add(lerp(H, K, 0.55), [0, 0, 0.0]), fwd],
+    ['tibia', 'Tibia', 'skel', add(lerp(K, A, 0.5), [0, 0, 0.02]), fwd],
+    ['m_pect', 'M. pektoralis mayor', 'muscle', [-0.075, 1.32, 0.09], fwd], ['m_delt', 'M. deltoid', 'muscle', add(S, [-0.03, -0.03, 0.03]), [-0.6, 0, 0.8]],
+    ['m_bic', 'M. biseps brakii', 'muscle', add(lerp(S, E, 0.55), [0, 0, 0.04]), fwd], ['m_rect', 'M. rektus abdominis', 'muscle', [-0.03, 1.07, 0.1], fwd],
+    ['m_quad', 'M. kuadriseps femoris', 'muscle', add(lerp(H, K, 0.45), [0, 0, 0.075]), fwd], ['m_tib', 'M. tibialis anterior', 'muscle', add(lerp(K, A, 0.35), [-0.012, 0, 0.04]), fwd],
+    ['m_scm', 'M. sternokleidomastoideus', 'muscle', [-0.03, 1.5, 0.04], fwd], ['m_trap', 'M. trapezius', 'muscle', [-0.08, 1.38, -0.07], back],
+    ['m_glut', 'M. gluteus maksimus', 'muscle', [-0.07, 0.9, -0.115], back], ['m_gast', 'M. gastroknemius', 'muscle', add(lerp(K, A, 0.3), [0, 0, -0.07]), back],
+  ];
+}
+
+/* Keterangan singkat struktur untuk panel info */
+export const INFO = {
+  skin: 'Lapisan terluar tubuh (epidermis, dermis, subkutis); pelindung, pengatur suhu, dan reseptor sensorik.',
+  muscle: 'Otot rangka yang melekat pada tulang melalui tendon; menggerakkan tubuh dan menjaga postur.',
+  brain: 'Pusat sistem saraf: serebrum (kesadaran, gerak, sensorik), serebelum (keseimbangan), dan batang otak.',
+  thyroid: 'Kelenjar endokrin di leher depan; menghasilkan hormon tiroid (T3/T4) yang mengatur metabolisme.',
+  trachea: 'Saluran napas dari laring yang bercabang menjadi bronkus kanan dan kiri.',
+  esophagus: 'Saluran otot yang membawa makanan dari faring ke lambung, di belakang trakea.',
+  lung_r: 'Paru kanan terdiri dari 3 lobus; tempat pertukaran oksigen dan karbon dioksida.', lung_l: 'Paru kiri terdiri dari 2 lobus dengan takik jantung (incisura cardiaca).',
+  heart: 'Pompa berotot empat ruang di mediastinum, sedikit ke kiri garis tengah.',
+  aorta: 'Arteri terbesar: dari ventrikel kiri, melengkung (arkus) lalu turun dan bercabang ke arteri iliaka.',
+  vena: 'Vena kava superior dan inferior mengembalikan darah ke atrium kanan.',
+  artery: 'Arteri perifer: karotis, subklavia–brakialis–radialis, serta iliaka–femoralis–poplitea–tibialis.',
+  vein: 'Vena perifer: jugularis, sefalika, femoralis, dan safena magna; lazim untuk akses vena.',
+  liver: 'Organ padat terbesar di kuadran kanan atas; metabolisme, detoksifikasi, dan produksi empedu.',
+  gallbladder: 'Kantong di bawah hati yang menyimpan dan memekatkan empedu.', stomach: 'Kantong pencernaan di kuadran kiri atas, di bawah diafragma.',
+  spleen: 'Organ limfatik di kuadran kiri atas di bawah iga 9–11; menyaring darah dan berperan dalam imunitas.',
+  pancreas: 'Kelenjar retroperitoneal di belakang lambung; enzim pencernaan dan hormon insulin/glukagon.',
+  kidney_r: 'Ginjal kanan (retroperitoneal) sedikit lebih rendah dari kiri karena hati; menyaring darah dan membentuk urine.',
+  kidney_l: 'Ginjal kiri (retroperitoneal) setinggi T12–L3; menyaring darah dan membentuk urine.',
+  ureter: 'Saluran urine dari pelvis ginjal ke kandung kemih.', bladder: 'Penampung urine di rongga panggul, di belakang simfisis pubis.',
+  small_int: 'Usus halus (duodenum, jejunum, ileum) ±6 m; tempat utama penyerapan nutrisi.', colon: 'Usus besar dari sekum hingga rektum; menyerap air dan membentuk feses.',
+  appendix: 'Apendiks vermiformis di sekum, kuadran kanan bawah (titik McBurney).',
+  uterus: 'Organ reproduksi berotot di panggul, di antara kandung kemih dan rektum.', tube: 'Tuba falopii menghubungkan ovarium dengan uterus.',
+  ovary_r: 'Ovarium kanan menghasilkan sel telur dan hormon estrogen/progesteron.', ovary_l: 'Ovarium kiri menghasilkan sel telur dan hormon estrogen/progesteron.',
+  prostate: 'Kelenjar di bawah kandung kemih yang mengelilingi uretra.',
+  spinal_cord: 'Medula spinalis di kanal vertebra, dari batang otak hingga setinggi L1–L2, lalu menjadi kauda ekuina.',
+  nerve_arm: 'Pleksus brakialis bercabang menjadi saraf medianus, ulnaris, dan radialis yang mempersarafi lengan dan tangan.',
+  nerve_leg: 'Saraf iskiadikus (terbesar di tubuh) di paha belakang, bercabang menjadi saraf tibialis dan peroneus.',
+  thymus: 'Organ limfatik di mediastinum anterior; pematangan limfosit T (menonjol pada anak).',
+  lymph_node: 'Kelenjar getah bening servikal, aksila, inguinal, dan mesenterika; menyaring cairan limfe.',
+  thoracic_duct: 'Pembuluh limfe terbesar; mengalirkan limfe ke vena subklavia kiri.',
+  skull: 'Tengkorak melindungi otak dan membentuk wajah.', mandible: 'Tulang rahang bawah, satu-satunya tulang tengkorak yang bergerak.',
+  spine: 'Kolumna vertebra: 7 servikal, 12 torakal, 5 lumbal, sakrum, dan koksigis.', rib: '12 pasang iga melindungi organ toraks.', cartilage: 'Kartilago kosta menghubungkan iga ke sternum.',
+  sternum: 'Tulang dada di garis tengah depan.', clavicle: 'Tulang selangka yang menghubungkan sternum dengan skapula.', scapula: 'Tulang belikat di punggung atas.',
+  humerus: 'Tulang lengan atas.', radius: 'Radius (sisi ibu jari) dan ulna (sisi kelingking) di lengan bawah.', hand: 'Tulang karpal, metakarpal, dan falang.',
+  pelvis: 'Tulang panggul dan sakrum; panggul perempuan lebih lebar.', femur: 'Tulang paha, tulang terpanjang dan terkuat.', patella: 'Tempurung lutut di dalam tendon kuadriseps.',
+  tibia: 'Tibia (tulang kering) dan fibula di tungkai bawah.', foot: 'Tulang tarsal, metatarsal, dan falang kaki.',
+};
+
+// medan jarak permukaan tubuh (uji tumpang-tindih organ/tulang terhadap kulit)
+export function bodyField(sex) { const P = bodyPrims(sex); return (x, y, z) => { let F = 1; for (const p of P) { const b = p.box, k = p.k + 0.01; if (x < b[0] - k || x > b[3] + k || y < b[1] - k || y > b[4] + k || z < b[2] - k || z > b[5] + k) continue; const d = p.f(x, y, z); F = p.op === 's' ? -smin(-F, d, p.k) : smin(F, d, p.k); } return F; }; }
+
+/* Pastikan organ/tulang/pembuluh selalu berada di dalam kulit: verteks yang menembus didorong ke dalam sepanjang gradien medan. */
+export function conformInside(T, sex, items, margin = 0.007) {
+  const f = bodyField(sex), h = 0.002;
+  for (const it of items) { const a = it.geo.attributes.position, p = a.array; let moved = false;
+    for (let i = 0; i < p.length; i += 3) { for (let it2 = 0; it2 < 2; it2++) { const x = p[i], y = p[i + 1], z = p[i + 2], v = f(x, y, z); if (v <= -margin) break;
+      const g = norm([f(x + h, y, z) - f(x - h, y, z), f(x, y + h, z) - f(x, y - h, z), f(x, y, z + h) - f(x, y, z - h)]); const d = v + margin;
+      p[i] -= g[0] * d; p[i + 1] -= g[1] * d; p[i + 2] -= g[2] * d; moved = true; } }
+    if (moved) { a.needsUpdate = true; it.geo.computeVertexNormals(); it.geo.computeBoundingSphere(); } }
+  return items;
+}
+
+/* Material otot: serat mengikuti sumbu otot (atribut fdir), dipudarkan saat jauh agar tidak moiré */
+export function muscleMaterial(T) {
+  const m = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.45, sheen: 0.15, sheenColor: new T.Color(0xff8a7a), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, transparent: true, opacity: 1 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fdir;\nvarying float vFc;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 fq = normalize(cross(fdir, normal) + vec3(1e-4));\nvFc = dot(position, fq);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFc;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat fw = fwidth(vFc * 900.0);\nfloat st = sin(vFc * 900.0) * 0.5 + 0.5;\nfloat fa = clamp(1.0 - fw * 0.9, 0.0, 1.0);\ndiffuseColor.rgb *= mix(1.0, 0.78 + 0.32 * st, fa);');
+  };
+  return m;
 }
