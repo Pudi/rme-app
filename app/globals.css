@@ -7668,3 +7668,92 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .or-blk li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--warn-l); border: 1px solid var(--warn-b); font-size: 13px; min-width: 0 }
 .or-blk li > svg { flex: none; color: var(--warn) } .or-blk li > span { flex: 1 1 200px; min-width: 0 }
 .or-cta.wait { opacity: .92 } .or-cta.wait small { color: var(--warn) }
+
+/* ORMS Multi-Facility — filter gedung (v0.70.0) */
+.ox-fac { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--muted); max-width: 100% }
+.ox-fac select { border: 0; background: transparent; color: var(--text, inherit); font: inherit; font-weight: 600; min-height: 34px; padding: 0 4px; max-width: 160px }
+
+/* ORMS — Peta lokasi operasi 3D & penandaan dua status (v0.70.0) */
+.b3-view { position: relative; width: 100%; min-width: 0; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none;
+  background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--brand) 7%, var(--card)), color-mix(in srgb, var(--line) 35%, var(--card))) }
+.b3-view.adding { cursor: crosshair; box-shadow: inset 0 0 0 2px var(--brand) }
+.b3-canvas { display: block; width: 100%; height: 100%; cursor: grab } .b3-canvas:active { cursor: grabbing } .b3-view.adding .b3-canvas { cursor: crosshair }
+.b3-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.b3-lbl { position: absolute; left: 0; top: 0; margin: -30px 0 0 10px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; color: #fff; background: var(--c); box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: opacity .15s }
+.b3-lbl.back { opacity: .35 } .b3-lbl.dim { opacity: .55 } .b3-lbl.sel { outline: 2px solid #fff; z-index: 2 }
+.b3-tip { position: absolute; transform: translate(12px, -110%); padding: 4px 9px; border-radius: 8px; background: rgb(15 23 42 / .88); color: #fff; font-size: 12px; pointer-events: none; white-space: nowrap; max-width: 70%; overflow: hidden; text-overflow: ellipsis }
+.b3-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; color: var(--muted); font-size: 13px }
+.b3-state.err b { color: var(--danger) }
+.b3-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: b3spin .8s linear infinite }
+@keyframes b3spin { to { transform: rotate(360deg) } }
+
+.sp-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 12px; background: var(--card); margin-bottom: 10px; min-width: 0 }
+.sp-card.compact { grid-template-columns: 64px minmax(0, 1fr) }
+.sp-thumb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 110px; padding: 6px; border: 1px dashed var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); cursor: pointer; font-size: 11px }
+.sp-card.compact .sp-thumb { min-height: 80px }
+.sp-thumb img { width: 100%; max-height: 120px; object-fit: contain; border-radius: 6px }
+.sp-thumb:hover { border-color: var(--brand); color: var(--brand) }
+.sp-b { min-width: 0; display: flex; flex-direction: column; gap: 6px }
+.sp-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .sp-h b { min-width: 0; overflow-wrap: anywhere }
+.sp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none }
+.sp-region { display: inline-flex; align-items: center; gap: 4px; color: var(--muted) }
+.sp-st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.sp-s { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); min-width: 0; font-size: 12.5px }
+.sp-s i { font-style: normal; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+.sp-s small { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere }
+.sp-s.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--card)) } .sp-s.ok b { color: var(--ok) }
+.sp-s.warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--card)) } .sp-s.warn b { color: var(--warn) }
+.sp-s.bad { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, var(--card)) } .sp-s.bad b { color: var(--danger) }
+.sp-s.info b { color: var(--brand) }
+.sp-warn { display: flex; align-items: flex-start; gap: 6px; color: var(--danger); font-size: 12.5px; margin: 0 }
+.sp-okm { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: 12.5px; margin: 6px 0 0 }
+
+.sp-ws { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; min-width: 0 }
+.sp-stage { min-width: 0; display: flex; flex-direction: column; gap: 8px }
+.sp-procs { display: flex; gap: 6px; flex-wrap: wrap }
+.sp-procs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px 6px 26px; position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; font-weight: 600; font-size: 13px; cursor: pointer; min-height: 40px; max-width: 100% }
+.sp-procs button i { position: absolute; left: 9px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--pc) }
+.sp-procs button small { font-weight: 400; color: var(--muted); font-size: 11.5px }
+.sp-procs button.on { border-color: var(--pc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 25%, transparent) }
+.sp-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.sp-views { display: flex; flex-wrap: wrap; gap: 4px }
+.sp-views button { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center }
+.sp-views button:hover { border-color: var(--brand); color: var(--brand) }
+.sp-canvas { position: relative; min-width: 0 }
+.sp-layers { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 12.5px }
+.sp-ll { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 600 }
+.sp-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--card) }
+.sp-chip.on { border-color: var(--brand); color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--card)) }
+.sp-chip input { margin: 0 }
+.sp-op { display: inline-flex; align-items: center; gap: 6px; color: var(--muted) } .sp-op input { width: 110px }
+.sp-iso { display: inline-flex; align-items: center; gap: 4px; color: var(--muted) }
+.sp-iso button { min-height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); font-size: 12px; cursor: pointer }
+.sp-side { min-width: 0; display: flex; flex-direction: column; gap: 12px }
+.sp-side section { min-width: 0 } .sp-side h5 { margin: 0 0 6px; font-size: 13px }
+.sp-info { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); border-top: 4px solid var(--pc); background: var(--bg); display: flex; flex-direction: column; gap: 4px }
+.sp-kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px } .sp-kv span { color: var(--muted) } .sp-kv b { text-align: right; min-width: 0; overflow-wrap: anywhere }
+.sp-sex { display: flex; flex-direction: column; gap: 4px; margin-top: 4px } .sp-sex small { color: var(--warn) }
+.sp-mlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.sp-mlist li { border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-width: 0 } .sp-mlist li.sel { border-color: var(--brand) }
+.sp-mh { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; min-height: 44px; font: inherit; color: inherit }
+.sp-mh em { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700 }
+.sp-mh span { display: flex; flex-direction: column; min-width: 0 } .sp-mh span b { font-size: 13px; overflow-wrap: anywhere } .sp-mh small { color: var(--muted); font-size: 11.5px }
+.sp-mh strong { font-size: 11px; padding: 2px 8px; border-radius: 999px; letter-spacing: .03em }
+.sp-side-right { background: color-mix(in srgb, var(--danger) 14%, var(--card)); color: var(--danger) }
+.sp-side-left { background: color-mix(in srgb, var(--brand) 14%, var(--card)); color: var(--brand) }
+.sp-side-midline { background: color-mix(in srgb, var(--warn) 16%, var(--card)); color: var(--warn) }
+.sp-medit { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 10px } .sp-medit .btn { align-self: flex-start }
+.sp-confirm { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--brand) 6%, var(--card)); border: 1px solid var(--line) }
+.sp-phys { padding: 10px; border-radius: 10px; border: 1px dashed var(--line) } .sp-phys p { margin: 0 0 4px; font-size: 13px; display: flex; gap: 6px; align-items: center } .sp-phys small { color: var(--muted); font-size: 11.5px }
+.sp-hbtn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--brand); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 0; min-height: 34px }
+.sp-hist { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.sp-hist li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; font-size: 12px } .sp-hist img, .sp-nothumb { width: 56px; height: 70px; object-fit: contain; border-radius: 6px; background: var(--bg); border: 1px solid var(--line) }
+.sp-hist span { display: flex; flex-direction: column; min-width: 0 } .sp-hist small { color: var(--muted); overflow-wrap: anywhere }
+@media (max-width: 860px) {
+  .sp-ws { grid-template-columns: minmax(0, 1fr) }
+  .sp-st { grid-template-columns: minmax(0, 1fr) }
+  .sp-card { grid-template-columns: 72px minmax(0, 1fr) }
+}
+@media (max-width: 560px) { .sp-canvas .b3-view { height: min(440px, 58vh) !important } .sp-op input { width: 90px } }
+.b3-orient { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; font-size: 11px; color: var(--muted) }
+.b3-orient b { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--card) 80%, transparent); border: 1px solid var(--line); color: var(--text, inherit) }

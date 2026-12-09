@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
 import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
-import { ORMS_SCHEMA, ORMS_ROOMS } from './orms-schema.mjs';
+import { ORMS_SCHEMA, ORMS_ROOMS, ORMS_FACILITIES } from './orms-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
@@ -635,6 +635,9 @@ try {
   await db.query(ORMS_SCHEMA);
   for (const [code, name, kind, spec, open, close, turn, emer, sort] of ORMS_ROOMS) await db.query(`INSERT INTO orms.room (code, name, kind, specialty, open_time, close_time, turnover_min, emergency_ready, sort)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (code) DO NOTHING`, [code, name, kind, spec, open, close, turn, emer, sort]);
+  // v0.70: Multi-Facility — gedung bawaan; kamar tanpa gedung dipetakan sekali (kamar cito → OK IGD, lainnya → Bedah Central), selanjutnya diatur admin.
+  for (const [code, name, note, sort] of ORMS_FACILITIES) await db.query(`INSERT INTO orms.facility (code, name, note, sort) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING`, [code, name, note, sort]);
+  await db.query(`UPDATE orms.room SET facility = CASE WHEN code = 'OK-4' THEN 'OR-IGD' ELSE 'OR-BC' END WHERE facility IS NULL`);
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
   for (const [code, label, unit, kind, col, options, lo, hi, step, grp, sort] of EWS_PARAMS) await db.query(`INSERT INTO ews.parameter (code, label, unit, kind, col, options, lo, hi, step, grp, sort)

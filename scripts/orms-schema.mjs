@@ -84,8 +84,21 @@ CREATE INDEX IF NOT EXISTS ix_orms_event_enc ON orms.event (encounter_id, occurr
 CREATE OR REPLACE FUNCTION orms.event_lock() RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN RAISE EXCEPTION 'Jejak ORMS bersifat append-only'; END $f$;
 CREATE OR REPLACE TRIGGER orms_event_lock BEFORE UPDATE OR DELETE ON orms.event FOR EACH ROW EXECUTE FUNCTION orms.event_lock();
+
+-- v0.70 (Blueprint v2.0 Multi-Facility): satu ORMS untuk tiga gedung; Facility = gedung, Operating Room = ruang fisik di facility.
+CREATE TABLE IF NOT EXISTS orms.facility (
+  code varchar(12) PRIMARY KEY, name varchar(80) NOT NULL, note varchar(300) NOT NULL DEFAULT '', sort smallint NOT NULL DEFAULT 0,
+  status varchar(10) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','INACTIVE')), updated_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE orms.room ADD COLUMN IF NOT EXISTS facility varchar(12) REFERENCES orms.facility(code);
+CREATE INDEX IF NOT EXISTS ix_orms_room_fac ON orms.room (facility, sort);
 `;
 
+/* Gedung/fasilitas operasi (blueprint v2.0 bab 13.1). Pola penamaan — master final disahkan pengelola IBS; seed tidak menimpa perubahan. */
+export const ORMS_FACILITIES = [
+  ['OR-IGD', 'OK IGD', 'Emergensi 24 jam, tim on-call', 10],
+  ['OR-GDH', 'OK GDH', 'Elektif & non-elektif, ronde, turnover', 20],
+  ['OR-BC', 'Bedah Central', 'Elektif lintas KSM, resource pool', 30],
+];
 /* Kamar bawaan (dapat diubah admin di menu Jadwal Operasi → Kamar). Seed tidak menimpa perubahan. */
 export const ORMS_ROOMS = [
   ['OK-1', 'Kamar Operasi 1', 'OR', 'Bedah Umum & Digestif', '07:00', '21:00', 30, false, 10],

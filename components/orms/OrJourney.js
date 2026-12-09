@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Activity, AlertTriangle, CalendarClock, Check, ChevronDown, ClipboardCheck, ClipboardPlus, ExternalLink, FileText, Handshake, HeartPulse, Lock, LogIn, LogOut,
-  PenLine, Plus, Scissors, ShieldCheck, Syringe, Timer, Trash2, X } from 'lucide-react';
+  MapPin, PenLine, Plus, Scissors, ShieldCheck, Syringe, Timer, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal } from '../ui';
 import { useRealtime } from '@/lib/realtime-client';
 import { CHECKLIST, PREP_ITEMS, ALDRETE, ALDRETE_OK, EVENT, PATHWAY, aldreteTotal } from '@/lib/orms-const';
+import { SiteMarking, SitePlanModal } from './SitePlan';
 import { CasePill, ReqPill, ProcPill, UrgPill, SrcPill, Lat, DoctorPick, CodeSearch, ScheduleModal, URGENCY, LATERALITY, DESTINATION, ANESTHESIA, SOURCE, fmt, hm, dmy, mins, nowInput } from './common';
 
 /* Perjalanan Operasi (EHR) — roadmap pasien bedah dari permintaan hingga serah terima pascapemulihan.
@@ -88,6 +89,7 @@ export default function OrJourney({ d, id, toast, go }) {
       {modal?.t === 'reason' && <ReasonModal {...modal} act={act} onClose={() => setModal(null)} />}
       {modal?.t === 'report' && <ReportModal p={modal.p} kase={kase} me={data.me} act={act} onClose={() => setModal(null)} />}
       {modal?.t === 'addproc' && <AddProcModal kase={kase} act={act} onClose={() => setModal(null)} />}
+      {modal?.t === 'siteplan' && kase && <SitePlanModal kase={kase} procId={modal.procId} editable={data.can.periop && !MARK_LOCKED.includes(kase.status)} act={act} onClose={() => setModal(null)} />}
     </div>
   );
 }
@@ -177,7 +179,7 @@ function PanelSchedule({ data, kase, req, setModal, rooms }) {
   const editable = data.can.manage && ['PLANNED', 'CONFIRMED', 'PREPARATION'].includes(kase.status);
   return <>
     <div className="or-kvs">
-      <Kv k="Kamar">{kase.room_code} · {kase.room_name}</Kv><Kv k="Waktu">{dmy(kase.scheduled_start)} · {hm(kase.scheduled_start)}–{hm(kase.scheduled_end)} ({mins(kase.scheduled_start, kase.scheduled_end)} mnt)</Kv>
+      <Kv k="Kamar">{kase.facility_name ? `${kase.facility_name} › ` : ""}{kase.room_code} · {kase.room_name}</Kv><Kv k="Waktu">{dmy(kase.scheduled_start)} · {hm(kase.scheduled_start)}–{hm(kase.scheduled_end)} ({mins(kase.scheduled_start, kase.scheduled_end)} mnt)</Kv>
       <Kv k="Dokter anestesi">{kase.anesthesiologist_name}</Kv><Kv k="Tujuan pascaoperasi">{DESTINATION[kase.destination]}</Kv>
       <Kv k="Episode bedah">{kase.sce_number}</Kv>{kase.override_reason && <Kv k="Override jadwal">{kase.override_reason}</Kv>}
     </div>
@@ -221,8 +223,8 @@ function PanelPrep({ kase, req, data, act, go, setModal }) {
       </div>}
     </div>
     <div className="or-sub"><h5><ShieldCheck size={15} aria-hidden="true" /> Penandaan lokasi operasi</h5>
-      <p className="or-hint">Penanda digital melengkapi — bukan pengganti — penandaan fisik pada pasien dan verifikasi saat Sign In/Time Out.</p>
-      {kase.procedures.map(p => <Marking key={p.procedure_id} p={p} kase={kase} can={data.can.periop && !['SIGNED_OUT', 'RECOVERY', 'COMPLETED', 'CANCELLED', 'ABORTED'].includes(kase.status)} act={act} setModal={setModal} />)}
+      <p className="or-hint">Dua status terpisah per prosedur: <b>rencana digital</b> (peta 3D) dan <b>penandaan fisik</b> pada pasien. Peta digital tidak menggantikan tanda fisik maupun verifikasi Sign In/Time Out.</p>
+      {kase.procedures.filter(p => !['NOT_PERFORMED', 'ABORTED'].includes(p.status)).map(p => <SiteMarking key={p.procedure_id} p={p} kase={kase} can={data.can.periop && !MARK_LOCKED.includes(kase.status)} act={act} setModal={setModal} onOpen={id => setModal({ t: 'siteplan', procId: id })} />)}
     </div>
     <div className="or-sub"><h5><ClipboardCheck size={15} aria-hidden="true" /> Checklist persiapan pasien</h5>
       <ul className="or-checks">{PREP_ITEMS.filter(([k]) => prepKeys.includes(k)).map(([k, label, crit]) => { const v = kase.prep?.[k]; return (
@@ -243,36 +245,7 @@ function InOrButton({ kase, ready, act, setModal }) {
     } }).catch(() => {});
   return <button className={`btn ${ready.ready ? 'primary' : ''}`} onClick={go}><LogIn size={16} aria-hidden="true" /> Pasien masuk kamar operasi</button>;
 }
-const MARK = { OPERATOR_CONFIRMED: ['Dikonfirmasi operator', 'info'], PHYSICAL_VERIFIED: ['Penandaan fisik terverifikasi', 'ok'], NOT_REQUIRED: ['Tidak diperlukan', 'mute'] };
-function Marking({ p, can, act, setModal, kase }) {
-  const m = p.marking || {};
-  const needs = ['RIGHT', 'LEFT', 'BILATERAL'].includes(p.laterality);
-  const save = status => act({ action: 'marking', case_id: kase.case_id, procedure_id: p.procedure_id, status, laterality: p.laterality }, 'Penandaan diperbarui');
-  return (
-    <div className={`or-mark ${needs ? 'need' : ''}`}>
-      <div className="or-mark-side" aria-hidden="true"><Body lat={p.laterality} /></div>
-      <div className="or-mark-b">
-        <b>{p.name}</b><div className="or-mark-tags"><Lat v={p.laterality} />{p.region && <span className="or-chip">{p.region}</span>}{m.status ? <span className={`dc-pill ${MARK[m.status][1]}`}>{MARK[m.status][0]}</span> : needs && <span className="dc-pill warn">Belum ditandai</span>}{m.reverify && <span className="dc-pill bad">Re-verifikasi</span>}</div>
-        {m.by_name && <small>{m.by_name} · {fmt(m.at)} · versi {m.version}{m.note ? ` — ${m.note}` : ''}</small>}
-        {can && <div className="or-acts">
-          {needs && m.status !== 'OPERATOR_CONFIRMED' && m.status !== 'PHYSICAL_VERIFIED' && <button className="btn sm" onClick={() => save('OPERATOR_CONFIRMED').catch(() => {})}>Konfirmasi operator</button>}
-          {needs && m.status !== 'PHYSICAL_VERIFIED' && <button className="btn sm primary" onClick={() => save('PHYSICAL_VERIFIED').catch(() => {})}><Check size={14} aria-hidden="true" /> Penandaan fisik terverifikasi</button>}
-          {!needs && !m.status && <button className="btn sm" onClick={() => setModal({ t: 'reason', title: 'Penandaan tidak diperlukan', label: 'Alasan', body: { action: 'marking', case_id: kase.case_id, procedure_id: p.procedure_id, status: 'NOT_REQUIRED', laterality: p.laterality }, field: 'note', ok: 'Dicatat' })}>Tidak diperlukan</button>}
-          <button className="btn sm" onClick={() => setModal({ t: 'reason', title: `Ubah lateralitas — ${p.name}`, label: 'Alasan perubahan (versi lama tetap tersimpan, re-verifikasi diaktifkan)', field: 'note', select: { name: 'laterality', value: p.laterality, options: LATERALITY },
-            body: { action: 'marking', case_id: kase.case_id, procedure_id: p.procedure_id, status: 'OPERATOR_CONFIRMED' }, ok: 'Lateralitas diubah — lakukan verifikasi ulang' })}>Ubah lateralitas</button>
-        </div>}
-      </div>
-    </div>
-  );
-}
-/* Siluet tubuh 2D (tampak depan) dengan penanda sisi — ilustrasi standar, bukan citra pasien. Kanan pasien = kiri layar. */
-function Body({ lat }) {
-  const R = lat === 'RIGHT' || lat === 'BILATERAL', L = lat === 'LEFT' || lat === 'BILATERAL', M = lat === 'MIDLINE';
-  return <svg viewBox="0 0 60 100" width="52" height="86" role="img" aria-label="Ilustrasi anatomi standar, tampak depan">
-    <g fill="var(--or-body)" stroke="var(--line)" strokeWidth="1"><circle cx="30" cy="11" r="8" /><rect x="19" y="21" width="22" height="34" rx="7" /><rect x="10" y="23" width="8" height="30" rx="4" /><rect x="42" y="23" width="8" height="30" rx="4" /><rect x="20" y="55" width="9" height="40" rx="4" /><rect x="31" y="55" width="9" height="40" rx="4" /></g>
-    {R && <rect x="8" y="20" width="22" height="78" rx="6" fill="var(--danger)" opacity=".18" />}{L && <rect x="30" y="20" width="22" height="78" rx="6" fill="var(--brand)" opacity=".18" />}{M && <rect x="27" y="20" width="6" height="40" rx="3" fill="var(--warn)" opacity=".4" />}
-    <text x="3" y="99" fontSize="8" fill="var(--muted)">Ka</text><text x="49" y="99" fontSize="8" fill="var(--muted)">Ki</text></svg>;
-}
+const MARK_LOCKED = ['SIGNED_OUT', 'RECOVERY', 'COMPLETED', 'CANCELLED', 'ABORTED'];
 
 /* ---------- Panel: Checklist WHO ---------- */
 function PanelChecklist({ phase, kase, data, act, setModal, toStage }) {
@@ -307,7 +280,7 @@ function PanelChecklist({ phase, kase, data, act, setModal, toStage }) {
       {b.k === 'inor' && <InOrButton kase={kase} ready={kase.readiness} act={act} setModal={setModal} />}
       {b.stage && <button type="button" className="btn sm" onClick={() => toStage?.(b.stage)}>{b.btn}</button>}</li>)}</ul>}
     {phase === 'TIME_OUT' && kase.procedures.some(p => p.laterality !== 'NA') && <div className="or-lat-band">{kase.procedures.filter(p => p.laterality !== 'NA').map(p => <span key={p.procedure_id}><b>{p.name}</b><Lat v={p.laterality} />{p.marking?.status === 'PHYSICAL_VERIFIED' ? <small className="ok">✓ penandaan fisik</small> : <small className="bad">✗ belum terverifikasi</small>}</span>)}</div>}
-    {phase === 'TIME_OUT' && can && latBad.length > 0 && <div className="or-sub">{latBad.map(p => <Marking key={p.procedure_id} p={p} kase={kase} can={data.can.periop} act={act} setModal={setModal} />)}</div>}
+    {phase === 'TIME_OUT' && can && latBad.length > 0 && <div className="or-sub">{latBad.map(p => <SiteMarking key={p.procedure_id} compact p={p} kase={kase} can={data.can.periop} act={act} setModal={setModal} onOpen={id => setModal({ t: 'siteplan', procId: id })} />)}</div>}
     <ul className="or-checks">{def.items.map(([k, label, r]) => { const v = items[k]; return (
       <li key={k}><label className={`or-cb${isOn(k) ? ' on' : ''}`}><input type="checkbox" checked={isOn(k)} disabled={!can} onChange={e => toggle(k, e.target.checked)} /><span>{label}{r && <i title="Wajib">*</i>}</span>{isOn(k) && v?.v && <small>{v.by_name} · {hm(v.at)}</small>}</label></li>); })}</ul>
     {can && <div className={`or-cta${ready ? '' : ' wait'}`}><div><b>{ready ? `Siap mengunci ${def.label}` : `Kunci ${def.label}`}</b><small>{ready ? 'Konfirmasi dilakukan verbal bersama tim; identitas pengisi & waktu tercatat.' : blockers.length ? 'Selesaikan hal di atas lebih dulu.' : `${remain} item wajib (*) belum dicentang.`}</small></div>
@@ -345,6 +318,7 @@ function PanelProcedures({ kase, data, act, setModal }) {
         {data.can.periop && ['PLANNED', 'VERIFIED'].includes(p.status) && <button className="btn sm primary" disabled={!timeOutDone} onClick={() => act({ action: 'advance', step: 'proc_start', case_id: kase.case_id, procedure_id: p.procedure_id }, `Insisi #${p.seq} dimulai`).catch(() => {})}><Scissors size={14} aria-hidden="true" /> Mulai</button>}
         {data.can.periop && p.status === 'IN_PROGRESS' && <button className="btn sm primary" onClick={() => act({ action: 'advance', step: 'proc_end', case_id: kase.case_id, procedure_id: p.procedure_id }, `Prosedur #${p.seq} selesai`).catch(() => {})}><Check size={14} aria-hidden="true" /> Selesai</button>}
         {data.can.periop && ['PLANNED', 'VERIFIED'].includes(p.status) && running && <button className="btn sm" onClick={() => setModal({ t: 'reason', title: `Tidak dikerjakan — ${p.name}`, label: 'Alasan', body: { action: 'advance', step: 'proc_skip', case_id: kase.case_id, procedure_id: p.procedure_id }, ok: 'Dicatat' })}>Tidak dikerjakan</button>}
+        {(p.marking?.plan || p.laterality !== 'NA') && <button className="btn sm" onClick={() => setModal({ t: 'siteplan', procId: p.procedure_id })}><MapPin size={14} aria-hidden="true" /> Peta lokasi{p.marking?.plan ? ` v${p.marking.plan.version}` : ''}</button>}
         {(data.can.periop || p.report_status !== 'NONE') && <button className="btn sm" onClick={() => setModal({ t: 'report', p })}><FileText size={14} aria-hidden="true" /> Laporan {p.report_status === 'SIGNED' ? '✓' : p.report_status === 'DRAFT' ? '(draft)' : ''}</button>}
       </div>
     </article>)}</div>

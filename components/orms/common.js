@@ -104,7 +104,7 @@ export function ScheduleModal({ request, kase, rooms, preset = {}, canOverride, 
       {request && <div className="or-sched-head"><UrgPill u={request.urgency} /><SrcPill s={request.source} /><b>{request.patient_name}</b><small>{request.number} · {procs.map(p => p.name).join(' + ')}</small></div>}
       <div className="or-grid">
         <label>Kamar operasi<select value={f.room} onChange={e => set('room', e.target.value)}>
-          <option value="">— pilih —</option>{rooms.filter(r => r.kind === 'OR').map(r => <option key={r.code} value={r.code} disabled={r.status === 'INACTIVE'}>{r.code} · {r.name}{r.status !== 'ACTIVE' ? ` (${r.status === 'MAINTENANCE' ? 'maintenance' : 'nonaktif'})` : ''}</option>)}</select></label>
+          <option value="">— pilih —</option>{[...new Set(rooms.filter(r => r.kind === 'OR').map(r => r.facility_name || 'Lainnya'))].map(g => <optgroup key={g} label={g}>{rooms.filter(r => r.kind === 'OR' && (r.facility_name || 'Lainnya') === g).map(r => <option key={r.code} value={r.code} disabled={r.status === 'INACTIVE'}>{r.code} · {r.name}{r.status !== 'ACTIVE' ? ` (${r.status === 'MAINTENANCE' ? 'maintenance' : 'nonaktif'})` : ''}</option>)}</optgroup>)}</select></label>
         <label>Mulai<input type="datetime-local" step="900" value={f.start} onChange={e => set('start', e.target.value)} /></label>
         <label>Durasi (menit)<input type="number" min="15" step="15" value={f.minutes} onChange={e => set('minutes', Number(e.target.value) || 0)} /></label>
         {!kase && <label>Tujuan pascaoperasi<select value={f.destination} onChange={e => set('destination', e.target.value)}>{Object.entries(DESTINATION).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}

@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowRight, BedDouble, BellRing, CalendarClock, ChartColumn, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, ClipboardList, Clock, DoorOpen, ExternalLink, Eye, EyeOff, Gauge, HeartPulse, MoreHorizontal, MousePointerClick, Plus, RefreshCw, Search, Settings, ShieldAlert, ShieldCheck, Siren, Timer, Wrench, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, BedDouble, BellRing, Building2, CalendarClock, ChartColumn, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, ClipboardList, Clock, DoorOpen, ExternalLink, Eye, EyeOff, Gauge, HeartPulse, MoreHorizontal, MousePointerClick, Plus, RefreshCw, Search, Settings, ShieldAlert, ShieldCheck, Siren, Timer, Wrench, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
@@ -35,7 +35,10 @@ export default function OrSchedule({ initialTab = '', initialDay = '' }) {
   const [priv, setPriv] = useState(false);
   const [modal, setModal] = useState(null);
   const [stamp, setStamp] = useState(null);
-  const load = useCallback(bg => api(`/api/orms?view=board&day=${day}`, 'GET', undefined, { background: !!bg }).then(x => { setB(x); setErr(null); setStamp(new Date()); }).catch(setErr), [day]);
+  const [fac, setFac] = useState(null); // gedung (facility) — null = belum dibaca dari preferensi
+  useEffect(() => { let v = ''; try { v = localStorage.getItem('orms.facility') || ''; } catch { /* abaikan */ } setFac(v); }, []);
+  const pickFac = v => { setFac(v); try { localStorage.setItem('orms.facility', v); } catch { /* abaikan */ } };
+  const load = useCallback(bg => fac === null ? Promise.resolve() : api(`/api/orms?view=board&day=${day}&facility=${encodeURIComponent(fac)}`, 'GET', undefined, { background: !!bg }).then(x => { setB(x); setErr(null); setStamp(new Date()); }).catch(setErr), [day, fac]);
   useEffect(() => { load(); }, [load]);
   useRealtime(['orms', 'ehr'], () => { if (!document.hidden) load(true); }, { wait: 900 });
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(true); }, 60000); return () => clearInterval(t); }, [load]);
@@ -61,6 +64,9 @@ export default function OrSchedule({ initialTab = '', initialDay = '' }) {
             <button type="button" aria-label="Hari berikutnya" onClick={() => setDay(addDay(day, 1))}><ChevronRight size={17} /></button>
             {!isToday && <button type="button" className="ox-day-now" onClick={() => setDay(today())}>Hari ini</button>}
           </div>}
+          {b?.facilities?.length > 1 && tab !== 'queue' && <label className="ox-fac" title="Satu ORMS untuk semua gedung — filter tampilan kamar & case"><Building2 size={15} aria-hidden="true" />
+            <select value={b.facility || ''} onChange={e => pickFac(e.target.value)} aria-label="Gedung">
+              <option value="">Semua gedung</option>{b.facilities.filter(f => f.status === 'ACTIVE').map(f => <option key={f.code} value={f.code}>{f.name}</option>)}</select></label>}
           <button className={`ox-ibtn${priv ? ' on' : ''}`} onClick={togglePriv} title={priv ? 'Tampilkan nama pasien' : 'Mode privasi: tampilkan inisial'} aria-pressed={priv}>{priv ? <EyeOff size={16} /> : <Eye size={16} />}<span>{priv ? 'Inisial' : 'Nama'}</span></button>
           <button className="ox-ibtn" onClick={() => load()} aria-label="Muat ulang" title="Muat ulang"><RefreshCw size={16} /></button>
         </div>
@@ -74,8 +80,8 @@ export default function OrSchedule({ initialTab = '', initialDay = '' }) {
       {b && tab === 'queue' && <Queue {...ctx} />}
       {b && tab === 'plan' && <Planner {...ctx} />}
       {b && tab === 'quality' && <Quality />}
-      {b && tab === 'rooms' && <Rooms rooms={b.rooms} roomState={b.roomState} can={{ write: b.can.room }} reload={() => load(true)} toast={toast} />}
-      {modal?.t === 'schedule' && <ScheduleModal request={modal.request} kase={modal.kase} preset={modal.preset} rooms={b.rooms} canOverride={b.can.override} onClose={() => setModal(null)} onDone={() => { setModal(null); load(true); }} />}
+      {b && tab === 'rooms' && <Rooms rooms={b.rooms} facilities={b.facilities || []} roomState={b.roomState} can={{ write: b.can.room }} reload={() => load(true)} toast={toast} />}
+      {modal?.t === 'schedule' && <ScheduleModal request={modal.request} kase={modal.kase} preset={modal.preset} rooms={b.allRooms || b.rooms} canOverride={b.can.override} onClose={() => setModal(null)} onDone={() => { setModal(null); load(true); }} />}
       {modal?.t === 'case' && <CaseModal k={modal.k} b={b} priv={priv} setModal={setModal} onClose={() => setModal(null)} />}
       {modal?.t === 'slot' && <SlotModal {...modal} b={b} priv={priv} setModal={setModal} onClose={() => setModal(null)} />}
       {modal?.t === 'triage' && <TriageModal {...modal} toast={toast} onClose={() => setModal(null)} onDone={() => { setModal(null); load(true); }} />}
@@ -126,7 +132,7 @@ function Center({ b, day, priv, setModal, go }) {
           {b.roomState.map(r => { const [lbl, tone] = ROOM_STATE[r.state] || [r.state, 'idle']; const cur = r.current && caseOf(r.current.case_id); const nxt = r.next && caseOf(r.next.case_id); const k = cur || nxt;
             const el = cur?.times?.in_or ? Math.round((Date.now() - new Date(cur.times.in_or)) / 60000) : null; const plan = cur ? mins(cur.scheduled_start, cur.scheduled_end) : null; const over = el != null && plan && el > plan;
             return <button key={r.code} type="button" className={`ox-room t-${tone}`} onClick={() => k && setModal({ t: 'case', k })} disabled={!k}>
-              <span className="ox-room-id"><b>{r.code}</b><small>{r.specialty || r.name}</small></span>
+              <span className="ox-room-id"><b>{r.code}</b><small>{!b.facility && r.facility_name ? `${r.facility_name} · ` : ''}{r.specialty || r.name}</small></span>
               <span className="ox-room-st"><i aria-hidden="true" />{lbl}{r.emergency_ready && <em title="Siap untuk case cito">cito</em>}</span>
               <span className="ox-room-c">{cur ? <><b>{mask(cur.patient_name, priv)}</b><small>{procText(cur)}</small>
                 {el != null && <span className={`ox-elapsed${over ? ' over' : ''}`}><span className="ox-track"><i style={{ width: `${Math.min(100, (el / (plan || 1)) * 100)}%` }} /></span><small>{dur(el)} / rencana {dur(plan)}</small></span>}</>
@@ -389,7 +395,7 @@ function Quality() {
 }
 
 /* ---------- Master kamar ---------- */
-function Rooms({ rooms, roomState, can, reload, toast }) {
+function Rooms({ rooms, facilities, roomState, can, reload, toast }) {
   const [ed, setEd] = useState(null);
   const hOf = v => { const [h, m] = String(v || '0:0').split(':').map(Number); return h + (m || 0) / 60; };
   const groups = [['OR', 'Kamar operasi', DoorOpen], ['PACU', 'Ruang pemulihan', BedDouble]];
@@ -397,10 +403,10 @@ function Rooms({ rooms, roomState, can, reload, toast }) {
   return <div className="ox-rooms-m">
     <div className="ox-bar">
       <div className="ox-rsum"><span className="ok"><b>{n('ACTIVE')}</b> aktif</span><span className="warn"><b>{n('MAINTENANCE')}</b> maintenance</span><span><b>{n('INACTIVE')}</b> nonaktif</span><span><b>{rooms.filter(r => r.emergency_ready && r.status === 'ACTIVE').length}</b> siap cito</span></div>
-      {can.write && <button className="btn primary sm" onClick={() => setEd({ code: '', name: '', kind: 'OR', specialty: '', open_time: '07:00', close_time: '21:00', turnover_min: 30, emergency_ready: false, status: 'ACTIVE', note: '', sort: 50, _new: true })}><Plus size={15} aria-hidden="true" /> Tambah kamar</button>}
+      {can.write && <button className="btn primary sm" onClick={() => setEd({ code: '', name: '', kind: 'OR', facility: rooms[0]?.facility || facilities[0]?.code || '', specialty: '', open_time: '07:00', close_time: '21:00', turnover_min: 30, emergency_ready: false, status: 'ACTIVE', note: '', sort: 50, _new: true })}><Plus size={15} aria-hidden="true" /> Tambah kamar</button>}
     </div>
-    {groups.map(([kind, title, I]) => { const list = rooms.filter(r => r.kind === kind); if (!list.length) return null;
-      return <Sec key={kind} icon={I} title={title} count={list.length}>
+    {[...facilities, ...(rooms.some(r => !r.facility) ? [{ code: null, name: 'Belum ditetapkan gedung', note: 'Ubah kamar untuk memilih gedung' }] : [])].flatMap(f => groups.map(([kind, title, I]) => [f, kind, title, I])).map(([f, kind, title, I]) => { const list = rooms.filter(r => r.kind === kind && (r.facility || null) === f.code); if (!list.length) return null;
+      return <Sec key={f.code + kind} icon={I} title={`${f.name} · ${title}`} sub={f.note} count={list.length}>
         <div className="ox-rtable">
           <div className="ox-rr ox-rh"><span>Kamar</span><span>Jam operasional</span><span>Turnover</span><span>Status</span><span /></div>
           {list.map(r => { const rs = roomState?.find(x => x.code === r.code); const oh = hOf(r.open_time), ch = hOf(r.close_time);
@@ -414,6 +420,7 @@ function Rooms({ rooms, roomState, can, reload, toast }) {
         </div>
       </Sec>; })}
     {ed && <Modal title={ed._new ? 'Kamar baru' : `Ubah ${ed.code}`} onClose={() => setEd(null)} footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" onClick={async () => { try { await api('/api/orms', 'POST', { action: 'room_save', ...ed }); toast('Kamar disimpan', ed.code, 'ok'); setEd(null); reload(); } catch (e) { toast('Gagal', e.message, 'warn'); } }}>Simpan</button></>}>
+      <label>Gedung (facility)<select value={ed.facility || ''} onChange={e => setEd({ ...ed, facility: e.target.value })}><option value="">— pilih gedung —</option>{facilities.map(f => <option key={f.code} value={f.code}>{f.name}</option>)}</select></label>
       <div className="or-grid"><label>Kode<input value={ed.code} disabled={!ed._new} onChange={e => setEd({ ...ed, code: e.target.value.toUpperCase() })} /></label><label>Nama<input value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} /></label>
         <label>Jenis<select value={ed.kind} onChange={e => setEd({ ...ed, kind: e.target.value })}><option value="OR">Kamar operasi</option><option value="PACU">PACU</option></select></label>
         <label>Status<select value={ed.status} onChange={e => setEd({ ...ed, status: e.target.value })}><option value="ACTIVE">Aktif</option><option value="MAINTENANCE">Maintenance</option><option value="INACTIVE">Nonaktif</option></select></label>
