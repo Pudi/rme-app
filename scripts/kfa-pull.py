@@ -37,15 +37,28 @@ def get(path, tries=6):
         time.sleep(min(2 ** i, 30))
     raise RuntimeError('gagal: ' + path)
 
+def page(typ, p, size, expect):
+    """Server KFA kadang membalas halaman kosong (data: null) walau total masih ada -> ulangi."""
+    for i in range(10):
+        d = get(f'/kfa-v2/products/all?page={p}&size={size}&product_type={typ}')
+        rows = ((d or {}).get('items') or {}).get('data')
+        if rows and (len(rows) == expect or i >= 5): return rows
+        time.sleep(min(2 ** i, 20))
+    raise RuntimeError(f'halaman {p} tetap kosong')
+
 def cmd_list(a):
-    out = os.path.join(a.work, f'list-{a.type}.jsonl'); os.makedirs(a.work, exist_ok=True)
-    first = get(f'/kfa-v2/products/all?page=1&size=1&product_type={a.type}'); total = first['total']; pages = -(-total // 1000)
-    print(f'{a.type}: {total} produk, {pages} halaman', flush=True)
-    with open(out, 'w') as f:
+    out = os.path.join(a.work, f'list-{a.type}.jsonl'); os.makedirs(a.work, exist_ok=True); SZ = 500
+    total = get(f'/kfa-v2/products/all?page=1&size=1&product_type={a.type}')['total']; pages = -(-total // SZ)
+    done = set()
+    if os.path.exists(out):
+        for l in open(out): done.add(json.loads(l)['_pg'])
+    print(f'{a.type}: {total} produk, {pages} halaman, {len(done)} sudah ada', flush=True)
+    with open(out, 'a') as f:
         for p in range(1, pages + 1):
-            d = get(f'/kfa-v2/products/all?page={p}&size=1000&product_type={a.type}')['items']['data']
-            for x in d: f.write(json.dumps(x, ensure_ascii=False) + '\n')
-            print(f'  halaman {p}/{pages} ({len(d)})', flush=True)
+            if p in done: continue
+            rows = page(a.type, p, SZ, min(SZ, total - (p - 1) * SZ))
+            for x in rows: x['_pg'] = p; f.write(json.dumps(x, ensure_ascii=False) + '\n')
+            f.flush(); print(f'  halaman {p}/{pages} ({len(rows)})', flush=True)
 
 def reps(work):
     seen = {}
