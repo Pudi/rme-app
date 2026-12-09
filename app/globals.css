@@ -7874,3 +7874,117 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
   .lp-exp { top: 52px; width: min(200px, calc(100% - 70px)); max-height: calc(100% - 100px) }
   .lp-info-card { top: auto; bottom: 84px; left: 10px; right: 10px; width: auto }
 }
+
+/* ===== IMMS — Obat & Farmasi Klinik (EHR) + Workspace Farmasi (v0.75.0) ===== */
+.im { display: grid; gap: 14px; min-width: 0 }
+.im-head h3 { display: flex; align-items: center; gap: 8px; margin: 0 } .im-head small { display: block; margin-top: 2px }
+.im-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
+.im-sc { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; font: inherit; min-height: 64px; transition: border-color .15s, transform .15s }
+.im-sc:hover { border-color: var(--brand); transform: translateY(-1px) }
+.im-sc > svg { color: var(--brand); grid-row: span 2 } .im-sc b { font-size: 20px; line-height: 1.1 } .im-sc span { font-size: 12px; color: var(--muted); grid-column: 2 }
+.im-sc small { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.im-sc.warn { border-color: var(--warn-b); background: color-mix(in srgb, var(--warn) 6%, var(--card)) } .im-sc.warn > svg, .im-sc.warn small { color: var(--warn) }
+.im-sc.bad { border-color: var(--danger-b); background: color-mix(in srgb, var(--danger) 6%, var(--card)) } .im-sc.bad > svg, .im-sc.bad small { color: var(--danger) }
+.im-sc.skl, .im-lane.skl, .im-kpi.skl { min-height: 64px; background: var(--band); animation: imPulse 1.2s ease-in-out infinite alternate }
+@keyframes imPulse { to { opacity: .55 } }
+.im-alg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; background: var(--band) }
+.im-alg > span { flex: 1; min-width: 0 } .im-alg.bad { background: var(--danger-l); color: var(--danger) } .im-alg.ok { background: var(--ok-l); color: var(--ok) } .im-alg.none { background: var(--warn-l); color: var(--warn) }
+.im-alg .btn { margin-left: auto }
+.im-ha { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--danger) }
+.im-seg { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none } .im-seg::-webkit-scrollbar { display: none }
+.im-seg button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none }
+.im-seg em, .im-hub-tabs em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--danger); color: #fff; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center }
+.im-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start }
+.im-col { display: grid; gap: 14px; min-width: 0 }
+.im-card { border: 1px solid var(--line); border-radius: var(--radius, 14px); background: var(--card); padding: 14px; min-width: 0; display: grid; gap: 10px; align-content: start }
+.im-card.warn { border-color: var(--warn-b); box-shadow: inset 3px 0 0 var(--warn) }
+.im-card > header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .im-card > header h4 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; flex: 1; min-width: 0 }
+.im-card > header h4 svg { color: var(--brand); flex: none } .im-card > header small { flex-basis: 100% }
+.im-card p { margin: 0 } .im .small, .im-hub .small { font-size: 12.5px }
+.im-empty { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 18px 10px; color: var(--muted); font-size: 13px } .im-empty b { color: var(--ink) } .im-empty svg { opacity: .6 }
+.im-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.im-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; min-width: 0 }
+.im-row.col { display: grid; gap: 4px } .im-row.off, .im-row.void { opacity: .62 } .im-row.void b { text-decoration: line-through }
+.im-row.due { border-color: var(--danger-b); background: color-mix(in srgb, var(--danger) 4%, var(--card)) }
+.im-row-m { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0 } .im-row-m small, .im-row small { font-size: 12.5px; overflow-wrap: anywhere }
+.im-row-m > b, .im-row-h b { overflow-wrap: anywhere }
+.im-row-a { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.im-row-a .btn, .im-foot .btn, .im-bar-a .btn, .im-li .btn { min-height: 34px }
+.im-row-h { display: flex; gap: 6px 8px; align-items: center; flex-wrap: wrap }
+.im-sub { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13px }
+.im-ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ok) }
+.im-more summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0 } .im-more .im-list { margin-top: 6px }
+.im-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap } .im-bar p { flex: 1 1 280px; margin: 0; font-size: 13px } .im-bar-a { display: flex; gap: 6px; flex-wrap: wrap }
+.im-foot { display: flex; align-items: center; gap: 10px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px } .im-foot small { margin-right: auto }
+/* tabel perbandingan rekonsiliasi */
+.im-cmp { display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.im-cmp-h, .im-cmp-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; padding: 10px 12px }
+.im-cmp-h { background: var(--band); font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+.im-cmp-r { border-top: 1px solid var(--line); font-size: 13.5px } .im-cmp-r.resolved { background: color-mix(in srgb, var(--ok) 4%, var(--card)) }
+.im-cmp-r.open:not(.c-sesuai) { box-shadow: inset 3px 0 0 var(--warn) }
+.im-cmp-d { display: grid; gap: 6px; min-width: 0 }
+.im-cmp-t { font-size: 12px; justify-self: start; padding: 1px 8px; border-radius: 999px; background: var(--band) }
+.im-cmp-t.c-sesuai { background: var(--ok-l); color: var(--ok) } .im-cmp-t.c-tanpa_order, .im-cmp-t.c-beda_dosis { background: var(--warn-l); color: var(--warn) } .im-cmp-t.c-order_baru { background: var(--brand-l); color: var(--brand) }
+.im-cmp-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px } .im-cmp-f input { grid-column: 1 / -1 }
+.im-cmp-f select, .im-cmp-f input { min-height: 36px; min-width: 0; font-size: 13px }
+.im-cmp-b { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap }
+/* eMAR & custody */
+.im-qty { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); margin-top: 2px } .im-qty b { color: var(--ink) } .im-qty .sal b { color: var(--brand) } .im-qty em { font-style: normal; color: var(--warn) }
+.im-acc { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; flex: 1 1 200px } .im-acc label { display: grid; gap: 2px; font-size: 12px; font-weight: 600 }
+.im-acc input { width: 90px; min-height: 36px } .im-acc .im-acc-r { flex: 1 1 160px; min-height: 36px; min-width: 0 }
+.im-5r { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 6px; margin: 10px 0 }
+.im-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 12px; margin: 6px 0 }
+.im-form .fx-lbl { margin: 0 } .im-form select, .im-form input { min-height: 38px; min-width: 0 }
+.im-lbl { display: block; font-size: 13px; margin: 8px 0 4px } .im-topics, .im-disp { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px }
+.im-serve li { grid-template-columns: minmax(0, 1fr) auto }
+.im-serve-q { display: grid; gap: 2px; justify-items: end; font-weight: 400 } .im-serve-q input { width: 90px; min-height: 34px; text-align: right }
+/* jejak obat */
+.im-tbl-w { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px }
+.im-tbl { width: 100%; border-collapse: collapse; font-size: 13px } .im-tbl th, .im-tbl td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap }
+.im-tbl th:first-child, .im-tbl td:first-child { text-align: left; white-space: normal; min-width: 140px } .im-tbl th { background: var(--band); font-size: 12px; color: var(--muted) }
+.im-tbl tbody tr { cursor: pointer } .im-tbl tbody tr:hover, .im-tbl tbody tr.on { background: var(--brand-l) }
+.im-tl { list-style: none; margin: 0; padding: 0 0 0 6px; display: grid; gap: 0 }
+.im-tl li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; position: relative; padding-bottom: 12px }
+.im-tl li::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: var(--line) } .im-tl li:last-child::before { display: none }
+.im-tl i { width: 14px; height: 14px; border-radius: 50%; background: var(--brand); margin-top: 3px; border: 3px solid var(--brand-l) } .im-tl li.cor i { background: var(--warn); border-color: var(--warn-l) }
+.im-tl li > div { display: grid; gap: 1px; font-size: 13.5px } .im-tl small { font-size: 12px }
+/* Workspace Farmasi */
+.im-hub { display: grid; gap: 14px; min-width: 0 }
+.im-hub-tabs { display: flex; overflow-x: auto; max-width: 100%; scrollbar-width: none } .im-hub-tabs::-webkit-scrollbar { display: none }
+.im-hub-tabs button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none }
+.im-hub .fx-emb { margin-top: -6px } .im-hub .fx-emb p { margin: 0 }
+.im-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start } .im-lanes.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)) }
+.im-lane { border: 1px solid var(--line); border-radius: 14px; background: var(--card); min-width: 0; overflow: hidden }
+.im-lane.skl { min-height: 180px }
+.im-lane > header { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line) } .im-lane > header > div { flex: 1; min-width: 0 }
+.im-lane h4 { margin: 0; font-size: 14.5px } .im-lane header small { font-size: 12px }
+.im-lane-i { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); flex: none }
+.im-lane-n { font-size: 20px } .im-lane.warn .im-lane-i { background: var(--warn-l); color: var(--warn) } .im-lane.bad .im-lane-i { background: var(--danger-l); color: var(--danger) }
+.im-lane.warn { border-color: var(--warn-b) } .im-lane.bad { border-color: var(--danger-b) }
+.im-lane-b { display: grid; max-height: 520px; overflow-y: auto } .im-lane-e { margin: 0; padding: 16px 14px; font-size: 13px }
+.im-li { display: grid; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; min-width: 0 } .im-li:first-child { border-top: 0 } .im-li.done { opacity: .65 }
+.im-li p { margin: 0; overflow-wrap: anywhere } .im-li .btn { justify-self: start } .im-late { color: var(--danger); font-weight: 600 }
+.im-pt { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; min-width: 0 } .im-pt > .im-pt-t { display: grid; flex: 1; min-width: 0 }
+.im-pt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .im-pt small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.im-pt > svg:last-child { color: var(--muted); flex: none } .im-pt:hover b { color: var(--brand) }
+.im-dash { display: grid; gap: 14px } .im-dash-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.im-alerts { display: flex; flex-wrap: wrap; gap: 8px } .im-alerts span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 600 }
+.im-alerts .bad { background: var(--danger-l); color: var(--danger) } .im-alerts .warn { background: var(--warn-l); color: var(--warn) }
+.im-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px }
+.im-kpi { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-height: 150px; --kc: var(--muted) }
+.im-kpi.ok { --kc: var(--ok) } .im-kpi.warn { --kc: var(--warn) } .im-kpi.bad { --kc: var(--danger) }
+.im-kpi header { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600 } .im-kpi header svg { color: var(--kc) }
+.im-kpi > b { font-size: 26px; color: var(--kc) } .im-kpi small { font-size: 12px }
+.im-bar-p { height: 6px; border-radius: 99px; background: var(--band); overflow: hidden } .im-bar-p i { display: block; height: 100%; background: var(--kc); border-radius: inherit; transition: width .4s }
+@media (max-width: 1100px) { .im-strip { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 860px) { .im-grid { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 640px) {
+  .im-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .im-cmp-h { display: none }
+  .im-cmp-r { grid-template-columns: minmax(0, 1fr) } .im-cmp-r > span[data-l]::before { content: attr(data-l) ': '; font-size: 11.5px; font-weight: 700; color: var(--muted) }
+  .im-cmp-f { grid-template-columns: minmax(0, 1fr) }
+  .im-row-a { width: 100% } .im-row-a .btn { flex: 1 1 auto; justify-content: center }
+}
+.im-row-m > .ha, .im-row-m > .wl-st, .im-row.col > .wl-st { justify-self: start; width: fit-content }
+.im-cmp-h, .im-cmp-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.8fr) }
+.im-ha { align-items: flex-start } .im-ha svg { flex: none; margin-top: 2px }

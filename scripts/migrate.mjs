@@ -22,6 +22,7 @@ import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
 import { ORMS_SCHEMA, ORMS_ROOMS, ORMS_FACILITIES } from './orms-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
+import { IMMS_SCHEMA } from './imms-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -756,6 +757,8 @@ try {
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, x.narcotic, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, high_alert boolean, narcotic boolean)
     ON CONFLICT (code) DO NOTHING`, [JSON.stringify(DRUGS.map(([code, name, form, strength, unit, route, high_alert, narcotic]) => ({ code, name, form, strength, unit, route, high_alert, narcotic })))]);
+  // v0.75: IMMS — bank obat pasien, rekonsiliasi, farmasi klinik, PTO/MESO, serah-terima, eMAR, retur, ledger append-only
+  await db.query(IMMS_SCHEMA);
   // v0.60: ATC/DDD WHO — aturan DDD & alert peresepan (seed tidak menimpa perubahan Komite Farmasi & Terapi)
   await db.query(DDD_SCHEMA);
   await db.query(`INSERT INTO cts_atc_ddd (atc_code, route, ddd, uom, note, source)

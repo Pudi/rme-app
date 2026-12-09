@@ -19,6 +19,10 @@ const CHECKS = [
   ['klinis', 'Klinis', 'Indikasi, dosis, duplikasi, interaksi, alergi, kontraindikasi'],
 ];
 const REASONS = ['Dosis tidak sesuai', 'Duplikasi terapi', 'Interaksi obat', 'Riwayat alergi pasien', 'Obat tidak tersedia', 'Data resep tidak lengkap'];
+/* v0.75 IMMS: alasan cepat → kategori intervensi farmasi */
+const R_CAT = { 'Dosis tidak sesuai': 'dosis', 'Duplikasi terapi': 'duplikasi', 'Interaksi obat': 'interaksi', 'Riwayat alergi pasien': 'alergi', 'Obat tidak tersedia': 'ketersediaan', 'Data resep tidak lengkap': 'administratif' };
+const catOf = note => R_CAT[REASONS.find(t => note.includes(t))] || 'lainnya';
+const ward = p => p.kind !== 'pulang' && (p.encounter_class === 'IMP' || p.encounter_class === 'EMER');
 const DONE_MSG = { verify: 'Resep diverifikasi dan siap diserahkan.', reject: 'Resep dikembalikan ke dokter.', dispense: 'Obat diserahkan kepada pasien.' };
 
 const sexOf = g => (g === 'male' ? 'L' : g === 'female' ? 'P' : '');
@@ -29,7 +33,7 @@ const reasonOf = p => (p.cancel_reason || '').replace(/^Ditolak farmasi:\s*/, ''
 /* Peringatan alergi: nama obat memuat zat alergen pasien (pencocokan sederhana, tetap wajib telaah klinis) */
 const allergyHit = (item, allergies) => allergies.find(a => { const w = (a.substance || '').toLowerCase().split(/[\s,/]+/).find(x => x.length >= 4); return w && item.name.toLowerCase().includes(w); });
 
-export default function Pharmacy({ canWrite }) {
+export default function Pharmacy({ canWrite, embedded }) {
   const toast = useToast();
   const [status, setStatus] = useState('ordered');
   const [origin, setOrigin] = useState('');
@@ -57,7 +61,7 @@ export default function Pharmacy({ canWrite }) {
 
   return (
     <div className="wl fx">
-      <div className="rg-head"><div><h2><Pill size={22} /> Farmasi — Verifikasi Resep</h2><p className="muted">Resep elektronik dari EHR. CITO dan resep terlama di urutan teratas.</p></div>
+      <div className={`rg-head ${embedded ? 'fx-emb' : ''}`}><div>{!embedded && <h2><Pill size={22} /> Farmasi — Verifikasi Resep</h2>}<p className="muted">Resep elektronik dari EHR. CITO dan resep terlama di urutan teratas.</p></div>
         <button className="btn" onClick={load} title="Perbarui"><RefreshCw size={15} /> <span className="fx-hide-sm">Perbarui</span>{at && <small className="muted fx-hide-sm">{at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</small>}</button></div>
 
       <div className="um-kpi fx-kpi" role="tablist">{TABS.map((t, i) => <button key={t.k} role="tab" aria-selected={status === t.k} className={`um-k ${t.t} ${status === t.k ? 'on' : ''}`} style={{ '--i': i }} onClick={() => pick(t.k)}>
@@ -69,13 +73,13 @@ export default function Pharmacy({ canWrite }) {
       </div>
 
       <div className="fx-list">
-        {rows?.map(p => <RxCard key={p.id} p={p} canWrite={canWrite} onReview={() => setRev({ p, checks: {}, note: '' })} onDispense={() => setDisp({ p, checks: {}, note: '' })} onView={() => setView(p)} />)}
+        {rows?.map(p => <RxCard key={p.id} p={p} canWrite={canWrite} onReview={() => setRev({ p, checks: {}, note: '' })} onDispense={() => setDisp({ p, checks: {}, note: '', recipient: 'pasien', teach_back: 'berhasil', served: Object.fromEntries(p.items.map(i => [i.id, String(Number(i.qty))])) })} onView={() => setView(p)} />)}
         {rows && !rows.length && <div className="fx-empty"><tab.I size={30} /><b>Tidak ada resep {tab.l.toLowerCase()}</b><span className="muted">{term ? 'Coba kata kunci lain.' : status === 'ordered' ? 'Semua resep sudah ditelaah. Antrean baru muncul otomatis.' : 'Data 3 hari terakhir ditampilkan di sini.'}</span></div>}
         {!rows && [0, 1, 2].map(i => <div key={i} className="fx-card fx-skel" />)}
       </div>
 
-      {rev && <ReviewModal rev={rev} setRev={setRev} busy={busy} onVerify={() => act(rev.p, 'verify', { checks: rev.checks, note: rev.note })} onReject={() => act(rev.p, 'reject', { note: rev.note })} />}
-      {disp && <DispenseModal d={disp} setD={setDisp} busy={busy} onOk={() => act(disp.p, 'dispense', { checks: { pio: true }, note: disp.note })} />}
+      {rev && <ReviewModal rev={rev} setRev={setRev} busy={busy} onVerify={() => act(rev.p, 'verify', { checks: rev.checks, note: rev.note })} onReject={() => act(rev.p, 'reject', { note: rev.note, category: catOf(rev.note) })} />}
+      {disp && <DispenseModal d={disp} setD={setDisp} busy={busy} onOk={() => act(disp.p, 'dispense', { checks: { pio: true, id: true }, note: disp.note, recipient: disp.recipient, teach_back: disp.teach_back, served: Object.fromEntries(Object.entries(disp.served).map(([k, v]) => [k, Number(String(v).replace(',', '.'))])) })} />}
       {view && <Modal wide title={`Detail ${view.number}`} onClose={() => setView(null)}><div className="fx-detail"><Patient p={view} /><RxBody p={view} full /></div></Modal>}
     </div>
   );
@@ -189,12 +193,21 @@ function DispenseModal({ d, setD, busy, onOk }) {
   const { p, checks, note } = d;
   const ok = checks.id && checks.pio;
   const setC = (k, v) => setD(x => ({ ...x, checks: { ...x.checks, [k]: v } }));
+  const setQ = (id, v) => setD(x => ({ ...x, served: { ...x.served, [id]: v } }));
+  const toRoom = ward(p);
   return (
-    <Modal title={`Serahkan obat ${p.number}`} onClose={() => setD(null)} footer={<button className="btn primary" disabled={busy || !ok} onClick={onOk}><HandHelping size={15} /> Serahkan obat</button>}>
+    <Modal wide title={`Serahkan obat ${p.number}`} onClose={() => setD(null)} footer={<button className="btn primary" disabled={busy || !ok} onClick={onOk}><HandHelping size={15} /> {toRoom ? 'Serahkan ke ruangan' : 'Serahkan obat'}</button>}>
       <Patient p={p} />
-      <Items p={p} />
+      {toRoom && <p className="nc-callout info"><HandHelping size={15} /> Obat {unitOf(p)}: setelah diserahkan, perawat ruangan mengonfirmasi jumlah yang diterima (serah-terima) sebelum obat diberikan.</p>}
+      <ol className="fx-items im-serve">{p.items.map(i => <li key={i.id}>
+        <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{i.name}</b><small className="muted"> · {i.signa || '-'}</small></div>
+        <label className="im-serve-q"><small>Order {Number(i.qty)} {i.unit} · dilayani</small><input inputMode="decimal" value={d.served[i.id] ?? ''} onChange={e => setQ(i.id, e.target.value)} aria-label={`Jumlah dilayani ${i.name}`} /></label>
+      </li>)}</ol>
       <label className={`fx-ck ${checks.id ? 'on' : ''}`}><input type="checkbox" checked={!!checks.id} onChange={e => setC('id', e.target.checked)} /><span><b>Identitas dicek ulang</b><small>Minimal 2 identitas: nama lengkap dan tanggal lahir / No. RM</small></span>{checks.id && <CheckCircle2 size={18} />}</label>
-      <label className={`fx-ck ${checks.pio ? 'on' : ''}`}><input type="checkbox" checked={!!checks.pio} onChange={e => setC('pio', e.target.checked)} /><span><b>Edukasi / PIO diberikan</b><small>Cara & waktu pakai, dosis, efek samping, penyimpanan</small></span>{checks.pio && <CheckCircle2 size={18} />}</label>
+      <label className={`fx-ck ${checks.pio ? 'on' : ''}`}><input type="checkbox" checked={!!checks.pio} onChange={e => setC('pio', e.target.checked)} /><span><b>Edukasi / PIO diberikan</b><small>Cara & waktu pakai, dosis, efek samping, penyimpanan — tercatat di Obat & Farmasi Klinik</small></span>{checks.pio && <CheckCircle2 size={18} />}</label>
+      {checks.pio && <div className="im-form">
+        <label className="fx-lbl">PIO kepada<select value={d.recipient} onChange={e => setD(x => ({ ...x, recipient: e.target.value }))}><option value="pasien">Pasien</option><option value="keluarga">Keluarga</option><option value="pendamping">Pendamping / perawat</option></select></label>
+        <label className="fx-lbl">Hasil teach-back<select value={d.teach_back} onChange={e => setD(x => ({ ...x, teach_back: e.target.value }))}><option value="berhasil">Berhasil</option><option value="sebagian">Sebagian</option><option value="gagal">Belum paham</option><option value="tidak_dilakukan">Tidak dilakukan</option></select></label></div>}
       <label className="fx-lbl">Catatan penyerahan<input value={note} placeholder="Opsional, mis. diterima keluarga (anak)" onChange={e => setD(x => ({ ...x, note: e.target.value }))} /></label>
     </Modal>);
 }
