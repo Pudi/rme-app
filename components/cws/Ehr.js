@@ -18,8 +18,9 @@ import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import ConsentHub from '../dcms/ConsentHub';
 import { BloodPanel, DietPanel } from '../bg/EhrBloodDiet';
-import { Droplet, Scissors, PillBottle } from 'lucide-react';
+import { Droplet, Scissors, PillBottle, Biohazard } from 'lucide-react';
 import MedTab from '../imms/MedTab';
+import ChemoTab from '../onko/ChemoTab';
 import OrJourney from '../orms/OrJourney';
 import ConsentChip from '../dcms/ConsentChip';
 import { useCan } from '../Shell';
@@ -28,7 +29,7 @@ import { useCan } from '../Shell';
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
-  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['status', 'Status Pasien', LogOut]];
+  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['status', 'Status Pasien', LogOut]];
 const ALL = [...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
@@ -119,6 +120,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'dx' && <Diagnoses {...ctx} />}
           {tab === 'rx' && <Prescriptions {...ctx} />}
           {tab === 'med' && <MedTab {...ctx} />}
+          {tab === 'kemo' && <ChemoTab {...ctx} />}
           {tab === 'pen' && <Services {...ctx} />}
           {tab === 'cp' && <CpPatient {...ctx} />}
           {tab === 'status' && <Discharge {...ctx} />}

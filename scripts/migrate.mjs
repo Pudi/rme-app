@@ -23,6 +23,7 @@ import { ORMS_SCHEMA, ORMS_ROOMS, ORMS_FACILITIES } from './orms-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
+import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -759,6 +760,20 @@ try {
     ON CONFLICT (code) DO NOTHING`, [JSON.stringify(DRUGS.map(([code, name, form, strength, unit, route, high_alert, narcotic]) => ({ code, name, form, strength, unit, route, high_alert, narcotic })))]);
   // v0.75: IMMS — bank obat pasien, rekonsiliasi, farmasi klinik, PTO/MESO, serah-terima, eMAR, retur, ledger append-only
   await db.query(IMMS_SCHEMA);
+  // v0.76: Kemoterapi/Sitostatika — protokol, jadwal, order dispensing (aturan default tidak menimpa perubahan; regimen contoh berstatus draft)
+  await db.query(ONKO_SCHEMA);
+  await db.query(`INSERT INTO onko.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ONKO_DEFAULTS)]);
+  await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, atc_code, notes)
+    SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, false, x.atc, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, atc text, high_alert boolean)
+    ON CONFLICT (code) DO NOTHING`, [JSON.stringify(ONKO_DRUG_ROWS)]);
+  for (const r of ONKO_REGIMENS) {
+    const ins = await db.query(`INSERT INTO onko.regimen (code, name, indication, cycle_days, default_cycles, emetogenic, status, source)
+      VALUES ($1,$2,$3,$4,$5,$6,'draft','Contoh literatur — wajib telaah & persetujuan KFT/Tim Onkologi RS') ON CONFLICT (code) DO NOTHING RETURNING id`, [r.code, r.name, r.indication, r.cycle_days, r.default_cycles, r.emetogenic]);
+    if (ins.rows[0]) for (const [i, [phase, dcode, name, basis, dose, unit, route, days, duration, timing, diluent, max, cum, compound]] of r.items.entries())
+      await db.query(`INSERT INTO onko.regimen_item (regimen_id, seq, phase, drug_id, name, basis, dose, unit, route, days, duration, timing, diluent, max_dose, cum_limit, compound)
+        VALUES ($1,$2,$3,(SELECT id FROM cws.drug WHERE code = $4::text),$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`, [ins.rows[0].id, i, phase, dcode, name, basis, dose, unit, route, days, duration, timing, diluent, max, cum, compound]);
+  }
   // v0.60: ATC/DDD WHO — aturan DDD & alert peresepan (seed tidak menimpa perubahan Komite Farmasi & Terapi)
   await db.query(DDD_SCHEMA);
   await db.query(`INSERT INTO cts_atc_ddd (atc_code, route, ddd, uom, note, source)

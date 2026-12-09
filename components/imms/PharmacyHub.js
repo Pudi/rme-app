@@ -1,16 +1,17 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowUpRight, BarChart3, ClipboardCheck, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
+import { Activity, Biohazard, AlertTriangle, ArrowUpRight, BarChart3, ClipboardCheck, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import { PatientAvatar, ageFull, rm7, dmy, hm } from '../rme/common';
 import Pharmacy from '../cws/Pharmacy';
+import Sitostatika from '../onko/Sitostatika';
 
 /* IMMS — Workspace Farmasi (Blueprint IMMS Mockup A/D): satu menu Farmasi dengan empat ruang kerja.
    Telaah & penyerahan resep memakai modul yang sudah ada (tidak diduplikasi); ruang kerja lain membaca data IMMS lintas pasien. */
-const TABS = [['resep', 'Telaah & Penyerahan', ClipboardCheck], ['klinik', 'Farmasi Klinik', Stethoscope], ['distribusi', 'Distribusi & Retur', PackageCheck], ['dashboard', 'Dashboard IMMS', BarChart3]];
+const TABS = [['resep', 'Telaah & Penyerahan', ClipboardCheck], ['sitostatika', 'Sitostatika', Biohazard], ['klinik', 'Farmasi Klinik', Stethoscope], ['distribusi', 'Distribusi & Retur', PackageCheck], ['dashboard', 'Dashboard IMMS', BarChart3]];
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const n2 = v => String(Math.round(Number(v || 0) * 100) / 100).replace('.', ',');
 const age = h => (h < 1 ? '< 1 jam' : h < 48 ? `${h} jam` : `${Math.floor(h / 24)} hari`);
@@ -19,13 +20,14 @@ const unitOf = r => r.location || (r.encounter_class === 'EMER' ? 'IGD' : r.enco
 
 export default function PharmacyHub({ canWrite }) {
   const [tab, setTab] = useState('resep');
-  useEffect(() => { const h = window.location.hash.slice(1); if (TABS.some(t => t[0] === h)) setTab(h); }, []);
+  useEffect(() => { const f = () => { const h = window.location.hash.slice(1); if (TABS.some(t => t[0] === h)) setTab(h); }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   const pick = k => { setTab(k); history.replaceState(null, '', k === 'resep' ? window.location.pathname : `#${k}`); };
   return (
     <div className="im-hub">
       <div className="rg-head"><div><h2><Pill size={22} /> Farmasi</h2><p className="muted">Manajemen obat terintegrasi: telaah resep, farmasi klinik, distribusi ke ruangan, retur, dan indikator mutu.</p></div></div>
       <div className="seg im-hub-tabs" role="tablist">{TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pick(k)}><I size={15} /> <span>{l}</span></button>)}</div>
       {tab === 'resep' && <Pharmacy canWrite={canWrite} embedded />}
+      {tab === 'sitostatika' && <Sitostatika canWrite={canWrite} />}
       {tab === 'klinik' && <Workbench canWrite={canWrite} />}
       {tab === 'distribusi' && <Distribution canWrite={canWrite} />}
       {tab === 'dashboard' && <Dashboard />}

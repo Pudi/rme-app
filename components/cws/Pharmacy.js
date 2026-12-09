@@ -148,14 +148,14 @@ function RxCard({ p, canWrite, onReview, onDispense, onView }) {
     <article className={`fx-card s-${p.status} ${p.cito && p.status === 'ordered' ? 'cito' : ''}`}>
       <header className="fx-head"><Patient p={p} />
         <div className="fx-no"><code>{p.number}</code>
-          <span className="fx-flags">{p.cito && <span className="fx-chip bad"><Zap size={12} /> CITO</span>}{ha && <span className="fx-chip warn">High alert</span>}
+          <span className="fx-flags">{p.chemo_session_id && <span className="fx-chip bad">Kemoterapi</span>}{p.cito && <span className="fx-chip bad"><Zap size={12} /> CITO</span>}{ha && <span className="fx-chip warn">High alert</span>}
             {p.status === 'ordered' ? <span className={`fx-chip wait ${waitCls}`}><Clock size={12} /> {waitTxt(p.wait_min)}</span> : <small className="muted">{hm(p.created_at)}</small>}</span></div>
       </header>
       <RxBody p={p} />
       <footer className="fx-foot"><Trail p={p} />
         <div className="fx-act"><button className="btn sm" onClick={onView} title="Lihat detail"><Eye size={14} /> Detail</button>
           {canWrite && p.status === 'ordered' && <button className="btn sm primary" onClick={onReview}><ClipboardCheck size={14} /> Telaah</button>}
-          {canWrite && p.status === 'verified' && <button className="btn sm primary" onClick={onDispense}><HandHelping size={14} /> Serahkan</button>}</div>
+          {canWrite && p.status === 'verified' && (p.chemo_session_id ? <a className="btn sm" href="/farmasi#sitostatika">Racik di Sitostatika</a> : <button className="btn sm primary" onClick={onDispense}><HandHelping size={14} /> Serahkan</button>)}</div>
       </footer>
     </article>);
 }

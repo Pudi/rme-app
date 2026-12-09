@@ -7988,3 +7988,130 @@ button.hd-type:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0
 .im-row-m > .ha, .im-row-m > .wl-st, .im-row.col > .wl-st { justify-self: start; width: fit-content }
 .im-cmp-h, .im-cmp-r { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.8fr) }
 .im-ha { align-items: flex-start } .im-ha svg { flex: none; margin-top: 2px }
+
+/* ===== Kemoterapi — Protokol, Jadwal Terapi Sitostatika, Order Dispensing (v0.76.0) ===== */
+.ok-w { display: grid; gap: 14px; min-width: 0 }
+.ok-col { display: grid; gap: 14px; min-width: 0 }
+.ok-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.ok-head h3 { display: flex; align-items: center; gap: 8px; margin: 0 } .ok-head small, .ok-head p { display: block; margin: 2px 0 0; max-width: 70ch }
+.ok-skl { min-height: 70px; border-radius: 14px; background: var(--band); animation: imPulse 1.2s ease-in-out infinite alternate } .ok-skl.tall { min-height: 220px }
+.ok-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 34px 16px; border: 1px dashed var(--line); border-radius: 16px; background: var(--card) }
+.ok-empty > svg { color: var(--brand) } .ok-empty span { max-width: 56ch }
+.ok-switch { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px }
+.ok-switch button { display: grid; gap: 2px; text-align: left; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 180px; cursor: pointer }
+.ok-switch button.on { border-color: var(--brand); background: var(--brand-l) } .ok-switch small { color: var(--muted); font-size: 12px }
+.ok-seg { justify-self: start; max-width: 100%; overflow-x: auto } .ok-seg button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.ok-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0 }
+.ok-card > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px }
+.ok-card > header h4 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px } .ok-card > header small { display: block; width: 100% }
+.ok-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 16px; padding: 14px }
+.ok-sum.s-active { border-left-color: var(--brand) } .ok-sum.s-draft { border-left-color: var(--warn) } .ok-sum.s-completed { border-left-color: var(--ok) } .ok-sum.s-stopped { border-left-color: var(--danger) }
+.ok-sum-main { display: grid; gap: 6px; min-width: 0 }
+.ok-sum-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .ok-sum-t > b { font-size: 17px }
+.ok-sum-a { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end }
+.ok-sum > .ok-note { grid-column: 1 / -1 }
+.ok-kv { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px } .ok-kv.wrap { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) }
+.ok-kv > span { display: grid; gap: 1px; padding: 6px 10px; border-radius: 10px; background: var(--band); min-width: 0 }
+.ok-kv small { color: var(--muted); font-size: 11.5px } .ok-kv b { font-size: 13.5px; overflow-wrap: anywhere }
+.ok-prog { height: 6px; border-radius: 99px; background: var(--band); overflow: hidden } .ok-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--ok)); border-radius: inherit }
+.ok-note { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--muted) } .ok-note svg { flex: none; margin-top: 2px }
+.ok-warn { color: var(--warn) } .ok-ok { color: var(--ok); display: flex; gap: 6px; align-items: center; margin: 0 }
+.ok-pre { white-space: pre-wrap; margin: 10px 0 0 }
+/* tabel */
+.ok-tbl-w { overflow-x: auto; max-width: 100% }
+.ok-tbl { width: 100%; border-collapse: collapse; font-size: 13px } .ok-tbl th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.ok-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
+.ok-tbl tr.ph-pre td:first-child, .ok-reg-it .ph-pre span { box-shadow: inset 3px 0 var(--muted) } .ok-tbl tr.ph-kemo td:first-child, .ok-reg-it .ph-kemo span { box-shadow: inset 3px 0 var(--danger) } .ok-tbl tr.ph-post td:first-child, .ok-reg-it .ph-post span { box-shadow: inset 3px 0 var(--ok) }
+.ok-cyto { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px } .ok-cyto th, .ok-cyto td { padding: 5px 8px; border: 1px solid var(--line); text-align: left } .ok-cyto th { background: var(--band); font-size: 12px }
+/* grid Bulan × Minggu */
+.ok-grid-w { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 12px }
+.ok-grid { display: grid; grid-template-columns: minmax(130px, 170px) repeat(var(--w), minmax(42px, 1fr)); min-width: max-content; font-size: 12px }
+.ok-g-h { padding: 6px 4px; text-align: center; font-weight: 600; background: var(--band); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line) }
+.ok-g-h.sub { font-weight: 500; color: var(--muted); font-size: 11px }
+.ok-g-c0 { position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; padding: 6px 10px; border-right: 1px solid var(--line) } .ok-g-h.ok-g-c0 { background: var(--band) }
+.ok-g-r { display: grid; gap: 1px; border-bottom: 1px solid var(--line) } .ok-g-r small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px }
+.ok-g-cell { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 4px 2px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); min-height: 46px }
+.ok-g-cell small { font-size: 10px; color: var(--muted); white-space: nowrap }
+.ok-box { display: inline-grid; place-items: center; width: 30px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 10.5px; font-weight: 700; padding: 0; cursor: pointer }
+i.ok-box { cursor: default } .ok-box.empty { border-style: dashed; opacity: .45 }
+.ok-box.b-planned { border-color: var(--brand) } .ok-box.b-postponed { border-color: var(--warn); background: var(--warn-l); color: var(--warn) }
+.ok-box.b-ordered { background: var(--brand); border-color: var(--brand); color: #fff }
+.ok-box.b-dispensed { background: #f59e0b; border-color: #f59e0b; color: #fff }
+.ok-box.b-given { background: var(--danger); border-color: var(--danger); color: #fff }
+.ok-box.f { outline: 2px solid var(--ring); outline-offset: 2px }
+.ok-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--muted) } .ok-legend span { display: inline-flex; align-items: center; gap: 6px } .ok-legend .ok-box { width: 18px; height: 14px; cursor: default }
+.ok-print-id, .ok-print-sign { display: none }
+/* sesi */
+.ok-cyc { display: grid; gap: 6px; margin-top: 10px } .ok-cyc-h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em }
+.ok-ses { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--card); scroll-margin: 80px }
+.ok-ses.s-ordered { border-left-color: var(--brand) } .ok-ses.s-dispensed { border-left-color: #f59e0b } .ok-ses.s-given { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 3%, var(--card)) }
+.ok-ses.s-postponed { border-left-color: var(--warn) } .ok-ses.s-cancelled { opacity: .6 } .ok-ses.f { box-shadow: 0 0 0 2px var(--ring) }
+.ok-ses-m { display: grid; gap: 3px; min-width: 0 } .ok-ses-m small { overflow-wrap: anywhere }
+.ok-ses-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .ok-ses-t > span:not(.wl-st):not(.fx-chip) { color: var(--muted); font-size: 13px }
+.ok-ses-a { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end }
+.ok-hist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px }
+.ok-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.ok-labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px }
+.ok-labs span { display: grid; gap: 1px; padding: 8px 10px; border-radius: 10px; background: var(--band) } .ok-labs small { color: var(--muted); font-size: 11.5px } .ok-labs b { font-size: 16px }
+.ok-labs span.abn { background: var(--danger-l) } .ok-labs span.abn b { color: var(--danger) }
+/* formulir */
+.ok-form { display: grid; gap: 14px; min-width: 0 }
+.ok-form fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 0; min-width: 0; display: grid; gap: 10px }
+.ok-form legend { font-weight: 700; font-size: 13.5px; padding: 0 6px; color: var(--brand-d) }
+.ok-idbar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--brand-l); font-size: 13px } .ok-idbar b { font-size: 14.5px }
+.ok-f3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px } .ok-f4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start }
+.ok-span2 { grid-column: span 2 } .ok-span3 { grid-column: 1 / -1 }
+.ok-bsa { display: grid; gap: 2px; align-content: center; padding: 8px 12px; border-radius: 12px; background: var(--brand-l); border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent) }
+.ok-bsa small { color: var(--muted); font-size: 11.5px } .ok-bsa b { font-size: 18px; color: var(--brand-d) }
+.ok-radio { display: flex; flex-wrap: wrap; gap: 8px } .ok-radio label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer; font-size: 13.5px }
+.ok-radio label.on { border-color: var(--brand); background: var(--brand-l); font-weight: 600 }
+.ok-reason textarea { border-color: var(--warn-b) }
+.ok-items { display: grid; gap: 8px }
+.ok-it { border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 12px; padding: 8px 10px; display: grid; gap: 8px; min-width: 0 }
+.ok-it.ph-kemo, .ok-it.k-sitostatika { border-left-color: var(--danger) } .ok-it.ph-post { border-left-color: var(--ok) } .ok-it.k-pelarut { border-left-color: var(--brand) } .ok-it.k-infus { border-left-color: #0891b2 }
+.ok-it-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .ok-it-h > b { width: 20px; color: var(--muted) } .ok-it-h select { width: auto }
+.ok-it-n { flex: 1 1 200px; min-width: 0; font-weight: 600 }
+.ok-it-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px }
+.ok-it-g label { display: grid; gap: 3px; font-size: 11.5px; color: var(--muted); min-width: 0 } .ok-it-g label.w2 { grid-column: span 2 }
+.ok-it-g input, .ok-it-g select { width: 100%; min-width: 0 } .ok-it-g output { font-size: 14px; font-weight: 700; color: var(--ink); padding: 7px 0 } .ok-it-g output.muted { color: var(--muted); font-weight: 400; font-size: 12px }
+.ok-it-g input.bad { border-color: var(--danger) }
+.ok-ckl { display: flex !important; align-items: center; gap: 6px; color: var(--ink) !important; font-size: 13px !important }
+.ok-it-add { display: flex; gap: 6px; flex-wrap: wrap }
+.ok-inl { display: flex; gap: 6px; align-items: center } .ok-inl input { flex: 1; min-width: 0 } .ok-inl select { width: auto } .ok-inl small { color: var(--muted); white-space: nowrap }
+.ok-sched { display: flex; flex-wrap: wrap; gap: 6px } .ok-sched span { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--band) } .ok-sched b { margin-right: 6px; color: var(--brand-d) }
+.ok-num { width: 64px } .ok-num.w { width: 84px }
+.ok-dose input { min-height: 34px }
+.ok-find { display: grid; gap: 6px } .ok-find p { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13.5px } .ok-find svg { flex: none; margin-top: 2px }
+.ok-find .lv-block { background: var(--danger-l); color: var(--danger) } .ok-find .lv-warn { background: var(--warn-l); color: var(--warn) } .ok-find .lv-info { background: var(--band) } .ok-find .lv-ok { background: var(--ok-l); color: var(--ok) }
+/* farmasi */
+.ok-kpi { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.ok-lane.l-racik { border-left: 4px solid var(--brand) } .ok-lane.l-verif { border-left: 4px solid var(--warn) } .ok-lane.l-serah { border-left: 4px solid var(--ok) }
+.ok-lane > header { align-items: center } .ok-lane > header small { width: auto }
+.ok-q { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.ok-q-m { display: grid; gap: 2px; min-width: 0 } .ok-q-m small { overflow-wrap: anywhere } .ok-q-a { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end }
+.ok-regs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px }
+.ok-reg { display: grid; gap: 8px; align-content: start } .ok-reg.r-retired { opacity: .65 } .ok-reg > header h4 small { font-weight: 500 }
+.ok-reg-it { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px }
+.ok-reg-it li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 8px } .ok-reg-it span { font-size: 11px; color: var(--muted); padding-left: 7px; grid-row: span 2 } .ok-reg-it small { color: var(--muted) }
+.ok-reg .ok-sum-a { justify-content: flex-start }
+@media (max-width: 900px) {
+  .ok-kv { grid-template-columns: repeat(3, minmax(0, 1fr)) } .ok-grid2 { grid-template-columns: minmax(0, 1fr) } .ok-f4 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ok-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } .ok-q { grid-template-columns: minmax(0, 1fr) } .ok-q-a { justify-content: flex-start }
+}
+@media (max-width: 640px) {
+  .ok-sum { grid-template-columns: minmax(0, 1fr) } .ok-sum-a { justify-content: flex-start }
+  .ok-kv { grid-template-columns: repeat(2, minmax(0, 1fr)) } .ok-f3 { grid-template-columns: minmax(0, 1fr) } .ok-span2 { grid-column: auto }
+  .ok-ses { grid-template-columns: minmax(0, 1fr) } .ok-ses-a { justify-content: flex-start }
+  .ok-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } .ok-it-g label.w2 { grid-column: 1 / -1 }
+  .ok-g-c0 { min-width: 110px } .ok-g-r small { max-width: 100px }
+}
+@media print {
+  body.ok-printing * , body.ok-printing-od * { visibility: hidden !important }
+  body.ok-printing .ok-print, body.ok-printing .ok-print *, body.ok-printing-od .ok-od, body.ok-printing-od .ok-od * { visibility: visible !important }
+  body.ok-printing .ok-print, body.ok-printing-od .ok-od { position: absolute; left: 0; top: 0; width: 100%; border: 0; background: #fff; color: #000 }
+  body.ok-printing .ok-print-id, body.ok-printing .ok-print-sign { display: flex !important; gap: 10px; flex-wrap: wrap; font-size: 12px; margin: 6px 0 }
+  body.ok-printing .ok-print-sign { justify-content: space-around; margin-top: 30px; text-align: center }
+  body.ok-printing .ok-grid-w { overflow: visible; border-color: #999 } body.ok-printing .ok-grid { min-width: 0 }
+  body.ok-printing .ok-box { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body.ok-printing-od .modal-bg, body.ok-printing-od .modal, body.ok-printing-od .modal-body { position: static !important; overflow: visible !important; max-height: none !important; box-shadow: none !important; background: #fff !important }
+}
