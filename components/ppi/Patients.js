@@ -16,26 +16,38 @@ export default function Patients() {
   const [rows, setRows] = useState(null);
   const [types, setTypes] = useState([]);
   const [open, setOpen] = useState(null);
+  // Saat mencari, cakupan diperluas ke episode aktif & selesai agar pasien tetap ditemukan meski beda tab status
+  const searching = f.q.trim().length > 0;
   const load = useCallback(() => {
-    const p = new URLSearchParams({ type: f.type, status: f.status, attention: f.attention ? '1' : '' });
+    const p = new URLSearchParams({ type: f.type, status: searching ? 'ALL' : f.status, attention: f.attention ? '1' : '' });
     return api(`/api/ppi/patients?${p}`, 'GET', undefined, { background: true }).then(x => setRows(x.rows)).catch(e => toast('Gagal memuat', e.message, 'danger'));
-  }, [f.type, f.status, f.attention, toast]);
+  }, [f.type, f.status, f.attention, searching, toast]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { api('/api/ppi/dashboard', 'GET', undefined, { background: true }).then(x => setTypes(x.types.filter(t => t.kind !== 'PROGRAM' && t.active))).catch(() => {}); }, []);
-  const list = useMemo(() => { const s = f.q.trim().toLowerCase(); return (rows || []).filter(r => !s || `${r.full_name} ${r.mrn} ${r.unit_label} ${r.loc?.bed || ''}`.toLowerCase().includes(s)); }, [rows, f.q]);
+  // Pencarian per kata (semua kata harus cocok) atas nama, RM (dengan/tanpa awalan & nol), no. kunjungan, jenis surveilans, unit, ruang & bed
+  const list = useMemo(() => {
+    const norm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const words = norm(f.q).split(/\s+/).filter(Boolean);
+    if (!words.length) return rows || [];
+    return (rows || []).filter(r => {
+      const digits = String(r.mrn || '').replace(/\D/g, '');
+      const hay = norm([r.full_name, r.mrn, digits, digits.replace(/^0+/, ''), r.encounter_number, r.type_code, r.short, r.unit_label, r.loc?.ward, r.loc?.room, r.loc?.bed].filter(Boolean).join(' '));
+      return words.every(w => hay.includes(w) || (/^\d+$/.test(w) && digits.replace(/^0+/, '') === w.replace(/^0+/, '')));
+    });
+  }, [rows, f.q]);
   return (
     <div className="ppi-page">
-      <PpiHero title="Pasien dalam Surveilans" active="svc.ppi.patients" sub={rows ? `${list.length} episode` : 'Memuat…'}
+      <PpiHero title="Pasien dalam Surveilans" active="svc.ppi.patients" sub={rows ? `${list.length} episode${searching ? ' · hasil pencarian (aktif & selesai)' : ''}` : 'Memuat…'}
         right={<button className="btn ppi-ghost" onClick={load} aria-label="Muat ulang"><RefreshCw size={15} /></button>}>
         <div className="ppi-filters">
           <div className="seg ppi-seg"><button className={!f.type ? 'on' : ''} onClick={() => setF({ ...f, type: '' })}>Semua</button>{types.map(t => <button key={t.code} className={f.type === t.code ? 'on' : ''} onClick={() => setF({ ...f, type: t.code })}>{t.short}</button>)}</div>
-          <div className="seg ppi-seg"><button className={f.status === 'ACTIVE' ? 'on' : ''} onClick={() => setF({ ...f, status: 'ACTIVE' })}>Aktif</button><button className={f.status === 'CLOSED' ? 'on' : ''} onClick={() => setF({ ...f, status: 'CLOSED' })}>Selesai</button></div>
+          <div className="seg ppi-seg" title={searching ? 'Saat mencari, episode aktif & selesai ikut ditampilkan' : undefined}><button className={!searching && f.status === 'ACTIVE' ? 'on' : ''} onClick={() => setF({ ...f, status: 'ACTIVE', q: '' })}>Aktif</button><button className={!searching && f.status === 'CLOSED' ? 'on' : ''} onClick={() => setF({ ...f, status: 'CLOSED', q: '' })}>Selesai</button></div>
           <label className="ppi-check"><input type="checkbox" checked={f.attention} onChange={e => setF({ ...f, attention: e.target.checked })} /> Perlu perhatian</label>
-          <span className="ppi-search"><Search size={15} aria-hidden="true" /><input className="field" placeholder="Cari nama / RM / ruangan" value={f.q} onChange={e => setF({ ...f, q: e.target.value })} /></span>
+          <span className="ppi-search"><Search size={15} aria-hidden="true" /><input className="field" type="search" placeholder="Cari nama / RM / no. kunjungan / ruangan" aria-label="Cari pasien" value={f.q} onChange={e => setF({ ...f, q: e.target.value })} /></span>
         </div>
       </PpiHero>
       <div className="card ppi-list">
-        {rows && !list.length && <p className="ppi-empty">Tidak ada episode sesuai filter.</p>}
+        {rows && !list.length && <p className="ppi-empty">{searching ? `Tidak ada pasien dalam surveilans yang cocok dengan “${f.q.trim()}”${f.type || f.attention ? ' — coba hapus filter jenis/“Perlu perhatian”' : ''}.` : 'Tidak ada episode sesuai filter.'}</p>}
         {list.map(r => (
           <button key={r.id} type="button" className="ppi-row" onClick={() => setOpen(r)}>
             <TypeChip code={r.type_code} label={r.short} color={r.color} />
