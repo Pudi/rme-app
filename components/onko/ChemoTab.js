@@ -241,8 +241,11 @@ function Clinical({ d }) {
   </div>;
 }
 
-/* ---------- Form Protokol (Panel 1–3) ---------- */
+/* ---------- Form Protokol: wizard 4 langkah (v0.80.0) ---------- */
 const blank = () => ({ phase: 'kemo', drug_id: '', name: '', basis: 'm2', dose: '', unit: 'mg', route: 'IV', days: '1', duration: '', timing: '', diluent: '', max_dose: '', cum_limit: '', compound: true, note: '' });
+const PF_STEPS = [['klinis', 'Pasien & klinis', 'Diagnosa, antropometri, ECOG'], ['regimen', 'Tujuan & regimen', 'Sifat terapi, template KFT'], ['obat', 'Obat & dosis', 'Pre · kemoterapi · post'], ['jadwal', 'Jadwal & tinjau', 'Siklus, interval, aktivasi']];
+const ECOG_S = [['0', 'Aktivitas normal'], ['1', 'Terbatas aktivitas berat'], ['2', 'Rawat diri; < 50% di tempat tidur'], ['3', 'Rawat diri terbatas; > 50% di tempat tidur'], ['4', 'Tidak mampu rawat diri']];
+const EMETO = { tinggi: 'danger', sedang: 'warn', rendah: 'info', minimal: '' };
 function ProtocolForm({ d, edit, revise, onClose, act, busy, onDone }) {
   const dx = d.diagnoses?.[0];
   const src = edit;
@@ -251,6 +254,9 @@ function ProtocolForm({ d, edit, revise, onClose, act, busy, onDone }) {
     start_date: revise ? '' : iso(src.start_date), crea: d.lab.crea ? String(d.lab.crea.value) : '', revise_reason: '', items: src.items.map(i => ({ ...i, days: daysTxt(i.days), dose: String(Number(i.dose)), max_dose: i.max_dose ? String(Number(i.max_dose)) : '', cum_limit: i.cum_limit ? String(Number(i.cum_limit)) : '' })) }
     : { regimen_id: '', regimen_name: '', nonstandard_reason: '', intent: '', diagnosis: dx ? dx.display : '', diagnosis_extra: d.diagnoses?.slice(1, 3).map(x => x.display).join('; ') || '', icd10: dx?.code || '',
       weight: d.weight ? String(d.weight) : '', height: d.height ? String(d.height) : '', ecog: '', ecog_note: '', clinical_note: '', cycles: '6', interval: '3', iunit: 'w', start_date: todayIso(), crea: d.lab.crea ? String(d.lab.crea.value) : '', items: [blank()] });
+  const [step, setStep] = useState(0);
+  const [rq, setRq] = useState('');
+  const [open, setOpen] = useState({});
   const s = (k, v) => setF(x => ({ ...x, [k]: v }));
   const setI = (k, key, v) => setF(x => ({ ...x, items: x.items.map((it, j) => (j === k ? { ...it, [key]: v } : it)) }));
   const bs = bsaOf(f.weight, f.height, d.settings);
@@ -267,6 +273,16 @@ function ProtocolForm({ d, edit, revise, onClose, act, busy, onDone }) {
   const sched = useMemo(() => { const days = [...new Set(f.items.flatMap(i => parseDays(i.days) || []))]; if (!f.start_date || !(Number(f.cycles) > 0) || !(interval > 0) || !days.length) return [];
     return Array.from({ length: Math.min(Number(f.cycles), 24) }, (_, c) => ({ c: c + 1, dates: days.map(dd => addD(f.start_date, c * interval + dd - 1)) })); }, [f.items, f.start_date, f.cycles, interval]);
   const needReason = !f.regimen_id || reg?.status !== 'approved';
+  const num = v => Number(String(v).replace(',', '.'));
+  // Validasi per langkah (server tetap memvalidasi ulang)
+  const issues = [
+    [f.diagnosis.trim().length < 3 && 'Diagnosa utama belum diisi', !(num(f.weight) > 0) && 'Berat badan belum diisi', !(num(f.height) > 0) && 'Tinggi badan belum diisi'],
+    [!f.intent && 'Pilih sifat kemoterapi', !f.regimen_name.trim() && 'Pilih template atau beri nama regimen', needReason && f.nonstandard_reason.trim().length < 10 && `Justifikasi regimen ${f.regimen_id ? 'belum disetujui KFT' : 'individual'} wajib (min. 10 karakter)`],
+    [!f.items.some(i => i.phase === 'kemo') && 'Minimal satu obat kemoterapi', ...f.items.map((i, k) => (!i.name.trim() || !(num(i.dose) > 0) || !parseDays(i.days)?.length) && `Baris ${k + 1}${i.name ? ` (${i.name})` : ''}: lengkapi nama, dosis & hari pemberian`),
+      f.items.some(i => i.basis === 'auc') && !crcl && 'Dosis AUC butuh kreatinin (langkah 1)'],
+    [!(Number(f.cycles) > 0) && 'Jumlah siklus belum diisi', !(interval > 0) && 'Interval belum diisi', !revise && !f.start_date && 'Tanggal mulai siklus 1 belum diisi', revise && f.revise_reason.trim().length < 10 && 'Alasan revisi wajib (min. 10 karakter)'],
+  ].map(a => a.filter(Boolean));
+  const allIssues = issues.flat();
   const body = () => ({ ...f, interval_days: interval, items: f.items.map(i => ({ ...i, drug_id: i.drug_id || null })), id: edit && !revise ? edit.id : undefined });
   const save = async activate => {
     if (revise) { const r = await act('protocol.revise', { ...body(), id: edit.id }, 'Protokol direvisi — jadwal siklus berikutnya diperbarui.'); if (r) onDone(r.id); return; }
@@ -276,67 +292,164 @@ function ProtocolForm({ d, edit, revise, onClose, act, busy, onDone }) {
     onDone(r.id);
   };
   const pickDrug = (k, name) => { const dr = d.drugs.find(x => x.name.toLowerCase() === name.toLowerCase()); setF(x => ({ ...x, items: x.items.map((it, j) => (j === k ? { ...it, name, drug_id: dr?.id || '', route: dr && !it.name ? dr.route || it.route : it.route } : it)) })); };
+  const addItem = ph => setF(x => ({ ...x, items: [...x.items, { ...blank(), phase: ph, basis: ph === 'kemo' ? 'm2' : 'flat', compound: ph === 'kemo', days: '1' }] }));
+  const move = (k, dir) => setF(x => { const a = [...x.items]; const j = k + dir; if (j < 0 || j >= a.length) return x; [a[k], a[j]] = [a[j], a[k]]; return { ...x, items: a }; });
+  const regs = d.regimens.filter(r => !rq.trim() || `${r.name} ${r.code} ${r.indication}`.toLowerCase().includes(rq.trim().toLowerCase()));
+  const last = step === PF_STEPS.length - 1;
+  const totalKemo = f.items.filter(i => i.phase === 'kemo');
+
+  const Summary = (
+    <aside className="okp-sum" aria-label="Ringkasan protokol">
+      <div className="okp-sum-pt"><b>{d.patient?.full_name}</b><small>RM {d.patient?.mrn} · {sex === 'female' ? 'P' : sex === 'male' ? 'L' : '-'} · {age ?? '-'} th</small></div>
+      <div className="okp-kpis">
+        <div><small>BSA</small><b>{bs.bsa ? n2(bs.bsa) : '–'}</b><em>m²</em></div>
+        <div><small>CrCl</small><b>{crcl ? n2(crcl) : '–'}</b><em>mL/mnt</em></div>
+        <div><small>ECOG</small><b>{f.ecog === '' ? '–' : f.ecog}</b><em>{f.ecog === '' ? '' : ECOG_S[f.ecog]?.[1].split(';')[0]}</em></div>
+      </div>
+      <dl className="okp-dl">
+        <div><dt>Diagnosa</dt><dd>{f.diagnosis || '—'}{f.icd10 ? ` (${f.icd10})` : ''}</dd></div>
+        <div><dt>Sifat</dt><dd>{d.labels.intent[f.intent] || '—'}</dd></div>
+        <div><dt>Regimen</dt><dd>{f.regimen_name || '—'}{reg && <span className={`fx-chip ${reg.status === 'approved' ? 'ok' : 'warn'}`}>{reg.status === 'approved' ? 'KFT ✓' : 'draf KFT'}</span>}</dd></div>
+        <div><dt>Obat</dt><dd>{f.items.length ? `${totalKemo.length} sitostatika · ${f.items.length - totalKemo.length} premed/post` : '—'}</dd></div>
+        <div><dt>Siklus</dt><dd>{f.cycles || '–'} × tiap {f.interval || '–'} {f.iunit === 'w' ? 'minggu' : 'hari'}</dd></div>
+        <div><dt>Mulai</dt><dd>{f.start_date ? dLong(f.start_date) : revise ? 'sesuai jadwal lama' : '—'}</dd></div>
+      </dl>
+      {totalKemo.some(i => i.name) && <ul className="okp-sum-drugs">{totalKemo.filter(i => i.name).map((i, k) => { const c = doseOf(i, { bsa: bs.bsa, weight: num(f.weight), crcl }); return <li key={k}><span>{i.name}</span><b>{c ? `${n2(c)} ${i.unit}` : '–'}</b></li>; })}</ul>}
+      <p className={`okp-sum-st ${allIssues.length ? 'warn' : 'ok'}`}>{allIssues.length ? <><AlertTriangle size={14} /> {allIssues.length} hal perlu dilengkapi</> : <><CheckCircle2 size={14} /> Siap diaktifkan</>}</p>
+    </aside>);
+
   return (
     <Modal wide title={revise ? `Revisi protokol ${edit.number}` : edit ? `Ubah draf ${edit.number}` : 'Protokol kemoterapi baru'} onClose={onClose}
-      footer={<>{!revise && <button className="btn" disabled={busy} onClick={() => save(false)}>Simpan draf</button>}<button className="btn primary" disabled={busy} onClick={() => save(true)}>{revise ? 'Simpan revisi' : 'Simpan & aktifkan'}</button></>}>
-      <div className="ok-form">
-        {revise && <div className="nc-callout warn"><RotateCcw size={15} /><div>Revisi berlaku mulai siklus yang belum di-order; siklus yang sudah berjalan tetap tercatat pada versi lama.
-          <label className="fx-lbl">Alasan revisi *<textarea rows={2} value={f.revise_reason} onChange={e => s('revise_reason', e.target.value)} placeholder="mis. penurunan dosis karena neutropenia G3 siklus 2" /></label></div></div>}
-        <fieldset><legend>Panel 1 · Identitas & data klinis</legend>
-          <div className="ok-idbar"><b>{d.patient?.full_name}</b><span>RM {d.patient?.mrn}</span><span>{sex === 'female' ? 'Perempuan' : sex === 'male' ? 'Laki-laki' : '-'}</span><span>{d.patient?.birth_date ? dmy(d.patient.birth_date) : '-'} · {age ?? '-'} th</span></div>
-          <div className="ok-f3">
-            <label className="fx-lbl ok-span2">Diagnosa utama *<input value={f.diagnosis} onChange={e => s('diagnosis', e.target.value)} placeholder="mis. Karsinoma kolon stadium III" /></label>
-            <label className="fx-lbl">ICD-10<input value={f.icd10} onChange={e => s('icd10', e.target.value.toUpperCase())} placeholder="C18.9" /></label>
-            <label className="fx-lbl ok-span3">Diagnosa tambahan<input value={f.diagnosis_extra} onChange={e => s('diagnosis_extra', e.target.value)} /></label>
-            <label className="fx-lbl">Berat badan (kg) *<input inputMode="decimal" value={f.weight} onChange={e => s('weight', e.target.value)} /></label>
-            <label className="fx-lbl">Tinggi badan (cm) *<input inputMode="decimal" value={f.height} onChange={e => s('height', e.target.value)} /></label>
-            <div className="ok-bsa"><small>BSA / LPT ({d.settings.bsa_formula === 'dubois' ? 'DuBois' : 'Mosteller'})</small><b>{bs.bsa ? `${n2(bs.bsa)} m²` : '–'}</b>{bs.capped && <small className="ok-warn">dibatasi {d.settings.bsa_cap} (hitung {n2(bs.raw)})</small>}</div>
-            <label className="fx-lbl ok-span2">Status performa (ECOG)<select value={f.ecog} onChange={e => s('ecog', e.target.value)}><option value="">Pilih…</option>{ECOG.map((t, i) => <option key={i} value={i}>ECOG {t}</option>)}</select></label>
-            <label className="fx-lbl">Kreatinin (mg/dL)<input inputMode="decimal" value={f.crea} onChange={e => s('crea', e.target.value)} placeholder="untuk AUC" /><small className="muted">{crcl ? `CrCl ≈ ${n2(crcl)} mL/mnt` : 'CrCl: isi kreatinin'}</small></label>
-            <label className="fx-lbl ok-span3">Status performa (uraian)<input value={f.ecog_note} onChange={e => s('ecog_note', e.target.value)} /></label>
-            <label className="fx-lbl ok-span3">Catatan lain (alergi, komorbid, kemoterapi sebelumnya)<textarea rows={2} value={f.clinical_note} onChange={e => s('clinical_note', e.target.value)} /></label>
+      footer={<div className="okp-foot">
+        <button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>Kembali</button>
+        <span className="okp-foot-sp" />
+        {!revise && <button className="btn" disabled={busy} onClick={() => save(false)}>Simpan draf</button>}
+        {last ? <button className="btn primary" disabled={busy || allIssues.length > 0} title={allIssues.length ? 'Lengkapi semua langkah terlebih dahulu' : undefined} onClick={() => save(true)}>{revise ? 'Simpan revisi' : 'Simpan & aktifkan'}</button>
+          : <button className="btn primary" onClick={() => setStep(step + 1)}>Lanjut</button>}
+      </div>}>
+      <div className="okp">
+        <ol className="okp-steps" role="tablist">
+          {PF_STEPS.map(([k, l, h], i) => { const done = !issues[i].length; return (
+            <li key={k}><button type="button" role="tab" aria-selected={step === i} className={`${step === i ? 'on' : ''} ${done ? 'done' : ''}`} onClick={() => setStep(i)}>
+              <span className="okp-n">{done && step !== i ? <CheckCircle2 size={16} /> : i + 1}</span><span className="okp-t"><b>{l}</b><small>{issues[i].length && step !== i ? `${issues[i].length} belum lengkap` : h}</small></span></button></li>); })}
+        </ol>
+        <div className="okp-body">
+          <div className="okp-main">
+            {step === 0 && <>
+              <section className="okp-card">
+                <h4><ClipboardList size={16} /> Diagnosa</h4>
+                <div className="okp-g okp-g-dx">
+                  <label className="fx-lbl">Diagnosa utama *<input value={f.diagnosis} onChange={e => s('diagnosis', e.target.value)} placeholder="mis. Karsinoma kolon stadium III" /></label>
+                  <label className="fx-lbl">ICD-10<input value={f.icd10} onChange={e => s('icd10', e.target.value.toUpperCase())} placeholder="C18.9" /></label>
+                  <label className="fx-lbl okp-full">Diagnosa tambahan<input value={f.diagnosis_extra} onChange={e => s('diagnosis_extra', e.target.value)} /></label>
+                </div>
+              </section>
+              <section className="okp-card">
+                <h4><FlaskConical size={16} /> Antropometri & fungsi ginjal <small>dasar perhitungan dosis</small></h4>
+                <div className="okp-g okp-g-4">
+                  <label className="fx-lbl">Berat badan *<span className="okp-unit"><input inputMode="decimal" value={f.weight} onChange={e => s('weight', e.target.value)} /><em>kg</em></span></label>
+                  <label className="fx-lbl">Tinggi badan *<span className="okp-unit"><input inputMode="decimal" value={f.height} onChange={e => s('height', e.target.value)} /><em>cm</em></span></label>
+                  <label className="fx-lbl">Kreatinin<span className="okp-unit"><input inputMode="decimal" value={f.crea} onChange={e => s('crea', e.target.value)} placeholder="untuk AUC" /><em>mg/dL</em></span></label>
+                  <div className="okp-calc"><small>BSA ({d.settings.bsa_formula === 'dubois' ? 'DuBois' : 'Mosteller'})</small><b>{bs.bsa ? `${n2(bs.bsa)} m²` : '–'}</b>
+                    <small>{bs.capped ? `dibatasi ${d.settings.bsa_cap} (hitung ${n2(bs.raw)})` : crcl ? `CrCl ≈ ${n2(crcl)} mL/mnt` : 'CrCl: isi kreatinin'}</small></div>
+                </div>
+                {d.lab.crea && <p className="okp-hint"><Info size={13} /> Kreatinin terakhir {n2(d.lab.crea.value)} mg/dL diambil dari hasil lab.</p>}
+              </section>
+              <section className="okp-card">
+                <h4><Syringe size={16} /> Status performa (ECOG)</h4>
+                <div className="okp-ecog" role="radiogroup" aria-label="ECOG">{ECOG_S.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={String(f.ecog) === v} className={String(f.ecog) === v ? 'on' : ''} onClick={() => s('ecog', String(f.ecog) === v ? '' : v)}><b>{v}</b><span>{l}</span></button>)}</div>
+                {Number(f.ecog) >= 3 && f.ecog !== '' && <p className="okp-hint warn"><AlertTriangle size={13} /> ECOG ≥ 3: pertimbangkan ulang kelayakan kemoterapi sitotoksik.</p>}
+                <div className="okp-g">
+                  <label className="fx-lbl">Uraian status performa<input value={f.ecog_note} onChange={e => s('ecog_note', e.target.value)} /></label>
+                  <label className="fx-lbl">Catatan lain (alergi, komorbid, kemoterapi sebelumnya)<textarea rows={2} value={f.clinical_note} onChange={e => s('clinical_note', e.target.value)} /></label>
+                </div>
+              </section>
+            </>}
+            {step === 1 && <>
+              <section className="okp-card">
+                <h4>Sifat kemoterapi *</h4>
+                <div className="okp-intent" role="radiogroup" aria-label="Sifat kemoterapi">{Object.entries(d.labels.intent).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={f.intent === k} className={f.intent === k ? 'on' : ''} onClick={() => s('intent', k)}>{f.intent === k && <CheckCircle2 size={15} />}{l}</button>)}</div>
+              </section>
+              <section className="okp-card">
+                <h4>Regimen <small>pilih template master farmasi agar obat, dosis & siklus terisi otomatis</small></h4>
+                {d.regimens.length > 4 && <input className="okp-search" placeholder="Cari regimen / indikasi…" value={rq} onChange={e => setRq(e.target.value)} />}
+                <div className="okp-regs">
+                  {regs.map(r => <button key={r.id} type="button" className={`okp-reg ${f.regimen_id === r.id ? 'on' : ''}`} onClick={() => applyReg(r.id)}>
+                    <span className="okp-reg-h"><b>{r.name}</b>{r.status === 'approved' ? <span className="fx-chip ok">Disetujui KFT</span> : <span className="fx-chip warn">Draf KFT</span>}</span>
+                    <small>{r.indication || '—'}</small>
+                    <span className="okp-reg-m"><span>{r.default_cycles} siklus · tiap {r.cycle_days % 7 ? `${r.cycle_days} hari` : `${r.cycle_days / 7} minggu`}</span>{r.emetogenic && <span className={`fx-chip ${EMETO[r.emetogenic] || ''}`}>emetogenik {r.emetogenic}</span>}<span>{r.items?.length || 0} obat</span></span>
+                  </button>)}
+                  <button type="button" className={`okp-reg ind ${!f.regimen_id ? 'on' : ''}`} onClick={() => applyReg('')}><span className="okp-reg-h"><b>Regimen individual</b></span><small>Susun obat sendiri — wajib justifikasi klinis</small></button>
+                </div>
+                <div className="okp-g">
+                  <label className="fx-lbl">Nama regimen *<input value={f.regimen_name} onChange={e => s('regimen_name', e.target.value)} placeholder="mis. FOLFOX-6 modifikasi" /></label>
+                  {needReason && <label className="fx-lbl okp-reason">Justifikasi regimen {f.regimen_id ? 'belum disetujui KFT' : 'individual'} *<textarea rows={2} value={f.nonstandard_reason} onChange={e => s('nonstandard_reason', e.target.value)} placeholder="Dasar klinis/literatur, rekomendasi tim tumor, dsb." /></label>}
+                </div>
+              </section>
+            </>}
+            {step === 2 && <>
+              {['pre', 'kemo', 'post'].map(ph => { const rows = f.items.map((it, k) => [it, k]).filter(([it]) => it.phase === ph); return (
+                <section key={ph} className={`okp-card okp-ph ph-${ph}`}>
+                  <h4>{d.labels.phase[ph]} <small>{rows.length} obat</small><button type="button" className="btn sm" onClick={() => addItem(ph)}><Plus size={14} /> Tambah</button></h4>
+                  {!rows.length && <p className="okp-empty">{ph === 'kemo' ? 'Belum ada obat sitostatika. Pilih template regimen atau tambah manual.' : 'Tidak ada.'}</p>}
+                  {rows.map(([it, k]) => { const calc = doseOf(it, { bsa: bs.bsa, weight: num(f.weight), crcl }); const badDays = !parseDays(it.days)?.length; const adv = open[k] ?? (ph === 'kemo');
+                    return <div key={k} className="okp-drug">
+                      <div className="okp-drug-h">
+                        <input className="okp-drug-n" list="ok-drugs" value={it.name} onChange={e => pickDrug(k, e.target.value)} placeholder="Nama obat (master farmasi)" aria-label="Nama obat" />
+                        <div className="okp-dose"><small>Dosis total</small><b className={calc ? '' : 'muted'}>{calc ? `${n2(calc)} ${it.unit}` : it.basis === 'auc' ? 'isi kreatinin' : '–'}</b></div>
+                      </div>
+                      <div className="okp-drug-meta">
+                        {it.drug_id ? <span className="fx-chip info">formularium</span> : it.name && <span className="fx-chip warn">di luar formularium</span>}
+                        <select value={it.phase} onChange={e => setI(k, 'phase', e.target.value)} aria-label="Pindah kelompok">{Object.entries(d.labels.phase).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
+                        <span className="okp-sp" />
+                        <button type="button" className="btn sm ghost" aria-label="Naik" onClick={() => move(k, -1)}>↑</button>
+                        <button type="button" className="btn sm ghost" aria-label="Turun" onClick={() => move(k, 1)}>↓</button>
+                        <button type="button" className="btn sm ghost" aria-label="Hapus obat" onClick={() => setF(x => ({ ...x, items: x.items.filter((_, j) => j !== k) }))}><Trash2 size={14} /></button>
+                      </div>
+                      <div className="okp-g okp-g-drug">
+                        <label className="fx-lbl">Dasar dosis<select value={it.basis} onChange={e => setI(k, 'basis', e.target.value)}>{Object.entries(d.labels.basis).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
+                        <label className="fx-lbl">{it.basis === 'auc' ? 'Target AUC' : 'Dosis'}<span className="okp-unit"><input inputMode="decimal" value={it.dose} onChange={e => setI(k, 'dose', e.target.value)} /><em>{it.basis === 'm2' ? '/m²' : it.basis === 'kg' ? '/kg' : ''}</em></span></label>
+                        <label className="fx-lbl">Satuan<input value={it.unit} onChange={e => setI(k, 'unit', e.target.value)} /></label>
+                        <label className="fx-lbl">Rute<input value={it.route} onChange={e => setI(k, 'route', e.target.value)} /></label>
+                        <label className="fx-lbl">Hari ke<input className={badDays ? 'bad' : ''} value={it.days} onChange={e => setI(k, 'days', e.target.value)} placeholder="1 · 1,8 · 1-5" /></label>
+                      </div>
+                      <button type="button" className="okp-more" aria-expanded={adv} onClick={() => setOpen(o => ({ ...o, [k]: !adv }))}>{adv ? '▾' : '▸'} Detail pemberian{ph === 'kemo' ? ', pelarut & batas dosis' : ''}</button>
+                      {adv && <div className="okp-g okp-g-drug">
+                        <label className="fx-lbl">Durasi<input value={it.duration} onChange={e => setI(k, 'duration', e.target.value)} placeholder="2 jam" /></label>
+                        <label className="fx-lbl">Waktu<input value={it.timing} onChange={e => setI(k, 'timing', e.target.value)} placeholder="30 mnt sebelum" /></label>
+                        {ph === 'kemo' && <><label className="fx-lbl okp-w2">Pelarut<input value={it.diluent} onChange={e => setI(k, 'diluent', e.target.value)} placeholder="NaCl 0,9% 250 mL" /></label>
+                          <label className="fx-lbl">Dosis maks<input inputMode="decimal" value={it.max_dose} onChange={e => setI(k, 'max_dose', e.target.value)} placeholder={it.unit} /></label>
+                          <label className="fx-lbl">Kumulatif ≤ (mg/m²)<input inputMode="decimal" value={it.cum_limit} onChange={e => setI(k, 'cum_limit', e.target.value)} /></label></>}
+                      </div>}
+                    </div>; })}
+                </section>); })}
+              <datalist id="ok-drugs">{d.drugs.map(x => <option key={x.id} value={x.name}>{x.strength} {x.unit}</option>)}</datalist>
+            </>}
+            {step === 3 && <>
+              {revise && <section className="okp-card warn"><h4><RotateCcw size={16} /> Revisi protokol</h4><p className="okp-hint">Berlaku mulai siklus yang belum di-order; siklus yang sudah berjalan tetap tercatat pada versi lama.</p>
+                <label className="fx-lbl">Alasan revisi *<textarea rows={2} value={f.revise_reason} onChange={e => s('revise_reason', e.target.value)} placeholder="mis. penurunan dosis karena neutropenia G3 siklus 2" /></label></section>}
+              <section className="okp-card">
+                <h4><CalendarRange size={16} /> Siklus</h4>
+                <div className="okp-g okp-g-3">
+                  <label className="fx-lbl">Jumlah siklus *<input inputMode="numeric" value={f.cycles} onChange={e => s('cycles', e.target.value)} /></label>
+                  <label className="fx-lbl">Interval antar siklus *<span className="ok-inl"><input inputMode="numeric" value={f.interval} onChange={e => s('interval', e.target.value)} /><select value={f.iunit} onChange={e => s('iunit', e.target.value)} aria-label="Satuan interval"><option value="w">minggu</option><option value="d">hari</option></select></span></label>
+                  <label className="fx-lbl">{revise ? 'Mulai siklus berikutnya' : 'Tanggal mulai siklus 1 *'}<input type="date" value={f.start_date} onChange={e => s('start_date', e.target.value)} />{revise && <small className="muted">Kosong = sesuai jadwal lama</small>}</label>
+                </div>
+              </section>
+              <section className="okp-card">
+                <h4><CalendarClock size={16} /> Pratinjau jadwal {sched.length > 0 && <small>{sched.length} siklus · selesai ± {dLong(sched[sched.length - 1].dates.at(-1))}</small>}</h4>
+                {!sched.length ? <p className="okp-empty">Lengkapi siklus, interval, tanggal mulai & hari pemberian obat.</p>
+                  : <ol className="okp-tl">{sched.map(x => <li key={x.c}><span className="okp-tl-c">{ROMAN[x.c - 1] || x.c}</span><span>{x.dates.map(dt => <em key={dt}>{dShort(dt)}</em>)}</span></li>)}{Number(f.cycles) > 24 && <li>…</li>}</ol>}
+              </section>
+              <section className={`okp-card ${allIssues.length ? 'warn' : 'ok'}`}>
+                <h4>{allIssues.length ? <><AlertTriangle size={16} /> Belum siap diaktifkan</> : <><CheckCircle2 size={16} /> Siap diaktifkan</>}</h4>
+                {allIssues.length ? <ul className="okp-issues">{issues.map((list, i) => list.map(t => <li key={t}><button type="button" onClick={() => setStep(i)}>{PF_STEPS[i][1]}</button> {t}</li>))}</ul>
+                  : <p className="okp-hint">Setelah diaktifkan, jadwal terapi dibuat. Setiap sesi tetap di-order ulang DPJP setelah cek BB, lab & ECOG; dosis dihitung ulang sistem.</p>}
+              </section>
+            </>}
           </div>
-        </fieldset>
-        <fieldset><legend>Panel 2 · Sifat kemoterapi & regimen</legend>
-          <div className="ok-radio" role="radiogroup" aria-label="Sifat kemoterapi">{Object.entries(d.labels.intent).map(([k, l]) => <label key={k} className={f.intent === k ? 'on' : ''}><input type="radio" name="intent" checked={f.intent === k} onChange={() => s('intent', k)} /> {l}</label>)}</div>
-          <div className="ok-f3">
-            <label className="fx-lbl ok-span2">Template regimen (master farmasi)<select value={f.regimen_id} onChange={e => applyReg(e.target.value)}><option value="">— Regimen individual —</option>
-              {d.regimens.map(r => <option key={r.id} value={r.id}>{r.name}{r.status !== 'approved' ? ' (draf — belum disetujui KFT)' : ''} · {r.indication}</option>)}</select></label>
-            <label className="fx-lbl">Nama regimen<input value={f.regimen_name} onChange={e => s('regimen_name', e.target.value)} /></label>
-          </div>
-          {needReason && <label className="fx-lbl ok-reason">Justifikasi regimen {f.regimen_id ? 'belum disetujui KFT' : 'individual'} * <textarea rows={2} value={f.nonstandard_reason} onChange={e => s('nonstandard_reason', e.target.value)} placeholder="Dasar klinis/literatur, rekomendasi tim tumor, dsb." /></label>}
-          <div className="ok-items">{f.items.map((it, k) => { const calc = doseOf(it, { bsa: bs.bsa, weight: Number(f.weight), crcl }); const badDays = !parseDays(it.days);
-            return <div key={k} className={`ok-it ph-${it.phase}`}>
-              <div className="ok-it-h"><b>{k + 1}</b><select value={it.phase} onChange={e => setI(k, 'phase', e.target.value)} aria-label="Jenis">{Object.entries(d.labels.phase).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
-                <input className="ok-it-n" list="ok-drugs" value={it.name} onChange={e => pickDrug(k, e.target.value)} placeholder="Nama obat (master farmasi)" aria-label="Nama obat" />
-                {it.drug_id ? <span className="fx-chip info">formularium</span> : it.name && <span className="fx-chip">di luar formularium</span>}
-                <button type="button" className="btn sm ghost" aria-label="Hapus baris" onClick={() => setF(x => ({ ...x, items: x.items.filter((_, j) => j !== k) }))}><Trash2 size={14} /></button></div>
-              <div className="ok-it-g">
-                <label>Dasar<select value={it.basis} onChange={e => setI(k, 'basis', e.target.value)}>{Object.entries(d.labels.basis).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
-                <label>{it.basis === 'auc' ? 'Target AUC' : `Dosis${it.basis === 'm2' ? ' / m²' : it.basis === 'kg' ? ' / kg' : ''}`}<input inputMode="decimal" value={it.dose} onChange={e => setI(k, 'dose', e.target.value)} /></label>
-                <label>Satuan<input value={it.unit} onChange={e => setI(k, 'unit', e.target.value)} /></label>
-                <label>Dosis total<output className={calc ? '' : 'muted'}>{calc ? `${n2(calc)} ${it.unit}` : it.basis === 'auc' ? 'isi kreatinin' : '–'}</output></label>
-                <label>Rute<input value={it.route} onChange={e => setI(k, 'route', e.target.value)} /></label>
-                <label>Hari ke<input className={badDays ? 'bad' : ''} value={it.days} onChange={e => setI(k, 'days', e.target.value)} placeholder="1 · 1,8 · 1-5" /></label>
-                <label>Durasi<input value={it.duration} onChange={e => setI(k, 'duration', e.target.value)} placeholder="2 jam" /></label>
-                <label>Waktu<input value={it.timing} onChange={e => setI(k, 'timing', e.target.value)} placeholder="30 mnt sebelum" /></label>
-                {it.phase === 'kemo' && <><label className="w2">Pelarut<input value={it.diluent} onChange={e => setI(k, 'diluent', e.target.value)} placeholder="NaCl 0,9% 250 mL" /></label>
-                  <label>Dosis maks<input inputMode="decimal" value={it.max_dose} onChange={e => setI(k, 'max_dose', e.target.value)} placeholder={it.unit} /></label>
-                  <label>Kumulatif ≤ (mg/m²)<input inputMode="decimal" value={it.cum_limit} onChange={e => setI(k, 'cum_limit', e.target.value)} /></label></>}
-              </div></div>; })}
-            <datalist id="ok-drugs">{d.drugs.map(x => <option key={x.id} value={x.name}>{x.strength} {x.unit}</option>)}</datalist>
-            <div className="ok-it-add">{['pre', 'kemo', 'post'].map(ph => <button key={ph} type="button" className="btn sm" onClick={() => setF(x => ({ ...x, items: [...x.items, { ...blank(), phase: ph, basis: ph === 'kemo' ? 'm2' : 'flat', compound: ph === 'kemo' }] }))}><Plus size={14} /> {d.labels.phase[ph]}</button>)}</div>
-          </div>
-          <div className="ok-f3">
-            <label className="fx-lbl">Jumlah siklus *<input inputMode="numeric" value={f.cycles} onChange={e => s('cycles', e.target.value)} /></label>
-            <label className="fx-lbl">Interval *<span className="ok-inl"><input inputMode="numeric" value={f.interval} onChange={e => s('interval', e.target.value)} /><select value={f.iunit} onChange={e => s('iunit', e.target.value)} aria-label="Satuan interval"><option value="w">minggu</option><option value="d">hari</option></select></span></label>
-            <label className="fx-lbl">{revise ? 'Mulai siklus berikutnya' : 'Tanggal mulai siklus 1 *'}<input type="date" value={f.start_date} onChange={e => s('start_date', e.target.value)} />{revise && <small className="muted">Kosong = sesuai jadwal lama</small>}</label>
-          </div>
-        </fieldset>
-        <fieldset><legend>Panel 3 · Pratinjau jadwal</legend>
-          {!sched.length ? <p className="muted">Lengkapi siklus, interval, tanggal mulai & hari pemberian.</p>
-            : <div className="ok-sched">{sched.map(x => <span key={x.c}><b>S{x.c}</b>{x.dates.map(dt => dShort(dt)).join(', ')}</span>)}{Number(f.cycles) > 24 && <span>…</span>}</div>}
-        </fieldset>
+          {Summary}
+        </div>
       </div>
     </Modal>);
 }
