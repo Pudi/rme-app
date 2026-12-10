@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs';
 import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
 import { ORMS_SCHEMA, ORMS_ROOMS, ORMS_FACILITIES } from './orms-schema.mjs';
+import { PPI_SCHEMA, PPI_SETTING, PPI_TYPES, PPI_FORMS, PPI_RULES, PPI_INDICATORS } from './ppi-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
@@ -644,6 +645,20 @@ try {
   // v0.70: Multi-Facility — gedung bawaan; kamar tanpa gedung dipetakan sekali (kamar cito → OK IGD, lainnya → Bedah Central), selanjutnya diatur admin.
   for (const [code, name, note, sort] of ORMS_FACILITIES) await db.query(`INSERT INTO orms.facility (code, name, note, sort) VALUES ($1,$2,$3,$4) ON CONFLICT (code) DO NOTHING`, [code, name, note, sort]);
   await db.query(`UPDATE orms.room SET facility = CASE WHEN code = 'OK-4' THEN 'OR-IGD' ELSE 'OR-BC' END WHERE facility IS NULL`);
+  // v0.79: PPI Integrated — surveilans HAIs, bundle, validasi, tindak lanjut, audit program & indikator. Seed tidak menimpa konfigurasi Komite PPI.
+  await db.query(PPI_SCHEMA);
+  await db.query(`INSERT INTO ppi.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(PPI_SETTING)]);
+  for (const [code, name, short, menu, kind, desc, sl, el, den, mult, phases, classes, maxd, color, icon, sort] of PPI_TYPES) await db.query(`INSERT INTO ppi.surv_type
+    (code, name, short, menu_label, kind, description, start_label, end_label, denominator, multiplier, phases, classes, max_days, color, icon, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+    ON CONFLICT (code) DO NOTHING`, [code, name, short, menu, kind, desc, sl, el, den, mult, phases, JSON.stringify(classes), maxd, color, icon, sort]);
+  for (const [type, phase, title, items] of PPI_FORMS) await db.query(`INSERT INTO ppi.form_def (type_code, phase, version, title, items, status, effective_from, approval_ref)
+    SELECT $1::varchar, $2::varchar, 1, $3, $4::jsonb, 'ACTIVE', DATE '2026-12-10', 'Baseline formulir manual RS — menunggu pengesahan Komite PPI'
+    WHERE NOT EXISTS (SELECT 1 FROM ppi.form_def WHERE type_code = $1::varchar AND phase = $2::varchar)`, [type, phase, title, JSON.stringify(items)]);
+  for (const [type, code, name, logic, sev] of PPI_RULES) await db.query(`INSERT INTO ppi.rule (type_code, code, name, logic, severity, version, effective_from, source, approval_ref)
+    VALUES ($1,$2,$3,$4,$5,1, DATE '2026-12-10', 'Formulir monitoring RS + kerangka CDC/NHSN', 'Menunggu pengesahan Komite PPI') ON CONFLICT (type_code, code, version) DO NOTHING`, [type, code, name, JSON.stringify(logic), sev]);
+  for (const [code, name, type, measure, num, den, mult, unit, target, dir, sort] of PPI_INDICATORS) await db.query(`INSERT INTO ppi.indicator_def
+    (code, name, type_code, measure, numerator, denominator, multiplier, unit, target, direction, sort, approval_ref) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'Rancangan awal — disahkan Komite PPI + PMKP')
+    ON CONFLICT (code) DO NOTHING`, [code, name, type, measure, num, den, mult, unit, target, dir, sort]);
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
   for (const [code, label, unit, kind, col, options, lo, hi, step, grp, sort] of EWS_PARAMS) await db.query(`INSERT INTO ews.parameter (code, label, unit, kind, col, options, lo, hi, step, grp, sort)
@@ -1043,6 +1058,7 @@ try {
   const bgNew = !(await has('svc.penunjang_medis.darah'));
   const sakNew = !(await has('svc.mpp.sak'));
   const hdmNew = !(await has('svc.consent.docs'));
+  const ppiNew = !(await has('svc.ppi'));
   const ormsNew = !(await has('svc.ibs'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
@@ -1219,7 +1235,16 @@ try {
     const r = await db.query(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]')
       ON CONFLICT (kode) DO NOTHING RETURNING id`, [kode, nama, desk]);
     if (r.rows[0]) for (const [pat, rw] of perms) for (const code of expand(pat)) await grant(r.rows[0].id, code, rw === 'RW');
-  }  // v0.53: hak awal MPP sekali saat menu dibuat (admin bebas mengubah sesudahnya)
+  }  // v0.79: hak awal PPI sekali saat menu dibuat — PPA di ruangan mengisi monitoring/bundle di EHR (tab Pengkajian PPI)
+  if (ppiNew) {
+    for (const kode of ['PERAWAT', 'PERAWAT_BEDAH', 'PERAWAT_ANESTESI', 'BIDAN', 'DOKTER', 'DOKTER_SP']) for (const [m, w] of [['svc.ppi.patients.monitor', true]]) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, w]);
+    }
+    for (const [m, w] of [['svc.ppi.dashboard', false], ['svc.ppi.report', false]]) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+      SELECT id, $2, true, $3 FROM user_groups WHERE kode = 'MANAJEMEN' ON CONFLICT (group_id, menu_code) DO NOTHING`, [m, w]);
+  }
+  // v0.53: hak awal MPP sekali saat menu dibuat (admin bebas mengubah sesudahnya)
   if (mppNew) {
     const G = {
       DOKTER: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]], DOKTER_SP: [['svc.mpp.census', 0], ['svc.mpp.tasks', 1]],

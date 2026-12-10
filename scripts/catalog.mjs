@@ -22,6 +22,7 @@ const SAK = 'Blueprint MPP – Evaluasi SAK v1.0';
 const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
 const ORMS = 'Blueprint IMSMP / ORMS RSUD R.T. Notopuro v1.0';
+const PPI = 'Blueprint Final PPI Integrated RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
 
 export const MENUS = [
@@ -97,6 +98,19 @@ export const MENUS = [
   ['svc.ibs.jadwal.periop', 'Dokumentasi Perioperatif (Checklist WHO, Laporan, PACU)', 'PAGE', 'ACTIVE', '/operasi', 'Stethoscope', ORMS],
   ['svc.ibs.jadwal.override', 'Override Emergensi & Konflik Jadwal', 'PAGE', 'ACTIVE', '/operasi', 'ShieldCheck', ORMS],
   ['svc.ibs.jadwal.room', 'Master Kamar Operasi', 'PAGE', 'ACTIVE', '/operasi', 'Settings', ORMS],
+  // PPI Integrated: surveilans HAIs dari data RME existing (TTV, lab, IBS, bed, resep) — PPI hanya menyimpan data domain surveilans
+  ['svc.ppi', 'Surveilans PPI', 'GROUP', 'ACTIVE', null, 'ShieldPlus', PPI],
+  ['svc.ppi.dashboard', 'Dashboard PPI', 'PAGE', 'ACTIVE', '/ppi', 'Gauge', PPI],
+  ['svc.ppi.patients', 'Pasien dalam Surveilans', 'PAGE', 'ACTIVE', '/ppi/pasien', 'Users', PPI],
+  ['svc.ppi.validation', 'Validasi Kasus HAIs', 'PAGE', 'ACTIVE', '/ppi/validasi', 'ScanSearch', PPI],
+  ['svc.ppi.action', 'Investigasi & Tindak Lanjut', 'PAGE', 'ACTIVE', '/ppi/tindak-lanjut', 'ListTodo', PPI],
+  ['svc.ppi.program', 'Audit Program PPI', 'PAGE', 'ACTIVE', '/ppi/audit', 'Hand', PPI],
+  ['svc.ppi.report', 'Rekapitulasi & Laporan PMKP', 'PAGE', 'ACTIVE', '/ppi/laporan', 'ChartColumn', PPI],
+  ['svc.ppi.config', 'Konfigurasi PPI', 'PAGE', 'ACTIVE', '/ppi/konfigurasi', 'SlidersHorizontal', PPI],
+  // hak di dalam halaman / EHR (tidak tampil di sidebar)
+  ['svc.ppi.patients.monitor', 'Pengkajian & Monitoring PPI di EHR', 'PAGE', 'ACTIVE', '/ppi/pasien', 'ClipboardCheck', PPI],
+  ['svc.ppi.validation.decide', 'Penetapan Kasus HAIs (IPCN / Ketua PPI)', 'PAGE', 'ACTIVE', '/ppi/validasi', 'BadgeCheck', PPI],
+  ['svc.ppi.report.lock', 'Kunci & Revisi Periode Laporan', 'PAGE', 'ACTIVE', '/ppi/laporan', 'Lock', PPI],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
   ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],
@@ -233,6 +247,13 @@ export const CTS_ROLES = [
     [['svc.mpp.sak', 'R'], ['svc.mpp.sak.rtl', 'RW'], ['svc.rekam_medis.worklist', 'R']]],
   ['SAK_ADMIN', 'Admin Instrumen SAK', 'Menyusun draft instrumen, indikator, aturan, unit & parameter sampling; mengajukan pengesahan',
     [['svc.mpp.sak', 'R'], ['svc.mpp.sak.instrument', 'RW']]],
+  // PPI Integrated (blueprint bab 6 & 15): IPCN memvalidasi; IPCLN memonitor unit; admin TI tidak memvalidasi kasus (segregation of duties)
+  ['IPCN', 'IPCN (Infection Prevention & Control Nurse)', 'Surveilans aktif lintas unit, validasi kandidat HAIs, investigasi, audit program & laporan PPI',
+    [['svc.ppi.*', 'RW'], ['svc.ppi.config', 'R'], ['svc.ppi.report.lock', 'R'], ['svc.rekam_medis.worklist', 'R']]],
+  ['IPCLN', 'IPCLN (Link Nurse Unit)', 'Monitoring bundle & surveilans di unit, audit kebersihan tangan/APD, tindak lanjut unit',
+    [['svc.ppi.dashboard', 'R'], ['svc.ppi.patients', 'R'], ['svc.ppi.patients.monitor', 'RW'], ['svc.ppi.program', 'RW'], ['svc.ppi.action', 'RW'], ['svc.ppi.report', 'R'], ['svc.rekam_medis.worklist', 'R']]],
+  ['KOMITE_PPI', 'Ketua / Komite PPI', 'Menetapkan kasus, mengesahkan definisi, form, aturan & indikator, mengunci periode laporan',
+    [['svc.ppi.*', 'RW']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];

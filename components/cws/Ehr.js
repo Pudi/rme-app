@@ -18,18 +18,20 @@ import { Assessments, allergyState, fallRisk } from './EhrAssessment';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import ConsentHub from '../dcms/ConsentHub';
 import { BloodPanel, DietPanel } from '../bg/EhrBloodDiet';
-import { Droplet, Scissors, PillBottle, Biohazard } from 'lucide-react';
+import { Droplet, Scissors, PillBottle, Biohazard, ShieldPlus } from 'lucide-react';
 import MedTab from '../imms/MedTab';
 import ChemoTab from '../onko/ChemoTab';
 import OrJourney from '../orms/OrJourney';
 import ConsentChip from '../dcms/ConsentChip';
+import EhrPpi from '../ppi/EhrPpi';
+
 import { useCan } from '../Shell';
 
 /* Unified Clinical Workspace — EHR satu episode.
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
-  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['status', 'Status Pasien', LogOut]];
+  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
 const ALL = [...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
@@ -43,6 +45,7 @@ export default function Ehr({ id: propId }) {
   const [more, setMore] = useState(false);
   const consentRead = useCan('svc.consent.dashboard').read;
   const opsRead = useCan('svc.ibs.jadwal').read || useCan('svc.ibs.jadwal.request').read;
+  const ppiRead = useCan('svc.ppi.patients.monitor').read || useCan('svc.ppi.patients').read;
   const moreRef = useRef(null);
   const load = useCallback(bg => api(`/api/cws/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
@@ -103,7 +106,7 @@ export default function Ehr({ id: propId }) {
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
               <MoreHorizontal size={16} /> <span>{MORE.find(m => m[0] === tab)?.[1] || 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
-            {more && <div className="eh2-menu" role="menu">{MORE.filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+            {more && <div className="eh2-menu" role="menu">{MORE.filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead) && (m[0] !== 'ppi' || ppiRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
               <Icon size={15} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
@@ -127,6 +130,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}
           {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}
           {tab === 'ops' && <OrJourney {...ctx} />}
+          {tab === 'ppi' && <EhrPpi id={id} toast={toast} />}
           {tab === 'log' && <Timeline {...ctx} />}
         </main>
       </div>
