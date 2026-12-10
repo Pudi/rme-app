@@ -12,10 +12,12 @@ export const FORMAT_LABELS = {
   SOAP: { s: 'S', o: 'O', a: 'A', p: 'P' },
   SBAR: { s: 'S', o: 'B', a: 'A', p: 'R' },
   ADIME: { s: 'A', o: 'D', a: 'I', p: 'ME' },
+  SIMKEP: { s: 'S', o: 'O', a: 'A', p: 'P' },
 };
 export const FORMAT_TITLES = {
   SBAR: { s: 'Situation', o: 'Background', a: 'Assessment', p: 'Recommendation' },
   ADIME: { s: 'Asesmen gizi', o: 'Diagnosis gizi', a: 'Intervensi gizi', p: 'Monitoring & evaluasi' },
+  SIMKEP: { s: 'Data subjektif', o: 'Data objektif', a: 'Diagnosis keperawatan & evaluasi', p: 'Rencana · implementasi · evaluasi' },
 };
 const join = (cur, add) => (cur ? `${cur.replace(/\s+$/, '')}\n${add}` : add);
 const yearsOf = d => { const b = d.patient?.birth_date; if (b) { const t = new Date(), x = new Date(b); let y = t.getFullYear() - x.getFullYear(); if (t < new Date(t.getFullYear(), x.getMonth(), x.getDate())) y--; return y; } return parseInt(d.patient?.age, 10) || null; };

@@ -573,6 +573,10 @@ try {
     DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_note_format') THEN
       ALTER TABLE cws.clinical_note ADD CONSTRAINT ck_note_format CHECK (note_format IN ('SOAP','SBAR','ADIME')); END IF; END $$;
     CREATE INDEX IF NOT EXISTS ix_cws_note_tbak ON cws.clinical_note (encounter_id) WHERE (extra->>'tbak') = 'true' AND dpjp_verified_at IS NULL;`);
+  // v0.78: format SIMKEP (asuhan keperawatan 5 langkah) — perluas CHECK tanpa menyentuh data
+  await db.query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_note_format' AND pg_get_constraintdef(oid) LIKE '%SIMKEP%') THEN
+      ALTER TABLE cws.clinical_note DROP CONSTRAINT IF EXISTS ck_note_format;
+      ALTER TABLE cws.clinical_note ADD CONSTRAINT ck_note_format CHECK (note_format IN ('SOAP','SBAR','ADIME','SIMKEP')); END IF; END $$;`);
   // v0.53: MPP – Patient Care & Utilization Management (orchestration layer, membaca sumber RME)
   await db.query(MPP_SCHEMA);
   // v0.63: MPP – Evaluasi SAK. Instrumen SAK A v1 diterbitkan sekali (immutable); parameter usulan menunggu pengesahan.

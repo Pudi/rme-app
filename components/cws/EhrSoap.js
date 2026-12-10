@@ -12,6 +12,8 @@ import { Prescriptions, Services } from './EhrOrders';
 import { BloodPanel, DietPanel, BgSummary } from '../bg/EhrBloodDiet';
 import { Droplet, Salad } from 'lucide-react';
 import { AdimeForm, SbarForm } from './EhrSbarAdime';
+import { SimkepForm } from './EhrSimkep';
+import { defaultDuration, planText, sikiSentence, slkiSentence } from './askep-text';
 import { AdviceChips, AdviceComposer, adviceToText, useProfessions } from './AdviceComposer';
 
 /* Workspace SOAP (v0.46) — satu layar kerja PPA:
@@ -49,7 +51,8 @@ export function Soap(ctx) {
   const kind = d.me?.kind || 'other';
   const draft = d.notes.find(n => n.status === 'draft' && n.author_id === d.me?.id) || d.notes.find(n => n.status === 'draft');
   const gizi = !!d.me?.gizi;
-  const startFmt = draft?.note_format || (gizi ? 'ADIME' : 'SOAP');
+  const simkep = kind !== 'doctor';
+  const startFmt = draft?.note_format || (gizi ? 'ADIME' : kind === 'nurse' ? 'SIMKEP' : 'SOAP');
   const [f, setF] = useState(draft ? { ...BLANK, ...draft, plan_types: draft.plan_types || [], extra: draft.extra || {} } : { ...BLANK, note_format: startFmt });
   const fmt = f.note_format || 'SOAP';
   const blankOf = nf => ({ ...BLANK, note_format: nf, extra: nf === 'SBAR' ? { mode: d.ews_open ? 'report' : 'handover' } : {} });
@@ -84,9 +87,10 @@ export function Soap(ctx) {
   useEffect(() => { try { const b = JSON.parse(sessionStorage.getItem(bk) || 'null');
     if (b && !draft && Date.now() - b.at < 864e5 && (b.s || b.o || b.a || b.p)) { setF(x => (x.s || x.o || x.a || x.p ? x : { ...x, ...b.f })); toast('Isian SOAP dipulihkan', 'Isian yang belum tersimpan dikembalikan dari perangkat ini.'); } } catch {} }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { if (f.s || f.o || f.a || f.p) sessionStorage.setItem(bk, JSON.stringify({ at: Date.now(), s: !!f.s, o: !!f.o, a: !!f.a, p: !!f.p, f: { s: f.s, o: f.o, a: f.a, p: f.p, instruction: f.instruction, plan_types: f.plan_types, id: f.id, note_format: f.note_format, extra: f.extra } })); } catch {} }, [f, bk]);
-  async function save(sign) {
+  async function save(sign, over) {
     const str = v => String(v ?? '');
-    const body = { ...f, s: str(f.s), o: str(f.o), a: str(f.a), p: str(f.p), instruction: str(f.instruction), plan_types: f.plan_types || [] };
+    const cur = over ? { ...f, ...over } : f;
+    const body = { ...cur, s: str(cur.s), o: str(cur.o), a: str(cur.a), p: str(cur.p), instruction: str(cur.instruction), plan_types: cur.plan_types || [] };
     if (fmt !== 'SOAP') return saveAlt(body, sign);
     if (sign && !body.a.trim()) body.a = autoA(d); // A otomatis dari diagnosa terpilih bila teks kosong
     if (sign && !body.p.trim() && kind === 'nurse') body.p = autoPNurse(d);
@@ -113,9 +117,10 @@ export function Soap(ctx) {
     try {
       const r = await api(`/api/cws/encounters/${id}/notes`, 'POST', { ...body, sign });
       toast(sign ? `${fmt} ditandatangani` : 'Draft tersimpan', sign && body.extra?.mode === 'report' && body.instruction?.trim() ? 'DPJP mendapat notifikasi untuk memverifikasi instruksi lisan dalam 1×24 jam.' : undefined);
-      if (sign) { setF(blankOf(fmt)); try { sessionStorage.removeItem(bk); } catch {} } else setF(x => ({ ...x, id: r.id || x.id }));
+      if (sign) { setF(blankOf(fmt)); try { sessionStorage.removeItem(bk); } catch {} } else setF(x => ({ ...x, id: r.id || x.id, ...(body.extra ? { extra: body.extra } : {}) }));
       reload();
-    } catch (e) { toast(`Gagal menyimpan ${fmt}`, `${e.message} Isian Anda tetap ada di layar.`, 'danger'); } finally { setBusy(false); }
+      return true;
+    } catch (e) { toast(`Gagal menyimpan ${fmt}`, `${e.message} Isian Anda tetap ada di layar.`, 'danger'); return false; } finally { setBusy(false); }
   }
   async function delDraft() { if (!f.id || !confirm(`Hapus draft ${fmt} ini?`)) return; try { await api(`/api/cws/notes/${f.id}`, 'POST', { action: 'delete' }); setF(blankOf(fmt)); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } }
   const lastVisit = hist?.last;
@@ -124,11 +129,9 @@ export function Soap(ctx) {
     <div className="sp">
       <div className="sp-bar">
         <div className="sp-bar-t"><div className="seg sp-fmt" role="tablist" aria-label="Format catatan">
-            {['SOAP', 'SBAR', ...(gizi ? ['ADIME'] : [])].map(k => <button key={k} role="tab" aria-selected={fmt === k} className={fmt === k ? 'on' : ''} onClick={() => switchFmt(k)} disabled={!can.cppt && k !== fmt}>{k}</button>)}</div>
+            {[...(simkep ? ['SIMKEP'] : []), 'SOAP', 'SBAR', ...(gizi ? ['ADIME'] : [])].map(k => <button key={k} role="tab" aria-selected={fmt === k} className={fmt === k ? 'on' : ''} onClick={() => switchFmt(k)} disabled={!can.cppt && k !== fmt}>{k}</button>)}</div>
           <span className="sp-kind">{KIND_LABEL[kind]}</span>{f.id && <span className="sp-draft">Draft</span>}</div>
         <div className="sp-acts">
-          {fmt === 'SOAP' && <select value={f.note_type} onChange={e => set('note_type', e.target.value)} aria-label="Jenis catatan" className="sp-type">
-            <option value="CPPT">CPPT</option><option value="ASSESSMENT">Pengkajian awal</option><option value="HANDOVER">Serah terima</option><option value="RESUME">Resume</option></select>}
           <Act icon={Copy} label={lastVisit ? `Salin SOAP kunjungan terakhir (${lastVisit.encounter_number})` : 'Salin SOAP kunjungan terakhir (belum ada)'} onClick={copyLast} disabled={!hist} />
           <Act icon={History} label="Riwayat CPPT/SOAP" onClick={() => setModal('cppt')} />
         </div>
@@ -137,6 +140,8 @@ export function Soap(ctx) {
       {fmt === 'SOAP' && can.cppt && d.ews_open && !d.notes.some(n => n.note_format === 'SBAR' && n.status !== 'draft' && new Date(n.created_at) > new Date(d.ews_open.created_at)) &&
         <p className="nc-callout warn sp-ews">Alert EWS <b>{d.ews_open.priority}</b>{d.ews_open.score != null && ` (skor ${d.ews_open.score})`} sejak {fmtTime(d.ews_open.created_at)} belum dilaporkan dengan SBAR. <button className="btn sm" onClick={() => setF({ ...blankOf('SBAR'), extra: { mode: 'report', channel: 'telepon' } })}>Buat SBAR lapor DPJP</button></p>}
       {fmt === 'SBAR' && <SbarForm d={d} f={f} setF={setF} can={can} busy={busy} onSave={save} onDelete={delDraft} />}
+      {fmt === 'SIMKEP' && <SimkepForm d={d} id={id} f={f} setF={setF} can={can} busy={busy} onSave={save} onDelete={delDraft} toast={toast} reload={reload}
+        assess={<Assess {...ctx} kind="nurse" hist={hist} />} Plan={SdkiPlan} onAsm={() => setModal('asmS')} vital={d.vitals?.[0] ? `TTV: ${vitalText(d.vitals[0])}` : null} />}
       {fmt === 'ADIME' && <AdimeForm d={d} id={id} f={f} setF={setF} can={can} busy={busy} onSave={save} onDelete={delDraft} />}
       {fmt === 'SOAP' && <>
 
@@ -197,7 +202,8 @@ export function Soap(ctx) {
 }
 const autoA = d => [...d.diagnoses.map(x => `${x.code_system === 'ICD-9-CM' ? 'Tindakan' : x.rank === 'primary' ? 'Dx utama' : 'Dx'}: ${x.code} ${x.display}`),
   ...(d.nursing_care || []).map(n => `Dx keperawatan: ${n.sdki_code} ${n.sdki_name}`)].join('\n');
-const autoPNurse = d => (d.nursing_care || []).map(n => [`${n.sdki_code} ${n.sdki_name}`, ...n.outcomes.map(o => `  Luaran: ${o.name}`), ...n.interventions.map(i => `  Intervensi: ${i.name}${i.items?.length ? ` — ${i.items.join('; ')}` : ''}`), n.implementation ? `  Implementasi: ${n.implementation}` : null].filter(Boolean).join('\n')).join('\n');
+/* P perawat dirangkai menjadi kalimat dari master SLKI/SIKI (v0.78) */
+const autoPNurse = d => planText(d.nursing_care, defaultDuration(d));
 
 /* ===== A: diagnosa medis / keperawatan ===== */
 function Assess({ d, id, reload, toast, can, kind }) {
@@ -328,16 +334,17 @@ const ImplMic = ({ onText }) => <span className="sp-inline-mic"><MicBtn onText={
 function NursePlan({ d, id, reload, toast, can, onInsert }) {
   const [edit, setEdit] = useState(null);
   const list = d.nursing_care || [];
+  const dur = defaultDuration(d);
   if (!list.length) return <p className="muted small sp-np-empty">Tambahkan diagnosis keperawatan (SDKI) di bagian A — luaran SLKI & intervensi SIKI akan muncul di sini.</p>;
   return (
     <div className="sp-np">
       {list.map(n => <article key={n.id} className="sp-np-c">
         <header><b>{n.sdki_code}</b><span>{n.sdki_name}</span>
           <div className="sp-acts">{can.cppt && <Act icon={FileText} label="Ubah luaran, intervensi & implementasi" onClick={() => setEdit(n)} />}
-            <Act icon={Plus} label="Sisipkan ke P" onClick={() => onInsert(autoPNurse({ nursing_care: [n] }))} /></div></header>
+            <Act icon={Plus} label="Sisipkan ke P" onClick={() => onInsert(planText([n], dur))} /></div></header>
         <div className="sp-np-b">
-          {n.outcomes.length > 0 && <p><small>Luaran</small>{n.outcomes.map(o => o.name).join(', ')}</p>}
-          {n.interventions.length > 0 && <p><small>Intervensi</small>{n.interventions.map(o => o.name).join(', ')}</p>}
+          {n.outcomes.map(o => <p key={o.code}><small>Tujuan · {o.code}</small>{slkiSentence(o, dur)}</p>)}
+          {n.interventions.map(i => <p key={i.code}><small>Intervensi · {i.code}</small>{sikiSentence(i)}</p>)}
           <p><small>Implementasi</small>{n.implementation || <span className="muted">belum diisi</span>}</p>
         </div>
       </article>)}

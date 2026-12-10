@@ -22,7 +22,7 @@ export const PROF = {
 export const profOf = n => Object.keys(PROF).find(k => PROF[k].test(String(n.author_group || '').toUpperCase()));
 const TYPE = { CPPT: 'CPPT', ASSESSMENT: 'Pengkajian awal', RESUME: 'Resume', HANDOVER: 'Serah terima' };
 const L = n => FORMAT_LABELS[n.note_format] || FORMAT_LABELS.SOAP;
-const typeOf = n => (n.note_format === 'SBAR' ? `SBAR · ${n.extra?.mode === 'report' ? `Lapor DPJP${n.extra?.channel === 'telepon' ? ' (telepon)' : ''}` : 'Serah terima'}` : n.note_format === 'ADIME' ? 'ADIME · Asuhan gizi' : TYPE[n.note_type] || n.note_type);
+const typeOf = n => (n.note_format === 'SBAR' ? `SBAR · ${n.extra?.mode === 'report' ? `Lapor DPJP${n.extra?.channel === 'telepon' ? ' (telepon)' : ''}` : 'Serah terima'}` : n.note_format === 'ADIME' ? 'ADIME · Asuhan gizi' : n.note_format === 'SIMKEP' ? 'SIMKEP · Asuhan keperawatan' : TYPE[n.note_type] || n.note_type);
 /* Instruksi lisan/telepon (TBAK) wajib diverifikasi DPJP ≤ 24 jam */
 const tbakDue = n => { if (!n.extra?.tbak || n.dpjp_verified_at || n.status !== 'signed') return null; const h = 24 - (Date.now() - new Date(n.signed_at || n.created_at)) / 36e5; return h; };
 const dayKey = t => (t ? new Date(t).toLocaleDateString('sv-SE') : '');
@@ -164,7 +164,7 @@ export function CpptBoard({ d, id, reload, toast, can, history: histProp, onCopy
       {printing && createPortal(<section className="cp-print">
         <h1>Catatan Perkembangan Pasien Terintegrasi (CPPT)</h1>
         <p>{d.patient.name} • No. RM {rm7(d.patient.mrn) || '-'} • {d.encounter.clinic || ''} • dicetak {fmtTime(new Date())} • dokumen rahasia</p>
-        <table><thead><tr><th>#</th><th>Tanggal/Jam</th><th>PPA</th><th>Catatan (SOAP / SBAR / ADIME)</th><th>Validasi</th></tr></thead><tbody>
+        <table><thead><tr><th>#</th><th>Tanggal/Jam</th><th>PPA</th><th>Catatan (SIMKEP / SOAP / SBAR / ADIME)</th><th>Validasi</th></tr></thead><tbody>
           {printing.map(n => <tr key={n.id}><td>{numOf[n.id]}</td><td>{fmtTime(n.signed_at || n.created_at)}</td><td>{n.author_name}<br />{n.author_group_name || n.profession}</td>
             <td>{n.note_format && n.note_format !== 'SOAP' && <div><b>{typeOf(n)}</b></div>}{['s', 'o', 'a', 'p'].map(k => n[k] ? <div key={k}><b>{L(n)[k]}:</b> {n[k]}</div> : null)}{n.plan_types?.length > 0 && <div><b>Jenis P:</b> {planTypeText(n.plan_types)}</div>}{n.instruction && <div><b>{n.extra?.tbak ? 'Instruksi lisan (TBAK)' : 'Advice'}:</b> {n.instruction}{n.extra?.readback ? ' — read-back dikonfirmasi' : ''}</div>}</td>
             <td>{n.dpjp_verified_at ? <>{n.verified_by_name}<br />{fmtTime(n.dpjp_verified_at)}</> : '-'}</td></tr>)}</tbody></table>
