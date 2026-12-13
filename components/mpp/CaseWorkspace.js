@@ -283,7 +283,8 @@ function DischargeTab({ d, censusW, act, opt, setModal }) {
   return (
     <div className="mp-cols">
       <section className="card mp-card mp-span2">
-        <header className="mp-card-h"><h3><LogOut size={17} /> Status pemulangan</h3></header>
+        <header className="mp-card-h"><h3><LogOut size={17} /> Status pemulangan</h3>
+          <Link className="btn sm" href={`/rme/ehr/${e.encounter_id}#status`}>Discharge planning & resume di EHR</Link></header>
         <ol className="mp-steps">{steps.map((s, i) => s === 'BARRIER_IDENTIFIED' && e.discharge_state !== s && !dB.length ? null : (
           <li key={s} className={i < cur ? 'done' : i === cur ? 'cur' : ''}><i aria-hidden="true">{i < cur ? <CheckCircle2 size={14} /> : i + 1}</i><span>{DISCHARGE[s]}</span></li>))}</ol>
         <div className="mp-split">

@@ -23,6 +23,7 @@ const UCW = 'Blueprint RME Patient Worklist & Unified Clinical Workspace v1.2';
 const DCMS = 'Blueprint Final Information Consent & General Consent (DCMS) v1.0';
 const ORMS = 'Blueprint IMSMP / ORMS RSUD R.T. Notopuro v1.0';
 const PPI = 'Blueprint Final PPI Integrated RSUD R.T. Notopuro v1.0';
+const DPS = 'Blueprint Final Discharge Planning & Discharge Summary RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
 
 export const MENUS = [
@@ -99,6 +100,13 @@ export const MENUS = [
   ['svc.ibs.jadwal.override', 'Override Emergensi & Konflik Jadwal', 'PAGE', 'ACTIVE', '/operasi', 'ShieldCheck', ORMS],
   ['svc.ibs.jadwal.room', 'Master Kamar Operasi', 'PAGE', 'ACTIVE', '/operasi', 'Settings', ORMS],
   // PPI Integrated: surveilans HAIs dari data RME existing (TTV, lab, IBS, bed, resep) — PPI hanya menyimpan data domain surveilans
+  // Discharge Planning & Discharge Summary (episode rawat inap) — kerja harian di EHR tab "Pemulangan"; halaman ini untuk monitoring & konfigurasi
+  ['svc.pulang', 'Pemulangan Pasien', 'GROUP', 'ACTIVE', null, 'LogOut', DPS],
+  ['svc.pulang.dashboard', 'Dashboard Pemulangan', 'PAGE', 'ACTIVE', '/pemulangan', 'Gauge', DPS],
+  ['svc.pulang.config', 'Konfigurasi Pemulangan', 'PAGE', 'ACTIVE', '/pemulangan/konfigurasi', 'SlidersHorizontal', DPS],
+  // hak di dalam EHR (tidak tampil di sidebar)
+  ['svc.pulang.dashboard.plan', 'Discharge Planning di EHR (skrining, asesmen, care plan, edukasi, kesiapan)', 'PAGE', 'ACTIVE', '/pemulangan', 'ClipboardCheck', DPS],
+  ['svc.pulang.dashboard.summary', 'Resume Pulang — penyusunan & pengesahan DPJP', 'PAGE', 'ACTIVE', '/pemulangan', 'FileSignature', DPS],
   ['svc.ppi', 'Surveilans PPI', 'GROUP', 'ACTIVE', null, 'ShieldPlus', PPI],
   ['svc.ppi.dashboard', 'Dashboard PPI', 'PAGE', 'ACTIVE', '/ppi', 'Gauge', PPI],
   ['svc.ppi.patients', 'Pasien dalam Surveilans', 'PAGE', 'ACTIVE', '/ppi/pasien', 'Users', PPI],

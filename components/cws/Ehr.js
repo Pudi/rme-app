@@ -24,6 +24,7 @@ import ChemoTab from '../onko/ChemoTab';
 import OrJourney from '../orms/OrJourney';
 import ConsentChip from '../dcms/ConsentChip';
 import EhrPpi from '../ppi/EhrPpi';
+import EhrDischarge from '../dps/EhrDischarge';
 
 import { useCan } from '../Shell';
 
@@ -46,6 +47,7 @@ export default function Ehr({ id: propId }) {
   const consentRead = useCan('svc.consent.dashboard').read;
   const opsRead = useCan('svc.ibs.jadwal').read || useCan('svc.ibs.jadwal.request').read;
   const ppiRead = useCan('svc.ppi.patients.monitor').read || useCan('svc.ppi.patients').read;
+  const dpsRead = useCan('svc.pulang.dashboard.plan').read || useCan('svc.pulang.dashboard.summary').read;
   const moreRef = useRef(null);
   const load = useCallback(bg => api(`/api/cws/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
@@ -66,6 +68,9 @@ export default function Ehr({ id: propId }) {
   const dpjp = d.team.find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
   const los = e.arrival_at ? Math.max(0, Math.round((Date.now() - new Date(e.arrival_at)) / 60000)) : null;
   const ctx = { d, id, reload: load, toast, go, can: d.can };
+  // Rawat inap (pernah menempati bed non-IGD): tombol Status Pasien menjadi alur Pemulangan (discharge planning & resume pulang)
+  const dpsOn = dpsRead && d.beds.some(b => b.care_type && b.care_type !== 'igd');
+  const nm = (k, l) => (k === 'status' && dpsOn ? 'Pemulangan' : l);
   const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
   const badge = { soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
@@ -105,9 +110,9 @@ export default function Ehr({ id: propId }) {
             <Icon size={16} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
-              <MoreHorizontal size={16} /> <span>{MORE.find(m => m[0] === tab)?.[1] || 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
+              <MoreHorizontal size={16} /> <span>{MORE.some(m => m[0] === tab) ? nm(tab, MORE.find(m => m[0] === tab)[1]) : 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
             {more && <div className="eh2-menu" role="menu">{MORE.filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead) && (m[0] !== 'ppi' || ppiRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
-              <Icon size={15} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
+              <Icon size={15} /> <span>{nm(k, label)}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
           <div className="ehr-dpjp">{dpjp ? <><b>{dpjp.nama}</b><small>{dpjp.group_name}</small></> : <small className="muted">Belum ditetapkan</small>}</div>
@@ -126,7 +131,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'kemo' && <ChemoTab {...ctx} />}
           {tab === 'pen' && <Services {...ctx} />}
           {tab === 'cp' && <CpPatient {...ctx} />}
-          {tab === 'status' && <Discharge {...ctx} />}
+          {tab === 'status' && (dpsOn ? <EhrDischarge {...ctx} /> : <Discharge {...ctx} />)}
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}
           {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}
           {tab === 'ops' && <OrJourney {...ctx} />}

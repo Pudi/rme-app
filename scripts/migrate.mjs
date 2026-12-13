@@ -21,6 +21,7 @@ import { DCMS_SCHEMA, DCMS_TEMPLATES, DCMS_GATE_RULES } from './dcms-schema.mjs'
 import { HDM_SCHEMA, HDM_DOC_TYPES } from './hdm-schema.mjs';
 import { ORMS_SCHEMA, ORMS_ROOMS, ORMS_FACILITIES } from './orms-schema.mjs';
 import { PPI_SCHEMA, PPI_SETTING, PPI_TYPES, PPI_FORMS, PPI_RULES, PPI_INDICATORS } from './ppi-schema.mjs';
+import { DPS_SCHEMA, DPS_SETTING, DPS_RULES } from './dps-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
@@ -659,6 +660,11 @@ try {
   for (const [code, name, type, measure, num, den, mult, unit, target, dir, sort] of PPI_INDICATORS) await db.query(`INSERT INTO ppi.indicator_def
     (code, name, type_code, measure, numerator, denominator, multiplier, unit, target, direction, sort, approval_ref) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'Rancangan awal — disahkan Komite PPI + PMKP')
     ON CONFLICT (code) DO NOTHING`, [code, name, type, measure, num, den, mult, unit, target, dir, sort]);
+  // v0.81: Discharge Planning & Discharge Summary (episode rawat inap). Memakai mpp.discharge_plan/mpp.barrier — seed tidak menimpa konfigurasi.
+  await db.query(DPS_SCHEMA);
+  await db.query(`INSERT INTO dps.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(DPS_SETTING)]);
+  for (const [code, name, logic, cx, action, domains, ss] of DPS_RULES) await db.query(`INSERT INTO dps.rule (code, name, logic, complexity, action, domains, ss_code, version, effective_from, change_reason)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,1, DATE '2026-12-13', 'Baseline blueprint bab 6.5 — menunggu pengesahan Komite Medis/Keperawatan') ON CONFLICT (code, version) DO NOTHING`, [code, name, JSON.stringify(logic), cx, action, domains, ss]);
   await db.query(EWS_SCHEMA);
   for (const [k2, v] of EWS_SETTINGS) await db.query(`INSERT INTO ews.setting (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING`, [k2, JSON.stringify(v)]);
   for (const [code, label, unit, kind, col, options, lo, hi, step, grp, sort] of EWS_PARAMS) await db.query(`INSERT INTO ews.parameter (code, label, unit, kind, col, options, lo, hi, step, grp, sort)
@@ -1059,6 +1065,7 @@ try {
   const sakNew = !(await has('svc.mpp.sak'));
   const hdmNew = !(await has('svc.consent.docs'));
   const ppiNew = !(await has('svc.ppi'));
+  const dpsNew = !(await has('svc.pulang'));
   const ormsNew = !(await has('svc.ibs'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
@@ -1243,6 +1250,14 @@ try {
     }
     for (const [m, w] of [['svc.ppi.dashboard', false], ['svc.ppi.report', false]]) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
       SELECT id, $2, true, $3 FROM user_groups WHERE kode = 'MANAJEMEN' ON CONFLICT (group_id, menu_code) DO NOTHING`, [m, w]);
+  }
+  // v0.81: hak awal Pemulangan sekali saat menu dibuat — PPA ruangan menyusun discharge planning di EHR; DPJP mengesahkan resume pulang
+  if (dpsNew) {
+    const G = [[['PERAWAT', 'BIDAN', 'PERAWAT_BEDAH', 'AHLI_GIZI', 'FISIO', 'TERAPI_OKUPASI', 'TERAPI_WICARA', 'APOTEKER', 'ASISTEN_APOTEKER', 'PSIKOLOG', 'MPP', 'KARU'], [['svc.pulang.dashboard.plan', true]]],
+      [['DOKTER', 'DOKTER_SP', 'PPDS'], [['svc.pulang.dashboard.plan', true], ['svc.pulang.dashboard.summary', true]]],
+      [['MPP', 'KARU', 'MANAJEMEN', 'REKAM_MEDIS', 'PERAWAT', 'BIDAN', 'DOKTER', 'DOKTER_SP'], [['svc.pulang.dashboard', false]]], [['REKAM_MEDIS'], [['svc.pulang.dashboard.summary', false]]]];
+    for (const [groups, perms] of G) for (const kode of groups) for (const [m, w] of perms) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+      SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1 ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, w]);
   }
   // v0.53: hak awal MPP sekali saat menu dibuat (admin bebas mengubah sesudahnya)
   if (mppNew) {
