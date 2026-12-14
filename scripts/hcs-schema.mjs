@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS hcs.log (
   id bigserial PRIMARY KEY, entity varchar(12) NOT NULL, entity_key varchar(80) NOT NULL, action varchar(24) NOT NULL, detail jsonb,
   actor_id integer REFERENCES users(id) ON DELETE SET NULL, at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS ix_hcs_log_entity ON hcs.log (entity, entity_key, at DESC);
+-- Kunci audit tarif = id jadwal + jenis + kode item (bisa > 80 karakter); pelebaran varchar aman & idempoten
+ALTER TABLE hcs.log ALTER COLUMN entity_key TYPE varchar(160);
 `;
 
 /* ---- Data CONTOH (wajib diverifikasi Komite Medis, Rekam Medis/Casemix & Keuangan sebelum dipakai) ----
