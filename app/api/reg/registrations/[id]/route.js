@@ -35,7 +35,7 @@ export const POST = regRoute(async (req, { user, params, can }) => {
     if (r.registration_status === 'cancelled') return err('Registrasi sudah dibatalkan.', 409);
     if (r.service_date !== todayJakarta()) return err(`Check-in hanya pada tanggal layanan (${r.service_date}).`, 409, { code: 'CHECKIN_DATE' });
     await tx([
-      [`UPDATE reg.patient SET verification_status = 'verified', updated_at = now(), updated_by = $2 WHERE patient_id = $1 AND verification_status <> 'verified'`, [r.patient_id, user.id]],
+      [`UPDATE reg.patient SET verification_status = 'verified', updated_at = now(), updated_by = $2 WHERE patient_id = $1 AND verification_status NOT IN ('verified', 'needs_review')`, [r.patient_id, user.id]],
       [`UPDATE reg.patient_identifier SET verification_status = 'verified' WHERE patient_id = $1 AND identifier_type = 'NIK' AND verification_status IN ('pending','unverified')`, [r.patient_id]],
       [`UPDATE reg.registration SET arrival_at = COALESCE(arrival_at, now()), identity_verified_by = COALESCE(identity_verified_by, $2), identity_verified_at = COALESCE(identity_verified_at, now()) WHERE registration_id = $1`, [r.registration_id, user.id]],
       [`UPDATE reg.encounter SET status = 'arrived', period_start = COALESCE(period_start, now()) WHERE registration_id = $1 AND status = 'planned'`, [r.registration_id]],

@@ -45,3 +45,8 @@ test('signa lama tetap terbaca (3 x 1, 1-0-1, tiap 8 jam)', () => {
 test('pasien dewasa tanpa kondisi khusus → tanpa alert', () => {
   assert.deepEqual(codes([{ idx: 0, name: 'Captopril', atc: 'C09AA01', daily: 75, daily_uom: 'mg' }], { age: 40, egfr: 95 }), []);
 });
+test('metformin pada eGFR 30–44: > 1.000 mg/hari → bahaya, ≤ 1.000 mg → peringatan', () => {
+  const it = daily => [{ idx: 0, name: 'Metformin 500 mg', atc: 'A10BA02', daily, daily_uom: 'mg' }];
+  assert.deepEqual(codes(it(1500), { age: 60, egfr: 38, egfr_src: 'uji' }), ['RENAL:danger']);
+  assert.deepEqual(codes(it(1000), { age: 60, egfr: 38, egfr_src: 'uji' }), ['RENAL:warn']);
+});
