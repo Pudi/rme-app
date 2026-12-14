@@ -165,6 +165,7 @@ export const RELEASES = [
   ['0.81.0', '2026-12-13', 'Pemulangan Pasien: discharge planning & resume pulang terpadu', '- Tombol **Status Pasien** pada pasien rawat inap kini menjadi alur **Pemulangan** 7 tahap: Skrining → Asesmen → Rencana → Edukasi → Kesiapan → Resume Pulang → Keluar & Tindak Lanjut.\n- **Skrining** sejak hari pertama: data otomatis (usia, EWS, risiko jatuh/gizi, diagnosis, obat high-alert) digabung isian perawat; aturan berversi menentukan kategori Standar/Enhanced/Kompleks dan kriteria SATUSEHAT.\n- **Asesmen** per domain (fungsional, caregiver, obat, nutrisi, alat, rumah, layanan lanjutan, transportasi), **care plan rumah**, EDD dan **hambatan pulang** yang langsung terlihat oleh MPP.\n- **Edukasi** wajib diverifikasi (teach-back); hasil "tidak mampu" harus mencatat caregiver pengganti.\n- **Kesiapan pulang** membaca otomatis resep pulang, rekonsiliasi & konseling farmasi, edukasi, hambatan, dan tindak lanjut; keputusan akhir tetap oleh **DPJP** (setujui/tunda/jalur khusus).\n- **Resume pulang** disusun otomatis dari rekam medis lengkap dengan label sumber, wajib memuat 6 komponen AKP 5.1, ditandatangani DPJP, lalu terkunci; koreksi lewat **addendum berversi**. Bisa dicetak dan dicatat serah terimanya.\n- Rencana **kontrol** dapat langsung menerbitkan **SKDP**. Saat menyimpan status pulang, sistem mengingatkan bila resume belum disahkan.\n- Menu baru **Pemulangan Pasien** berisi dashboard tahap kerja dan indikator mutu (cakupan skrining, kelengkapan & ketepatan resume, rekonsiliasi, edukasi, hambatan, keterlambatan pulang), serta halaman **Konfigurasi** aturan skrining.'],
   ['0.81.1', '2026-12-14', 'Perbaikan instalasi server baru', '- Instalasi pada server/database baru kini berjalan sampai selesai: urutan pembuatan data obat (kode ATC) dan pemberian hak awal Surveilans PPI diperbaiki.\n- Tidak ada perubahan tampilan; data yang sudah ada tidak terpengaruh.'],
   ['0.81.2', '2026-12-14', 'Perbaikan hak akses instalasi baru & master ICD-9-CM', '- Instalasi baru kini langsung memberi hak dasar Pendaftaran (Loket/IGD/Mandiri) dan Worklist kepada golongan profesi, termasuk Dokter Spesialis, Perawat Bedah, dan Perawat Anestesi\n- Hak awal Persetujuan Pasien, Dokumen & Surat, Jadwal Operasi, Bank Darah, dan Gizi tidak lagi hilang bila pembaruan sistem sempat terhenti di tengah jalan\n- Pesan penolakan akses kini membedakan "hanya akses baca" dengan "tidak punya akses sama sekali"\n- Master ICD-9-CM dimuat ulang otomatis bila masih kosong, dan pengkodean tindakan memberi petunjuk jelas bila master belum tersedia'],
+  ['0.83.0', '2026-12-14', 'Master Layanan, Tindakan & Tarif', '- Menu **Healthcare Services › Layanan, Tindakan, Tarif** kini aktif (sebelumnya "dalam pengembangan")\n- **Layanan**: jenis pelayanan per unit (rawat jalan, IGD, rawat inap/intensif, bedah, penunjang, non-medis), lini reguler/eksekutif, kelompok pelayanan & strata sesuai Permenkes 6/2026\n- **Tindakan**: kategori sederhana/kecil/sedang/besar/khusus, pelaksana, setting pelayanan, kode **ICD-9-CM** dan **KPTL** (dengan saran KPTL dari mapping resmi SATUSEHAT), wajib informed consent, impor/ekspor CSV\n- **Tarif**: daftar tarif berversi (SK Direktur/Peraturan Kepala Daerah) dengan masa berlaku, tarif per kelas (Non-kelas, KRIS, III, II, I, VIP, VVIP) dan komponen jasa sarana + jasa pelayanan; daftar yang sudah berlaku terkunci, revisi lewat salinan draf; pengesahan hanya oleh pemegang hak **Pengesahan Daftar Tarif**\n- **Estimasi Biaya** untuk menjelaskan perkiraan biaya kepada pasien (bisa dicetak)\n- Data contoh dan daftar **Simulasi Tarif 2027** bertanda **ASUMSI** — bukan tarif resmi; ganti dengan tarif hasil perhitungan unit cost RS sebelum diberlakukan'],
 
 
 ];
@@ -480,4 +481,22 @@ Alur sama dengan master: Draft → Review klinis → Disetujui (Komite) → Terb
 
 ### Template awal
 85 template awal (konteks Umum) dibangkitkan dari mapping utama master askep RS dan dapat direvisi atau dinonaktifkan oleh Komite.`],
+  ['master-layanan-tindakan-tarif', 'GUIDE', 'Healthcare Services', 'Master Layanan, Tindakan & Tarif', 'master.services.tarif', '0.83.0', '0.83.0', `Tiga menu di **Master › Healthcare Services** saling terhubung: **Layanan** menjadi induk **Tindakan**, dan keduanya diberi harga di **Tarif**.
+
+## Layanan
+Daftar jenis pelayanan (poliklinik, IGD, akomodasi rawat inap, intensif, kamar operasi, penunjang, administrasi). Isi kelompok pelayanan dan strata (Dasar/Madya/Utama/Paripurna) sesuai penetapan klasifikasi RS menurut Permenkes 6/2026.
+
+## Tindakan
+- Pilih **jenis** dan **kategori** (sederhana, kecil, sedang, besar, khusus) serta pelaksana utama.
+- Centang setting pelayanan: rawat inap memakai tarif per kelas, rawat jalan/IGD memakai tarif non-kelas.
+- Tambahkan kode **ICD-9-CM** dari Clinical Terminology, lalu tekan **Saran KPTL** untuk mengambil padanan resmi SATUSEHAT.
+- Tandai **Terverifikasi** setelah ditelaah Komite Medis dan Casemix.
+
+## Tarif
+1. **Daftar Tarif** → buat draf (kode, penjamin, tanggal berlaku). Untuk revisi tahunan gunakan tombol salin, bisa dengan penyesuaian persen.
+2. **Matriks Tarif** → klik item untuk mengisi jasa sarana, jasa medis, jasa keperawatan, dan jasa lain per kelas. Tombol **Lengkapi kelas dari faktor** mengisi sel kosong dari kelas acuan × faktor kelas.
+3. Pemegang hak **Pengesahan Daftar Tarif** menekan **Berlakukan** dan mengisi nomor SK/Perkada. Daftar yang berlaku terkunci; riwayat perubahan tersimpan.
+4. **Estimasi Biaya** menghitung perkiraan biaya pasien dari daftar yang berlaku pada tanggal pelayanan.
+
+> Data contoh dan daftar Simulasi Tarif 2027 bertanda ASUMSI, bukan tarif resmi. Tarif RSUD BLUD ditetapkan dengan Peraturan Kepala Daerah/SK Direktur berdasarkan unit cost.`],
 ];
