@@ -34,13 +34,13 @@ function Spark({ pts }) {
   const xy = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${22 - ((y - min) / r) * 18}`);
   return <svg className="sn-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline points={xy.join(' ')} /><circle cx="100" cy={xy.at(-1).split(',')[1]} r="2.6" /></svg>;
 }
-function SnapVitals({ list, go, id, toast, reload, can }) {
+function SnapVitals({ d, list, go, id, toast, reload, can }) {
   const [more, setMore] = useState(false);
   const [entry, setEntry] = useState(false);
   const v = list[0];
   const openEntry = () => (can?.cppt ? setEntry(true) : go('ttv'));
   const dlg = entry && <Modal title={<span className="vx-title"><HeartPulse size={18} aria-hidden="true" /> Input Tanda Vital</span>} onClose={() => setEntry(false)} wide footer={false}>
-    <VitalsEntry id={id} last={v} toast={toast} inModal onCancel={() => setEntry(false)} onSaved={() => { setEntry(false); reload(); }} /></Modal>;
+    <VitalsEntry id={id} d={d} last={v} toast={toast} inModal reload={reload} onCancel={() => setEntry(false)} onSaved={() => { setEntry(false); reload(); }} /></Modal>;
   if (!v) return (
     <section className="ehr-card sn sn-empty"><span className="sn-empty-ic"><HeartPulse size={26} /></span>
       <div><h3>Belum ada tanda vital</h3><p className="muted small">Catat TTV pertama untuk menghitung skor EWS dan jadwal observasi.</p></div>
@@ -142,7 +142,7 @@ export function Summary({ d, go, id, toast, reload, can }) {
           : <span className="ks-att-h"><CheckCircle2 size={15} aria-hidden="true" /> Tidak ada hal mendesak — data klinis episode ini lengkap.</span>}
       </div>
       <div className="ks-kpis">{kpis.map(([tab, I, n, l, t], i) => <button key={i} type="button" className={`ks-kpi ${t || ''}`} onClick={() => go(tab)}><span className="ks-ic"><I size={15} aria-hidden="true" /></span><b>{n}</b><small>{l}</small></button>)}</div>
-      <SnapVitals list={d.vitals} go={go} id={id} toast={toast} reload={reload} can={can} />
+      <SnapVitals d={d} list={d.vitals} go={go} id={id} toast={toast} reload={reload} can={can} />
       <div className="ks-grid">
         <Card icon={Stethoscope} title="Diagnosa" count={d.diagnoses.length} action="Kelola" onAction={() => go('dx')}>
           {primary ? <div className="ks-dx main"><span className="code">{primary.code}</span><span><b>{primary.display}</b><small>Diagnosa utama</small></span></div>

@@ -4,9 +4,11 @@ import { Activity, AlertTriangle, Brain, Check, CheckCircle2, ChevronDown, Clock
 import { api } from '@/lib/client';
 import { evaluate, STATUS } from '@/lib/ews';
 import { ScoreDial, freqTxt, ago } from './common';
+import { AsmEditor, latestBy } from '@/components/cws/EhrAssessment';
+import { PAIN_TOOLS } from '@/lib/assessment-forms';
 
 /* Input Tanda Vital (v0.66.3) — dipakai di tab TTV & EWS dan dialog cepat dari Snapshot Klinis.
-   Tile per parameter dengan warna skor langsung, nilai terakhir & selisih, ACVPU/GCS berupa tombol, Enter pindah kolom,
+   Tile per parameter dengan warna skor langsung, nilai terakhir & selisih, ACVPU berupa tombol; GCS & skala nyeri diisi lewat form Pengkajian yang sudah ada (v0.85.1), Enter pindah kolom,
    bilah skor lengket di ponsel. Logika skor tetap memakai evaluate() rule EWS aktif. Prefix CSS: vx- */
 const CORE = ['sbp', 'dbp', 'hr', 'rr', 'temp', 'spo2', 'o2', 'avpu'];
 const COL = { o2: 'o2_supplement', avpu: 'consciousness' };
@@ -14,10 +16,12 @@ const nowLocal = () => { const x = new Date(); x.setMinutes(x.getMinutes() - x.g
 export const blankVitals = () => ({ sbp: '', dbp: '', hr: '', rr: '', temp: '', spo2: '', o2_supplement: false, consciousness: '', pain: '', gcs_e: '', gcs_v: '', gcs_m: '', weight: '', height: '', note: '', measured_at: nowLocal(), late_reason: '', obs: {} });
 const TILES = [['hr', HeartPulse], ['rr', Wind], ['spo2', Activity], ['temp', Thermometer]];
 const AVPU_HINT = { A: 'Sadar penuh', C: 'Bingung baru', V: 'Respons suara', P: 'Respons nyeri', U: 'Tidak respons' };
-const GCS = [['gcs_e', 'Mata (E)', 4], ['gcs_v', 'Verbal (V)', 5], ['gcs_m', 'Motorik (M)', 6]];
 const toneOf = s => (s == null ? '' : s >= 3 ? 'bad' : s > 0 ? 'warn' : 'ok');
 
-export default function VitalsEntry({ id, last, cx: cxIn, onSaved, toast, inModal, onCancel }) {
+/* Skor nyeri dari Pengkajian Nyeri → skala nyeri TTV (0–10) hanya untuk instrumen berentang 0–10 (NRS, Wong-Baker, FLACC) */
+const painOf = a => { const t = PAIN_TOOLS[a?.data?.metode]; const s = a?.score != null && a.score !== '' ? Number(a.score) : null; return { tool: t?.name || 'Nyeri', score: s, fits: !!t && t.min === 0 && t.max === 10 && s != null }; };
+
+export default function VitalsEntry({ id, d, last, cx: cxIn, onSaved, toast, inModal, onCancel, reload }) {
   const [cxOwn, setCx] = useState(null);
   const cx = cxIn || cxOwn;
   const [f, setF] = useState(blankVitals);
@@ -26,6 +30,9 @@ export default function VitalsEntry({ id, last, cx: cxIn, onSaved, toast, inModa
   const [editTime, setEditTime] = useState(false);
   const [done, setDone] = useState(null);
   const [showDet, setShowDet] = useState(false);
+  const [asm, setAsm] = useState(null); // 'NYERI' | 'GCS' — form pengkajian yang sudah ada, dibuka dari input TTV
+  const [src, setSrc] = useState({}); // hasil pengkajian yang dipakai di TTV ini
+  const latest = useMemo(() => latestBy((d?.assessments || []).filter(a => a.status === 'final')), [d]);
   const formRef = useRef(null);
   useEffect(() => { if (!cxIn) api(`/api/cws/encounters/${id}/vitals`, 'GET', null, { background: true }).then(setCx).catch(() => setCx({ error: true })); }, [id, cxIn]);
   useEffect(() => { if (inModal) setTimeout(() => formRef.current?.querySelector('input[data-k]')?.focus(), 80); }, [inModal]);
@@ -66,7 +73,7 @@ export default function VitalsEntry({ id, last, cx: cxIn, onSaved, toast, inModa
       const s = r.ews;
       toast('TTV tersimpan', s?.score != null ? `${s.instrument} ${s.score} · ${s.level_info?.label || ''}` : s?.status ? `${s.instrument || 'EWS'}: ${STATUS[s.status]}` : '', s?.level_info?.alert ? 'warn' : 'ok');
       if (r.alert?.alert_id && !r.alert.deduplicated) toast('Alert EWS dikirim', `${r.alert.recipients || 0} PPA aktif menerima notifikasi.`, 'warn');
-      setF(blankVitals()); setEditTime(false); setMore(false); setDone(s || {});
+      setF(blankVitals()); setSrc({}); setEditTime(false); setMore(false); setDone(s || {});
       onSaved?.(r);
     } catch (err) { toast('Gagal menyimpan', err.message, 'danger'); } finally { setBusy(false); }
   }, [block, busy, f, id, onSaved, toast]);
@@ -107,6 +114,39 @@ export default function VitalsEntry({ id, last, cx: cxIn, onSaved, toast, inModa
   const anyIn = code => (M[code]?.kind === 'cat' ? catSeg(code) : M[code]?.kind === 'bool' ? boolSw(code) : numBox(code, null, { small: true }));
 
   if (!cx) return <div className="vx-load"><Loader2 size={18} className="spin" /> Memuat konteks EWS…</div>;
+  /* Skala nyeri & GCS tidak diinput ganda: diisi lewat form Pengkajian Nyeri / GCS yang sudah ada (tab Pengkajian),
+     hasil final otomatis mengisi kolom TTV dan tercatat juga di riwayat pengkajian. */
+  const applyAsm = (code, a) => {
+    if (code === 'GCS') setF(x => ({ ...x, gcs_e: String(a.data?.e ?? ''), gcs_v: String(a.data?.v ?? ''), gcs_m: String(a.data?.m ?? '') }));
+    else { const p = painOf(a); setF(x => ({ ...x, pain: p.fits ? String(p.score) : '' })); }
+    setSrc(x => ({ ...x, [code]: a })); setDone(null);
+  };
+  const clearAsm = code => { setF(x => (code === 'GCS' ? { ...x, gcs_e: '', gcs_v: '', gcs_m: '' } : { ...x, pain: '' })); setSrc(x => { const y = { ...x }; delete y[code]; return y; }); };
+  if (asm) return (
+    <div className="vx-asm">
+      <AsmEditor code={asm} base={latest[asm] || null} d={d} id={id} toast={toast} backLabel="Kembali ke input TTV" onClose={() => setAsm(null)}
+        onSaved={r => { const code = asm; setAsm(null); if (r?.final) applyAsm(code, { ...r, finalized_at: new Date().toISOString() }); reload?.(); }} />
+    </div>);
+  const AsmLink = ({ code }) => {
+    const isG = code === 'GCS'; const s = src[code]; const la = latest[code];
+    const v = isG ? gcsT : f.pain !== '' ? Number(f.pain) : null;
+    const tone = v == null ? '' : isG ? (v <= 8 ? 'bad' : v <= 12 ? 'warn' : 'ok') : v >= 7 ? 'bad' : v >= 4 ? 'warn' : 'ok';
+    const p = !isG && s ? painOf(s) : null;
+    const I = isG ? Brain : Activity;
+    return (
+      <div className={`vx-al${s ? ' has' : ''}`}>
+        <span className="vx-t-h"><I size={15} aria-hidden="true" /><span>{isG ? 'GCS' : 'Skala nyeri'}</span>{v != null && <em className={`vx-sc ${tone}`}>{v}</em>}{!isG && <Chip code="pain" />}</span>
+        {s ? <small className="vx-msg">{isG ? `Dari Pengkajian GCS · E${s.data?.e} V${s.data?.v} M${s.data?.m}` : `Dari Pengkajian Nyeri · ${p.tool} ${p.score ?? '–'}`}{s.finalized_at ? ` · ${ago(s.finalized_at)}` : ''}</small>
+          : <small className="vx-msg">Diisi lewat form Pengkajian {isG ? 'GCS (E-V-M)' : 'Nyeri (instrumen sesuai usia, PQRST)'} — satu sumber data dengan tab Pengkajian.</small>}
+        {p && !p.fits && <small className="vx-msg warn">Skor {p.tool} tidak memakai skala 0–10, jadi tidak diisikan ke skala nyeri TTV (tetap tercatat di pengkajian).</small>}
+        {isG && <small className="vx-msg">Disimpan sebagai penilaian neurologis; skor EWS memakai ACVPU.</small>}
+        {d ? <div className="vx-al-act">
+          {la && la.id && !(s && (s.id ? s.id === la.id : Math.abs(new Date(la.finalized_at) - new Date(s.finalized_at)) < 120000)) && <button type="button" className="btn sm" onClick={() => applyAsm(code, la)}>Pakai hasil {ago(la.finalized_at || la.updated_at)}</button>}
+          {s && <button type="button" className="btn sm" onClick={() => clearAsm(code)}>Kosongkan</button>}
+          <button type="button" className="btn sm primary" onClick={() => setAsm(code)}>{s || la ? 'Kaji ulang' : 'Isi pengkajian'}</button>
+        </div> : <small className="vx-msg">Buka tab Pengkajian untuk mengisi.</small>}
+      </div>);
+  };
   const avpu = M.avpu; const tSbp = outOf('sbp') || outOf('dbp') ? 'bad' : toneOf(sc('sbp'));
   const lastAgo = last?.measured_at ? ago(last.measured_at) : null;
   return (
@@ -145,19 +185,15 @@ export default function VitalsEntry({ id, last, cx: cxIn, onSaved, toast, inModa
 
         {!!extras.length && <section className="vx-grp">
           <h4>Parameter {el?.instrument || 'tambahan'} <small>sesuai instrumen aktif</small></h4>
-          <div className="vx-tiles sm">{extras.filter(c => M[c].kind === 'num').map(anyIn)}{extras.filter(c => M[c].kind === 'bool').map(anyIn)}</div>
+          {extras.includes('pain') && <AsmLink code="NYERI" />}
+          <div className="vx-tiles sm">{extras.filter(c => M[c].kind === 'num' && c !== 'pain').map(anyIn)}{extras.filter(c => M[c].kind === 'bool').map(anyIn)}</div>
           {extras.filter(c => M[c].kind === 'cat').map(anyIn)}
         </section>}
 
         <button type="button" className="vx-more" aria-expanded={more} onClick={() => setMore(!more)}><ChevronDown size={15} aria-hidden="true" /> GCS, nyeri, BB/TB & catatan
           {(gcsT || f.weight || f.note || (!extras.includes('pain') && f.pain !== '')) && <span className="vx-badge">terisi</span>}</button>
         {more && <section className="vx-grp vx-adv">
-          <div className="vx-gcs"><span className="vx-t-h"><Brain size={15} aria-hidden="true" /><span>GCS</span>{gcsT && <em className={`vx-sc ${gcsT <= 8 ? 'bad' : gcsT <= 12 ? 'warn' : 'ok'}`}>{gcsT}</em>}</span>
-            {GCS.map(([k, l, n]) => <div key={k} className="vx-gcs-r"><small>{l}</small><div className="vx-seg">{Array.from({ length: n }, (_, i) => String(i + 1)).map(x =>
-              <button type="button" key={x} aria-pressed={String(f[k]) === x} className={String(f[k]) === x ? 'on' : ''} onClick={() => setK(k, String(f[k]) === x ? '' : x)}>{x}</button>)}</div></div>)}
-            <small className="vx-msg">Disimpan sebagai penilaian neurologis; skor EWS memakai ACVPU.</small></div>
-          {!extras.includes('pain') && M.pain && <div className="vx-cat"><span className="vx-t-h"><span>Skala nyeri</span>{f.pain !== '' && <em className={`vx-sc ${f.pain >= 7 ? 'bad' : f.pain >= 4 ? 'warn' : 'ok'}`}>{f.pain}</em>}</span>
-            <div className="vx-seg pain">{Array.from({ length: 11 }, (_, i) => String(i)).map(x => <button type="button" key={x} aria-pressed={String(f.pain) === x} className={`p${x}${String(f.pain) === x ? ' on' : ''}`} onClick={() => setK('pain', String(f.pain) === x ? '' : x)}>{x}</button>)}</div></div>}
+          <div className="vx-als"><AsmLink code="GCS" />{!extras.includes('pain') && M.pain && <AsmLink code="NYERI" />}</div>
           <div className="vx-tiles sm">
             <label className={`vx-t sm${f.weight ? ' has' : ''}`}><span className="vx-t-h"><Ruler size={15} aria-hidden="true" /><span>Berat badan</span></span><span className="vx-t-v"><input data-k="weight" type="number" step="0.1" inputMode="decimal" value={f.weight} placeholder="–" onChange={e => setK('weight', e.target.value)} /><small>kg</small></span><small className="vx-msg">{last?.weight ? `Terakhir ${last.weight}` : ' '}</small></label>
             <label className={`vx-t sm${f.height ? ' has' : ''}`}><span className="vx-t-h"><Ruler size={15} aria-hidden="true" /><span>Tinggi badan</span></span><span className="vx-t-v"><input data-k="height" type="number" step="0.1" inputMode="decimal" value={f.height} placeholder="–" onChange={e => setK('height', e.target.value)} /><small>cm</small></span><small className="vx-msg">{bmi && Number.isFinite(bmi) ? <>IMT <b>{bmi.toFixed(1)}</b></> : ' '}</small></label>

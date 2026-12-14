@@ -54,7 +54,7 @@ export default function VitalsPanel({ d, id, reload, toast, can }) {
           <PriorityPill p={a.priority} /><span className="ew-alc-t"><b>{a.title}</b><small>{ago(a.created_at)} · tier {a.tier} · {a.recipients.filter(r => r.ack_at).length}/{a.recipients.length} ack</small></span><AlertStatus s={a.status} /></button>)}
       </section>}
 
-      {can.cppt && <VitalsEntry id={id} cx={cx} last={d.vitals[0]} toast={toast} onSaved={() => { reload(); loadCx(); }} />}
+      {can.cppt && <VitalsEntry id={id} d={d} cx={cx} reload={reload} last={d.vitals[0]} toast={toast} onSaved={() => { reload(); loadCx(); }} />}
 
       <section className="ehr-card">
         <header><h3>Tren skor EWS</h3><small className="muted">{d.vitals.length} observasi · zona warna = level respons rule {rs ? `${rs.instrument} ${rs.version_label}` : 'berlaku'}</small></header>

@@ -118,7 +118,7 @@ const show = (fl, v) => {
   return o ? `${o[1]}${fl.type === 'score' ? ` (${o[2]})` : ''}` : String(v);
 };
 
-function AsmEditor({ code, rec, base, amend, d, id, toast, onClose, onSaved }) {
+export function AsmEditor({ code, rec, base, amend, d, id, toast, onClose, onSaved, backLabel = 'Kembali ke daftar pengkajian' }) {
   const f = FORM[code];
   const careType = (d.beds || []).find(b => b.status === 'active')?.care_type;
   const [data, setData] = useState(() => {
@@ -140,7 +140,7 @@ function AsmEditor({ code, rec, base, amend, d, id, toast, onClose, onSaved }) {
     try {
       if (amend) await api(`/api/cws/assessments/${amend.id}`, 'POST', { data, reason });
       else await api(`/api/cws/encounters/${id}/assessments`, 'POST', { id: rec?.id, form_code: code, data, final });
-      toast(final || amend ? 'Pengkajian disimpan' : 'Draft disimpan', r.level_label || '', 'ok'); onSaved();
+      toast(final || amend ? 'Pengkajian disimpan' : 'Draft disimpan', r.level_label || '', 'ok'); onSaved({ form_code: code, data, score: r.score, final: !!(final || amend) });
     } catch (e) { toast('Gagal', e.message, 'danger'); }
     setBusy(false);
   }
@@ -149,7 +149,7 @@ function AsmEditor({ code, rec, base, amend, d, id, toast, onClose, onSaved }) {
     <div className="ehr-stack">
       <section className="ehr-card as-ed">
         <header className="as-eh">
-          <button className="icon-btn" onClick={onClose} aria-label="Kembali ke daftar pengkajian"><ArrowLeft size={18} /></button>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={backLabel} title={backLabel}><ArrowLeft size={18} /></button>
           <span className="as-ic"><I size={20} /></span>
           <div><h3>{amend ? 'Koreksi · ' : ''}{f.title}</h3><small className="muted">{f.subtitle ? `${f.subtitle} · ` : ''}versi form {f.version}{base && !amend ? ` · pengkajian ulang (isi awal dari ${fmt(base.finalized_at)})` : ''}</small></div>
         </header>

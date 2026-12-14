@@ -8786,3 +8786,13 @@ circle.hx-arc, path.hx-arc { transition: stroke-dasharray 1.1s cubic-bezier(.2, 
   body:has(.hcs-print) .hcs-print input { border: 0; background: none }
 }
 .hcs-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; max-width: 420px }
+/* ===== Input TTV — Skala nyeri & GCS terhubung ke form Pengkajian (v0.85.1) ===== */
+.vx-als { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.vx-al { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--card) }
+.vx-al.has { border-style: solid; border-color: color-mix(in srgb, var(--brand) 45%, var(--line)) }
+.vx-al .vx-msg.warn { color: var(--warn) }
+.vx-al-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px }
+.vx-al-act .btn { min-height: 34px }
+.vx-grp > .vx-al { margin-bottom: 10px }
+.vx-asm .as-ed { margin: 0 }
+@media (max-width: 640px) { .vx-als { grid-template-columns: minmax(0, 1fr) } }
