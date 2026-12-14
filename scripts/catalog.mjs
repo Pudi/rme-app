@@ -125,6 +125,10 @@ export const MENUS = [
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],
   ['svc.ews.config', 'Rulebook & Eskalasi EWS', 'PAGE', 'ACTIVE', '/ews/konfigurasi', 'SlidersHorizontal', EWS],
   ['svc.resep', 'Resep & Farmasi', 'PAGE', 'PLANNED', null, 'Pill', null],
+  ['svc.resep.telaah', 'TRES · Telaah & Validasi Resep (Apoteker)', 'PAGE', 'ACTIVE', '/farmasi', 'BadgeCheck', null],
+  ['svc.resep.racik', 'TRES · Racik / Penyiapan Obat (Asisten Apoteker)', 'PAGE', 'ACTIVE', '/farmasi', 'FlaskConical', null],
+  ['svc.resep.etiket', 'TRES · Cetak Etiket (Printer Thermal)', 'PAGE', 'ACTIVE', '/farmasi', 'ScanLine', null],
+  ['svc.resep.serah', 'TRES · Penyerahan Obat & PIO (Apoteker)', 'PAGE', 'ACTIVE', '/farmasi', 'HandHeart', null],
   // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
   ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],
   ['svc.penunjang_medis.lab_pk', 'Laboratorium Patologi Klinik', 'PAGE', 'ACTIVE', '/penunjang?dept=LAB_PK', 'TestTube', UCW],

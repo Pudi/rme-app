@@ -1,4 +1,4 @@
-/* Triase & Retriage IGD (v0.86.0) — pengkajian triase berbasis Emergency Severity Index (ESI) 5 level.
+/* Triase & Retriage IGD (v0.87.0) — pengkajian triase berbasis Emergency Severity Index (ESI) 5 level.
    - triage.rule_set   : aturan berversi (tanda bahaya, sumber daya, zona bahaya TTV, interval retriage). ACTIVE tidak diubah: perubahan = versi baru.
    - triage.assessment : riwayat triase yang hanya bertambah (triase awal, retriage, verifikasi dokter). Level terkini tetap disalin ke
                          reg.encounter.triage_level agar worklist, bed management, dan gelang yang sudah ada tetap bekerja.

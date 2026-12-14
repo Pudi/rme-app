@@ -208,7 +208,7 @@ function Row({ r, no, type, on, onClick }) {
       <span className="wl-no">{no}</span>{cells.map((c, i) => <span key={i} data-label={labels[i]}>{c}</span>)}
     </button>);
 }
-/* v0.86.0: status triase di baris IGD — belum dikaji / hitung mundur retriage / terlambat */
+/* v0.87.0: status triase di baris IGD — belum dikaji / hitung mundur retriage / terlambat */
 function RetriageTag({ r }) {
   if (!['waiting', 'in_service', 'monitoring'].includes(r.status)) return null;
   if (!r.triaged) return <small className="wl-tri none"><AlarmClock size={11} aria-hidden="true" /> Belum dikaji triase</small>;

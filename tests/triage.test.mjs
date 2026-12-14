@@ -1,4 +1,4 @@
-// Uji mesin triase ESI (v0.86.0). Jalankan: npm test
+// Uji mesin triase ESI (v0.87.0). Jalankan: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suggest, nextDue, verifyState, dangerBand } from '../lib/triage.js';

@@ -34,7 +34,7 @@ import { useCan } from '../Shell';
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
   ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
-// v0.86.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
+// v0.87.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
 const TRI = ['tri', 'Triase', Siren];
 const ALL = [TRI, ...NAV, ...MORE];
 export default function Ehr({ id: propId }) {

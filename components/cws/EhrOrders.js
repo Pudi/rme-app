@@ -7,7 +7,7 @@ import { Modal } from '../ui';
 import { allergyState } from './EhrAssessment';
 import { LineChart, PairBars, RankBars } from './Charts';
 
-const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Terverifikasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
+const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Diproses farmasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
 const OR_ST = { ordered: ['Dikirim', 'st-wait'], accepted: ['Diterima unit', 'st-mon'], in_progress: ['Diproses', 'st-serve'], completed: ['Selesai', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
 const IT_ST = { pending: 'Menunggu', collected: 'Sampel diambil', received: 'Diterima', in_progress: 'Diproses', resulted: 'Hasil sementara', validated: 'Tervalidasi', cancelled: 'Batal' };
 const PRIO = { routine: 'Rutin', urgent: 'Urgent', stat: 'CITO' };
@@ -64,6 +64,28 @@ function SaveTemplate({ kind, items, onClose, toast, onSaved }) {
     <p className="muted small">{items.length} item akan disimpan. Template pribadi hanya terlihat oleh Anda.</p></Modal>;
 }
 
+/* TRES (v0.86): perubahan resep oleh farmasi → dokter penulis menanggapi (setuju / modifikasi / tolak); tanggapan kembali ke farmasi */
+const FB_ST = { pending: ['Menunggu tanggapan Anda', 'warn'], accepted: ['Anda setujui', 'ok'], modified: ['Dimodifikasi', 'info'], rejected: ['Anda tolak', 'bad'] };
+function RxFeedback({ p, id, can, toast, reload }) {
+  const iv = p.intervention; const [m, setM] = useState(null); const [busy, setBusy] = useState(false);
+  const [l, t] = FB_ST[iv.response] || FB_ST.pending;
+  const send = async () => { setBusy(true);
+    try { await api(`/api/imms/encounters/${id}`, 'POST', { action: 'intervention.respond', id: iv.id, response: m.response, note: m.note }); toast('Tanggapan terkirim ke farmasi', p.number); setM(null); reload(); }
+    catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); } };
+  return (<div className={`tr-fb ${t}`}><Info size={15} /><div><b>Farmasi mengubah resep · {l}</b>{iv.by && <small> · {iv.by}</small>}
+    {iv.recommendation && <p>{iv.recommendation}</p>}{iv.response_note && <p>Tanggapan: “{iv.response_note}”</p>}
+    {can.order && iv.status === 'open' && iv.response === 'pending' && <div className="tr-fb-a">
+      <button className="btn sm primary" onClick={() => setM({ response: 'accepted', note: '' })}><Check size={14} /> Setujui</button>
+      <button className="btn sm" onClick={() => setM({ response: 'modified', note: '' })}>Modifikasi</button>
+      <button className="btn sm danger" onClick={() => setM({ response: 'rejected', note: '' })}><X size={14} /> Tolak</button></div>}</div>
+    {m && <Modal title={`Tanggapi perubahan resep ${p.number}`} onClose={() => setM(null)} footer={<button className="btn primary" disabled={busy || (m.response !== 'accepted' && !m.note.trim())} onClick={send}>Kirim tanggapan</button>}>
+      <pre className="tr-fb-pre">{iv.problem}</pre>
+      <div className="seg" role="radiogroup">{[['accepted', 'Setujui'], ['modified', 'Modifikasi'], ['rejected', 'Tolak']].map(([k, x]) => <button key={k} role="radio" aria-checked={m.response === k} className={m.response === k ? 'on' : ''} onClick={() => setM(v => ({ ...v, response: k }))}>{x}</button>)}</div>
+      <label className="fx-lbl">{m.response === 'accepted' ? 'Catatan (opsional)' : 'Alasan / penyesuaian (wajib)'}<textarea rows={3} value={m.note} onChange={e => setM(v => ({ ...v, note: e.target.value }))} /></label>
+      {m.response === 'rejected' && <p className="muted">Farmasi tidak dapat menyerahkan obat sampai dikoordinasikan ulang atau resep dikembalikan.</p>}
+    </Modal>}
+  </div>);
+}
 /* ================= Resep (v0.67: komposer resep — Obat · Template · Grafik) ================= */
 const SIGNA_Q = ['1 x 1', '2 x 1', '3 x 1', '1 x 1 malam', 'k/p bila nyeri', 'k/p bila demam'];
 const RX_KIND = [['regular', 'Reguler'], ['pulang', 'Obat pulang'], ['plan', 'Plan']];
@@ -179,10 +201,12 @@ export function Prescriptions({ d, id, reload, toast, can }) {
         {d.prescriptions.map(p => <div key={p.id} className="rx-card">
           <header><b>{p.number}</b>{p.cito && <span className="pill-mini bad">CITO</span>}{p.kind !== 'regular' && <span className="pill-mini">{p.kind === 'pulang' ? 'Obat pulang' : 'Plan'}</span>}<St m={RX_ST} s={p.status} />
             <small className="muted">{p.prescriber_name} · {fmtTime(p.created_at)}</small>{can.order && p.status === 'ordered' && <button className="link danger" onClick={() => cancel(p)}>Batalkan</button>}</header>
-          <ul className="plain">{p.items.map(i => <li key={i.id}>{i.high_alert && <span className="ha">HA</span>} {i.name} — <b>{Number(i.qty)} {i.unit}</b> <span className="muted">· {i.signa}</span>
+          <ul className="plain">{p.items.map(i => <li key={i.id} className={i.excluded ? 'tr-ex' : ''}>{i.high_alert && <span className="ha">HA</span>} {i.name} — <b>{Number(i.qty)} {i.unit}</b> <span className="muted">· {i.signa}</span>
+            {i.orig && <><span className="tr-chg" title={i.change_reason || ''}>{i.excluded ? 'Tidak diberikan farmasi' : 'Diubah farmasi'}</span><small className="tr-orig">Semula: <s>{i.orig.name} · {Number(i.orig.qty)} {i.orig.unit} · {i.orig.signa}</s>{i.change_reason && <> — {i.change_reason}</>}</small></>}
             {i.ddd_alerts?.length > 0 && <span className={`rx-ddd ${i.ddd_alerts.some(a => a.level === 'danger') ? 'danger' : 'warn'}`} title={i.ddd_alerts.map(a => a.title).join('\n')}><Gauge size={12} /> {i.ddd_alerts.length} alert dikonfirmasi</span>}</li>)}</ul>
           {p.ddd_override_reason && <small className="muted">Alasan klinis: {p.ddd_override_reason}</small>}
-          {p.verify_note && <small className="muted">Farmasi: {p.verify_note}</small>}{p.cancel_reason && <small className="bad-txt">{p.cancel_reason}</small>}
+          {p.verify_note && !p.pharmacy_changed && <small className="muted">Farmasi: {p.verify_note}</small>}{p.cancel_reason && <small className="bad-txt">{p.cancel_reason}</small>}
+          {p.pharmacy_changed && p.intervention && <RxFeedback p={p} id={id} can={can} toast={toast} reload={reload} />}
         </div>)}
         {!d.prescriptions.length && <p className="muted">Belum ada resep.</p>}
       </section>

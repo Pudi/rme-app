@@ -5,7 +5,7 @@ import { api } from '@/lib/client';
 import { suggest, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
 import { useRealtime } from '@/lib/realtime-client';
 
-/* Triase & Retriage IGD (v0.86.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
+/* Triase & Retriage IGD (v0.87.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
    Form satu layar berlangkah A–D (ESI): langkah yang sudah memutuskan level menyembunyikan langkah berikutnya.
    Saran level dihitung di perangkat dengan mesin yang sama dengan server (lib/triage.js). Prefix CSS: tr- */
 
