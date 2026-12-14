@@ -8,7 +8,7 @@ export const REF_RANGES = {
   'PK-HCT': [[null, 0, 12, 35, 45], ['male', 12, 200, 40, 50], ['female', 12, 200, 36, 46]],
   'PK-RBC': [[null, 0, 12, 4, 5.2], ['male', 12, 200, 4.5, 5.9], ['female', 12, 200, 4, 5.2]],
   'PK-CREA': [[null, 0, 12, 0.3, 0.7], ['male', 12, 200, 0.7, 1.3], ['female', 12, 200, 0.6, 1.1]],
-  'PK-UA': [['male', 12, 200, 3.4, 7], ['female', 12, 200, 2.4, 6]],
+  'PK-UA': [[null, 0, 12, 2, 5.5], ['male', 12, 200, 3.4, 7], ['female', 12, 200, 2.4, 6]],
 };
 /* bentuk tersimpan di DB (jsonb) */
 export const toJson = rows => rows.map(([sex, min_y, max_y, low, high]) => ({ sex, min_y, max_y, low, high }));

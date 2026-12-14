@@ -46,3 +46,16 @@ test('skrip migrasi tidak mengimpor lib/*.js (agar build tetap jalan di Node 20 
     assert.doesNotMatch(src, /from ['"]\.\.\/lib\/[^'"]+\.js['"]/, f);
   }
 });
+test('rujukan normal positif/reaktif yang dikonfigurasi diutamakan', () => {
+  assert.equal(qualFlag('Reaktif', 'Reaktif'), 'N');
+  assert.equal(qualFlag('Non reaktif', 'Reaktif'), 'A');
+  assert.equal(qualFlag('Positif', 'Positif'), 'N');
+  assert.equal(qualFlag('Negatif', 'Positif'), 'A');
+  assert.equal(qualFlag('Positif', ''), 'A');
+  assert.equal(qualFlag('Negatif', ''), 'N');
+});
+test('asam urat anak < 12 th punya rujukan sendiri', () => {
+  const ua = { ref_low: 2.4, ref_high: 7, ref_text: '', ref_ranges: toJson(REF_RANGES['PK-UA']) };
+  const r = pickRef(ua, { gender_code: 'male', birth_date: '2020-01-01' }, at);
+  assert.deepEqual([r.ref_low, r.ref_high], [2, 5.5]);
+});
