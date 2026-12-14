@@ -10,12 +10,14 @@ const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.g
 /* ================= Status Pasien ================= */
 export function Discharge({ d, id, reload, toast, can, go }) {
   const cur = d.discharge && !d.discharge.revoked_at ? d.discharge : null;
-  const [f, setF] = useState({ disposition: '', note: '', followup_date: '', refer_to: '', death_at: '', death_cause: '' });
+  const [f, setF] = useState({ disposition: '', note: '', followup_date: '', refer_to: '', death_at: '', death_cause: '', assume_dpjp: false });
   const [busy, setBusy] = useState(false);
   const opt = d.dispositions.find(x => x.code === f.disposition);
   const primary = d.diagnoses.find(x => x.rank === 'primary');
+  const dpjp = (d.team || []).find(t => t.assignment_role === 'PRIMARY_DPJP' && !t.valid_to);
+  const isDoc = /^DOKTER/.test(d.me?.group || '');
   const checks = [
-    [!!primary, 'Diagnosa utama ICD-10', 'dx'], [!d.critical.length, 'Nilai kritis sudah dikonfirmasi', 'pen'],
+    [!!dpjp, dpjp ? `DPJP utama: ${dpjp.nama}` : 'DPJP utama ditetapkan (wajib untuk menutup episode)', null], [!!primary, 'Diagnosa utama ICD-10', 'dx'], [!d.critical.length, 'Nilai kritis sudah dikonfirmasi', 'pen'],
     [d.notes.some(n => n.status === 'signed'), 'CPPT/asesmen bertanda tangan', 'cppt'],
     [!d.prescriptions.some(p => p.status === 'ordered' && p.kind !== 'pulang'), 'Resep terverifikasi farmasi', 'rx'],
     [!d.orders.some(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)), 'Tidak ada order penunjang berjalan (boleh berlanjut)', 'pen'],
@@ -38,7 +40,7 @@ export function Discharge({ d, id, reload, toast, can, go }) {
       </section>}
       {!cur && <section className="ehr-card">
         <header><h3>Status Pasien</h3><small className="muted">Keputusan DPJP · terhubung ke worklist, SATUSEHAT & cara pulang e-Klaim</small></header>
-        <ul className="checklist">{checks.map(([ok, label, tab]) => <li key={label} className={ok ? 'ok' : 'no'}>{ok ? <Check size={14} /> : <AlertTriangle size={14} />}<span>{label}</span>{!ok && <button className="link" onClick={() => go(tab)}>Lengkapi</button>}</li>)}</ul>
+        <ul className="checklist">{checks.map(([ok, label, tab]) => <li key={label} className={ok ? 'ok' : 'no'}>{ok ? <Check size={14} /> : <AlertTriangle size={14} />}<span>{label}</span>{!ok && tab && <button className="link" onClick={() => go(tab)}>Lengkapi</button>}</li>)}</ul>
         <div className="dispo-grid" role="radiogroup" aria-label="Status pasien">{d.dispositions.map(x => <button key={x.code} role="radio" aria-checked={f.disposition === x.code} disabled={!can.discharge}
           className={`dispo ${f.disposition === x.code ? 'on' : ''} ${x.code === 'meninggal' ? 'dark' : ''}`} onClick={() => setF(v => ({ ...v, disposition: x.code }))}><b>{x.label}</b><small>{x.desc}</small></button>)}</div>
         {opt && <div className="form-grid g3">
@@ -46,11 +48,13 @@ export function Discharge({ d, id, reload, toast, can, go }) {
           {opt.code === 'meninggal' && <><label>Waktu kematian<input type="datetime-local" value={f.death_at} max={nowLocal()} onChange={e => setF(v => ({ ...v, death_at: e.target.value }))} required /></label>
             <label className="span2">Sebab kematian (sebab langsung)<input value={f.death_cause} onChange={e => setF(v => ({ ...v, death_cause: e.target.value }))} placeholder="mis. Henti jantung e.c. infark miokard akut" required /></label></>}
           {['dirujuk', 'pindah_rs'].includes(opt.code) && <label className="span2">Fasilitas tujuan<input value={f.refer_to} onChange={e => setF(v => ({ ...v, refer_to: e.target.value }))} placeholder="Nama RS / FKRTL tujuan" /></label>}
+          {opt.closes && !dpjp && (isDoc ? <label className="span3 chk"><input type="checkbox" checked={f.assume_dpjp} onChange={e => setF(v => ({ ...v, assume_dpjp: e.target.checked }))} /> Saya DPJP utama pasien ini (dicatat di tim asuhan)</label>
+            : <p className="span3 nc-callout">DPJP utama belum ditetapkan. Minta DPJP ditetapkan di Worklist › Kolaborasi sebelum menutup episode.</p>)}
           <label className="span3">Catatan<textarea rows={2} value={f.note} onChange={e => setF(v => ({ ...v, note: e.target.value }))} /></label>
         </div>}
         {opt?.code === 'meninggal' && <p className="nc-callout">Status Meninggal menandai data pasien sebagai meninggal dunia; pendaftaran baru untuk pasien ini akan diblokir.</p>}
         {opt?.code === 'mrs' && <p className="nc-callout">MRS tidak menutup episode; setelah disimpan Anda diarahkan ke Permintaan Bed.</p>}
-        <div className="row end"><button className="btn primary" disabled={!can.discharge || !opt || busy || (opt.code === 'meninggal' && (!f.death_at || f.death_cause.trim().length < 3))} onClick={save}>Simpan status pasien</button></div>
+        <div className="row end"><button className="btn primary" disabled={!can.discharge || !opt || busy || (opt.code === 'meninggal' && (!f.death_at || f.death_cause.trim().length < 3)) || (opt.closes && !dpjp && !f.assume_dpjp)} onClick={save}>Simpan status pasien</button></div>
         {!can.discharge && <p className="muted small">Penetapan status pasien hanya oleh dokter/DPJP.</p>}
       </section>}
     </div>

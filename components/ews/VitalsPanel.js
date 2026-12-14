@@ -8,7 +8,7 @@ import VitalsEntry from './VitalsEntry';
 import { evaluate, STATUS, toneClass } from '@/lib/ews';
 import { EwsBadge, ScoreDial, EwsTrend, AlertModal, ConcernModal, PriorityPill, AlertStatus, zeroBand, freqTxt, fmtT, ago, toneOfVital } from './common';
 
-const ELIG = { OK: ['ok', CheckCircle2], VERIFY: ['warn', AlertTriangle], NOT_CONFIGURED: ['muted', Info], NOT_ELIGIBLE: ['muted', Info] };
+const ELIG = { OK: ['ok', CheckCircle2], VERIFY: ['warn', AlertTriangle], NOT_CONFIGURED: ['warn', AlertTriangle], NOT_ELIGIBLE: ['muted', Info] };
 const PHASE = { ANTENATAL: 'Antenatal', INTRAPARTUM: 'Intrapartum', POSTPARTUM: 'Postpartum' };
 
 /* TTV & EWS di EHR (UVS-EWS FR-001..011): satu form TTV terpusat, instrumen dipilih otomatis, skor langsung & dapat dijelaskan */
@@ -37,6 +37,8 @@ export default function VitalsPanel({ d, id, reload, toast, can }) {
             <b>{el.instrument || 'Instrumen belum ditentukan'}{rs ? <small> · {rs.band_label} · rule {rs.version_label}</small> : el.band ? <small> · {el.band}</small> : null}
               <span className={`ew-es ew-es-${el.status}`}><EI size={12} /> {el.status === 'OK' ? 'Eligible' : STATUS[el.status] || el.status}</span></b>
             <span>{el.reason}</span>{el.note && <span className="ew-ib-note">{el.note}</span>}
+            {el.status === 'NOT_CONFIGURED' && <span className="ew-ib-note"><b>Skor EWS tidak dihitung untuk pasien ini.</b> Nilai kondisi klinis secara langsung dan gunakan Clinical concern bila khawatir; minta Komite mengesahkan rule {el.instrument}.</span>}
+            {cx.derived_maternal && <span className="ew-ib-note">Diagnosa kehamilan {cx.derived_maternal.code} tercatat, tetapi status maternal belum diatur. Atur di Konteks klinis agar instrumen maternal dipakai. Hipertensi berat (≥ 160/110) tetap memicu alert.</span>}
             <span className="ew-ib-meta">Umur saat ini {cx.age?.years ?? '?'} th{cx.age?.days != null && cx.age.days < 60 ? ` (${cx.age.days} hari)` : ''}{cx.context?.maternal_phase ? ` · Maternal: ${PHASE[cx.context.maternal_phase]}${cx.context.gestation_weeks ? ` ${cx.context.gestation_weeks} mgg` : ''}` : ''}
               {rs?.config?.spo2_scale && ` · SpO₂ Skala ${cx.context?.spo2_scale || 1}${cx.context?.spo2_scale === 2 ? ` (${cx.context.spo2_scale_by_name || 'dokter'})` : ''}`}{cx.care_type ? ` · ${cx.care_type.toUpperCase()}` : ''}</span></>}
         </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { AlertTriangle, BedDouble, Check, CheckCircle2, Clock, HeartCrack, Home, Loader2, LogOut, Repeat, Send, History, LayoutDashboard, Handshake, Ambulance, ChevronRight, ClipboardList, Crown, Info, MessagesSquare, Search, FileHeart, FileText, MapPin, Pencil, Plus, ShieldAlert, ShieldCheck, Stethoscope, UserMinus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
+import { useMe } from '../Shell';
 import Avatar from '../Avatar';
 import { BgLive } from './BreakGlass';
 import { StatusPill, ESI_NAME, PayerPill, DISPOSITION, ROLE, PatientAvatar, PatientIdLine, hm, dmy, dur } from './common';
@@ -273,10 +274,12 @@ const DISPO_UI = {
 };
 const losText = m => (m < 60 ? `${m} menit` : `${Math.floor(m / 60)} jam ${m % 60} menit`);
 function FinishIgd({ d, id, setStatus, busy, onClose }) {
+  const me = useMe();
   const [chk, setChk] = useState(null);
   const [disp, setDisp] = useState('');
   const [note, setNote] = useState('');
   const [death, setDeath] = useState({ at: '', cause: '' });
+  const [assume, setAssume] = useState(false);
   const [ack, setAck] = useState(false);
   const [ok, setOk] = useState(null);
   const [now, setNow] = useState(() => Date.now());
@@ -291,11 +294,14 @@ function FinishIgd({ d, id, setStatus, busy, onClose }) {
   const needBed = disp === 'admit' && !chk?.bed;
   const needAck = miss.length > 0 && disp && disp !== 'deceased';
   const needDeath = disp === 'deceased' && (!death.at || death.cause.trim().length < 3);
-  const can = disp && !needBed && !needDeath && (!needAck || ack) && !busy && chk;
+  const noDpjp = !!chk && items.some(i => i.key === 'dpjp' && !i.ok);
+  const isDoc = /^DOKTER/.test(me?.group_kode || '');
+  const can = disp && !needBed && !needDeath && (!noDpjp || assume) && (!needAck || ack) && !busy && chk;
   const label = disp ? DISPOSITION[disp] : '';
   async function submit() {
     if (!can) return;
     const body = { status: 'finished', disposition: disp }; if (note.trim()) body.note = note.trim();
+    if (noDpjp && assume) body.assume_dpjp = true;
     if (disp === 'deceased') Object.assign(body, { death_at: new Date(death.at).toISOString(), death_cause: death.cause.trim() });
     if (await setStatus(body, `Pelayanan IGD selesai · ${label}`, { keep: true })) setOk({ disp, los });
   }
@@ -331,6 +337,8 @@ function FinishIgd({ d, id, setStatus, busy, onClose }) {
       <span className="fi-li-ic" aria-hidden="true">{i.ok ? <Check size={14} /> : <AlertTriangle size={14} />}</span><span><b>{i.label}</b><small>{i.hint}</small></span>
       {!i.ok && i.tab && <Link className="fi-fix" href={`/rme/ehr/${id}#${i.tab}`} target="_blank">Lengkapi</Link>}</li>)}</ul>}
     {chk?.info?.length > 0 && <ul className="fi-info">{chk.info.map(t => <li key={t}>{t}</li>)}</ul>}
+    {noDpjp && disp && (isDoc ? <label className="fi-ack"><input type="checkbox" checked={assume} onChange={e => setAssume(e.target.checked)} /> <span>DPJP utama belum ditetapkan. Saya DPJP utama pasien ini (dicatat di tim asuhan).</span></label>
+      : <div className="fi-call warn"><AlertTriangle size={16} aria-hidden="true" /><span>DPJP utama wajib ditetapkan (tab Kolaborasi) sebelum pelayanan IGD diselesaikan.</span></div>)}
     {needAck && <label className="fi-ack"><input type="checkbox" checked={ack} onChange={e => setAck(e.target.checked)} /> <span>{miss.length} item belum lengkap. Saya tetap menyelesaikan pelayanan dan akan melengkapinya kemudian.</span></label>}
     <h4 className="fi-h">3 · Catatan serah terima <small>(opsional)</small></h4>
     <textarea rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} placeholder="mis. kondisi saat pulang, instruksi kontrol, ruangan tujuan" onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }} />

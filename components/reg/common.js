@@ -149,15 +149,19 @@ export function PatientForm({ value, onChange, errors = {}, kiosk = false, editi
 
 /* Dialog untuk respons 409 dari pendaftaran (duplikat / ketidaksesuaian) */
 export function ConflictDialog({ conflict, onUse, onConfirm, onClose }) {
+  const [reason, setReason] = useState('');
   if (!conflict) return null;
   const { code, message, data } = conflict;
-  const confirmLabel = { NIK_MISMATCH: 'Data KTP memang demikian, lanjutkan', POSSIBLE_DUP: 'Bukan pasien yang sama, buat pasien baru', DUP_REG: 'Tetap daftarkan lagi' }[code];
+  const confirmLabel = { NIK_MISMATCH: 'Data KTP memang demikian, lanjutkan', POSSIBLE_DUP: 'Bukan pasien yang sama, buat pasien baru', IDENTICAL_DUP: 'Orang berbeda, buat pasien baru', DUP_REG: 'Tetap daftarkan lagi' }[code];
+  const needReason = code === 'IDENTICAL_DUP'; // v0.82.0: nama & tanggal lahir identik → alasan wajib, pasien baru ditandai "Perlu ditinjau"
   const list = data?.candidates || (data?.patient ? [data.patient] : data?.survivor ? [data.survivor] : []);
   return (
-    <Modal title={code === 'DUP_NIK' ? 'NIK sudah terdaftar' : code === 'POSSIBLE_DUP' ? 'Kemungkinan pasien sama' : 'Perlu konfirmasi'} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Kembali</button>{confirmLabel && <button className="btn primary" onClick={onConfirm}>{confirmLabel}</button>}</>}>
+    <Modal title={code === 'DUP_NIK' ? 'NIK sudah terdaftar' : code === 'POSSIBLE_DUP' || needReason ? 'Kemungkinan pasien sama' : 'Perlu konfirmasi'} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Kembali</button>{confirmLabel && <button className="btn primary" disabled={needReason && reason.trim().length < 10} onClick={() => onConfirm(needReason ? { dup_reason: reason.trim() } : {})}>{confirmLabel}</button>}</>}>
       <p>{message}</p>
       {list.map(p => <PatientCard key={p.patient_id} p={p} compact actions={onUse && <button className="btn primary sm" onClick={() => onUse(p)}>Gunakan pasien ini</button>} />)}
+      {needReason && <label>Alasan bahwa ini orang berbeda (wajib, min. 10 karakter)<textarea rows={2} value={reason} onChange={e => setReason(e.target.value)} placeholder="mis. nama ibu kandung & alamat berbeda, sudah dicek KTP" /></label>}
+      {needReason && <p className="muted small">Pasien baru akan ditandai "Perlu ditinjau" untuk telaah rekam medis (MPI).</p>}
     </Modal>
   );
 }
