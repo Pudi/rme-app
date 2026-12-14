@@ -1231,13 +1231,42 @@ try {
   const grant = (gid, code, rw) => db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) VALUES ($1,$2,true,$3)
     ON CONFLICT (group_id, menu_code) DO UPDATE SET can_read = true, can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [gid, code, rw]);
 
-  // Migrasi sekali: hak lama (JSON permissions per golongan) -> matriks menu
-  const { rows: [{ n: permCount }] } = await db.query('SELECT COUNT(*)::int AS n FROM role_menu_permissions');
-  if (permCount === 0) {
-    const groups = (await db.query('SELECT id, permissions FROM user_groups WHERE NOT is_system')).rows;
-    for (const g of groups) for (const p of g.permissions || []) for (const code of LEGACY[p] || []) await grant(g.id, code, true);
-    console.log(`[migrate] Hak akses lama ${groups.length} golongan dipindahkan ke matriks menu.`);
+  /* Hak awal sekali-jalan yang tahan migrasi gagal di tengah (T03/T04).
+     Dulu hak awal hanya diberikan bila menunya "baru" pada run itu; bila run gagal setelah menu dibuat,
+     run berikutnya menganggap menu lama dan hak tidak pernah diberikan. Kini: penanda di app_migration_marks
+     ditulis SETELAH hak diberikan. Tanpa penanda → hak diberikan bila menu baru ATAU belum ada satu baris hak
+     pun untuk prefix menu tsb (DB yang sudah berjalan & sudah diatur admin cukup diberi penanda saja). */
+  const seedPending = async (key, isNew, prefix) => {
+    if ((await db.query('SELECT 1 FROM app_migration_marks WHERE key = $1', [key])).rowCount) return false;
+    if (isNew) return true;
+    const used = await db.query('SELECT 1 FROM role_menu_permissions WHERE menu_code = $1 OR menu_code LIKE $2 LIMIT 1', [prefix, `${prefix}.%`]);
+    if (!used.rowCount) return true;
+    await db.query('INSERT INTO app_migration_marks (key) VALUES ($1) ON CONFLICT DO NOTHING', [key]);
+    return false;
+  };
+  const seedDone = key => db.query('INSERT INTO app_migration_marks (key) VALUES ($1) ON CONFLICT DO NOTHING', [key]);
+
+  // Migrasi sekali: hak lama (JSON permissions per golongan) -> matriks menu.
+  // T04: dulu syaratnya "matriks masih kosong", padahal blok lain (bed, CWS, EWS…) sudah mengisi matriks lebih dulu
+  // sehingga di instalasi baru Pendaftaran & Worklist tidak pernah diberikan. Kini dicek per menu inti; hanya menambah
+  // baris yang belum ada (tidak menimpa pengaturan admin).
+  const legacyPending = !(await db.query(`SELECT 1 FROM app_migration_marks WHERE key = 'perm.legacy-baseline'`)).rowCount
+    && !(await db.query(`SELECT 1 FROM role_menu_permissions WHERE menu_code IN ('svc.pendaftaran.loket', 'svc.rekam_medis.layanan') LIMIT 1`)).rowCount
+    && !(await db.query(`SELECT 1 FROM role_menu_permissions WHERE menu_code LIKE 'svc.pendaftaran.%' LIMIT 1`)).rowCount;
+  if (legacyPending) {
+    const groups = (await db.query('SELECT id, kode, permissions FROM user_groups WHERE NOT is_system')).rows;
+    // Golongan profesi standar (mis. Dokter Spesialis) dibuat dengan permissions '[]' → ikut hak dasar golongan induknya
+    const permOf = Object.fromEntries(groups.map(g => [g.kode, g.permissions || []]));
+    const baseOf = Object.fromEntries(STANDARD_GROUPS.map(([k, , , b]) => [k, b]));
+    let n = 0;
+    for (const g of groups) for (const p of (g.permissions?.length ? g.permissions : permOf[baseOf[g.kode]] || [])) for (const code of LEGACY[p] || []) {
+      const r = await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT $1, $2, true, true
+        WHERE EXISTS (SELECT 1 FROM menus WHERE code = $2) ON CONFLICT (group_id, menu_code) DO NOTHING`, [g.id, code]);
+      n += r.rowCount;
+    }
+    console.log(`[migrate] Hak akses dasar (Pendaftaran, Worklist, penunjang) dari ${groups.length} golongan: ${n} hak ditambahkan.`);
   }
+  await seedDone('perm.legacy-baseline');
   // Role tata kelola CTS — hak awal hanya diberikan saat golongan baru dibuat
   for (const [kode, nama, desk, perms] of CTS_ROLES) {
     const r = await db.query(`INSERT INTO user_groups (kode, nama, deskripsi, permissions) VALUES ($1,$2,$3,'[]')
@@ -1295,7 +1324,7 @@ try {
     console.log('[migrate] Menu UVS-EWS diaktifkan.');
   }
 
-  if (dcmsNew) { // v0.57: hak awal DCMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+  if (await seedPending('perm.seed.dcms', dcmsNew, 'svc.consent.dashboard')) { // v0.57: hak awal DCMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const SIGN = [['svc.consent.dashboard', 0], ['svc.consent.dashboard.sign', 1]];
     const DOC = [...SIGN, ['svc.consent.dashboard.special', 1], ['svc.consent.dashboard.emergency', 1]];
     const G = { DOKTER: DOC, DOKTER_SP: DOC, PPDS: [...SIGN, ['svc.consent.dashboard.special', 1]], PERAWAT: SIGN, BIDAN: SIGN, PERAWAT_BEDAH: SIGN, PERAWAT_ANESTESI: SIGN,
@@ -1308,7 +1337,8 @@ try {
     }
     console.log('[migrate] Menu DCMS (Persetujuan Pasien) diaktifkan.');
   }
-  if (hdmNew) { // v0.64: hak awal Dokumen & Surat (HDM) sekali saat menu dibuat — mengikuti pemilik hak Dashboard Persetujuan
+  await seedDone('perm.seed.dcms');
+  if (await seedPending('perm.seed.hdm', hdmNew, 'svc.consent.docs')) { // v0.64: hak awal Dokumen & Surat (HDM) sekali saat menu dibuat — mengikuti pemilik hak Dashboard Persetujuan
     await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT group_id, 'svc.consent.docs', true, false FROM role_menu_permissions
       WHERE menu_code = 'svc.consent.dashboard' AND can_read ON CONFLICT (group_id, menu_code) DO NOTHING`);
     const CR = [['svc.consent.docs', 1], ['svc.consent.docs.create', 1]];
@@ -1323,7 +1353,8 @@ try {
     await db.query(`UPDATE menus SET label = 'Dokumen & Persetujuan Pasien' WHERE code = 'svc.consent' AND label = 'Persetujuan Pasien'`).catch(() => {});
     console.log('[migrate] Menu Dokumen & Surat (HDM) diaktifkan.');
   }
-  if (ormsNew) { // v0.65: hak awal ORMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+  await seedDone('perm.seed.hdm');
+  if (await seedPending('perm.seed.orms', ormsNew, 'svc.ibs')) { // v0.65: hak awal ORMS sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const REQ = [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.request', 1]];
     const PERI = [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.periop', 1]];
     const G = { DOKTER: [...REQ, ['svc.ibs.jadwal.periop', 1]], DOKTER_SP: [...REQ, ['svc.ibs.jadwal.periop', 1]], PPDS: REQ, PERAWAT: [['svc.ibs.jadwal', 0], ['svc.ibs.jadwal.request', 1]],
@@ -1336,7 +1367,8 @@ try {
     }
     console.log('[migrate] Menu Instalasi Bedah Sentral (ORMS) diaktifkan.');
   }
-  if (bgNew) { // v0.58: hak awal Bank Darah & Instalasi Gizi sekali saat menu dibuat (selanjutnya diatur admin)
+  await seedDone('perm.seed.orms');
+  if (await seedPending('perm.seed.bank-darah-gizi', bgNew, 'svc.penunjang_medis.gizi')) { // v0.58: hak awal Bank Darah & Instalasi Gizi sekali saat menu dibuat (selanjutnya diatur admin)
     const G = { TTD: [['svc.penunjang_medis.darah', 1]], ANALIS: [['svc.penunjang_medis.darah', 1]], DOKTER_SP_LAB: [['svc.penunjang_medis.darah', 1]],
       AHLI_GIZI: [['svc.penunjang_medis.gizi', 1]], MANAJEMEN: [['svc.penunjang_medis.darah', 0], ['svc.penunjang_medis.gizi', 0]] };
     for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
@@ -1345,6 +1377,7 @@ try {
     }
     console.log('[migrate] Menu Bank Darah & Instalasi Gizi diaktifkan.');
   }
+  await seedDone('perm.seed.bank-darah-gizi');
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);
