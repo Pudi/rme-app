@@ -181,13 +181,18 @@ function ItemEditor({ ed, setEd, editable, setting, schedule, toast, onSaved }) 
 /* ---------------- Estimasi biaya (HPK) ---------------- */
 function Estimate({ toast }) {
   const [t, setT] = useState(''); const [opts, setOpts] = useState([]);
-  const [items, setItems] = useState([]); const [cls, setCls] = useState('II'); const [payer, setPayer] = useState('UMUM'); const [on, setOn] = useState(''); const [res, setRes] = useState(null);
+  const [items, setItems] = useState([]); const [cls, setCls] = useState('II'); const [payer, setPayer] = useState('UMUM'); const [on, setOn] = useState(''); const [out, setRes] = useState(null);
   useEffect(() => { if (t.trim().length < 2) { setOpts([]); return; } const h = setTimeout(() => api(`/api/hcs/estimate?q=${encodeURIComponent(t)}`, 'GET', undefined, { background: true }).then(setOpts).catch(() => setOpts([])), 300); return () => clearTimeout(h); }, [t]);
   useEffect(() => {
     if (!items.length) { setRes(null); return; }
-    const h = setTimeout(() => api('/api/hcs/estimate', 'POST', { items, class_code: cls, payer, on: on || null }).then(setRes).catch(e => toast('Gagal menghitung', e.message, 'danger')), 200);
-    return () => clearTimeout(h);
+    let live = true; // abaikan respons lama bila masukan sudah berubah
+    const body = { items, class_code: cls, payer, on: on || null }, k = JSON.stringify(body);
+    const h = setTimeout(() => api('/api/hcs/estimate', 'POST', body)
+      .then(r => { if (live) setRes({ ...r, _k: k }); }).catch(e => { if (live) toast('Gagal menghitung', e.message, 'danger'); }), 200);
+    return () => { live = false; clearTimeout(h); };
   }, [items, cls, payer, on, toast]);
+  // hasil hanya dipakai bila sesuai masukan saat ini (baris dipasangkan per indeks item)
+  const res = out && out._k === JSON.stringify({ items, class_code: cls, payer, on: on || null }) ? out : null;
   const add = o => { if (items.length >= 100) { toast('Batas tercapai', 'Estimasi maksimal 100 item.', 'warn'); return; } setItems(x => [...x, { item_type: o.item_type, item_code: o.code, name: o.name, qty: 1, cito: false }]); setT(''); setOpts([]); };
   const upd = (idx, k, v) => setItems(x => x.map((r, i) => (i === idx ? { ...r, [k]: v } : r)));
   return <>

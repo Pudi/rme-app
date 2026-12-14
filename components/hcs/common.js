@@ -43,7 +43,9 @@ export function TermPicker({ system, label, values = [], onAdd, onRemove, single
 }
 
 export const csvDownload = (name, cols, rows) => {
-  const cell = v => { const s = v == null ? '' : Array.isArray(v) ? v.join(';') : String(v); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const cell = v => { let s = v == null ? '' : Array.isArray(v) ? v.join(';') : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`; // cegah injeksi formula spreadsheet
+    return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const text = [cols.map(c => c[0]).join(','), ...rows.map(r => cols.map(([, f]) => cell(r[f])).join(','))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
