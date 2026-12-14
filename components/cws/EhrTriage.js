@@ -200,14 +200,15 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved, reload 
   const vsAge = vs ? Math.round((Date.now() - new Date(vs.measured_at).getTime()) / 60000) : null;
   const vsFresh = vs && vsAge <= maxAge ? vs : null;
   const vsNew = vsFresh && (!retriage || new Date(vsFresh.measured_at) > new Date(prev.assessed_at));
-  const vit = vsFresh ? { sbp: vsFresh.sbp, dbp: vsFresh.dbp, hr: vsFresh.hr, rr: vsFresh.rr, temp: vsFresh.temp, spo2: vsFresh.spo2 } : {};
-  const avpu = vsFresh?.consciousness || '';
-  const pain = vsFresh?.pain ?? '';
-  const gcs = vsFresh && vsFresh.gcs_e != null && vsFresh.gcs_v != null && vsFresh.gcs_m != null ? Number(vsFresh.gcs_e) + Number(vsFresh.gcs_v) + Number(vsFresh.gcs_m) : '';
+  const vsUse = vsNew ? vsFresh : null; // retriage hanya memakai TTV yang diukur sesudah triase terakhir (sama dengan aturan server)
+  const vit = vsUse ? { sbp: vsUse.sbp, dbp: vsUse.dbp, hr: vsUse.hr, rr: vsUse.rr, temp: vsUse.temp, spo2: vsUse.spo2 } : {};
+  const avpu = vsUse?.consciousness || '';
+  const pain = vsUse?.pain ?? '';
+  const gcs = vsUse && vsUse.gcs_e != null && vsUse.gcs_v != null && vsUse.gcs_m != null ? Number(vsUse.gcs_e) + Number(vsUse.gcs_v) + Number(vsUse.gcs_m) : '';
   const obOn = t.ob_eligible && ['hamil', 'nifas'].includes(f.ob.status);
   const ob = obOn ? f.ob : null;
   const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu, pain, gcs, vitals: vit, resources: f.resources, ob }, { months: t.months, days: t.days }),
-    [cfg, f.a, f.b, avpu, pain, gcs, vsFresh?.id, f.resources, ob, t.months, t.days]); // eslint-disable-line react-hooks/exhaustive-deps
+    [cfg, f.a, f.b, avpu, pain, gcs, vsUse?.id, f.resources, ob, t.months, t.days]); // eslint-disable-line react-hooks/exhaustive-deps
   const listA = [...(cfg.step_a || []), ...(obOn ? cfg.obstetric?.step_a || [] : [])];
   const listB = [...(cfg.step_b || []), ...(obOn ? cfg.obstetric?.step_b || [] : [])];
   const level = f.level ?? s.level;
@@ -246,7 +247,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved, reload 
     if (ynMiss) { toast('Temuan belum dipilih', `Anda menjawab "Ada" pada ${ynMiss}; pilih temuannya atau ubah ke "Tidak ada".`, 'warn'); return; }
     setBusy(true);
     try {
-      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, vital_sign_id: vsFresh?.id || undefined, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
+      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, vital_sign_id: vsUse?.id || undefined, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
         chief_complaint: f.complaint, change_note: f.note, area: f.area, level, override_code: diff ? f.code : '', override_note: diff ? f.just : '' });
       toast(`${r.kind_label}: ESI ${r.level}`, r.next_due_at ? `Retriage berikutnya pukul ${tm(r.next_due_at)}.` : 'Pasien dipantau kontinu.', r.escalated ? 'warn' : 'ok');
       onSaved();
@@ -291,7 +292,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved, reload 
                 <div className={`tg-v ${gcs === '' ? 'none' : gcs <= (cfg.gcs_critical ?? 8) ? 'vf-bad' : 'vf-ok'}`}><span>GCS</span><b>{gcs === '' ? '–' : gcs}</b>{gcs !== '' && gcs <= (cfg.gcs_critical ?? 8) && <small className="tg-vf">→ ESI 1</small>}</div>
                 <div className={`tg-v ${pain === '' ? 'none' : Number(pain) >= (cfg.pain_high ?? 7) ? 'vf-warn' : 'vf-ok'}`}><span>Nyeri</span><b>{pain === '' ? '–' : pain}{pain !== '' && <small> /10</small>}</b>{pain !== '' && Number(pain) >= (cfg.pain_high ?? 7) && <small className="tg-vf">→ ESI 2</small>}</div>
               </div>
-              {retriage && !vsNew && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> TTV ini sudah dipakai sebelum triase terakhir. Ukur TTV baru untuk retriage.</p>}
+              {retriage && !vsNew && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> TTV ini diukur sebelum triase terakhir, jadi tidak dipakai untuk retriage. Ukur TTV baru, atau tulis catatan perubahan kondisi.</p>}
             </> : <p className="tg-empty">{vs ? `TTV terakhir ${tm(vs.measured_at)} (${vsAge} mnt lalu) sudah lebih dari ${maxAge} menit.` : 'Belum ada TTV pada kunjungan ini.'} Ukur TTV sekarang; hasilnya langsung dipakai untuk triase dan tersimpan ke TTV & EWS.</p>}
             {t.can.write && <div className="tg-vact"><button type="button" className={`btn${vsNew ? '' : ' primary'}`} onClick={() => setTtv(true)}><HeartPulse size={15} aria-hidden="true" /> {vsFresh ? 'Ukur ulang TTV' : 'Input TTV'}</button>
               <small className="muted">GCS & nyeri diisi lewat bagian "GCS, nyeri, BB/TB" di dalam input TTV (form Pengkajian yang sama).</small></div>}
