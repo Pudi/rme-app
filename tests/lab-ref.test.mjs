@@ -1,7 +1,8 @@
 // Uji nilai rujukan lab per jenis kelamin/umur & flag kualitatif (temuan Sedang uji 15 kasus: kasus 3). Jalankan: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REF_RANGES, toJson, pickRef, qualFlag } from '../lib/lab-ref.js';
+import { pickRef, qualFlag } from '../lib/lab-ref.js';
+import { REF_RANGES, toJson } from '../scripts/lab-ref-seed.mjs';
 
 const hb = { ref_low: 12, ref_high: 18, ref_text: '', ref_ranges: toJson(REF_RANGES['PK-HB']) };
 const at = new Date('2026-12-14T00:00:00Z');
@@ -37,4 +38,11 @@ test('teks rujukan per kelompok dapat diedit dan dibaca ulang', () => {
 test('rujukan khusus tidak menimpa teks rujukan (tampilan memakai angka)', () => {
   const r = pickRef(hb, { gender_code: 'female', birth_date: '1997-01-01' }, at);
   assert.equal(r.ref_text, ''); assert.match(r.ref_group, /perempuan/);
+});
+import { readFileSync, readdirSync } from 'node:fs';
+test('skrip migrasi tidak mengimpor lib/*.js (agar build tetap jalan di Node 20 < 20.19)', () => {
+  for (const f of readdirSync(new URL('../scripts/', import.meta.url)).filter(f => f.endsWith('.mjs'))) {
+    const src = readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /from ['"]\.\.\/lib\/[^'"]+\.js['"]/, f);
+  }
 });

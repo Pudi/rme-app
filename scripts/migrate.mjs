@@ -14,7 +14,7 @@ import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
-import { REF_RANGES as LAB_REF_RANGES, toJson as labRefJson } from '../lib/lab-ref.js';
+import { REF_RANGES as LAB_REF_RANGES, toJson as labRefJson } from './lab-ref-seed.mjs';
 import { CP_SCHEMA, CP_DM2 } from './cp-schema.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
