@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, BedDouble, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutGrid, LayoutPanelLeft, Loader2, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
+import { AlarmClock, ArrowLeft, BedDouble, ChevronLeft, ChevronRight, Clock, CloudDownload, Download, LayoutGrid, LayoutPanelLeft, Loader2, Lock, Printer, RefreshCw, Rows3, Search, SlidersHorizontal, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { TYPE, StatusPill, EsiBox, PayerPill, PatientAvatar, PatientIdLine, ageFull, rm7, hm, dmy, dur, LAST_UNIT, store } from './common';
@@ -118,6 +118,7 @@ export default function Worklist() {
         <Kpi n={s.total} label={d.unit.type === 'RJ' ? 'Total Pasien' : 'Total Pasien'} cls="k-total" icon={Users} on={f.status === 'all' && !f.esi} onClick={() => set({ status: 'all', esi: '' })} />
         {d.unit.type === 'IGD' && <>
           {[1, 2, 3, 4, 5].map(l => <Kpi key={l} n={s.esi[l]} label={`ESI Level ${l}`} cls={`k-esi esi-${l}`} on={f.esi === String(l)} onClick={() => set({ esi: f.esi === String(l) ? '' : String(l), status: 'active' })} />)}
+          <Kpi n={s.triage_due ?? 0} label="Perlu triase / retriage" icon={AlarmClock} cls={`k-tri${s.triage_due ? ' due' : ''}`} on={f.esi === 'due'} onClick={() => set({ esi: f.esi === 'due' ? '' : 'due', status: 'active' })} />
           <div className="wl-kpi-group"><span>Status Pelayanan</span><div>
             {[['waiting', 'Menunggu', 'st-wait'], ['in_service', 'Dilayani', 'st-serve'], ['monitoring', 'Monitoring', 'st-mon'], ['finished', 'Selesai', 'st-done']].map(([k, l, c]) =>
               <button key={k} type="button" className={`wl-mini ${c}${f.status === k ? ' on' : ''}`} onClick={() => set({ status: f.status === k ? 'all' : k, esi: '' })}><small>{l}</small><b>{s.status[k]}</b></button>)}</div></div>
@@ -139,7 +140,7 @@ export default function Worklist() {
         <button className="icon-btn" onClick={() => { setQText(''); setSearchOpen(false); }} aria-label="Tutup pencarian" title="Tutup pencarian"><X size={16} /></button>
       </div>}
       {adv && <div className="wl-filter wl-adv">
-        {d.unit.type === 'IGD' && <label>ESI <select value={f.esi} onChange={e => set({ esi: e.target.value })}><option value="">Semua ESI</option>{[1, 2, 3, 4, 5].map(l => <option key={l} value={l}>ESI Level {l}</option>)}<option value="none">Belum triase</option></select></label>}
+        {d.unit.type === 'IGD' && <label>ESI <select value={f.esi} onChange={e => set({ esi: e.target.value })}><option value="">Semua ESI</option>{[1, 2, 3, 4, 5].map(l => <option key={l} value={l}>ESI Level {l}</option>)}<option value="none">Belum triase</option><option value="due">Perlu triase / retriage</option></select></label>}
         <label>Status <select value={f.status} onChange={e => set({ status: e.target.value })}><option value="all">Semua Status</option><option value="active">Aktif saja</option>{Object.entries(d.status_labels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label>{d.unit.type === 'RJ' ? 'Dokter' : 'DPJP'} <select value={f.dpjp} onChange={e => set({ dpjp: e.target.value })}><option value="">Semua</option><option value="__none">DPJP belum ditetapkan</option>{d.doctors.map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Penjamin <select value={f.payer} onChange={e => set({ payer: e.target.value })}><option value="">Semua</option><option value="BPJS">BPJS Kesehatan</option><option value="UMUM">Umum</option><option value="ASURANSI">Asuransi lain</option><option value="PERUSAHAAN">Perusahaan</option></select></label>
@@ -188,7 +189,7 @@ function Tool({ icon: I, label, onClick, href, link, on, dot, badge, spin, disab
 function Row({ r, no, type, on, onClick }) {
   const cells = type === 'IGD' ? [
     <Who key="p" r={r} />, <EsiBox key="e" l={r.esi} />,
-    <span key="t" className="wl-time"><span><Clock size={12} /> {hm(r.arrival_at)} WIB</span><small className={r.overdue ? 't-late' : ''}>({dur(r.wait_min)}){r.overdue ? ' • lewat target' : ''}</small></span>,
+    <span key="t" className="wl-time"><span><Clock size={12} /> {hm(r.arrival_at)} WIB</span><small className={r.overdue ? 't-late' : ''}>({dur(r.wait_min)}){r.overdue ? ' • lewat target' : ''}</small><RetriageTag r={r} /></span>,
     <StatusPill key="s" s={r.status} label={r.status === 'finished' && r.disposition ? `Selesai • ${DISP_SHORT[r.disposition] || ''}` : r.inpatient_ward ? `Rawat inap` : r.status_label} />,
     <span key="d" className="wl-doc"><b>{r.dpjp || '–'}</b>{r.team_count > 1 ? <small>Tim {r.team_count} orang</small> : r.area ? <small>{r.area}{r.bed ? ` • ${r.bed}` : ''}</small> : null}</span>,
     <PayerPill key="y" code={r.payer_code} label={r.payer} />,
@@ -206,6 +207,15 @@ function Row({ r, no, type, on, onClick }) {
     <button type="button" className={`wl-tr c-${type}${on ? ' on' : ''}${r.overdue ? ' late' : ''}`} onClick={onClick} aria-pressed={on}>
       <span className="wl-no">{no}</span>{cells.map((c, i) => <span key={i} data-label={labels[i]}>{c}</span>)}
     </button>);
+}
+/* v0.86.0: status triase di baris IGD — belum dikaji / hitung mundur retriage / terlambat */
+function RetriageTag({ r }) {
+  if (!['waiting', 'in_service', 'monitoring'].includes(r.status)) return null;
+  if (!r.triaged) return <small className="wl-tri none"><AlarmClock size={11} aria-hidden="true" /> Belum dikaji triase</small>;
+  if (!r.retriage_at) return null;
+  const m = Math.round((new Date(r.retriage_at) - Date.now()) / 60000);
+  return m < 0 ? <small className="wl-tri late"><AlarmClock size={11} aria-hidden="true" /> Retriage terlambat {dur(-m)}</small>
+    : <small className="wl-tri"><AlarmClock size={11} aria-hidden="true" /> Retriage {m < 1 ? 'sekarang' : `${dur(m)} lagi`}</small>;
 }
 const DISP_SHORT = { admit: 'Ranap', discharge: 'Pulang', refer: 'Rujuk', transfer: 'Pindah', deceased: 'Meninggal', aps: 'APS' };
 function pageList(p, n) {

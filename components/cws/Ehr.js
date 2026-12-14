@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Bot, ChevronDown, Fingerprint, GitMerge, UserRoundSearch, ClipboardCheck, FileSignature, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Stethoscope } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Bot, ChevronDown, Fingerprint, GitMerge, UserRoundSearch, ClipboardCheck, FileSignature, PersonStanding, FileClock, WifiOff, FlaskConical, HeartPulse, LayoutDashboard, LogOut, MoreHorizontal, NotebookPen, Pill, RefreshCw, Route, ShieldAlert, Siren, Stethoscope } from 'lucide-react';
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
@@ -25,6 +25,7 @@ import OrJourney from '../orms/OrJourney';
 import ConsentChip from '../dcms/ConsentChip';
 import EhrPpi from '../ppi/EhrPpi';
 import EhrDischarge from '../dps/EhrDischarge';
+import { TriageBanner, TriageTab, useTriage } from './EhrTriage';
 
 import { useCan } from '../Shell';
 
@@ -33,7 +34,9 @@ import { useCan } from '../Shell';
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
   ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
-const ALL = [...NAV, ...MORE];
+// v0.86.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
+const TRI = ['tri', 'Triase', Siren];
+const ALL = [TRI, ...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
   const pathname = usePathname();
@@ -49,6 +52,8 @@ export default function Ehr({ id: propId }) {
   const ppiRead = useCan('svc.ppi.patients.monitor').read || useCan('svc.ppi.patients').read;
   const dpsRead = useCan('svc.pulang.dashboard.plan').read || useCan('svc.pulang.dashboard.summary').read;
   const moreRef = useRef(null);
+  const isIgd = d?.type === 'IGD';
+  const [tri, loadTri] = useTriage(id, isIgd);
   const load = useCallback(bg => api(`/api/cws/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setError(null); }).catch(setError), [id]);
   useEffect(() => { load(); }, [load]);
   // Real-time: perubahan oleh PPA lain (TTV, CPPT, order, hasil, resep, tim) langsung tampil tanpa muat ulang halaman
@@ -56,7 +61,7 @@ export default function Ehr({ id: propId }) {
   useEffect(() => { const h = () => load(); window.addEventListener('rme-synced', h); window.addEventListener('online', h); return () => { window.removeEventListener('rme-synced', h); window.removeEventListener('online', h); }; }, [load]);
   // Tab awal: dari #hash; bila tidak ada → pasien rawat jalan yang belum selesai langsung ke SOAP, lainnya Snapshot Klinis
   useEffect(() => { if (!d || tab) return; const h = window.location.hash.slice(1);
-    setTab(ALL.some(n => n[0] === h) ? h : d.type === 'RJ' && !['done', 'cancelled', 'referred'].includes(d.status) ? 'soap' : 'sum'); }, [d, tab]);
+    setTab(ALL.some(n => n[0] === h) && (h !== 'tri' || d.type === 'IGD') ? h : d.type === 'IGD' ? 'tri' : d.type === 'RJ' && !['done', 'cancelled', 'referred'].includes(d.status) ? 'soap' : 'sum'); }, [d, tab]);
   useEffect(() => { if (!more) return; const h = ev => { if (!moreRef.current?.contains(ev.target)) setMore(false); }; document.addEventListener('pointerdown', h); return () => document.removeEventListener('pointerdown', h); }, [more]);
   const go = t => { setTab(t); setMore(false); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   if (error) return <div className="ehr"><p className="nc-callout warn"><ShieldAlert size={16} /> {error.message}</p>
@@ -73,7 +78,7 @@ export default function Ehr({ id: propId }) {
   const nm = (k, l) => (k === 'status' && dpsOn ? 'Pemulangan' : l);
   const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
-  const badge = { soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
+  const badge = { tri: d.type === 'IGD' && tri && !tri.closed && (!tri.current || (tri.due_at && new Date(tri.due_at) <= Date.now())) ? '!' : null, soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
     status: d.discharge && !d.discharge.revoked_at ? '✓' : null, asm: (d.assessments || []).filter(a => a.status === 'draft').length || null, cp: d.pathways.reduce((n, x) => n + (x.status === 'active' ? x.overdue || 0 : 0), 0) || (d.pathway_suggestions.length && !d.pathways.some(x => x.status === 'active') ? 'baru' : null) };
   return (
     <div className="ehr">
@@ -85,7 +90,8 @@ export default function Ehr({ id: propId }) {
             {tmp ? <span className="chip eh2-tid" title="ID sementara (tertera di gelang)"><Fingerprint size={11} aria-hidden="true" /> <b>{tmp[2]}</b></span> : <span className="chip" title="No. RM"><b>{rm7(p.mrn) || '-'}</b></span>}
             <span className="chip">{SEX_NAME[p.sex] || '-'} · {ageFull(p.birth_date) || `${p.age ?? '?'} th`}</span>
             <span className="chip"><b>{d.type === 'IGD' ? 'IGD' : d.type === 'RI' ? 'RI' : 'RJ'}</b> {bed ? `${bed.ward} · ${bed.room}/${bed.bed}` : e.clinic || ''}</span>
-            {e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
+            {d.type === 'IGD' ? <button type="button" className={`chip as-chip esi-${e.esi || 0}`} onClick={() => go('tri')} title="Buka Triase">{e.esi ? `ESI ${e.esi}` : 'Belum triase'}</button>
+              : e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
             {los != null && d.type !== 'RJ' && <span className="chip">LOS {dur(los)}</span>}
             <PayerPill code={e.payer_code} label={e.payer} />
             {d.type === 'RI' && <MppChip id={id} />}
@@ -99,6 +105,7 @@ export default function Ehr({ id: propId }) {
           {d.can.cppt && <button type="button" className="eh2-ic ai" onClick={() => setAi(true)} title="AI Assistant" aria-label="AI Assistant"><Bot size={18} /></button>}
         </div>
       </header>
+      {d.type === 'IGD' && <TriageBanner t={tri} active={tab === 'tri'} onOpen={() => go('tri')} />}
       {p.temporary && <TempIdentity tmpId={tmp?.[2]} e={e} sex={SEX_NAME[p.sex]} age={p.age} pid={p.patient_id} />}
       {d._offline && <div className="offline-banner"><WifiOff size={17} /><span><b>Mode offline</b> — data tersimpan di perangkat per {new Date(d._cachedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}. Input TTV, CPPT, diagnosa, resep & order disimpan dan dikirim otomatis saat online.</span></div>}
       {d.access.via === 'break_glass' && <BgLive expiresAt={d.access.expires_at} startedAt={d.access.started_at} onExpire={() => load()} />}
@@ -106,7 +113,7 @@ export default function Ehr({ id: propId }) {
       <div className="ehr-body">
         <nav className="ehr-nav" aria-label="Bagian rekam medis">
           <div className="ehr-nav-sec">Informasi Pasien</div>
-          {NAV.map(([k, label, Icon]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)} aria-current={tab === k ? 'page' : undefined}>
+          {(d.type === 'IGD' ? [TRI, ...NAV] : NAV).map(([k, label, Icon]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)} aria-current={tab === k ? 'page' : undefined}>
             <Icon size={16} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
@@ -120,6 +127,7 @@ export default function Ehr({ id: propId }) {
           <div className="ehr-dpjp"><small>{dmy(e.arrival_at)} {hm(e.arrival_at)}</small></div>
         </nav>
         <main className="ehr-main">
+          {tab === 'tri' && d.type === 'IGD' && <TriageTab id={id} d={d} t={tri} reload={() => { loadTri(); load(true); }} toast={toast} />}
           {tab === 'soap' && <Soap key={id} {...ctx} />}
           {tab === 'sum' && <Summary {...ctx} />}
           {tab === 'asm' && <Assessments {...ctx} />}

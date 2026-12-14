@@ -29,6 +29,7 @@ import { IMMS_SCHEMA } from './imms-schema.mjs';
 import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
 import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
 import { HCS_DEFAULTS } from './hcs-const.mjs';
+import { TRIAGE_SCHEMA, TRIAGE_RULESETS } from './triage-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -681,6 +682,10 @@ try {
       [r.rows[0].id, name, JSON.stringify(input), sc, lv, sc == null ? 'INCOMPLETE' : 'COMPLETE']);
   }
   for (const [pr, tier, roles] of EWS_ESCALATION) await db.query(`INSERT INTO ews.escalation_rule (instrument, priority, tier, roles) VALUES ('*',$1,$2,$3) ON CONFLICT (instrument, priority, tier) DO NOTHING`, [pr, tier, roles]);
+  // v0.86.0: Triase & Retriage IGD (ESI) — riwayat triase append-only + rule set berversi; seed tidak menimpa versi yang ada
+  await db.query(TRIAGE_SCHEMA);
+  for (const [ver, vlabel, status, config, source] of TRIAGE_RULESETS) await db.query(`INSERT INTO triage.rule_set (version, version_label, status, config, source)
+    VALUES ($1,$2,$3,$4,$5) ON CONFLICT (version) DO NOTHING`, [ver, vlabel, status, JSON.stringify(config), source]);
 
   await db.query(ALKES_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
