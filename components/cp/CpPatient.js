@@ -72,6 +72,7 @@ export default function CpPatient({ d, id, toast, go, can, reload }) {
             : <small className="muted">Diaktifkan DPJP</small>}
         </article>)}</div>
       </section>}
+      {cand?.pending?.length > 0 && <p className="nc-callout warn small"><span>Ada Clinical Pathway yang sesuai diagnosa tetapi <b>belum disahkan Komite Medik</b> sehingga belum bisa diaktifkan: {cand.pending.map(p => `${p.name} (${p.code}, diagnosa ${p.match}${p.review_state === 'submitted' ? ', sedang ditinjau' : ', draf'})`).join('; ')}. Hubungi Komite Medik/Tim CP untuk pengesahan.</span></p>}
       {wiz && <Wizard wiz={wiz} setWiz={setWiz} dx={cand.diagnoses} id={id} toast={toast} onDone={done} />}
       {act && <ActModal act={act} doctor={doctor} toast={toast} onClose={() => setAct(null)} onDone={done} />}
     </div>

@@ -67,7 +67,7 @@ function OrderPanel({ o, dept, canWrite, onClose, onDone, toast }) {
   const [busy, setBusy] = useState(false);
   const act = async (action, extra = {}) => {
     setBusy(true);
-    try { const res = await api(`/api/cws/penunjang/${dept}/${o.id}`, 'POST', { action, ...extra }); if (res?.consent_warnings?.length) toast('Consent Gate', res.consent_warnings.join(' • '), 'warn'); toast('Tersimpan', { accept: 'Order diterima', collect: 'Sampel/pasien diterima', result: 'Hasil sementara disimpan', validate: 'Hasil divalidasi & dikirim ke EHR', amend: 'Koreksi hasil tersimpan', cancel: 'Order dibatalkan' }[action]); setAmend(null); onDone(); if (['validate', 'cancel'].includes(action)) onClose(); }
+    try { const res = await api(`/api/cws/penunjang/${dept}/${o.id}`, 'POST', { action, ...extra }); if (res?.consent_warnings?.length) toast('Consent Gate', res.consent_warnings.join(' • '), 'warn'); if (res?.pending_second) toast('Koreksi menunggu validasi', 'Hasil koreksi bernilai kritis: disimpan sebagai hasil sementara dan wajib divalidasi petugas kedua.', 'warn'); else toast('Tersimpan', { accept: 'Order diterima', collect: 'Sampel/pasien diterima', result: 'Hasil sementara disimpan', validate: 'Hasil divalidasi & dikirim ke EHR', amend: 'Koreksi hasil tersimpan', cancel: 'Order dibatalkan' }[action]); setAmend(null); onDone(); if (['validate', 'cancel'].includes(action)) onClose(); }
     catch (e) { toast('Gagal', e.message, 'danger'); } finally { setBusy(false); }
   };
   const results = () => o.items.filter(i => !['cancelled', 'validated'].includes(i.status)).map(i => ({ item_id: i.id, ...vals[i.id] }));

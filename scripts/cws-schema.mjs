@@ -141,6 +141,9 @@ CREATE TABLE IF NOT EXISTS cws.discharge (
   encounter_id uuid PRIMARY KEY REFERENCES reg.encounter(encounter_id), disposition varchar(20) NOT NULL,
   note text NOT NULL DEFAULT '', followup_date date, refer_to varchar(200), decided_by integer REFERENCES users(id) ON DELETE SET NULL,
   decided_at timestamptz NOT NULL DEFAULT now(), revoked_at timestamptz);
+-- v0.84.0: ringkasan rujukan keluar (alasan, kondisi, terapi, pendamping) & nilai rujukan lab per jenis kelamin/umur
+ALTER TABLE cws.discharge ADD COLUMN IF NOT EXISTS referral jsonb;
+ALTER TABLE cws.service ADD COLUMN IF NOT EXISTS ref_ranges jsonb;
 
 -- Jejak AI assistant (blueprint 8.4): model, keluaran, keputusan pengguna
 CREATE TABLE IF NOT EXISTS cws.ai_log (
