@@ -26,6 +26,8 @@ import ConsentChip from '../dcms/ConsentChip';
 import EhrPpi from '../ppi/EhrPpi';
 import EhrDischarge from '../dps/EhrDischarge';
 import { TriageBanner, TriageTab, useTriage } from './EhrTriage';
+import DeviceLink from '../mdc/DeviceLink';
+import { PlugZap } from 'lucide-react';
 
 import { useCan } from '../Shell';
 
@@ -33,7 +35,7 @@ import { useCan } from '../Shell';
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
-  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
+  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['alat', 'Alat Medis', PlugZap], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
 // v0.87.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
 const TRI = ['tri', 'Triase', Siren];
 const ALL = [TRI, ...NAV, ...MORE];
@@ -138,6 +140,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'med' && <MedTab {...ctx} />}
           {tab === 'kemo' && <ChemoTab {...ctx} />}
           {tab === 'pen' && <Services {...ctx} />}
+          {tab === 'alat' && <div className="ehr-stack"><DeviceLink id={id} toast={toast} onApplied={() => load(true)} canWrite={!!(d.can?.cppt || d.can?.order)} /></div>}
           {tab === 'cp' && <CpPatient {...ctx} />}
           {tab === 'status' && (dpsOn ? <EhrDischarge {...ctx} /> : <Discharge {...ctx} />)}
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}

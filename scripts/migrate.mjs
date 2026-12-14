@@ -10,6 +10,7 @@ import { SAK_SCHEMA, SAK_SETTINGS, SAK_DOMAINS, SAK_INDICATORS } from './sak-sch
 import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
+import { MDC_SCHEMA } from './mdc-schema.mjs';
 import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
@@ -689,6 +690,8 @@ try {
     VALUES ($1,$2,$3,$4,$5) ON CONFLICT (version) DO NOTHING`, [ver, vlabel, status, JSON.stringify(config), source]);
 
   await db.query(ALKES_SCHEMA);
+  // v0.88.0: Konektivitas alat medis (HL7 v2 / ASTM / FHIR / DICOM) — koneksi per unit alat, sesi pilih alat, log pesan, studi citra
+  await db.query(MDC_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
   // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)

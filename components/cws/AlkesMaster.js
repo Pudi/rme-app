@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, CloudDownload, Download, Link2, Plus, Refr
 import { api, fmtDate, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { parseCsv, toCsv, download } from './csv';
+import DeviceConnect from '../mdc/DeviceConnect';
 
 /* Master Alat Kesehatan — katalog selaras KFA alkes SATUSEHAT + izin edar (AKL/AKD/PKRT), dan inventaris unit alat & kalibrasi (FHIR Device) */
 const KIND = { BHP: 'BMHP', ALAT: 'Alat', IMPLAN: 'Implan', REAGEN: 'Reagen/IVD' };
@@ -39,8 +40,8 @@ export default function AlkesMaster({ canWrite }) {
         <div className="wl-stat st-mon"><span>Kalibrasi ≤ 30 hari</span><b>{s?.due30 ?? '–'}</b></div>
         <div className="wl-stat st-mon"><span>Pemeliharaan</span><b>{s?.maintenance ?? '–'}</b></div>
       </div>
-      <div className="pm-tabs" role="tablist">{[['katalog', 'Katalog Alkes'], ['unit', 'Inventaris & Kalibrasi']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'katalog' ? <Catalog canWrite={canWrite} toast={toast} onChanged={loadMeta} /> : <Units canWrite={canWrite} toast={toast} units={meta?.units || []} onChanged={loadMeta} />}
+      <div className="pm-tabs" role="tablist">{[['katalog', 'Katalog Alkes'], ['unit', 'Inventaris & Kalibrasi'], ['konek', 'Konektivitas Alat']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === 'katalog' ? <Catalog canWrite={canWrite} toast={toast} onChanged={loadMeta} /> : tab === 'unit' ? <Units canWrite={canWrite} toast={toast} units={meta?.units || []} onChanged={loadMeta} /> : <DeviceConnect canWrite={canWrite} toast={toast} />}
     </div>
   );
 }

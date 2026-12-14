@@ -5,6 +5,7 @@ import { api } from '@/lib/client';
 import { Modal } from '@/components/ui';
 import { LineChart } from '@/components/cws/Charts';
 import VitalsEntry from './VitalsEntry';
+import DeviceLink from '../mdc/DeviceLink';
 import { evaluate, STATUS, toneClass } from '@/lib/ews';
 import { EwsBadge, ScoreDial, EwsTrend, AlertModal, ConcernModal, PriorityPill, AlertStatus, zeroBand, freqTxt, fmtT, ago, toneOfVital } from './common';
 
@@ -54,6 +55,7 @@ export default function VitalsPanel({ d, id, reload, toast, can }) {
           <PriorityPill p={a.priority} /><span className="ew-alc-t"><b>{a.title}</b><small>{ago(a.created_at)} · tier {a.tier} · {a.recipients.filter(r => r.ack_at).length}/{a.recipients.length} ack</small></span><AlertStatus s={a.status} /></button>)}
       </section>}
 
+      {can.cppt && <DeviceLink id={id} domains={['VITAL']} toast={toast} onApplied={() => { reload(); loadCx(); }} compact />}
       {can.cppt && <VitalsEntry id={id} d={d} cx={cx} reload={reload} last={d.vitals[0]} toast={toast} onSaved={() => { reload(); loadCx(); }} />}
 
       <section className="ehr-card">
@@ -76,7 +78,7 @@ export default function VitalsPanel({ d, id, reload, toast, can }) {
           <tbody>{d.vitals.map(v => <tr key={v.id} className={toneOfVital(v) ? `tr-${toneOfVital(v)}` : ''}><td>{fmtT(v.measured_at)}{v.late_entry && <span className="ew-tag" title={`${v.late_reason || ''} · input ${fmtT(v.created_at)}`}><History size={11} /> late</span>}</td>
             <td>{v.sbp ?? '-'}/{v.dbp ?? '-'}</td><td>{v.hr ?? '-'}</td><td>{v.rr ?? '-'}</td><td>{v.temp ?? '-'}</td><td>{v.spo2 ?? '-'}{v.o2_supplement ? ' (O₂)' : ''}</td>
             <td>{v.consciousness ?? '-'}</td><td>{v.gcs_e ? v.gcs_e + v.gcs_v + v.gcs_m : '-'}</td><td><EwsBadge v={v} /></td>
-            <td className="small">{v.source_type === 'DEVICE' ? <><Smartphone size={12} /> Alat</> : 'Manual'}</td><td className="small">{v.recorded_by_name}</td>
+            <td className="small" title={v.device_id ? `Alat ${v.device_id}` : undefined}>{v.source_type === 'DEVICE' ? <><Smartphone size={12} /> Alat{v.device_id ? <small className="muted block">{v.device_id}</small> : null}</> : 'Manual'}</td><td className="small">{v.recorded_by_name}</td>
             <td>{can.cppt && <button className="icon-btn" title="Tandai salah input" onClick={() => voidV(v)}><Trash2 size={14} /></button>}</td></tr>)}
             {!d.vitals.length && <tr><td colSpan={12} className="muted">Belum ada data.</td></tr>}</tbody></table></div>
       </section>
