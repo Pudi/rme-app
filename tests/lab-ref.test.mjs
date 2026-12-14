@@ -1,0 +1,28 @@
+// Uji nilai rujukan lab per jenis kelamin/umur & flag kualitatif (temuan Sedang uji 15 kasus: kasus 3). Jalankan: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { REF_RANGES, toJson, pickRef, qualFlag } from '../lib/lab-ref.js';
+
+const hb = { ref_low: 12, ref_high: 18, ref_text: '', ref_ranges: toJson(REF_RANGES['PK-HB']) };
+const at = new Date('2026-12-14T00:00:00Z');
+test('Hb: rujukan laki-laki dewasa 13–17, perempuan 12–15, anak 11,5–15,5', () => {
+  assert.deepEqual([pickRef(hb, { gender_code: 'male', birth_date: '1980-01-01' }, at).ref_low, pickRef(hb, { gender_code: 'male', birth_date: '1980-01-01' }, at).ref_high], [13, 17]);
+  assert.deepEqual([pickRef(hb, { gender_code: 'female', birth_date: '1997-01-01' }, at).ref_low, pickRef(hb, { gender_code: 'female', birth_date: '1997-01-01' }, at).ref_high], [12, 15]);
+  assert.equal(pickRef(hb, { gender_code: 'male', birth_date: '2023-06-01' }, at).ref_low, 11.5);
+});
+test('tanpa tanggal lahir / tanpa rentang khusus → rujukan dasar', () => {
+  assert.equal(pickRef(hb, { gender_code: 'male' }, at).ref_high, 18);
+  assert.equal(pickRef({ ref_low: 1, ref_high: 2 }, { gender_code: 'male', birth_date: '1980-01-01' }, at).ref_high, 2);
+});
+test('kasus 3: NS1 "Positif" dengan rujukan "Negatif" → abnormal otomatis', () => {
+  assert.equal(qualFlag('Positif', 'Negatif'), 'A');
+  assert.equal(qualFlag('Negatif', 'Negatif'), 'N');
+  assert.equal(qualFlag('Non reaktif', 'Non reaktif'), 'N');
+  assert.equal(qualFlag('Reaktif', 'Non reaktif'), 'A');
+  assert.equal(qualFlag('1/320', 'Negatif'), 'A');
+  assert.equal(qualFlag('Negatif', 'Negatif', true), 'A'); // centang manual analis tetap menang
+  assert.equal(qualFlag('', 'Negatif'), null);
+});
+test('tanggal lahir berupa objek Date (dari driver pg) tetap terbaca', () => {
+  assert.equal(pickRef(hb, { gender_code: 'female', birth_date: new Date('1997-01-01T00:00:00Z') }, at).ref_high, 15);
+});
