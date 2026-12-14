@@ -50,3 +50,6 @@ test('metformin pada eGFR 30–44: > 1.000 mg/hari → bahaya, ≤ 1.000 mg → 
   assert.deepEqual(codes(it(1500), { age: 60, egfr: 38, egfr_src: 'uji' }), ['RENAL:danger']);
   assert.deepEqual(codes(it(1000), { age: 60, egfr: 38, egfr_src: 'uji' }), ['RENAL:warn']);
 });
+test('metformin 2 g/hari (satuan gram) pada eGFR 38 tetap bahaya', () => {
+  assert.deepEqual(codes([{ idx: 0, name: 'Metformin', atc: 'A10BA02', daily: 2, daily_uom: 'g' }], { age: 60, egfr: 38, egfr_src: 'uji' }), ['RENAL:danger']);
+});
