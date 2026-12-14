@@ -9058,3 +9058,13 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
   .tg-body { padding: 0 10px 10px }
 }
 .tg > * { min-width: 0 }
+/* Triase IGD v0.89.0 — TTV, ACVPU, GCS & nyeri diambil dari input TTV & EWS (tanpa input ganda) */
+.tg-src { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--muted) } .tg-src svg { color: var(--brand) }
+.tg-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr)); gap: 8px }
+.tg-v { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0 }
+.tg-v > span { font-size: 12px; color: var(--muted) } .tg-v > b { font-size: 18px; font-variant-numeric: tabular-nums } .tg-v > b small { font-size: 11.5px; font-weight: 400; color: var(--muted) }
+.tg-v.none { background: var(--bg); border-style: dashed } .tg-v.none > b { color: var(--muted) }
+.tg-v.vf-bad { border-color: var(--esi1); background: color-mix(in srgb, var(--esi1) 7%, var(--card)) } .tg-v.vf-warn { border-color: var(--esi2); background: color-mix(in srgb, var(--esi2) 7%, var(--card)) }
+.tg-v.vf-ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)) }
+.tg-empty { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); background: var(--bg); font-size: 13.5px }
+.tg-vact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px } .tg-vact .btn { min-height: 40px } .tg-vact small { flex: 1 1 220px; min-width: 0 }

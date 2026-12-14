@@ -1,16 +1,16 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlarmClock, AlertTriangle, Baby, BadgeCheck, Check, CheckCircle2, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
+import { AlarmClock, AlertTriangle, Baby, BadgeCheck, Check, CheckCircle2, HeartPulse, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
 import { api } from '@/lib/client';
 import { suggest, dangerBand, gaFromLmp, eddFromLmp, obstetricFlags, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
 import { useRealtime } from '@/lib/realtime-client';
+import { Modal } from '@/components/ui';
+import VitalsEntry from '../ews/VitalsEntry';
 
 /* Triase & Retriage IGD (v0.87.0; tata letak berlangkah + panel hasil v0.89.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
    Form satu layar berlangkah A–D (ESI): langkah yang sudah memutuskan level menyembunyikan langkah berikutnya.
    Saran level dihitung di perangkat dengan mesin yang sama dengan server (lib/triage.js). Prefix CSS: tr- */
 
-const AVPU = [['A', 'Sadar'], ['C', 'Bingung baru'], ['V', 'Respons suara'], ['P', 'Respons nyeri'], ['U', 'Tidak respons']];
-const VITALS = [['sbp', 'TD sistolik', 'mmHg'], ['dbp', 'TD diastolik', 'mmHg'], ['hr', 'Nadi', '/mnt'], ['rr', 'Napas', '/mnt'], ['spo2', 'SpO₂', '%'], ['temp', 'Suhu', '°C']];
 const tm = s => (s ? new Date(s).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) : '');
 const dt = s => (s ? `${new Date(s).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' })} ${tm(s)}` : '');
 const mins = m => (m < 60 ? `${m} mnt` : `${Math.floor(m / 60)} j ${m % 60} mnt`);
@@ -53,7 +53,7 @@ export function TriageTab({ id, d, t, reload, toast }) {
   return (
     <div className="ehr-stack tr">
       <TriageNow t={t} cfg={cfg} onRetriage={() => setMode('form')} onVerify={() => setMode('verify')} busy={!!mode} />
-      {mode === 'form' && <TriageForm id={id} d={d} t={t} cfg={cfg} retriage={!!cur} toast={toast} onCancel={cur ? () => setMode(null) : null} onSaved={done} />}
+      {mode === 'form' && <TriageForm id={id} d={d} t={t} cfg={cfg} reload={reload} retriage={!!cur} toast={toast} onCancel={cur ? () => setMode(null) : null} onSaved={done} />}
       {mode === 'verify' && <VerifyForm id={id} t={t} cfg={cfg} toast={toast} onCancel={() => setMode(null)} onSaved={done} />}
       <TriageHistory t={t} cfg={cfg} />
       {!t.rule.approved && <p className="tr-rule muted small"><ShieldAlert size={13} aria-hidden="true" /> Aturan triase {t.rule.version_label}: usulan awal, menunggu pengesahan Komite Medik & Keperawatan.</p>}
@@ -186,17 +186,28 @@ function vitalFlag(k, v, z, cfg, days = null) {
   return ['ok', ''];
 }
 
-function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
+function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved, reload }) {
   const prev = t.current;
-  const [f, setF] = useState(() => ({ a: [], b: [], aAns: '', bAns: '', avpu: '', pain: '', vitals: {}, resources: null, complaint: retriage ? prev?.chief_complaint || '' : '',
-    note: '', area: prev?.area || '', level: null, code: '', just: '', gcs: '',
+  const [f, setF] = useState(() => ({ a: [], b: [], aAns: '', bAns: '', resources: null, complaint: retriage ? prev?.chief_complaint || '' : '',
+    note: '', area: prev?.area || '', level: null, code: '', just: '',
     ob: retriage && prev?.answers?.ob ? { ...prev.answers.ob } : { status: '' } }));
   const [busy, setBusy] = useState(false);
+  const [ttv, setTtv] = useState(false); // dialog Input TTV (komponen TTV & EWS yang sama)
   const set = p => setF(x => ({ ...x, ...p }));
+  // TTV, ACVPU, GCS & nyeri: dari catatan TTV terakhir (≤ N menit) — tidak diinput ulang di triase
+  const maxAge = Number(cfg.vitals_max_age_min || 30);
+  const vs = d?.vitals?.[0] || null;
+  const vsAge = vs ? Math.round((Date.now() - new Date(vs.measured_at).getTime()) / 60000) : null;
+  const vsFresh = vs && vsAge <= maxAge ? vs : null;
+  const vsNew = vsFresh && (!retriage || new Date(vsFresh.measured_at) > new Date(prev.assessed_at));
+  const vit = vsFresh ? { sbp: vsFresh.sbp, dbp: vsFresh.dbp, hr: vsFresh.hr, rr: vsFresh.rr, temp: vsFresh.temp, spo2: vsFresh.spo2 } : {};
+  const avpu = vsFresh?.consciousness || '';
+  const pain = vsFresh?.pain ?? '';
+  const gcs = vsFresh && vsFresh.gcs_e != null && vsFresh.gcs_v != null && vsFresh.gcs_m != null ? Number(vsFresh.gcs_e) + Number(vsFresh.gcs_v) + Number(vsFresh.gcs_m) : '';
   const obOn = t.ob_eligible && ['hamil', 'nifas'].includes(f.ob.status);
   const ob = obOn ? f.ob : null;
-  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob }, { months: t.months, days: t.days }),
-    [cfg, f.a, f.b, f.avpu, f.pain, f.gcs, f.vitals, f.resources, ob, t.months, t.days]);
+  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu, pain, gcs, vitals: vit, resources: f.resources, ob }, { months: t.months, days: t.days }),
+    [cfg, f.a, f.b, avpu, pain, gcs, vsFresh?.id, f.resources, ob, t.months, t.days]); // eslint-disable-line react-hooks/exhaustive-deps
   const listA = [...(cfg.step_a || []), ...(obOn ? cfg.obstetric?.step_a || [] : [])];
   const listB = [...(cfg.step_b || []), ...(obOn ? cfg.obstetric?.step_b || [] : [])];
   const level = f.level ?? s.level;
@@ -213,14 +224,13 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
   // Status tiap langkah → stepper & progres
   const aAns = f.a.length ? 'yes' : f.aAns;
   const bAns = f.b.length ? 'yes' : f.bAns;
-  const filled = VITALS.filter(([k]) => f.vitals[k] !== '' && f.vitals[k] != null).length + (f.gcs !== '' ? 1 : 0) + (f.pain !== '' ? 1 : 0);
-  const vitDone = ['hr', 'rr', 'spo2'].every(k => f.vitals[k] !== '' && f.vitals[k] != null);
+  const vitDone = !!vsNew && ['hr', 'rr', 'spo2'].every(k => vit[k] != null);
   const obDone = !!f.ob.status && (f.ob.status !== 'hamil' || (f.ob.ga !== '' && f.ob.ga != null) || !!f.ob.lmp);
   const resN = Array.isArray(f.resources) ? f.resources.reduce((n, c) => n + ((cfg.resources || []).find(r => r[0] === c)?.[2] || 1), 0) : null;
   const steps = [
-    { id: 'tg-a', label: 'Ancaman nyawa', done: (aAns === 'no' || f.a.length > 0) && !!f.avpu, summary: f.a.length ? `${f.a.length} temuan · ${f.avpu}` : `Tidak ada · ${f.avpu}` },
+    { id: 'tg-a', label: 'Ancaman nyawa', done: aAns === 'no' || f.a.length > 0, summary: f.a.length ? `${f.a.length} temuan` : 'Tidak ada' },
     { id: 'tg-k', label: retriage ? 'Perubahan' : 'Keluhan', done: !!(retriage ? f.note.trim() : f.complaint.trim()), summary: retriage ? 'Tercatat' : f.complaint.trim().slice(0, 28) },
-    { id: 'tg-v', label: 'Tanda vital', done: vitDone, summary: `${filled}/8 terisi` },
+    { id: 'tg-v', label: 'Tanda vital', done: vitDone, summary: vsFresh ? `TTV ${tm(vsFresh.measured_at)}` : '' },
     ...(t.ob_eligible ? [{ id: 'tg-o', label: 'Obstetri', done: obDone, summary: f.ob.status === 'hamil' ? `Hamil${f.ob.ga ? ` ${f.ob.ga} mg` : ''}` : f.ob.status === 'nifas' ? 'Nifas' : 'Tidak hamil' }] : []),
     { id: 'tg-b', label: 'Risiko tinggi', skip: stopA, done: bAns === 'no' || f.b.length > 0, summary: f.b.length ? `${f.b.length} temuan` : 'Tidak ada' },
     { id: 'tg-c', label: 'Sumber daya', skip: stopA || stopB, done: resN != null, summary: resN === 0 ? 'Tidak ada' : `${resN} sumber daya` },
@@ -236,7 +246,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
     if (ynMiss) { toast('Temuan belum dipilih', `Anda menjawab "Ada" pada ${ynMiss}; pilih temuannya atau ubah ke "Tidak ada".`, 'warn'); return; }
     setBusy(true);
     try {
-      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
+      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, vital_sign_id: vsFresh?.id || undefined, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
         chief_complaint: f.complaint, change_note: f.note, area: f.area, level, override_code: diff ? f.code : '', override_note: diff ? f.just : '' });
       toast(`${r.kind_label}: ESI ${r.level}`, r.next_due_at ? `Retriage berikutnya pukul ${tm(r.next_due_at)}.` : 'Pasien dipantau kontinu.', r.escalated ? 'warn' : 'ok');
       onSaved();
@@ -257,13 +267,10 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
 
       <div className="tg-grid">
         <div className="tg-main">
-          <Step id="tg-a" n={n('tg-a')} state={st('tg-a')} summary={steps[0].summary} title="Perlu tindakan penyelamatan nyawa segera?" hint="Henti napas/jantung, jalan napas, syok, hipoksia berat, kejang, tidak responsif">
+          <Step id="tg-a" n={n('tg-a')} state={st('tg-a')} summary={steps[0].summary} title="Perlu tindakan penyelamatan nyawa segera?" hint="Henti napas/jantung, jalan napas, syok, hipoksia berat, kejang, tidak responsif. ACVPU P/U dan GCS ≤ 8 dari TTV ikut dinilai otomatis">
             <YesNo label="Tanda ancaman nyawa" value={aAns} tone="red" onChange={v => set(v === 'no' ? { aAns: 'no', a: [] } : { aAns: 'yes' })} />
             {aAns === 'yes' && <Chips list={listA} value={f.a} onChange={a => set({ a })} tone="red" />}
             {aAns === 'yes' && !f.a.length && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Pilih minimal satu temuan.</small>}
-            <span className="tg-lbl">Kesadaran (AVPU)</span>
-            <div className="tr-avpu" role="radiogroup" aria-label="Kesadaran AVPU">{AVPU.map(([k, l]) => (
-              <button key={k} type="button" role="radio" aria-checked={f.avpu === k} className={`${f.avpu === k ? 'on' : ''}${'PU'.includes(k) ? ' crit' : 'CV'.includes(k) ? ' high' : ''}`} onClick={() => set({ avpu: f.avpu === k ? '' : k })}><b>{k}</b><small>{l}</small></button>))}</div>
             {stopA && <p className="tr-callout red"><Siren size={15} aria-hidden="true" /> ESI 1 — mulai resusitasi sekarang. Langkah lain boleh dilengkapi setelah pasien stabil.</p>}
           </Step>
 
@@ -273,16 +280,26 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
               : <input className="field" maxLength={300} placeholder="Pilih di atas atau ketik keluhan" value={f.complaint} onChange={e => set({ complaint: e.target.value })} />}
           </Step>
 
-          <Step id="tg-v" n={n('tg-v')} state={st('tg-v')} summary={steps[2].summary} title="Tanda vital & nyeri" hint={`Tersimpan juga ke TTV & EWS. Ambang usia ini: nadi > ${z?.hr ?? '–'}, napas > ${z?.rr ?? '–'}, SpO₂ < ${cfg.spo2_min ?? 92}%`}>
-            <div className="tr-vitals">{VITALS.map(([k, l, u]) => { const fl = vitalFlag(k, f.vitals[k], z, cfg, t.days); return (
-              <label key={k} className={fl ? `vf-${fl[0]}` : ''}><span>{l}{['hr', 'rr', 'spo2'].includes(k) && <em className="tg-req">wajib</em>}</span><span className="tr-in"><input type="number" inputMode="decimal" value={f.vitals[k] ?? ''} onChange={e => set({ vitals: { ...f.vitals, [k]: e.target.value } })} /><small>{u}</small></span>
-                {fl && fl[1] && <small className="tg-vf">{fl[0] === 'bad' ? 'Zona bahaya' : 'Perhatikan'} {fl[1]}</small>}</label>); })}
-              <label className={f.gcs !== '' && Number(f.gcs) <= (cfg.gcs_critical ?? 8) ? 'vf-bad' : ''}><span>GCS (3–15)</span><span className="tr-in"><input type="number" inputMode="numeric" min={3} max={15} value={f.gcs} onChange={e => set({ gcs: e.target.value })} /><small>≤ {cfg.gcs_critical ?? 8} ESI 1</small></span></label>
-              <label className={f.pain !== '' && Number(f.pain) >= (cfg.pain_high ?? 7) ? 'vf-warn' : ''}><span>Nyeri (0–10)</span><span className="tr-in"><input type="number" inputMode="numeric" min={0} max={10} value={f.pain} onChange={e => set({ pain: e.target.value })} /><small>/10</small></span></label>
-            </div>
+          <Step id="tg-v" n={n('tg-v')} state={st('tg-v')} summary={steps[2].summary} title="Tanda vital, kesadaran, GCS & nyeri" hint={`Diambil dari input TTV & EWS dan Pengkajian GCS/Nyeri yang sudah ada (≤ ${maxAge} menit). Ambang usia ini: nadi > ${z?.hr ?? '–'}, napas > ${z?.rr ?? '–'}, SpO₂ < ${cfg.spo2_min ?? 92}%`}>
+            {vsFresh ? <>
+              <p className="tg-src"><HeartPulse size={14} aria-hidden="true" /> TTV {tm(vsFresh.measured_at)} ({vsAge < 1 ? 'baru saja' : `${vsAge} mnt lalu`}){vsFresh.recorded_by_name ? ` · ${vsFresh.recorded_by_name}` : ''}{vsFresh.ews_score != null ? ` · ${vsFresh.ews_instrument || 'EWS'} ${vsFresh.ews_score}` : ''}</p>
+              <div className="tg-vgrid">
+                {[['sbp', 'TD', vsFresh.sbp != null ? `${vsFresh.sbp}/${vsFresh.dbp ?? '–'}` : null, 'mmHg'], ['hr', 'Nadi', vsFresh.hr, '/mnt'], ['rr', 'Napas', vsFresh.rr, '/mnt'], ['spo2', 'SpO₂', vsFresh.spo2, '%'], ['temp', 'Suhu', vsFresh.temp, '°C']].map(([k, l, v, u]) => {
+                  const fl = vitalFlag(k, k === 'sbp' ? vsFresh.sbp : v, z, cfg, t.days) || (k === 'sbp' && vitalFlag('dbp', vsFresh.dbp, z, cfg)?.[0] === 'warn' ? vitalFlag('dbp', vsFresh.dbp, z, cfg) : null);
+                  return <div key={k} className={`tg-v ${v == null ? 'none' : fl ? `vf-${fl[0]}` : ''}`}><span>{l}{['hr', 'rr', 'spo2'].includes(k) && v == null && <em className="tg-req">wajib</em>}</span><b>{v ?? '–'}{v != null && <small> {u}</small>}</b>{fl && fl[1] && <small className="tg-vf">{fl[0] === 'bad' ? 'Zona bahaya' : 'Perhatikan'} {fl[1]}</small>}</div>; })}
+                <div className={`tg-v ${!avpu ? 'none' : 'PU'.includes(avpu) ? 'vf-bad' : 'CV'.includes(avpu) ? 'vf-warn' : 'vf-ok'}`}><span>ACVPU</span><b>{avpu || '–'}</b>{avpu && avpu !== 'A' && <small className="tg-vf">{'PU'.includes(avpu) ? '→ ESI 1' : '→ ESI 2'}</small>}</div>
+                <div className={`tg-v ${gcs === '' ? 'none' : gcs <= (cfg.gcs_critical ?? 8) ? 'vf-bad' : 'vf-ok'}`}><span>GCS</span><b>{gcs === '' ? '–' : gcs}</b>{gcs !== '' && gcs <= (cfg.gcs_critical ?? 8) && <small className="tg-vf">→ ESI 1</small>}</div>
+                <div className={`tg-v ${pain === '' ? 'none' : Number(pain) >= (cfg.pain_high ?? 7) ? 'vf-warn' : 'vf-ok'}`}><span>Nyeri</span><b>{pain === '' ? '–' : pain}{pain !== '' && <small> /10</small>}</b>{pain !== '' && Number(pain) >= (cfg.pain_high ?? 7) && <small className="tg-vf">→ ESI 2</small>}</div>
+              </div>
+              {retriage && !vsNew && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> TTV ini sudah dipakai sebelum triase terakhir. Ukur TTV baru untuk retriage.</p>}
+            </> : <p className="tg-empty">{vs ? `TTV terakhir ${tm(vs.measured_at)} (${vsAge} mnt lalu) sudah lebih dari ${maxAge} menit.` : 'Belum ada TTV pada kunjungan ini.'} Ukur TTV sekarang; hasilnya langsung dipakai untuk triase dan tersimpan ke TTV & EWS.</p>}
+            {t.can.write && <div className="tg-vact"><button type="button" className={`btn${vsNew ? '' : ' primary'}`} onClick={() => setTtv(true)}><HeartPulse size={15} aria-hidden="true" /> {vsFresh ? 'Ukur ulang TTV' : 'Input TTV'}</button>
+              <small className="muted">GCS & nyeri diisi lewat bagian "GCS, nyeri, BB/TB" di dalam input TTV (form Pengkajian yang sama).</small></div>}
+            {ttv && <Modal title={<span className="vx-title"><HeartPulse size={18} aria-hidden="true" /> Input Tanda Vital</span>} onClose={() => setTtv(false)} wide footer={false}>
+              <VitalsEntry id={id} d={d} last={vs} toast={toast} inModal reload={reload} onCancel={() => setTtv(false)} onSaved={() => { setTtv(false); reload?.(); }} /></Modal>}
           </Step>
 
-          {t.ob_eligible && <ObstetricStep n={n('tg-o')} state={st('tg-o')} summary={steps.find(x => x.id === 'tg-o').summary} cfg={cfg} ob={f.ob} vitals={f.vitals} bidan={t.profession === 'bidan'} retriage={retriage}
+          {t.ob_eligible && <ObstetricStep n={n('tg-o')} state={st('tg-o')} summary={steps.find(x => x.id === 'tg-o').summary} cfg={cfg} ob={f.ob} vitals={vit} bidan={t.profession === 'bidan'} retriage={retriage}
             onChange={o => setF(x => ({ ...x, ob: { ...x.ob, ...o }, area: o.status && ['hamil', 'nifas'].includes(o.status) && !x.area ? 'ponek' : x.area }))} />}
 
           <Step id="tg-b" n={n('tg-b')} state={st('tg-b')} summary={steps.find(x => x.id === 'tg-b').summary} title="Situasi risiko tinggi?" hint="Pasien yang tidak boleh menunggu: nyeri dada, stroke, sepsis, bingung akut, nyeri berat…">
