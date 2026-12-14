@@ -11,6 +11,6 @@ export const POST = wlRoute(async (req, { user, params }) => {
   if (b.action === 'context') return json(await D.sessionContext(user, params.id, b));
   if (b.action === 'simulate') return json(await D.simulateFor(user, params.id, b));
   if (b.action === 'apply') return json(await D.applyReviewed(user, params.id, b));
-  if (b.action === 'reject') return json(await D.rejectMessage(user, b.message_id, b.reason));
+  if (b.action === 'reject') return json(await D.rejectMessage(user, b.message_id, b.reason, { encounterId: params.id }));
   return err('Aksi tidak dikenal.');
 }, [MENU.cppt, MENU.order, ...PM_MENUS]);

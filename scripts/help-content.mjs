@@ -525,7 +525,7 @@ Centang **Mode simulator** untuk latihan tanpa perangkat. Di EHR muncul tombol *
 ## Untuk tim IT
 - Kirim pesan: \`POST /api/mdc/ingest\` dengan header \`Authorization: Bearer <token>\` dan body \`{"protocol":"HL7V2","payload":"MSH|…"}\`, atau teks HL7/ASTM mentah. Respons berisi \`ack\` HL7 untuk diteruskan ke alat.
 - Detak: \`{"type":"heartbeat","info":{"agent":"nama-gateway"}}\`.
-- Worklist radiologi: \`GET /api/mdc/worklist\` (DICOM JSON), untuk diubah gateway/PACS menjadi respons C-FIND.
+- Worklist radiologi: \`GET /api/mdc/worklist\` (DICOM JSON) berisi order radiologi pasien yang sedang dipilih pada modalitas tersebut, untuk diubah gateway/PACS menjadi respons C-FIND.
 - Uji tanpa alat: \`node scripts/tools/mdc-gateway-sim.mjs --url <alamat RME> --token <token> --kind vital|lab|ekg|rad\`.
 - Kode pemetaan bawaan wajib dicocokkan dengan dokumen integrasi (conformance statement) vendor sebelum dipakai di produksi.`],
   ['master-layanan-tindakan-tarif', 'GUIDE', 'Healthcare Services', 'Master Layanan, Tindakan & Tarif', 'master.services.tarif', '0.85.0', '0.85.0', `Tiga menu di **Master › Healthcare Services** saling terhubung: **Layanan** menjadi induk **Tindakan**, dan keduanya diberi harga di **Tarif**.
