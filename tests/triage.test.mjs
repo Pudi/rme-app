@@ -64,3 +64,6 @@ test('suhu bayi: < 28 hari demam ≥ 38 °C dan < 90 hari hipotermia → ESI 2',
   assert.equal(suggest(cfg, { ...base, vitals: { ...base.vitals, temp: 36.2 } }, { months: 2, days: 70 }).level, 2);
   assert.equal(suggest(cfg, { ...base, vitals: { ...base.vitals, temp: 38.4 } }, { months: 2, days: 70 }).level, 3);
 });
+test('suhu bayi tetap ESI 2 walau sumber daya 0, 1, atau belum dijawab (temuan review)', () => {
+  for (const resources of [[], ['lab'], null]) assert.equal(suggest(cfg, { resources, vitals: { temp: 38.2 } }, { months: 0, days: 10 }).level, 2);
+});
