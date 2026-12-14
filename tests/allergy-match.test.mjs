@@ -38,3 +38,9 @@ test('obat racikan tanpa ATC tetap dicek lewat nama', () => {
 test('"tidak ada alergi" (nka) diabaikan', () => {
   assert.equal(one({ name: 'Amoxicillin 500 mg', atc: 'J01CA04' }, [{ category: 'nka', substance: 'Tidak ada alergi yang diketahui' }]).length, 0);
 });
+test('kata generik "asam" tidak memicu alergi: alergi asam mefenamat vs asam folat → aman', () => {
+  const a = allergyAlerts([{ idx: 0, name: 'Asam folat 1 mg', atc: 'B03BB01' }], [{ substance: 'asam mefenamat', category: 'drug' }]);
+  assert.deepEqual(a, []);
+  const b = allergyAlerts([{ idx: 0, name: 'Asam mefenamat 500 mg', atc: 'M01AG01' }], [{ substance: 'asam mefenamat', category: 'drug' }]);
+  assert.equal(b[0]?.code, 'ALLERGY');
+});
