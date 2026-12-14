@@ -126,6 +126,10 @@ CREATE INDEX IF NOT EXISTS ix_enc_registration ON reg.encounter (registration_id
 ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_level SMALLINT CHECK (triage_level BETWEEN 1 AND 5);
 ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_at TIMESTAMPTZ;
 ALTER TABLE reg.encounter ADD COLUMN IF NOT EXISTS triage_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+-- v0.81.3: status meninggal pada master pasien (waktu, sebab, episode asal) — diisi dari disposisi Meninggal
+ALTER TABLE reg.patient ADD COLUMN IF NOT EXISTS deceased_at TIMESTAMPTZ;
+ALTER TABLE reg.patient ADD COLUMN IF NOT EXISTS deceased_cause TEXT;
+ALTER TABLE reg.patient ADD COLUMN IF NOT EXISTS deceased_encounter_id UUID;
 
 CREATE TABLE IF NOT EXISTS reg.queue_ticket (
   queue_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

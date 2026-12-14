@@ -276,6 +276,7 @@ function FinishIgd({ d, id, setStatus, busy, onClose }) {
   const [chk, setChk] = useState(null);
   const [disp, setDisp] = useState('');
   const [note, setNote] = useState('');
+  const [death, setDeath] = useState({ at: '', cause: '' });
   const [ack, setAck] = useState(false);
   const [ok, setOk] = useState(null);
   const [now, setNow] = useState(() => Date.now());
@@ -289,11 +290,13 @@ function FinishIgd({ d, id, setStatus, busy, onClose }) {
   const miss = items.filter(i => !i.ok);
   const needBed = disp === 'admit' && !chk?.bed;
   const needAck = miss.length > 0 && disp && disp !== 'deceased';
-  const can = disp && !needBed && (!needAck || ack) && !busy && chk;
+  const needDeath = disp === 'deceased' && (!death.at || death.cause.trim().length < 3);
+  const can = disp && !needBed && !needDeath && (!needAck || ack) && !busy && chk;
   const label = disp ? DISPOSITION[disp] : '';
   async function submit() {
     if (!can) return;
     const body = { status: 'finished', disposition: disp }; if (note.trim()) body.note = note.trim();
+    if (disp === 'deceased') Object.assign(body, { death_at: new Date(death.at).toISOString(), death_cause: death.cause.trim() });
     if (await setStatus(body, `Pelayanan IGD selesai · ${label}`, { keep: true })) setOk({ disp, los });
   }
   if (ok) return <Modal title="Pelayanan IGD selesai" onClose={onClose} footer={<><Link className="btn" href={`/rme/ehr/${id}`}><FileHeart size={15} aria-hidden="true" /> Buka RME</Link><button className="btn primary" onClick={onClose}>Selesai</button></>}>
@@ -317,7 +320,11 @@ function FinishIgd({ d, id, setStatus, busy, onClose }) {
       return <button key={k} type="button" role="radio" aria-checked={disp === k} className={`fi-opt t-${tone}${disp === k ? ' on' : ''}`} onClick={() => { setDisp(k); setAck(false); }}>
         <span className="fi-opt-ic" aria-hidden="true"><I size={18} /></span><span><b>{l}</b><small>{k === 'admit' && chk?.bed ? `Bed siap: ${chk.bed.ward} · ${chk.bed.bed}` : desc}</small>{bedWarn && <em className="fi-tag">bed belum ada</em>}</span>{disp === k && <Check size={16} className="fi-tick" aria-hidden="true" />}</button>; })}</div>
     {needBed && <div className="fi-call warn"><BedDouble size={16} aria-hidden="true" /><span>Rawat inap baru bisa dicatat setelah bed dialokasikan.</span><Link className="btn sm" href={`/bed/permintaan?encounter=${id}`}>Buat permintaan bed</Link></div>}
-    {disp === 'deceased' && <div className="fi-call dark"><HeartCrack size={16} aria-hidden="true" /><span>Pastikan waktu kematian dan surat keterangan kematian dicatat di RME.</span></div>}
+    {disp === 'deceased' && <div className="fi-call dark"><HeartCrack size={16} aria-hidden="true" /><span>Data pasien akan ditandai meninggal dunia dan pendaftaran baru diblokir. Catat surat keterangan kematian di RME.</span></div>}
+    {disp === 'deceased' && <div className="form-grid g3">
+      <label>Waktu kematian<input type="datetime-local" value={death.at} onChange={e => setDeath(v => ({ ...v, at: e.target.value }))} required /></label>
+      <label className="span2">Sebab kematian (sebab langsung)<input value={death.cause} onChange={e => setDeath(v => ({ ...v, cause: e.target.value }))} placeholder="mis. Henti jantung e.c. infark miokard akut" required /></label>
+    </div>}
     <h4 className="fi-h">2 · Kelengkapan rekam medis {chk && <em className={miss.length ? 'warn' : 'ok'}>{items.length - miss.length}/{items.length}</em>}
       <button type="button" className="fi-refresh" onClick={load} aria-label="Periksa ulang kelengkapan" title="Periksa ulang"><Repeat size={13} /></button></h4>
     {!chk ? <div className="fi-skel"><span /><span /><span /></div> : <ul className="fi-list">{items.map(i => <li key={i.key} className={i.ok ? 'ok' : 'no'}>

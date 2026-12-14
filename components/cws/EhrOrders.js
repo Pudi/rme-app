@@ -188,10 +188,10 @@ export function Prescriptions({ d, id, reload, toast, can }) {
       </section>
       {saveTpl && <SaveTemplate kind="RX" items={cart} toast={toast} onClose={() => setSaveTpl(false)} onSaved={() => setTplKey(k => k + 1)} />}
       {ddd && (() => { const danger = ddd.alerts.some(a => a.level === 'danger'); const ok = !danger || ddd.reason.trim().length >= 10; return (
-        <Modal title={danger ? 'Dosis melebihi batas aman' : 'Konfirmasi alert peresepan'} onClose={() => setDdd(null)}
+        <Modal title={ddd.alerts.some(a => a.code === 'ALLERGY') ? 'Obat bertentangan dengan alergi pasien' : danger ? 'Dosis melebihi batas aman' : 'Konfirmasi alert peresepan'} onClose={() => setDdd(null)}
           footer={<><button className="btn" onClick={() => setDdd(null)}>Perbaiki resep</button>
             <button className={`btn ${danger ? 'danger' : 'primary'}`} disabled={!ok || busy} onClick={() => submit(ddd.dup, { ddd_ack: true, ddd_reason: ddd.reason.trim() })}>{busy ? 'Mengirim…' : danger ? 'Kirim dengan alasan' : 'Saya sudah meninjau, kirim'}</button></>}>
-          <p className="muted small">{ddd.msg} Alert dihitung dari DDD WHO (ATC/DDD) dan batas Komite Farmasi & Terapi; konfirmasi Anda tercatat dan terlihat oleh farmasi saat telaah resep.</p>
+          <p className="muted small">{ddd.msg} Alert dihitung dari alergi aktif pasien, DDD WHO (ATC/DDD), dan batas Komite Farmasi & Terapi; konfirmasi Anda tercatat dan terlihat oleh farmasi saat telaah resep.</p>
           <DddAlerts alerts={ddd.alerts.filter(a => a.level !== 'info')} />
           {danger && <label>Alasan klinis (wajib, min. 10 karakter)<textarea rows={3} value={ddd.reason} onChange={e => setDdd(x => ({ ...x, reason: e.target.value }))} placeholder="mis. dosis loading sesuai protokol, sudah dikonsultasikan dengan apoteker" autoFocus /></label>}
         </Modal>); })()}
