@@ -826,7 +826,8 @@ try {
   [JSON.stringify(HCS_PROCEDURES.map(([code, name, svc, kind, cx, perf, icd, cs, unit, consent], i) => ({ code, name, svc, kind, cx, perf, icd, cs, unit, consent, ord: (i + 1) * 10 })))]);
   // Saran KPTL resmi (mapping SATUSEHAT ICD-9-CM → KPTL) untuk tindakan contoh yang belum ber-KPTL — hanya bila padanannya tunggal
   await db.query(`UPDATE hcs.procedure p SET kptl_code = m.target_code, kptl_display = (SELECT display FROM cts_concepts WHERE system_code = 'KPTL' AND code = m.target_code)
-    FROM (SELECT source_code, min(target_code) AS target_code FROM cts_mappings WHERE source_system = 'ICD9CM' AND target_system = 'KPTL' AND status = 'APPROVED' GROUP BY 1 HAVING count(*) = 1) m
+    FROM (SELECT source_code, min(target_code) AS target_code FROM cts_mappings WHERE source_system = 'ICD9CM' AND target_system = 'KPTL' AND status = 'APPROVED'
+      AND (valid_from IS NULL OR valid_from <= (now() AT TIME ZONE 'Asia/Jakarta')::date) AND (valid_until IS NULL OR valid_until >= (now() AT TIME ZONE 'Asia/Jakarta')::date) GROUP BY 1 HAVING count(*) = 1) m
     WHERE p.source = 'CONTOH' AND p.kptl_code IS NULL AND p.updated_by IS NULL AND cardinality(p.icd9cm) = 1 AND p.icd9cm[1] = m.source_code`).catch(() => {});
   {
     const [code, name, payer, from, notes] = HCS_SIM_SCHEDULE;

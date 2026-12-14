@@ -188,7 +188,7 @@ function Estimate({ toast }) {
     const h = setTimeout(() => api('/api/hcs/estimate', 'POST', { items, class_code: cls, payer, on: on || null }).then(setRes).catch(e => toast('Gagal menghitung', e.message, 'danger')), 200);
     return () => clearTimeout(h);
   }, [items, cls, payer, on, toast]);
-  const add = o => { setItems(x => [...x, { item_type: o.item_type, item_code: o.code, name: o.name, qty: 1, cito: false }]); setT(''); setOpts([]); };
+  const add = o => { if (items.length >= 100) { toast('Batas tercapai', 'Estimasi maksimal 100 item.', 'warn'); return; } setItems(x => [...x, { item_type: o.item_type, item_code: o.code, name: o.name, qty: 1, cito: false }]); setT(''); setOpts([]); };
   const upd = (idx, k, v) => setItems(x => x.map((r, i) => (i === idx ? { ...r, [k]: v } : r)));
   return <>
     <p className="small muted">Perkiraan biaya untuk menjelaskan hak pasien atas informasi biaya (STARKES bab HPK) — memakai daftar tarif yang <b>berlaku</b> pada tanggal pelayanan.</p>
