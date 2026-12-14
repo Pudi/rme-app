@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { AlertTriangle, Bot, Check, ClipboardCopy, Route, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { api, fmtTime, fmtDate } from '@/lib/client';
 
+/* waktu lokal (WIB perangkat) untuk batas input datetime-local */
+const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+
 /* ================= Status Pasien ================= */
 export function Discharge({ d, id, reload, toast, can, go }) {
   const cur = d.discharge && !d.discharge.revoked_at ? d.discharge : null;
-  const [f, setF] = useState({ disposition: '', note: '', followup_date: '', refer_to: '' });
+  const [f, setF] = useState({ disposition: '', note: '', followup_date: '', refer_to: '', death_at: '', death_cause: '' });
   const [busy, setBusy] = useState(false);
   const opt = d.dispositions.find(x => x.code === f.disposition);
   const primary = d.diagnoses.find(x => x.rank === 'primary');
@@ -19,7 +22,7 @@ export function Discharge({ d, id, reload, toast, can, go }) {
   ];
   async function save() {
     setBusy(true);
-    try { const r = await api(`/api/cws/encounters/${id}/discharge`, 'POST', f); toast('Status pasien disimpan', r.warnings?.join(' · ') || '', r.warnings?.length ? 'warn' : 'ok'); reload(); if (r.next) window.location.href = r.next; }
+    try { const r = await api(`/api/cws/encounters/${id}/discharge`, 'POST', { ...f, death_at: f.death_at ? new Date(f.death_at).toISOString() : '' }); toast('Status pasien disimpan', r.warnings?.join(' · ') || '', r.warnings?.length ? 'warn' : 'ok'); reload(); if (r.next) window.location.href = r.next; }
     catch (e) { toast('Gagal', e.message, 'danger'); if (e.code === 'CWS-DX') go('dx'); } finally { setBusy(false); }
   }
   async function revoke() { const reason = prompt('Alasan membatalkan status pasien:'); if (!reason) return; try { await api(`/api/cws/encounters/${id}/discharge`, 'DELETE', { reason }); toast('Status dibatalkan'); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } }
@@ -40,11 +43,14 @@ export function Discharge({ d, id, reload, toast, can, go }) {
           className={`dispo ${f.disposition === x.code ? 'on' : ''} ${x.code === 'meninggal' ? 'dark' : ''}`} onClick={() => setF(v => ({ ...v, disposition: x.code }))}><b>{x.label}</b><small>{x.desc}</small></button>)}</div>
         {opt && <div className="form-grid g3">
           {opt.code === 'kontrol' && <label>Tanggal kontrol<input type="date" value={f.followup_date} onChange={e => setF(v => ({ ...v, followup_date: e.target.value }))} /></label>}
+          {opt.code === 'meninggal' && <><label>Waktu kematian<input type="datetime-local" value={f.death_at} max={nowLocal()} onChange={e => setF(v => ({ ...v, death_at: e.target.value }))} required /></label>
+            <label className="span2">Sebab kematian (sebab langsung)<input value={f.death_cause} onChange={e => setF(v => ({ ...v, death_cause: e.target.value }))} placeholder="mis. Henti jantung e.c. infark miokard akut" required /></label></>}
           {['dirujuk', 'pindah_rs'].includes(opt.code) && <label className="span2">Fasilitas tujuan<input value={f.refer_to} onChange={e => setF(v => ({ ...v, refer_to: e.target.value }))} placeholder="Nama RS / FKRTL tujuan" /></label>}
           <label className="span3">Catatan<textarea rows={2} value={f.note} onChange={e => setF(v => ({ ...v, note: e.target.value }))} /></label>
         </div>}
+        {opt?.code === 'meninggal' && <p className="nc-callout">Status Meninggal menandai data pasien sebagai meninggal dunia; pendaftaran baru untuk pasien ini akan diblokir.</p>}
         {opt?.code === 'mrs' && <p className="nc-callout">MRS tidak menutup episode; setelah disimpan Anda diarahkan ke Permintaan Bed.</p>}
-        <div className="row end"><button className="btn primary" disabled={!can.discharge || !opt || busy} onClick={save}>Simpan status pasien</button></div>
+        <div className="row end"><button className="btn primary" disabled={!can.discharge || !opt || busy || (opt.code === 'meninggal' && (!f.death_at || f.death_cause.trim().length < 3))} onClick={save}>Simpan status pasien</button></div>
         {!can.discharge && <p className="muted small">Penetapan status pasien hanya oleh dokter/DPJP.</p>}
       </section>}
     </div>
