@@ -200,6 +200,9 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
   const z = dangerBand(cfg, t.months);
   const minChars = cfg.override_min_chars || 15;
   const overrideOk = !diff || (f.code && f.just.trim().length >= minChars);
+  // "Ada" tanpa temuan yang dipilih tidak boleh tersimpan sebagai "tidak ada" (saran level bisa terlalu rendah)
+  const ynMiss = f.aAns === 'yes' && !f.a.length ? 'ancaman nyawa' : !stopA && f.bAns === 'yes' && !f.b.length ? 'risiko tinggi' : '';
+  const canSave = !!level && overrideOk && !ynMiss;
   const lv = level ? cfg.levels?.[level] || {} : {};
 
   // Status tiap langkah → stepper & progres
@@ -225,6 +228,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
 
   const save = async () => {
     if (!level) { toast('Level belum ditentukan', 'Lengkapi langkah triase atau pilih level ESI.', 'warn'); return; }
+    if (ynMiss) { toast('Temuan belum dipilih', `Anda menjawab "Ada" pada ${ynMiss}; pilih temuannya atau ubah ke "Tidak ada".`, 'warn'); return; }
     setBusy(true);
     try {
       const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
@@ -251,6 +255,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
           <Step id="tg-a" n={n('tg-a')} state={st('tg-a')} summary={steps[0].summary} title="Perlu tindakan penyelamatan nyawa segera?" hint="Henti napas/jantung, jalan napas, syok, hipoksia berat, kejang, tidak responsif">
             <YesNo label="Tanda ancaman nyawa" value={aAns} tone="red" onChange={v => set(v === 'no' ? { aAns: 'no', a: [] } : { aAns: 'yes' })} />
             {aAns === 'yes' && <Chips list={listA} value={f.a} onChange={a => set({ a })} tone="red" />}
+            {aAns === 'yes' && !f.a.length && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Pilih minimal satu temuan.</small>}
             <span className="tg-lbl">Kesadaran (AVPU)</span>
             <div className="tr-avpu" role="radiogroup" aria-label="Kesadaran AVPU">{AVPU.map(([k, l]) => (
               <button key={k} type="button" role="radio" aria-checked={f.avpu === k} className={`${f.avpu === k ? 'on' : ''}${'PU'.includes(k) ? ' crit' : 'CV'.includes(k) ? ' high' : ''}`} onClick={() => set({ avpu: f.avpu === k ? '' : k })}><b>{k}</b><small>{l}</small></button>))}</div>
@@ -278,6 +283,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
           <Step id="tg-b" n={n('tg-b')} state={st('tg-b')} summary={steps.find(x => x.id === 'tg-b').summary} title="Situasi risiko tinggi?" hint="Pasien yang tidak boleh menunggu: nyeri dada, stroke, sepsis, bingung akut, nyeri berat…">
             <YesNo label="Situasi risiko tinggi" value={bAns} tone="amber" onChange={v => set(v === 'no' ? { bAns: 'no', b: [] } : { bAns: 'yes' })} />
             {bAns === 'yes' && <Chips list={listB} value={f.b} onChange={b => set({ b })} tone="amber" />}
+            {bAns === 'yes' && !f.b.length && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Pilih minimal satu temuan.</small>}
             {stopB && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> ESI 2 — pasien tidak boleh menunggu; segera ke dokter.</p>}
           </Step>
 
@@ -312,9 +318,10 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
             {level && <p className="tg-next small">{level === 1 ? 'ESI 1: pemantauan kontinu, tanpa jadwal retriage.' : `Retriage berikutnya ${lv.retriage_min} mnt setelah disimpan.`}</p>}
             <div className="tr-actions">
               {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={busy}>Batal</button>}
-              <button type="button" className="btn primary" onClick={save} disabled={busy || !level || !overrideOk}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan {retriage ? 'retriage' : 'triase'}{level ? ` · ESI ${level}` : ''}</button>
+              <button type="button" className="btn primary" onClick={save} disabled={busy || !canSave}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan {retriage ? 'retriage' : 'triase'}{level ? ` · ESI ${level}` : ''}</button>
             </div>
-            {level && !overrideOk && <small className="tr-warn">Lengkapi alasan override untuk menyimpan.</small>}
+            {ynMiss ? <small className="tr-warn">Pilih temuan {ynMiss} (Anda menjawab "Ada") sebelum menyimpan.</small>
+              : level && !overrideOk && <small className="tr-warn">Lengkapi alasan override untuk menyimpan.</small>}
           </div>
         </aside>
       </div>
@@ -323,7 +330,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
       <div className={`tg-dock esi-${level || 0}`}>
         <span className={`tr-big sm esi-${level || 0}`}>{level || '?'}</span>
         <span className="tg-dock-t"><b>{level ? `ESI ${level} · ${cfg.levels?.[level]?.color || ''}` : 'Saran belum ada'}</b><small>{doneN}/{active.length} langkah{nextStep ? ` · berikutnya: ${nextStep.label}` : ' · siap disimpan'}</small></span>
-        {nextStep || !level || !overrideOk
+        {nextStep || !canSave
           ? <button type="button" className="btn primary" onClick={() => go(nextStep ? nextStep.id : 'tg-hasil')}>{nextStep ? 'Lanjut' : 'Ke hasil'} <ChevronRight size={15} aria-hidden="true" /></button>
           : <button type="button" className="btn primary" onClick={save} disabled={busy}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan</button>}
       </div>
