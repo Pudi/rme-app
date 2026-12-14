@@ -826,12 +826,17 @@ try {
   [JSON.stringify(HCS_PROCEDURES.map(([code, name, svc, kind, cx, perf, icd, cs, unit, consent], i) => ({ code, name, svc, kind, cx, perf, icd, cs, unit, consent, ord: (i + 1) * 10 })))]);
   // Saran KPTL resmi (mapping SATUSEHAT ICD-9-CM → KPTL) untuk tindakan contoh yang belum ber-KPTL — hanya bila padanannya tunggal
   await db.query(`UPDATE hcs.procedure p SET kptl_code = m.target_code, kptl_display = (SELECT display FROM cts_concepts WHERE system_code = 'KPTL' AND code = m.target_code)
-    FROM (SELECT source_code, min(target_code) AS target_code FROM cts_mappings WHERE source_system = 'ICD9CM' AND target_system = 'KPTL' GROUP BY 1 HAVING count(*) = 1) m
+    FROM (SELECT source_code, min(target_code) AS target_code FROM cts_mappings WHERE source_system = 'ICD9CM' AND target_system = 'KPTL' AND status = 'APPROVED' GROUP BY 1 HAVING count(*) = 1) m
     WHERE p.source = 'CONTOH' AND p.kptl_code IS NULL AND p.updated_by IS NULL AND cardinality(p.icd9cm) = 1 AND p.icd9cm[1] = m.source_code`).catch(() => {});
   {
     const [code, name, payer, from, notes] = HCS_SIM_SCHEDULE;
-    const sch = await db.query(`INSERT INTO hcs.tariff_schedule (code, name, payer_scope, effective_from, status, is_assumption, notes, legal_basis)
-      VALUES ($1,$2,$3,$4,'DRAFT',true,$5,'') ON CONFLICT (code) DO NOTHING RETURNING id`, [code, name, payer, from, notes]);
+    // Jadwal & baris dibuat terpisah tapi idempoten: bila migrasi sempat gagal di tengah, run berikutnya melengkapi baris yang belum ada.
+    // Hanya selama daftar simulasi masih DRAF dan belum pernah disunting (tidak menimpa perubahan Tim Tarif).
+    await db.query(`INSERT INTO hcs.tariff_schedule (code, name, payer_scope, effective_from, status, is_assumption, notes, legal_basis)
+      VALUES ($1,$2,$3,$4,'DRAFT',true,$5,'') ON CONFLICT (code) DO NOTHING`, [code, name, payer, from, notes]);
+    const sch = await db.query(`SELECT s.id FROM hcs.tariff_schedule s WHERE s.code = $1 AND s.status = 'DRAFT' AND s.is_assumption
+      AND NOT EXISTS (SELECT 1 FROM hcs.tariff t WHERE t.schedule_id = s.id AND t.updated_by IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM hcs.log l WHERE l.entity = 'tariff' AND l.entity_key LIKE s.id::text || ':%')`, [code]);
     if (sch.rows[0]) await db.query(`INSERT INTO hcs.tariff (schedule_id, item_type, item_code, class_code, jasa_sarana, jasa_medis, jasa_keperawatan, jasa_lain, note)
       SELECT $1, x.t, x.c, x.k, x.js, x.jm, x.jk, x.jl, 'ASUMSI simulasi' FROM jsonb_to_recordset($2::jsonb) AS x(t text, c text, k text, js numeric, jm numeric, jk numeric, jl numeric)
       ON CONFLICT DO NOTHING`, [sch.rows[0].id, JSON.stringify(simulationRows().map(r => ({ t: r.item_type, c: r.item_code, k: r.class_code, js: r.jasa_sarana, jm: r.jasa_medis, jk: r.jasa_keperawatan, jl: r.jasa_lain })))]);
