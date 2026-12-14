@@ -1,4 +1,5 @@
 'use client';
+import { postDiagnosis } from './dx-post';
 import { allergyState, latestBy, LEVEL_CLS } from './EhrAssessment';
 import { FORM, levelLabel } from '@/lib/assessment-forms';
 import { useEffect, useMemo, useState } from 'react';
@@ -261,7 +262,7 @@ export function Diagnoses({ d, id, reload, toast, can }) {
     return () => clearTimeout(h);
   }, [term]);
   const search = e => e?.preventDefault();
-  async function add(x) { try { await api(`/api/cws/encounters/${id}/diagnoses`, 'POST', { code: x.code, display: x.display, rank }); toast('Diagnosa ditambahkan', `${x.code} ${x.display}`); setList([]); setTerm(''); setRank('secondary'); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
+  async function add(x) { try { await postDiagnosis(id, { code: x.code, display: x.display, rank }); toast('Diagnosa ditambahkan', `${x.code} ${x.display}`); setList([]); setTerm(''); setRank('secondary'); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
   async function del(x) { const reason = prompt(`Hapus ${x.code}? Tuliskan alasan:`); if (!reason) return; try { await api(`/api/cws/diagnoses/${x.id}`, 'DELETE', { reason }); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
   return (
     <div className="ehr-stack">

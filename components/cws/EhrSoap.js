@@ -1,4 +1,5 @@
 'use client';
+import { postDiagnosis } from './dx-post';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppWindow, CalendarPlus, Check, CheckCheck, ChevronDown, ClipboardCheck, ClipboardList, Eraser, PencilLine, Copy, FilePen, FileText, FlaskConical, HeartPulse, History, ImagePlus, Mic, MicOff, Paperclip, Pill, Plus, Search, Stethoscope, Trash2, X } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
@@ -223,7 +224,7 @@ function Assess({ d, id, reload, toast, can, kind }) {
   }, [term, tab, browse]);
   async function pick(x) {
     try {
-      if (tab === 'ICD10') { await api(`/api/cws/encounters/${id}/diagnoses`, 'POST', { code: x.code, display: x.display, rank }); setRank('secondary'); }
+      if (tab === 'ICD10') { await postDiagnosis(id, { code: x.code, display: x.display, rank }); setRank('secondary'); }
       else if (tab === 'ICD9') await api(`/api/cws/encounters/${id}/procedures`, 'POST', { code: x.code, display: x.display });
       else { setPlan(x); setBrowse(false); setList(null); return; }
       toast('Ditambahkan', `${x.code} ${x.display}`); setTerm(''); setList(null); setBrowse(false); reload();
@@ -468,7 +469,7 @@ function DxHistory({ id, reload, toast, kind, hist, onClose }) {
   async function addDx(x) {
     try {
       if (x.code_system === 'ICD-9-CM') await api(`/api/cws/encounters/${id}/procedures`, 'POST', { code: x.code, display: x.display });
-      else await api(`/api/cws/encounters/${id}/diagnoses`, 'POST', { code: x.code, display: x.display, rank: 'secondary' });
+      else await postDiagnosis(id, { code: x.code, display: x.display, rank: 'secondary' });
       toast('Ditambahkan', `${x.code} ${x.display}`); reload();
     } catch (e) { toast('Gagal', e.message, 'danger'); }
   }
