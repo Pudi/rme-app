@@ -49,7 +49,7 @@ function Schedules({ rows, canWrite, canApprove, toast, onChanged, onOpen }) {
   const archive = async s => { await run(() => api(`/api/hcs/schedules/${s.id}`, 'POST', { action: 'archive' }), 'Daftar tarif diarsipkan'); };
   const showLog = async s => { try { setLog({ s, rows: await api(`/api/hcs/schedules/${s.id}/log`) }); } catch (e) { toast('Gagal', e.message, 'danger'); } };
   return <>
-    <div className="row hcs-actions">{canWrite && <button className="btn primary" onClick={() => setEd({ payer_scope: 'UMUM', effective_from: new Date().toISOString().slice(0, 10) })}><Plus size={15} /> Daftar tarif baru</button>}</div>
+    <div className="row hcs-actions">{canWrite && <button className="btn primary" onClick={() => setEd({ payer_scope: 'UMUM', effective_from: new Date().toLocaleDateString('en-CA') })}><Plus size={15} /> Daftar tarif baru</button>}</div>
     <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>Kode</th><th>Daftar tarif</th><th>Penjamin</th><th>Masa berlaku</th><th>Dasar penetapan</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody>{rows?.map(s => <tr key={s.id}>
         <td><span className="code">{s.code}</span></td>
@@ -62,7 +62,7 @@ function Schedules({ rows, canWrite, canApprove, toast, onChanged, onOpen }) {
         <td><div className="row hcs-rowbtn">
           <button className="btn sm" onClick={() => onOpen(s.id)}>Buka</button>
           {canWrite && s.status === 'DRAFT' && <button className="btn sm" onClick={() => setEd(s)}>Ubah</button>}
-          {canWrite && <button className="btn sm" onClick={() => setCp({ id: s.id, from: s.code, code: `${s.code}-REV`, name: `${s.name} (revisi)`, adjust_pct: 0, effective_from: new Date().toISOString().slice(0, 10) })} title="Salin jadi draf baru"><Copy size={14} /></button>}
+          {canWrite && <button className="btn sm" onClick={() => setCp({ id: s.id, from: s.code, code: `${s.code}-REV`, name: `${s.name} (revisi)`, adjust_pct: 0, effective_from: new Date().toLocaleDateString('en-CA') })} title="Salin jadi draf baru"><Copy size={14} /></button>}
           {canApprove && s.status === 'DRAFT' && <button className="btn sm primary" onClick={() => setAct({ ...s, confirm: false })}><BadgeCheck size={14} /> Berlakukan</button>}
           {canApprove && s.status !== 'ARCHIVED' && <button className="btn sm" title="Arsipkan" onClick={() => archive(s)}><Archive size={14} /></button>}
           <button className="btn sm" title="Riwayat perubahan" onClick={() => showLog(s)}><FileClock size={14} /></button></div></td></tr>)}
