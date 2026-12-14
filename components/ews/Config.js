@@ -128,7 +128,7 @@ function RuleEditor({ rs, d, canW, act, onClose }) {
             <div className="ew-frow">
               <label>Single-trigger (skor parameter ≥)<input className="field" type="number" value={cfg.single_trigger ?? ''} onChange={e => setCfg({ ...cfg, single_trigger: e.target.value === '' ? null : Number(e.target.value) })} /></label>
               <label>Level single-trigger<select className="field" value={cfg.single_level || ''} onChange={e => setCfg({ ...cfg, single_level: e.target.value || null })}><option value="">—</option>{(cfg.levels || []).map(l => <option key={l.code} value={l.code}>{l.label}</option>)}</select></label>
-              <label>Data tidak lengkap<select className="field" value={cfg.incomplete || 'NO_SCORE'} onChange={e => setCfg({ ...cfg, incomplete: e.target.value })}><option value="NO_SCORE">Tanpa skor total (aman)</option><option value="PARTIAL">Skor parsial bertanda</option></select></label>
+              <label>Data tidak lengkap<select className="field" value={cfg.incomplete || 'NO_SCORE'} onChange={e => setCfg({ ...cfg, incomplete: e.target.value })}><option value="NO_SCORE">Tanpa skor total (aman; level Sedang/Tinggi dari skor parsial tetap dipakai)</option><option value="PARTIAL">Skor parsial bertanda</option></select></label>
             </div>
             {rs.instrument === 'NEWS2' && <label className="ew-chk sm"><input type="checkbox" checked={!!cfg.spo2_scale} onChange={e => setCfg({ ...cfg, spo2_scale: e.target.checked })} /><span>Dukung SpO₂ Skala 2</span></label>}
           </fieldset>

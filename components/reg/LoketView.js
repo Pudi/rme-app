@@ -189,8 +189,8 @@ export default function LoketView() {
 
       <IgdList tick={tick} canWrite={write} mode="loket" />
       <ConflictDialog conflict={conflict} onClose={() => setConflict(null)}
-        onUse={conflict?.code === 'DUP_NIK' || conflict?.code === 'POSSIBLE_DUP' || conflict?.code === 'MERGED' ? p => { choose(p); setNewP(null); } : null}
-        onConfirm={() => save({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {})} />
+        onUse={['DUP_NIK', 'POSSIBLE_DUP', 'IDENTICAL_DUP', 'MERGED'].includes(conflict?.code) ? p => { choose(p); setNewP(null); } : null}
+        onConfirm={(extra = {}) => save({ ...({ NIK_MISMATCH: { confirm_mismatch: true }, POSSIBLE_DUP: { confirm_new: true }, IDENTICAL_DUP: { confirm_new: true }, DUP_REG: { allow_same_day: true } }[conflict.code] || {}), ...extra })} />
     </div>
   );
 }

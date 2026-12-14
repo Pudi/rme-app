@@ -1,6 +1,6 @@
 {
   "name": "rme-app",
-  "version": "0.83.0",
+  "version": "0.85.0",
   "private": true,
   "description": "RME - Rekam Medis Elektronik (Next.js + Neon Postgres)",
   "scripts": {
@@ -10,7 +10,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:purge-face": "node scripts/purge-face-data.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
-    "cts:seed": "node scripts/cts-seed.mjs"
+    "cts:seed": "node scripts/cts-seed.mjs",
+    "test": "node --test --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/*.test.mjs"
   },
   "engines": {
     "node": ">=20"

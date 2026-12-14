@@ -1,4 +1,4 @@
-/* Master Healthcare Services: Layanan, Tindakan, Tarif (v0.83.0). Acuan regulasi: lihat scripts/hcs-const.mjs.
+/* Master Healthcare Services: Layanan, Tindakan, Tarif (v0.85.0). Acuan regulasi: lihat scripts/hcs-const.mjs.
    Prinsip:
    - Migrasi aditif & idempoten. Seed contoh hanya disisipkan bila kode belum ada (ON CONFLICT DO NOTHING) — perubahan admin tidak ditimpa.
    - Tarif dikelompokkan per "Daftar Tarif" (SK/Perkada) berversi dengan masa berlaku. Daftar yang sudah BERLAKU tidak dapat diubah;

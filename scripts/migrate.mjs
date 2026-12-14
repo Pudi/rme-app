@@ -14,6 +14,7 @@ import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
 import { CWS_SCHEMA, SERVICES, SERVICES_EXTRA, SPECIMENS, DRUGS, PATHWAYS } from './cws-schema.mjs';
+import { REF_RANGES as LAB_REF_RANGES, toJson as labRefJson } from './lab-ref-seed.mjs';
 import { CP_SCHEMA, CP_DM2 } from './cp-schema.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -762,6 +763,8 @@ try {
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, category text, group_name text, name text, loinc text, result_type text, unit text, ref_low numeric, ref_high numeric, ref_text text, crit_low numeric, crit_high numeric, specimen text, sort int)
     ON CONFLICT (code) DO NOTHING`, [JSON.stringify([...SERVICES, ...SERVICES_EXTRA].map(([code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen], i) =>
       ({ code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort: i * 10 })))]);
+  // v0.84.0: nilai rujukan per jenis kelamin & umur (contoh; hanya mengisi yang masih kosong — perubahan Instalasi Lab tidak ditimpa)
+  for (const [code, rows] of Object.entries(LAB_REF_RANGES)) await db.query(`UPDATE cws.service SET ref_ranges = $2::jsonb WHERE code = $1 AND ref_ranges IS NULL`, [code, JSON.stringify(labRefJson(rows))]);
   // Jenis spesimen SNOMED CT (SATUSEHAT) + tautkan item katalog yang masih memakai teks spesimen
   await db.query(`INSERT INTO cws.specimen_type (code, display, display_id, container, sort)
     SELECT x.code, x.display, x.display_id, x.container, x.sort FROM jsonb_to_recordset($1::jsonb) AS x(code text, display text, display_id text, container text, sort int) ON CONFLICT (code) DO NOTHING`,
