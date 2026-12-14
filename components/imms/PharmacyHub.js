@@ -11,7 +11,7 @@ import Sitostatika from '../onko/Sitostatika';
 
 /* IMMS — Workspace Farmasi (Blueprint IMMS Mockup A/D): satu menu Farmasi dengan empat ruang kerja.
    Telaah & penyerahan resep memakai modul yang sudah ada (tidak diduplikasi); ruang kerja lain membaca data IMMS lintas pasien. */
-const TABS = [['resep', 'Telaah & Penyerahan', ClipboardCheck], ['sitostatika', 'Sitostatika', Biohazard], ['klinik', 'Farmasi Klinik', Stethoscope], ['distribusi', 'Distribusi & Retur', PackageCheck], ['dashboard', 'Dashboard IMMS', BarChart3]];
+const TABS = [['resep', 'Resep · TRES', ClipboardCheck], ['sitostatika', 'Sitostatika', Biohazard], ['klinik', 'Farmasi Klinik', Stethoscope], ['distribusi', 'Distribusi & Retur', PackageCheck], ['dashboard', 'Dashboard IMMS', BarChart3]];
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const n2 = v => String(Math.round(Number(v || 0) * 100) / 100).replace('.', ',');
 const age = h => (h < 1 ? '< 1 jam' : h < 48 ? `${h} jam` : `${Math.floor(h / 24)} hari`);
@@ -24,7 +24,7 @@ export default function PharmacyHub({ canWrite }) {
   const pick = k => { setTab(k); history.replaceState(null, '', k === 'resep' ? window.location.pathname : `#${k}`); };
   return (
     <div className="im-hub">
-      <div className="rg-head"><div><h2><Pill size={22} /> Farmasi</h2><p className="muted">Manajemen obat terintegrasi: telaah resep, farmasi klinik, distribusi ke ruangan, retur, dan indikator mutu.</p></div></div>
+      <div className="rg-head"><div><h2><Pill size={22} /> Farmasi</h2><p className="muted">Manajemen obat terintegrasi: resep alur TRES (telaah, racik, etiket, serah), farmasi klinik, distribusi ke ruangan, retur, dan indikator mutu.</p></div></div>
       <div className="seg im-hub-tabs" role="tablist">{TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pick(k)}><I size={15} /> <span>{l}</span></button>)}</div>
       {tab === 'resep' && <Pharmacy canWrite={canWrite} embedded />}
       {tab === 'sitostatika' && <Sitostatika canWrite={canWrite} />}

@@ -26,6 +26,7 @@ import { DPS_SCHEMA, DPS_SETTING, DPS_RULES } from './dps-schema.mjs';
 import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
+import { TRES_SCHEMA } from './tres-schema.mjs';
 import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
 import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
 import { HCS_DEFAULTS } from './hcs-const.mjs';
@@ -794,6 +795,7 @@ try {
   await db.query(ONKO_SCHEMA);
   await db.query(`INSERT INTO onko.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ONKO_DEFAULTS)]);
   await db.query(DDD_SCHEMA);
+  await db.query(TRES_SCHEMA); // v0.86: alur TRES farmasi (Telaah-Racik-Etiket-Serah)
   await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, atc_code, notes)
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, false, x.atc, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, atc text, high_alert boolean)
@@ -1104,6 +1106,7 @@ try {
   const ppiNew = !(await has('svc.ppi'));
   const dpsNew = !(await has('svc.pulang'));
   const ormsNew = !(await has('svc.ibs'));
+  const tresNew = !(await has('svc.resep.telaah'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1417,6 +1420,22 @@ try {
     console.log('[migrate] Menu Bank Darah & Instalasi Gizi diaktifkan.');
   }
   await seedDone('perm.seed.bank-darah-gizi');
+  if (await seedPending('perm.seed.tres', tresNew, 'svc.resep.telaah')) { // v0.86: hak awal TRES farmasi sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const G = { APOTEKER: [['svc.resep.telaah', 1], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 1]],
+      ASISTEN_APOTEKER: [['svc.resep.telaah', 0], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    // Golongan lain yang sudah dapat membuka Farmasi: lihat semua tahap. Hak ubah hanya diwariskan ke golongan farmasi buatan admin
+    // (kode memuat APOTEK/FARMASI/TTK) — dokter/perawat tidak ikut memvalidasi atau menyerahkan obat; admin dapat mengatur lewat Hak Akses.
+    await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
+      SELECT r.group_id, m.code, true, r.can_write AND (g.kode ~* '(APOTEK|FARMASI|TTK)') FROM role_menu_permissions r JOIN user_groups g ON g.id = r.group_id
+      CROSS JOIN (VALUES ('svc.resep.telaah'),('svc.resep.racik'),('svc.resep.etiket'),('svc.resep.serah')) m(code)
+      WHERE r.menu_code = 'svc.resep' AND r.can_read ON CONFLICT DO NOTHING`);
+    console.log('[migrate] Tahap TRES farmasi (Telaah, Racik, Etiket, Serah) diaktifkan.');
+  }
+  await seedDone('perm.seed.tres');
   for (const [name, desc, scope, action, conditions, active] of POLICIES) {
     await db.query(`INSERT INTO access_policies (name, description, menu_scope, action, conditions, is_active)
       VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (name) DO NOTHING`, [name, desc, scope, action, JSON.stringify(conditions), active]);
