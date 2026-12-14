@@ -12,10 +12,10 @@ import { AssumptionNote, Kpis, csvDownload, useHcsSummary } from './common';
    (jasa sarana + jasa pelayanan), pengesahan terpisah dari penyusun, estimasi biaya untuk pasien, dan pengaturan asumsi. */
 const TABS = [['daftar', 'Daftar Tarif'], ['matriks', 'Matriks Tarif'], ['estimasi', 'Estimasi Biaya'], ['pengaturan', 'Pengaturan'], ['acuan', 'Acuan Regulasi']];
 
-export default function TariffMaster({ canWrite, canApprove, canEstimateOnly }) {
+export default function TariffMaster({ canWrite, canApprove }) {
   const toast = useToast();
   const [sum, reloadSum] = useHcsSummary();
-  const [tab, setTab] = useState(canEstimateOnly ? 'estimasi' : 'daftar');
+  const [tab, setTab] = useState('daftar');
   const [schedules, setSchedules] = useState(null); const [sel, setSel] = useState(null); const [setting, setSetting] = useState(null);
   const loadSchedules = useCallback(() => api('/api/hcs/schedules').then(r => { setSchedules(r); setSel(s => s || r.find(x => x.in_force)?.id || r[0]?.id || null); }).catch(e => toast('Gagal memuat', e.message, 'danger')), [toast]);
   const loadSetting = useCallback(() => api('/api/hcs/settings', 'GET', undefined, { background: true }).then(setSetting).catch(() => {}), []);
@@ -29,7 +29,7 @@ export default function TariffMaster({ canWrite, canApprove, canEstimateOnly }) 
     <Kpis items={[['Daftar berlaku', sum?.active_schedules, 'st-done'], ['Draf', sum?.draft_schedules, 'st-wait'], ['Tindakan tanpa tarif', sum?.untariffed ?? '–', 'st-cancel', sum?.current_schedule ? `Dibanding ${sum.current_schedule.code}` : 'Belum ada daftar tarif umum yang berlaku'],
       ['Tarif umum berlaku', sum?.current_schedule?.code || 'Belum ada', 'st-serve']]} />
     <AssumptionNote />
-    <div className="pm-tabs" role="tablist">{TABS.filter(([k]) => !canEstimateOnly || k === 'estimasi' || k === 'acuan').map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+    <div className="pm-tabs" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
     {tab === 'daftar' && <Schedules rows={schedules} canWrite={canWrite} canApprove={canApprove} toast={toast} onChanged={refresh} onOpen={id => { setSel(id); setTab('matriks'); }} />}
     {tab === 'matriks' && <Matrix schedules={schedules || []} sel={sel} setSel={setSel} current={current} setting={setting} canWrite={canWrite} toast={toast} onChanged={refresh} />}
     {tab === 'estimasi' && <Estimate toast={toast} />}
