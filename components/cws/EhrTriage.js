@@ -1,8 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlarmClock, AlertTriangle, BadgeCheck, CheckCircle2, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
+import { AlarmClock, AlertTriangle, Baby, BadgeCheck, CheckCircle2, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
 import { api } from '@/lib/client';
-import { suggest, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
+import { suggest, gaFromLmp, eddFromLmp, obstetricFlags, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
 import { useRealtime } from '@/lib/realtime-client';
 
 /* Triase & Retriage IGD (v0.87.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
@@ -94,6 +94,49 @@ function TriageNow({ t, cfg, onRetriage, onVerify, busy }) {
 }
 
 /* Chip pilihan ganda */
+/* Segmen pilihan tunggal kecil */
+function Seg({ label, value, options, onChange }) {
+  return <div className="tr-ob-f"><span>{label}</span><div className="tr-chips" role="radiogroup" aria-label={label}>{options.map(([v, l]) => (
+    <button key={v} type="button" role="radio" aria-checked={value === v} className={`tr-chip${value === v ? ' on' : ''}`} onClick={() => onChange(value === v ? null : v)}>{l}</button>))}</div></div>;
+}
+const NumF = ({ label, value, onChange, unit, min, max, step }) => (
+  <label className="tr-ob-n"><span>{label}</span><span className="tr-in"><input type="number" inputMode="numeric" min={min} max={max} step={step} value={value ?? ''} onChange={e => onChange(e.target.value)} />{unit && <small>{unit}</small>}</span></label>);
+
+/* Bagian obstetri (bidan · PONEK): status kehamilan/nifas, riwayat G-P-A, usia kehamilan, janin, persalinan, perdarahan */
+function ObstetricStep({ cfg, ob, vitals, bidan, retriage, onChange }) {
+  const o = cfg.obstetric || {};
+  const ga = ob.lmp ? gaFromLmp(ob.lmp) : null;
+  const flags = obstetricFlags(cfg, { ...ob, ga: ob.ga !== '' && ob.ga != null ? ob.ga : ga }, vitals);
+  const on = ['hamil', 'nifas'].includes(ob.status);
+  return (
+    <div className="tr-step tr-ob"><h4><i><Baby size={13} aria-hidden="true" /></i> Obstetri {bidan && !retriage ? <span className="tr-req">wajib diisi bidan</span> : <span className="muted small">— pasien perempuan usia reproduksi</span>}</h4>
+      <Seg label="Status" value={ob.status} options={[['hamil', 'Hamil'], ['nifas', `Nifas (≤ ${o.postpartum_days || 42} hari)`], ['tidak', 'Tidak hamil / nifas']]} onChange={v => onChange({ status: v || '' })} />
+      {on && <>
+        <div className="tr-ob-grid">
+          <NumF label="G" value={ob.g} min={0} max={20} onChange={v => onChange({ g: v })} />
+          <NumF label="P" value={ob.p} min={0} max={20} onChange={v => onChange({ p: v })} />
+          <NumF label="A" value={ob.a} min={0} max={20} onChange={v => onChange({ a: v })} />
+          {ob.status === 'hamil' ? <>
+            <label className="tr-ob-n wide"><span>HPHT</span><span className="tr-in"><input type="date" value={ob.lmp || ''} onChange={e => onChange({ lmp: e.target.value, ga: gaFromLmp(e.target.value) ?? ob.ga })} /></span></label>
+            <NumF label="Usia kehamilan" unit="minggu" value={ob.ga ?? ''} min={0} max={44} step={0.1} onChange={v => onChange({ ga: v })} />
+            <NumF label="DJJ" unit="/mnt" value={ob.fhr} min={50} max={240} onChange={v => onChange({ fhr: v })} />
+          </> : <NumF label="Hari pascapersalinan" value={ob.pp_days} min={0} max={42} onChange={v => onChange({ pp_days: v })} />}
+        </div>
+        {ob.status === 'hamil' && ob.lmp && <p className="muted small tr-ob-edd">Taksiran persalinan (Naegele): <b>{eddFromLmp(ob.lmp)}</b>{ga != null ? ` · UK dari HPHT ${ga} minggu` : ''}</p>}
+        {ob.status === 'hamil' && <>
+          <Seg label="Gerak janin" value={ob.fm} options={[['normal', 'Normal'], ['berkurang', 'Berkurang'], ['tidak', 'Tidak dirasakan']]} onChange={v => onChange({ fm: v })} />
+          <Seg label="Kontraksi" value={ob.contraction} options={[['none', 'Tidak ada'], ['irregular', 'Tidak teratur'], ['regular', 'Teratur']]} onChange={v => onChange({ contraction: v })} />
+          {ob.contraction === 'regular' && <div className="tr-ob-grid"><NumF label="Frekuensi" unit="×/10 mnt" value={ob.contraction_per10} min={0} max={10} onChange={v => onChange({ contraction_per10: v })} /></div>}
+          <Seg label="Ketuban" value={ob.membranes} options={[['intact', 'Utuh'], ['ruptured', 'Pecah']]} onChange={v => onChange({ membranes: v })} />
+          {ob.membranes === 'ruptured' && <Seg label="Warna ketuban" value={ob.fluid} options={[['clear', 'Jernih'], ['green', 'Hijau (mekonium)'], ['bloody', 'Bercampur darah']]} onChange={v => onChange({ fluid: v })} />}
+        </>}
+        <Seg label="Perdarahan pervaginam" value={ob.bleeding} options={[['none', 'Tidak ada'], ['spotting', 'Bercak'], ['moderate', 'Aktif sedang'], ['heavy', 'Banyak']]} onChange={v => onChange({ bleeding: v })} />
+        {flags.length > 0 && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> {flags.join(' · ')} — minimal ESI 2, area PONEK.</p>}
+        <p className="muted small">Tanda bahaya obstetri tambahan muncul di langkah A dan B. TD sistolik ≥ {o.sbp_severe} atau diastolik ≥ {o.dbp_severe} mmHg dinilai otomatis dari tanda vital.</p>
+      </>}
+    </div>);
+}
+
 function Chips({ list, value, onChange, tone = '' }) {
   const on = new Set(value);
   return <div className="tr-chips">{list.map(([c, l]) => <button key={c} type="button" className={`tr-chip ${tone}${on.has(c) ? ' on' : ''}`} aria-pressed={on.has(c)}
@@ -103,11 +146,16 @@ function Chips({ list, value, onChange, tone = '' }) {
 function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
   const prev = t.current;
   const [f, setF] = useState(() => ({ a: [], b: [], avpu: '', pain: '', vitals: {}, resources: null, complaint: retriage ? prev?.chief_complaint || '' : '',
-    note: '', area: prev?.area || '', level: null, code: '', just: '', gcs: '' }));
+    note: '', area: prev?.area || '', level: null, code: '', just: '', gcs: '',
+    ob: retriage && prev?.answers?.ob ? { ...prev.answers.ob } : { status: '' } }));
   const [busy, setBusy] = useState(false);
   const set = p => setF(x => ({ ...x, ...p }));
-  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources }, { months: t.months, days: t.days }),
-    [cfg, f.a, f.b, f.avpu, f.pain, f.gcs, f.vitals, f.resources, t.months, t.days]);
+  const obOn = t.ob_eligible && ['hamil', 'nifas'].includes(f.ob.status);
+  const ob = obOn ? f.ob : null;
+  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob }, { months: t.months, days: t.days }),
+    [cfg, f.a, f.b, f.avpu, f.pain, f.gcs, f.vitals, f.resources, ob, t.months, t.days]);
+  const listA = [...(cfg.step_a || []), ...(obOn ? cfg.obstetric?.step_a || [] : [])];
+  const listB = [...(cfg.step_b || []), ...(obOn ? cfg.obstetric?.step_b || [] : [])];
   const level = f.level ?? s.level;
   const diff = !!(s.level && level && level !== s.level);
   const stopA = s.step === 'A', stopB = s.step === 'B';
@@ -115,7 +163,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
     if (!level) { toast('Level belum ditentukan', 'Lengkapi langkah triase atau pilih level ESI.', 'warn'); return; }
     setBusy(true);
     try {
-      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources,
+      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
         chief_complaint: f.complaint, change_note: f.note, area: f.area, level, override_code: diff ? f.code : '', override_note: diff ? f.just : '' });
       toast(`${r.kind_label}: ESI ${r.level}`, r.next_due_at ? `Retriage berikutnya pukul ${tm(r.next_due_at)}.` : 'Pasien dipantau kontinu.', r.escalated ? 'warn' : 'ok');
       onSaved();
@@ -127,7 +175,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
         <span className="muted small">Isi berurutan; saran level di bawah diperbarui otomatis</span></header>
 
       <div className="tr-step"><h4><i>A</i> Perlu tindakan penyelamatan nyawa segera?</h4>
-        <Chips list={cfg.step_a || []} value={f.a} onChange={a => set({ a })} tone="red" />
+        <Chips list={listA} value={f.a} onChange={a => set({ a })} tone="red" />
         <div className="tr-avpu" role="radiogroup" aria-label="Kesadaran AVPU">{AVPU.map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={f.avpu === k} className={f.avpu === k ? 'on' : ''} onClick={() => set({ avpu: f.avpu === k ? '' : k })}><b>{k}</b><small>{l}</small></button>))}</div>
         {stopA && <p className="tr-callout red"><Siren size={15} aria-hidden="true" /> ESI 1 — mulai resusitasi sekarang. Data lain boleh dilengkapi setelah pasien stabil.</p>}
@@ -139,6 +187,9 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
           : <input className="field" maxLength={300} placeholder="Keluhan utama (pilih chip atau ketik)" value={f.complaint} onChange={e => set({ complaint: e.target.value })} />}
       </div>
 
+      {t.ob_eligible && <ObstetricStep cfg={cfg} ob={f.ob} vitals={f.vitals} bidan={t.profession === 'bidan'} retriage={retriage}
+        onChange={o => setF(x => ({ ...x, ob: { ...x.ob, ...o }, area: o.status && ['hamil', 'nifas'].includes(o.status) && !x.area ? 'ponek' : x.area }))} />}
+
       <div className="tr-step"><h4><i>2</i> Tanda vital & nyeri <span className="muted small">— tersimpan juga ke TTV & EWS</span></h4>
         <div className="tr-vitals">{VITALS.map(([k, l, u]) => (
           <label key={k}><span>{l}</span><span className="tr-in"><input type="number" inputMode="decimal" value={f.vitals[k] ?? ''} onChange={e => set({ vitals: { ...f.vitals, [k]: e.target.value } })} /><small>{u}</small></span></label>))}
@@ -148,7 +199,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
       </div>
 
       {!stopA && <div className="tr-step"><h4><i>B</i> Situasi risiko tinggi?</h4>
-        <Chips list={cfg.step_b || []} value={f.b} onChange={b => set({ b })} tone="amber" />
+        <Chips list={listB} value={f.b} onChange={b => set({ b })} tone="amber" />
         {stopB && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> ESI 2 — pasien tidak boleh menunggu; segera ke dokter.</p>}
       </div>}
 
@@ -223,6 +274,10 @@ function VerifyForm({ id, t, cfg, toast, onCancel, onSaved }) {
     </section>);
 }
 
+const obLine = o => [o.status === 'hamil' ? 'Hamil' : 'Nifas', [o.g, o.p, o.a].some(v => v != null) ? `G${o.g ?? '-'}P${o.p ?? '-'}A${o.a ?? '-'}` : '',
+  o.ga != null ? `UK ${o.ga} mg` : '', o.pp_days != null ? `hari ke-${o.pp_days}` : '', o.fhr != null ? `DJJ ${o.fhr}` : '',
+  o.bleeding && o.bleeding !== 'none' ? `perdarahan ${{ spotting: 'bercak', moderate: 'aktif', heavy: 'banyak' }[o.bleeding]}` : ''].filter(Boolean).join(' · ');
+
 function TriageHistory({ t, cfg }) {
   const h = t.history;
   if (!h.length) return null;
@@ -238,6 +293,7 @@ function TriageHistory({ t, cfg }) {
             <b>{KIND_LABEL[x.kind]} · ESI {x.level}{x.level_suggested && x.level_suggested !== x.level ? ` (saran ESI ${x.level_suggested})` : ''}</b>
             <small>{PROF_LABEL[x.profession]} {x.created_by_name} · {dt(x.assessed_at)}{x.area ? ` · ${(cfg.areas || []).find(a => a[0] === x.area)?.[1] || x.area}` : ''}</small>
             {x.chief_complaint && x.kind === 'initial' && <small>Keluhan: {x.chief_complaint}</small>}
+            {['hamil', 'nifas'].includes(x.answers?.ob?.status) && <small>Obstetri: {obLine(x.answers.ob)}</small>}
             {x.result?.reasons?.length > 0 && x.kind !== 'verify' && <small>Dasar: {x.result.reasons.join(' · ')}</small>}
             {x.result?.ews?.score != null && x.kind !== 'verify' && <small>EWS {x.result.ews.score}</small>}
             {x.override_reason && <small className="tr-warn">Override: {x.override_reason}</small>}

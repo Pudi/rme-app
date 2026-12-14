@@ -67,3 +67,22 @@ test('suhu bayi: < 28 hari demam ≥ 38 °C dan < 90 hari hipotermia → ESI 2',
 test('suhu bayi tetap ESI 2 walau sumber daya 0, 1, atau belum dijawab (temuan review)', () => {
   for (const resources of [[], ['lab'], null]) assert.equal(suggest(cfg, { resources, vitals: { temp: 38.2 } }, { months: 0, days: 10 }).level, 2);
 });
+const OB = (o = {}) => ({ status: 'hamil', ga: 36, ...o });
+test('obstetri: hipertensi berat, DJJ abnormal, gerak janin berkurang → ESI 2', () => {
+  assert.equal(suggest(cfg, { resources: [], ob: OB(), vitals: { sbp: 165, dbp: 100 } }).level, 2);
+  assert.equal(suggest(cfg, { resources: [], ob: OB({ fhr: 100 }) }).level, 2);
+  assert.equal(suggest(cfg, { resources: [], ob: OB({ fm: 'berkurang' }) }).level, 2);
+});
+test('obstetri: kontraksi teratur / ketuban pecah sebelum 37 minggu → ESI 2; aterm tanpa tanda bahaya ikut sumber daya', () => {
+  assert.equal(suggest(cfg, { resources: [], ob: OB({ ga: 33, contraction: 'regular' }) }).level, 2);
+  assert.equal(suggest(cfg, { resources: [], ob: OB({ ga: 34, membranes: 'ruptured' }) }).level, 2);
+  assert.equal(suggest(cfg, { resources: ['lab'], ob: OB({ ga: 39, contraction: 'regular', fhr: 140, fm: 'normal' }), vitals: { sbp: 120, dbp: 80 } }).level, 4);
+});
+test('obstetri: eklampsia (langkah A ob) → ESI 1; kode ob ditolak bila pasien tidak hamil/nifas', () => {
+  assert.equal(suggest(cfg, { a: ['ob_eclampsia'], ob: OB() }).level, 1);
+  assert.equal(suggest(cfg, { a: ['ob_eclampsia'], resources: [] }).level, 5);
+});
+test('obstetri: DJJ tidak dinilai sebelum 20 minggu; nifas perdarahan banyak → ESI 2', () => {
+  assert.equal(suggest(cfg, { resources: [], ob: OB({ ga: 14, fhr: 170 }) }).level, 5);
+  assert.equal(suggest(cfg, { resources: [], ob: { status: 'nifas', bleeding: 'heavy' } }).level, 2);
+});

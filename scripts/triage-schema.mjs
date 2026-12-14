@@ -87,6 +87,20 @@ export const TRIAGE_CONFIG_V1 = {
   // Override level dari rekomendasi sistem: wajib kode alasan + justifikasi klinis (STARKES AKP)
   override_reasons: ['Deteriorasi klinis cepat saat observasi', 'TTV abnormal merupakan baseline kronis pasien', 'Keputusan klinis dokter jaga / DPJP IGD', 'Takikardia/takipnea sementara akibat menangis/cemas'],
   override_min_chars: 15,
+  // Triase obstetri (bidan, area PONEK) — pasien hamil atau nifas (≤ 42 hari). Kriteria & ambang USULAN AWAL, wajib disahkan
+  // Komite Medik (SMF Obgin) & Keperawatan/Kebidanan. Level tetap skala ESI 1–5 agar satu antrean IGD.
+  obstetric: {
+    age_min: 10, age_max: 55, postpartum_days: 42,
+    step_a: [
+      ['ob_eclampsia', 'Kejang / eklampsia'], ['ob_hemorrhage_shock', 'Perdarahan hebat dengan tanda syok'],
+      ['ob_cord', 'Tali pusat menumbung'], ['ob_imminent', 'Persalinan segera: kepala tampak / ingin mengejan kuat'],
+    ],
+    step_b: [
+      ['ob_preeclampsia_sx', 'Gejala preeklampsia berat (nyeri kepala hebat, pandangan kabur, nyeri ulu hati)'], ['ob_abruption', 'Nyeri perut hebat / perut tegang seperti papan'],
+      ['ob_trauma', 'Trauma pada kehamilan ≥ 20 minggu'], ['ob_pp_bleeding', 'Perdarahan pascapersalinan'], ['ob_ectopic', 'Curiga kehamilan ektopik terganggu'],
+    ],
+    sbp_severe: 160, dbp_severe: 110, fhr_low: 110, fhr_high: 160, preterm_weeks: 37, fetal_weeks: 20,
+  },
   complaints: ['Nyeri dada', 'Sesak napas', 'Penurunan kesadaran', 'Kejang', 'Trauma / kecelakaan', 'Demam', 'Nyeri perut', 'Muntah / diare', 'Perdarahan', 'Kelemahan anggota gerak', 'Luka', 'Keracunan'],
 };
 
