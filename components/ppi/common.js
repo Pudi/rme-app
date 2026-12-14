@@ -47,7 +47,8 @@ export function PpiHero({ title, sub, active, right, children }) {
 
 /* ============ Form dinamis (item dari ppi.form_def, berversi) ============ */
 const YN = [['ya', 'Ya'], ['tidak', 'Tidak']];
-export function DynForm({ items, ans, setAns, auto = {}, readOnly }) {
+export const isVisible = (it, ans) => visible(it, ans);
+export function DynForm({ items, ans, setAns, auto = {}, readOnly, hideLegend }) {
   const groups = useMemo(() => {
     const g = [];
     for (const it of items || []) { let x = g.find(y => y.g === (it.g || '')); if (!x) g.push(x = { g: it.g || '', items: [] }); x.items.push(it); }
@@ -61,7 +62,7 @@ export function DynForm({ items, ans, setAns, auto = {}, readOnly }) {
         if (!vis.length) return null;
         return (
           <fieldset key={gr.g} className={`ppi-grp ${gr.items.some(i => i.b) ? 'bundle' : ''}`}>
-            {gr.g && <legend>{gr.items.some(i => i.b) && <Sparkles size={13} aria-hidden="true" />}{gr.g}</legend>}
+            {gr.g && !hideLegend && <legend>{gr.items.some(i => i.b) && <Sparkles size={13} aria-hidden="true" />}{gr.g}</legend>}
             {vis.map(it => <Item key={it.k} it={it} v={ans[it.k]} set={v => set(it.k, v)} auto={auto[it.k]} ro={readOnly} />)}
           </fieldset>
         );
@@ -107,7 +108,7 @@ export function BundleMeter({ items, ans, compact }) {
   const p = pct(b.met, b.eligible);
   return (
     <div className={`ppi-meter ${compact ? 'sm' : ''}`} title={b.miss.length ? `Belum patuh: ${b.miss.join('; ')}` : undefined}>
-      <span>Bundle <b>{b.met}/{b.eligible}</b>{b.eligible < total && <small> · {total - b.eligible} N/A/kosong</small>}</span>
+      <span>{b.eligible ? <>Bundle patuh <b>{b.met}/{b.eligible}</b>{b.eligible < total && <small> · {total - b.eligible} belum diisi/N/A</small>}</> : <>Bundle <small>belum diisi · {total} elemen</small></>}</span>
       <i><em style={{ width: `${p ?? 0}%` }} className={p == null ? '' : p >= 85 ? 'ok' : p >= 60 ? 'warn' : 'bad'} /></i>
       <b className="ppi-meter-v">{p == null ? '—' : `${p}%`}</b>
     </div>
