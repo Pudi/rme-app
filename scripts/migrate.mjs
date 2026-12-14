@@ -761,7 +761,7 @@ try {
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, category text, group_name text, name text, loinc text, result_type text, unit text, ref_low numeric, ref_high numeric, ref_text text, crit_low numeric, crit_high numeric, specimen text, sort int)
     ON CONFLICT (code) DO NOTHING`, [JSON.stringify([...SERVICES, ...SERVICES_EXTRA].map(([code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen], i) =>
       ({ code, category, group_name, name, loinc, result_type, unit, ref_low, ref_high, ref_text, crit_low, crit_high, specimen, sort: i * 10 })))]);
-  // v0.83.0: nilai rujukan per jenis kelamin & umur (contoh; hanya mengisi yang masih kosong — perubahan Instalasi Lab tidak ditimpa)
+  // v0.84.0: nilai rujukan per jenis kelamin & umur (contoh; hanya mengisi yang masih kosong — perubahan Instalasi Lab tidak ditimpa)
   for (const [code, rows] of Object.entries(LAB_REF_RANGES)) await db.query(`UPDATE cws.service SET ref_ranges = $2::jsonb WHERE code = $1 AND ref_ranges IS NULL`, [code, JSON.stringify(labRefJson(rows))]);
   // Jenis spesimen SNOMED CT (SATUSEHAT) + tautkan item katalog yang masih memakai teks spesimen
   await db.query(`INSERT INTO cws.specimen_type (code, display, display_id, container, sort)

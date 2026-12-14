@@ -8720,7 +8720,7 @@ circle.hx-arc, path.hx-arc { transition: stroke-dasharray 1.1s cubic-bezier(.2, 
   .dps-print footer { display: flex; justify-content: space-between; margin-top: 18px; font-size: 9pt } .dps-print .sig { text-align: center }
 }
 
-/* ===== Ringkasan rujukan keluar di Status Pasien (rjk-, v0.83.0) ===== */
+/* ===== Ringkasan rujukan keluar di Status Pasien (rjk-, v0.84.0) ===== */
 .rjk-ref { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0; }
 .rjk-ref > div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
 .rjk-ref dt { color: var(--muted); font-size: 12px; }

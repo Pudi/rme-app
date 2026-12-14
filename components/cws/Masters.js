@@ -5,6 +5,7 @@ import { DEPTS } from '@/lib/pm';
 import { api, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { RankBars } from './Charts';
+import { formatRanges } from '@/lib/lab-ref';
 
 const CATEGORY = { LAB_PK: 'Lab Patologi Klinik', LAB_PA: 'Patologi Anatomi', MIKRO: 'Mikrobiologi', RAD: 'Radiologi', ECHO: 'Ekokardiografi', EKG: 'EKG', ENDO: 'Endoskopi', HD: 'Hemodialisis', LAIN: 'Lainnya' };
 
@@ -217,7 +218,10 @@ export function ServiceCatalog({ canWrite }) {
           <option value="">— tanpa spesimen —</option>{specs.map(s => <option key={s.code} value={s.code}>{s.display_id} ({s.code})</option>)}</select></label>
         {F('specimen', 'Keterangan spesimen / tabung')}{F('unit', 'Satuan (UCUM)')}</div>
       <h4>Nilai rujukan & kritis</h4>
-      <div className="form-grid g3">{F('ref_low', 'Rujukan bawah', { inputMode: 'decimal' })}{F('ref_high', 'Rujukan atas', { inputMode: 'decimal' })}{F('ref_text', 'Rujukan (teks)')}{F('crit_low', 'Kritis ≤', { inputMode: 'decimal' })}{F('crit_high', 'Kritis ≥', { inputMode: 'decimal' })}{F('sort', 'Urutan', { inputMode: 'numeric' })}</div>
+      <div className="form-grid g3">{F('ref_low', 'Rujukan bawah', { inputMode: 'decimal' })}{F('ref_high', 'Rujukan atas', { inputMode: 'decimal' })}{F('ref_text', 'Rujukan (teks)')}{F('crit_low', 'Kritis ≤', { inputMode: 'decimal' })}{F('crit_high', 'Kritis ≥', { inputMode: 'decimal' })}{F('sort', 'Urutan', { inputMode: 'numeric' })}
+        {ed.result_type === 'numeric' && <label className="span3">Rujukan per jenis kelamin & umur (opsional, satu baris per kelompok)
+          <textarea rows={4} value={ed.ref_ranges_text ?? formatRanges(ed.ref_ranges)} onChange={e => setEd(x => ({ ...x, ref_ranges_text: e.target.value }))} placeholder={'L 12-200: 13-17\nP 12-200: 12-15\nsemua 0-12: 11.5-15.5'} />
+          <small className="muted">Format: jenis kelamin (L/P/semua) umur min-maks (tahun): rujukan bawah-atas. Bila tidak ada yang cocok, dipakai rujukan bawah/atas di atas. Nilai contoh wajib diverifikasi Instalasi Lab.</small></label>}</div>
       <div className="row"><label className="check"><input type="checkbox" checked={ed.is_active !== false} onChange={e => setEd(x => ({ ...x, is_active: e.target.checked }))} /> Aktif</label>
         <label className="check"><input type="checkbox" checked={!!ed.verified} onChange={e => setEd(x => ({ ...x, verified: e.target.checked }))} /> Terverifikasi instalasi</label></div></Modal>}
     {imp && <Modal wide title={`Impor ${imp.name}`} onClose={() => setImp(null)} footer={<><button className="btn" onClick={() => setImp(null)}>Batal</button><button className="btn primary" disabled={!imp.rows.length} onClick={runImport}>Impor {imp.rows.length} baris</button></>}>

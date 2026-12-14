@@ -7,7 +7,7 @@ import { api, fmtTime, fmtDate } from '@/lib/client';
 /* waktu lokal (WIB perangkat) untuk batas input datetime-local */
 const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
-/* Ringkasan rujukan keluar (v0.83.0) — selaras dengan lib/referral.js */
+/* Ringkasan rujukan keluar (v0.84.0) — selaras dengan lib/referral.js */
 const REF_FIELDS = [
   ['reason', 'Alasan rujukan', 'mis. butuh PCI primer, ICU penuh'],
   ['condition', 'Kondisi saat dirujuk (kesadaran, TTV)', 'mis. GCS 15, TD 110/70, N 98, RR 20, SpO2 96% O2 3 lpm'],

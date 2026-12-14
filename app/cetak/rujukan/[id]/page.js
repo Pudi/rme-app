@@ -10,7 +10,7 @@ import PrintNow from '../../[kind]/[id]/PrintNow';
 export const metadata = { title: 'Surat Rujukan - RME NOTOPURO' };
 const fmtD = d => (d ? (d instanceof Date ? d : new Date(`${String(d).slice(0, 10)}T00:00:00`)).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '-');
 
-/* Surat rujukan keluar (v0.83.0): dari status pulang Dirujuk / Pindah RS beserta ringkasan rujukan */
+/* Surat rujukan keluar (v0.84.0): dari status pulang Dirujuk / Pindah RS beserta ringkasan rujukan */
 export default async function Page({ params }) {
   const { id } = await params;
   const user = await currentUser();

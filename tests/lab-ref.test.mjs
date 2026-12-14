@@ -26,3 +26,15 @@ test('kasus 3: NS1 "Positif" dengan rujukan "Negatif" → abnormal otomatis', ()
 test('tanggal lahir berupa objek Date (dari driver pg) tetap terbaca', () => {
   assert.equal(pickRef(hb, { gender_code: 'female', birth_date: new Date('1997-01-01T00:00:00Z') }, at).ref_high, 15);
 });
+import { parseRanges, formatRanges } from '../lib/lab-ref.js';
+test('teks rujukan per kelompok dapat diedit dan dibaca ulang', () => {
+  const txt = formatRanges(toJson(REF_RANGES['PK-HB']));
+  assert.deepEqual(parseRanges(txt).rows, toJson(REF_RANGES['PK-HB']));
+  assert.match(parseRanges('L 12: 13-17').error, /Baris 1/);
+  assert.match(parseRanges('L 12-200: 17-13').error, /rujukan atas/);
+  assert.deepEqual(parseRanges('').rows, []);
+});
+test('rujukan khusus tidak menimpa teks rujukan (tampilan memakai angka)', () => {
+  const r = pickRef(hb, { gender_code: 'female', birth_date: '1997-01-01' }, at);
+  assert.equal(r.ref_text, ''); assert.match(r.ref_group, /perempuan/);
+});
