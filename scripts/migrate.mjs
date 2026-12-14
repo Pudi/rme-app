@@ -788,6 +788,7 @@ try {
   // v0.76: Kemoterapi/Sitostatika — protokol, jadwal, order dispensing (aturan default tidak menimpa perubahan; regimen contoh berstatus draft)
   await db.query(ONKO_SCHEMA);
   await db.query(`INSERT INTO onko.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ONKO_DEFAULTS)]);
+  await db.query(DDD_SCHEMA);
   await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, atc_code, notes)
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, false, x.atc, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, atc text, high_alert boolean)
@@ -800,7 +801,7 @@ try {
         VALUES ($1,$2,$3,(SELECT id FROM cws.drug WHERE code = $4::text),$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`, [ins.rows[0].id, i, phase, dcode, name, basis, dose, unit, route, days, duration, timing, diluent, max, cum, compound]);
   }
   // v0.60: ATC/DDD WHO — aturan DDD & alert peresepan (seed tidak menimpa perubahan Komite Farmasi & Terapi)
-  await db.query(DDD_SCHEMA);
+  // (DDD_SCHEMA dijalankan sebelum seed obat kemoterapi karena kolom cws.drug.atc_code dibuat di sana — T01)
   await db.query(`INSERT INTO cts_atc_ddd (atc_code, route, ddd, uom, note, source)
     SELECT x.a, x.r, x.d, x.u, COALESCE(x.n, ''), 'WHO' FROM jsonb_to_recordset($1::jsonb) AS x(a text, r text, d numeric, u text, n text) ON CONFLICT DO NOTHING`,
   [JSON.stringify(WHO_DDD.map(([a, r, d, u, n]) => ({ a, r, d, u, n })))]);
@@ -1249,7 +1250,7 @@ try {
         ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, w]);
     }
     for (const [m, w] of [['svc.ppi.dashboard', false], ['svc.ppi.report', false]]) await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write)
-      SELECT id, $2, true, $3 FROM user_groups WHERE kode = 'MANAJEMEN' ON CONFLICT (group_id, menu_code) DO NOTHING`, [m, w]);
+      SELECT id, $1, true, $2 FROM user_groups WHERE kode = 'MANAJEMEN' ON CONFLICT (group_id, menu_code) DO NOTHING`, [m, w]);
   }
   // v0.81: hak awal Pemulangan sekali saat menu dibuat — PPA ruangan menyusun discharge planning di EHR; DPJP mengesahkan resume pulang
   if (dpsNew) {
