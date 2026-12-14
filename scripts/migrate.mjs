@@ -27,6 +27,8 @@ import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
 import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
+import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
+import { HCS_DEFAULTS } from './hcs-const.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
 const db = pool();
@@ -812,6 +814,37 @@ try {
       note = CASE WHEN note = '' THEN 'Dosis maksimum harian: contoh, verifikasi KFT' ELSE note END
     WHERE atc_code = $1 AND route = $2 AND max_daily IS NULL AND updated_by IS NULL`, [a, r, m, u]);
   await db.query(`UPDATE cws.drug d SET atc_code = x.atc FROM jsonb_each_text($1::jsonb) AS x(code, atc) WHERE d.code = x.code AND d.atc_code IS NULL`, [JSON.stringify(DRUG_ATC)]);
+  // v0.83: Master Healthcare Services — Layanan, Tindakan (ICD-9-CM/KPTL), Daftar Tarif berversi. Seed CONTOH hanya bila kode belum ada;
+  // daftar tarif simulasi (ASUMSI, status DRAF) hanya dibuat sekali dan tidak pernah menimpa daftar tarif buatan RS.
+  await db.query(HCS_SCHEMA);
+  await db.query(`INSERT INTO hcs.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(HCS_DEFAULTS)]);
+  await db.query(`INSERT INTO hcs.service (code, name, category, care_setting, service_line, specialty, service_group, charge_unit, sort_order, source, description)
+    SELECT x.code, x.name, x.category, x.care, x.line, x.spec, x.grp, x.unit, x.ord, 'CONTOH', 'Data contoh — sesuaikan dengan SK pelayanan & struktur organisasi RS'
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, category text, care text, line text, spec text, grp text, unit text, ord int) ON CONFLICT (code) DO NOTHING`,
+  [JSON.stringify(HCS_SERVICES.map(([code, name, category, care, line, spec, grp, unit], i) => ({ code, name, category, care, line, spec, grp, unit, ord: (i + 1) * 10 })))]);
+  await db.query(`INSERT INTO hcs.procedure (code, name, service_code, kind, complexity, performer, icd9cm, care_settings, charge_unit, needs_consent, sort_order, source, description)
+    SELECT x.code, x.name, (SELECT code FROM hcs.service WHERE code = x.svc), x.kind, x.cx, x.perf, x.icd, x.cs, x.unit, x.consent, x.ord, 'CONTOH',
+      'Data contoh — verifikasi kategori & kode ICD-9-CM oleh Komite Medis dan Unit Rekam Medis/Casemix'
+    FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, svc text, kind text, cx text, perf text, icd text[], cs text[], unit text, consent boolean, ord int) ON CONFLICT (code) DO NOTHING`,
+  [JSON.stringify(HCS_PROCEDURES.map(([code, name, svc, kind, cx, perf, icd, cs, unit, consent], i) => ({ code, name, svc, kind, cx, perf, icd, cs, unit, consent, ord: (i + 1) * 10 })))]);
+  // Saran KPTL resmi (mapping SATUSEHAT ICD-9-CM → KPTL) untuk tindakan contoh yang belum ber-KPTL — hanya bila padanannya tunggal
+  await db.query(`UPDATE hcs.procedure p SET kptl_code = m.target_code, kptl_display = (SELECT display FROM cts_concepts WHERE system_code = 'KPTL' AND code = m.target_code)
+    FROM (SELECT source_code, min(target_code) AS target_code FROM cts_mappings WHERE source_system = 'ICD9CM' AND target_system = 'KPTL' AND status = 'APPROVED'
+      AND (valid_from IS NULL OR valid_from <= (now() AT TIME ZONE 'Asia/Jakarta')::date) AND (valid_until IS NULL OR valid_until >= (now() AT TIME ZONE 'Asia/Jakarta')::date) GROUP BY 1 HAVING count(*) = 1) m
+    WHERE p.source = 'CONTOH' AND p.kptl_code IS NULL AND p.updated_by IS NULL AND cardinality(p.icd9cm) = 1 AND p.icd9cm[1] = m.source_code`).catch(() => {});
+  {
+    const [code, name, payer, from, notes] = HCS_SIM_SCHEDULE;
+    // Jadwal & baris dibuat terpisah tapi idempoten: bila migrasi sempat gagal di tengah, run berikutnya melengkapi baris yang belum ada.
+    // Hanya selama daftar simulasi masih DRAF dan belum pernah disunting (tidak menimpa perubahan Tim Tarif).
+    await db.query(`INSERT INTO hcs.tariff_schedule (code, name, payer_scope, effective_from, status, is_assumption, notes, legal_basis)
+      VALUES ($1,$2,$3,$4,'DRAFT',true,$5,'') ON CONFLICT (code) DO NOTHING`, [code, name, payer, from, notes]);
+    const sch = await db.query(`SELECT s.id FROM hcs.tariff_schedule s WHERE s.code = $1 AND s.status = 'DRAFT' AND s.is_assumption
+      AND NOT EXISTS (SELECT 1 FROM hcs.tariff t WHERE t.schedule_id = s.id AND t.updated_by IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM hcs.log l WHERE l.entity = 'tariff' AND l.entity_key LIKE s.id::text || ':%')`, [code]);
+    if (sch.rows[0]) await db.query(`INSERT INTO hcs.tariff (schedule_id, item_type, item_code, class_code, jasa_sarana, jasa_medis, jasa_keperawatan, jasa_lain, note)
+      SELECT $1, x.t, x.c, x.k, x.js, x.jm, x.jk, x.jl, 'ASUMSI simulasi' FROM jsonb_to_recordset($2::jsonb) AS x(t text, c text, k text, js numeric, jm numeric, jk numeric, jl numeric)
+      ON CONFLICT DO NOTHING`, [sch.rows[0].id, JSON.stringify(simulationRows().map(r => ({ t: r.item_type, c: r.item_code, k: r.class_code, js: r.jasa_sarana, jm: r.jasa_medis, jk: r.jasa_keperawatan, jl: r.jasa_lain })))]);
+  }
   // v0.16: tautan ke SIMRS (pegawai SDM & billing), gelar, unit billing per instalasi, log impor paket data
   await db.query(`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS sdm_pegawai_id INTEGER;
@@ -1082,6 +1115,9 @@ try {
   // Sekali saja (penanda di app_migration_marks) agar admin tetap bisa menampilkannya lagi lewat Manajemen Menu.
   await db.query(`CREATE TABLE IF NOT EXISTS app_migration_marks (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   const hideUcw = await db.query(`INSERT INTO app_migration_marks (key) VALUES ('v0.46.5-hide-ucw-lab') ON CONFLICT DO NOTHING RETURNING key`);
+  // v0.83: menu rencana Layanan/Tindakan/Tarif diaktifkan (hanya bila masih rencana & belum diberi path oleh admin)
+  for (const [code, path] of [['master.services.layanan', '/master/layanan'], ['master.services.tindakan', '/master/tindakan'], ['master.services.tarif', '/master/tarif']])
+    await db.query(`UPDATE menus SET path = $2, status = 'ACTIVE', updated_at = now() WHERE code = $1 AND status = 'PLANNED' AND path IS NULL`, [code, path]);
   if (hideUcw.rows.length) {
     await db.query(`UPDATE menus SET status = 'HIDDEN', updated_at = now() WHERE code = 'svc.rekam_medis.ucw' AND status <> 'HIDDEN'`);
     console.log('[migrate] Menu Unified Clinical Workspace (simulasi) disembunyikan.');

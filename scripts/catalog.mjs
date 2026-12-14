@@ -25,6 +25,7 @@ const ORMS = 'Blueprint IMSMP / ORMS RSUD R.T. Notopuro v1.0';
 const PPI = 'Blueprint Final PPI Integrated RSUD R.T. Notopuro v1.0';
 const DPS = 'Blueprint Final Discharge Planning & Discharge Summary RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
+const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
 
 export const MENUS = [
   ['home', 'Beranda', 'PAGE', 'ACTIVE', '/dashboard', 'LayoutDashboard', null],
@@ -177,9 +178,11 @@ export const MENUS = [
   ['master.services', 'Healthcare Services', 'GROUP', 'ACTIVE', null, 'Hospital', CTS],
   ['master.services.units', 'Unit / Instalasi', 'PAGE', 'ACTIVE', '/master/units', 'Building2', PPDS],
   ['master.services.penunjang', 'Katalog Pemeriksaan Penunjang', 'PAGE', 'ACTIVE', '/master/penunjang', 'FlaskConical', UCW],
-  ['master.services.layanan', 'Layanan', 'PAGE', 'PLANNED', null, 'HeartPulse', CTS],
-  ['master.services.tindakan', 'Tindakan', 'PAGE', 'PLANNED', null, 'Syringe', CTS],
-  ['master.services.tarif', 'Tarif', 'PAGE', 'PLANNED', null, 'Receipt', CTS],
+  ['master.services.layanan', 'Layanan', 'PAGE', 'ACTIVE', '/master/layanan', 'HeartPulse', HCS],
+  ['master.services.tindakan', 'Tindakan', 'PAGE', 'ACTIVE', '/master/tindakan', 'Syringe', HCS],
+  ['master.services.tarif', 'Tarif', 'PAGE', 'ACTIVE', '/master/tarif', 'Receipt', HCS],
+  // hak di dalam halaman Tarif (tidak tampil di sidebar): mengesahkan/memberlakukan daftar tarif sesuai SK
+  ['master.services.tarif.approve', 'Pengesahan Daftar Tarif', 'PAGE', 'ACTIVE', '/master/tarif', 'BadgeCheck', HCS],
 
   ['master.mdi', 'Master Data Integration', 'GROUP', 'ACTIVE', null, 'Waypoints', CTS],
   ['master.mdi.mpi', 'MPI (Identitas Pasien)', 'PAGE', 'ACTIVE', '/master/mpi', 'IdCard', REG],
@@ -262,6 +265,11 @@ export const CTS_ROLES = [
     [['svc.ppi.dashboard', 'R'], ['svc.ppi.patients', 'R'], ['svc.ppi.patients.monitor', 'RW'], ['svc.ppi.program', 'RW'], ['svc.ppi.action', 'RW'], ['svc.ppi.report', 'R'], ['svc.rekam_medis.worklist', 'R']]],
   ['KOMITE_PPI', 'Ketua / Komite PPI', 'Menetapkan kasus, mengesahkan definisi, form, aturan & indikator, mengunci periode laporan',
     [['svc.ppi.*', 'RW']]],
+  // Master Healthcare Services (v0.83): penyusun tarif ≠ pengesah (segregation of duties, STARKES bab TKRS)
+  ['TIM_TARIF', 'Tim Tarif / Keuangan', 'Menyusun master layanan & tindakan, menghitung dan mengusulkan daftar tarif (draf)',
+    [['master.services.layanan', 'RW'], ['master.services.tindakan', 'RW'], ['master.services.tarif', 'RW'], ['master.cts.icd10.icd9cm', 'R'], ['master.cts.kptl', 'R']]],
+  ['PENGESAH_TARIF', 'Pengesah Tarif (Direksi)', 'Meninjau dan memberlakukan daftar tarif sesuai SK Direktur / Peraturan Kepala Daerah',
+    [['master.services.layanan', 'R'], ['master.services.tindakan', 'R'], ['master.services.tarif', 'R'], ['master.services.tarif.approve', 'RW']]],
   ['TERM_VIEWER', 'Viewer Terminologi', 'Pencarian dan penggunaan terminologi yang telah dipublikasikan',
     [['master.cts.search', 'R'], ['master.cts.dashboard', 'R']]],
 ];

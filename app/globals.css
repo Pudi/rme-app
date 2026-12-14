@@ -8726,3 +8726,63 @@ circle.hx-arc, path.hx-arc { transition: stroke-dasharray 1.1s cubic-bezier(.2, 
 .rjk-ref dt { color: var(--muted); font-size: 12px; }
 .rjk-ref dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .rjk-ref > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* ===== Master Healthcare Services: Layanan, Tindakan, Tarif (hcs-, v0.85.0) ===== */
+.hcs-stats { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)) }
+.hcs-stats .wl-stat b { font-size: 18px; overflow-wrap: anywhere; text-align: right }
+.hcs-note { background: color-mix(in srgb, var(--warn) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line)); border-radius: 12px; padding: 9px 12px; font-size: 13px; margin: 0 0 10px; line-height: 1.5 }
+.hcs-actions { gap: 8px; margin: 0 0 12px; align-items: center; flex-wrap: wrap }
+.hcs-actions .grow { flex: 1 }
+.hcs-ml { margin-left: 6px }
+.hcs-codes { display: inline-flex; flex-wrap: wrap; gap: 4px }
+.hcs-form { margin-bottom: 10px }
+.hcs-form > label, .hcs-factors > label { min-width: 0 }
+.hcs-checks { gap: 14px; flex-wrap: wrap; margin: 4px 0 8px }
+.hcs-fs { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 8px; margin: 0 0 10px; min-width: 0 }
+.hcs-fs legend { font-size: 12.5px; color: var(--muted); padding: 0 4px }
+.hcs-term { margin: 6px 0 10px; min-width: 0 }
+.hcs-term-l { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px }
+.hcs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px }
+.hcs-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 4px 3px 10px; max-width: 100%; min-width: 0 }
+.hcs-chip small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.hcs-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; border-radius: 999px }
+.hcs-chip button:hover { background: var(--brand-l); color: var(--danger) }
+.hcs-sugg { margin-bottom: 10px }
+.hcs-rowbtn { gap: 4px; flex-wrap: wrap; justify-content: flex-end }
+.hcs-rowbtn .btn.sm { min-height: 34px }
+.hcs-sel { min-width: 220px }
+.hcs-matrix td.num, .hcs-matrix th.num, .hcs-edit .num, .hcs-est .num { text-align: right; white-space: nowrap }
+.hcs-edit input { width: 100%; min-width: 92px; text-align: right }
+.hcs-qty { width: 64px; text-align: right }
+.hcs-warnbox { background: color-mix(in srgb, var(--warn) 10%, var(--card)); border-radius: 10px; padding: 8px 10px; margin-top: 8px }
+.hcs-logd { overflow-wrap: anywhere; max-width: 420px }
+.hcs-card { display: flex; flex-direction: column; gap: 8px }
+.hcs-factors { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px }
+.hcs-regs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px }
+.hcs-regs p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5 }
+.hcs-print { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--card); min-width: 0 }
+.hcs-print-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px }
+.hcs-print-head span { color: var(--muted); font-size: 13px }
+@media (max-width: 900px) { .hcs-factors { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@media (max-width: 700px) {
+  .hcs-factors { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .hcs-form.form-grid.g3, .hcs-form.form-grid { grid-template-columns: minmax(0, 1fr) }
+  .hcs-form .span2, .hcs-form .span3 { grid-column: auto }
+  .hcs-sel { min-width: 0; flex: 1 1 100% }
+  .hcs-edit, .hcs-edit tbody, .hcs-edit tr { display: block } .hcs-edit thead { display: none }
+  .hcs-edit tr { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 8px }
+  .hcs-edit td { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; border: 0; padding: 3px 0; align-items: center }
+  .hcs-edit td:nth-child(2)::before { content: 'Jasa sarana' } .hcs-edit td:nth-child(3)::before { content: 'Jasa medis' }
+  .hcs-edit td:nth-child(4)::before { content: 'Jasa keperawatan' } .hcs-edit td:nth-child(5)::before { content: 'Jasa lain' } .hcs-edit td:nth-child(6)::before { content: 'Total' }
+  .hcs-edit td::before { color: var(--muted); font-size: 12px; text-align: left }
+  .hcs-edit input { min-width: 0 }
+  .hcs-est .hcs-qty { width: 52px }
+}
+@media print {
+  body:has(.hcs-print) * { visibility: hidden }
+  body:has(.hcs-print) .hcs-print, body:has(.hcs-print) .hcs-print * { visibility: visible }
+  body:has(.hcs-print) .hcs-print { position: absolute; left: 0; top: 0; width: 100%; border: 0 }
+  body:has(.hcs-print) .hcs-print .no-print { display: none }
+  body:has(.hcs-print) .hcs-print input { border: 0; background: none }
+}
+.hcs-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; max-width: 420px }
