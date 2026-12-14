@@ -204,7 +204,7 @@ function Estimate({ toast }) {
       <div className="tbl-wrap"><table className="tbl compact hcs-est"><thead><tr><th>Item</th><th className="num">Jumlah</th><th>Cito</th><th className="num">Tarif satuan</th><th className="num">Subtotal</th><th className="no-print" /></tr></thead>
         <tbody>{items.map((it, idx) => { const l = res?.lines?.[idx]; return <tr key={idx}>
           <td>{it.name}<small className="muted block">{it.item_code}{l?.class_used && l.class_used !== cls ? ` · tarif ${classLabel(l.class_used)}` : ''}</small></td>
-          <td className="num"><input className="hcs-qty" inputMode="numeric" aria-label="Jumlah" value={it.qty} onChange={e => upd(idx, 'qty', e.target.value.replace(/\D/g, '') || '1')} /></td>
+          <td className="num"><input className="hcs-qty" inputMode="numeric" aria-label="Jumlah" value={it.qty} onChange={e => upd(idx, 'qty', String(Math.min(365, Number(e.target.value.replace(/\D/g, '')) || 1)))} /></td>
           <td>{it.item_type === 'TINDAKAN' ? <input type="checkbox" aria-label="Cito" checked={!!it.cito} onChange={e => upd(idx, 'cito', e.target.checked)} /> : '—'}</td>
           <td className="num">{l ? (l.unit_price == null ? <span className="pill-mini warn">Belum bertarif</span> : rupiah(l.unit_price)) : '…'}</td>
           <td className="num">{l?.subtotal != null ? rupiah(l.subtotal) : '—'}</td>
