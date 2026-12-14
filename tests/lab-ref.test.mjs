@@ -59,3 +59,9 @@ test('asam urat anak < 12 th punya rujukan sendiri', () => {
   const r = pickRef(ua, { gender_code: 'male', birth_date: '2020-01-01' }, at);
   assert.deepEqual([r.ref_low, r.ref_high], [2, 5.5]);
 });
+test('rentang khusus jenis kelamin menang atas rentang "semua" yang tumpang tindih', () => {
+  const svc = { ref_low: 1, ref_high: 2, ref_text: '', ref_ranges: parseRanges('semua 0-200: 10-20\nP 12-200: 12-15').rows };
+  const r = pickRef(svc, { gender_code: 'female', birth_date: '1990-01-01' }, at);
+  assert.deepEqual([r.ref_low, r.ref_high], [12, 15]);
+  assert.equal(pickRef(svc, { gender_code: 'male', birth_date: '1990-01-01' }, at).ref_low, 10);
+});
