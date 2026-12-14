@@ -168,7 +168,7 @@ function Step({ id, n, title, hint, state, summary, children }) {
 }
 
 /* Status satu tanda vital terhadap ambang zona bahaya usia pasien */
-function vitalFlag(k, v, z, cfg) {
+function vitalFlag(k, v, z, cfg, days = null) {
   if (v === '' || v == null || !Number.isFinite(Number(v))) return null;
   const x = Number(v);
   if (k === 'hr' && z?.hr && x > z.hr) return ['bad', `> ${z.hr}`];
@@ -177,6 +177,11 @@ function vitalFlag(k, v, z, cfg) {
   if (k === 'sbp' && x < 90) return ['bad', '< 90'];
   if (k === 'sbp' && x >= (cfg.obstetric?.sbp_severe ?? 160)) return ['warn', `≥ ${cfg.obstetric?.sbp_severe ?? 160}`];
   if (k === 'dbp' && x >= (cfg.obstetric?.dbp_severe ?? 110)) return ['warn', `≥ ${cfg.obstetric?.dbp_severe ?? 110}`];
+  const it = cfg.infant_temp;
+  if (k === 'temp' && it && days != null) { // bayi muda: ambang suhu sama dengan mesin saran (ESI 2)
+    if (days < it.fever_days && x >= it.fever_c) return ['bad', `bayi < ${it.fever_days} hari ≥ ${it.fever_c} °C`];
+    if (days < it.hypo_days && x < it.hypo_c) return ['bad', `bayi < ${it.hypo_days} hari < ${it.hypo_c} °C`];
+  }
   if (k === 'temp' && (x >= 38 || x < 36)) return ['warn', x >= 38 ? 'demam' : 'hipotermia'];
   return ['ok', ''];
 }
@@ -269,7 +274,7 @@ function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
           </Step>
 
           <Step id="tg-v" n={n('tg-v')} state={st('tg-v')} summary={steps[2].summary} title="Tanda vital & nyeri" hint={`Tersimpan juga ke TTV & EWS. Ambang usia ini: nadi > ${z?.hr ?? '–'}, napas > ${z?.rr ?? '–'}, SpO₂ < ${cfg.spo2_min ?? 92}%`}>
-            <div className="tr-vitals">{VITALS.map(([k, l, u]) => { const fl = vitalFlag(k, f.vitals[k], z, cfg); return (
+            <div className="tr-vitals">{VITALS.map(([k, l, u]) => { const fl = vitalFlag(k, f.vitals[k], z, cfg, t.days); return (
               <label key={k} className={fl ? `vf-${fl[0]}` : ''}><span>{l}{['hr', 'rr', 'spo2'].includes(k) && <em className="tg-req">wajib</em>}</span><span className="tr-in"><input type="number" inputMode="decimal" value={f.vitals[k] ?? ''} onChange={e => set({ vitals: { ...f.vitals, [k]: e.target.value } })} /><small>{u}</small></span>
                 {fl && fl[1] && <small className="tg-vf">{fl[0] === 'bad' ? 'Zona bahaya' : 'Perhatikan'} {fl[1]}</small>}</label>); })}
               <label className={f.gcs !== '' && Number(f.gcs) <= (cfg.gcs_critical ?? 8) ? 'vf-bad' : ''}><span>GCS (3–15)</span><span className="tr-in"><input type="number" inputMode="numeric" min={3} max={15} value={f.gcs} onChange={e => set({ gcs: e.target.value })} /><small>≤ {cfg.gcs_critical ?? 8} ESI 1</small></span></label>
