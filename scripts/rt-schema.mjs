@@ -63,7 +63,7 @@ export const RT_TRIGGERS = [
   ['reg.encounter', 'worklist', 'ROW'], ['reg.registration', 'worklist', 'STATEMENT'], ['wl.encounter_state', 'worklist', 'ROW'],
   ['wl.provider_assignment', 'worklist', 'ROW'], ['reg.queue_ticket', 'queue', 'STATEMENT'],
   ['cws.vital_sign', 'ehr', 'ROW'], ['cws.clinical_note', 'ehr', 'ROW'], ['cws.diagnosis', 'ehr', 'ROW'], ['cws.assessment', 'ehr', 'ROW'],
-  ['cws.allergy', 'ehr', 'ROW'], ['cws.nursing_care', 'ehr', 'ROW'], ['cws.attachment', 'ehr', 'STATEMENT'], ['cws.discharge', 'ehr', 'ROW'], ['cws.encounter_pathway', 'ehr', 'ROW'],
+  ['cws.allergy', 'ehr', 'ROW'], ['cws.nursing_care', 'ehr', 'ROW'], ['cws.attachment', 'ehr', 'STATEMENT'], ['cws.discharge', 'ehr', 'ROW'], ['cws.encounter_pathway', 'ehr', 'ROW'], ['triage.assessment', 'ehr', 'ROW'],
   ['cws.service_order', 'orders', 'ROW'], ['cws.service_order_item', 'orders', 'STATEMENT'], ['cws.result', 'orders', 'STATEMENT'],
   ['cws.prescription', 'pharmacy', 'ROW'],
   ['imms.home_med', 'pharmacy', 'ROW'], ['imms.reconciliation', 'pharmacy', 'ROW'], ['imms.intervention', 'pharmacy', 'ROW'], ['imms.counseling', 'pharmacy', 'ROW'],
