@@ -75,6 +75,7 @@ export const TRIAGE_CONFIG_V1 = {
   // Suhu bayi: < 28 hari ≥ 38,0 °C atau < 90 hari < 36,5 °C → zona bahaya
   infant_temp: { fever_days: 28, fever_c: 38, hypo_days: 90, hypo_c: 36.5 },
   pain_high: 7,
+  vitals_max_age_min: 30, // TTV untuk triase diambil dari catatan TTV terakhir bila diukur ≤ 30 menit lalu
   // Langkah D: zona bahaya TTV untuk calon ESI 3 (rujukan buku ESI; wajib disahkan)
   danger_zone: [
     { label: '< 3 bulan', max_months: 3, hr: 180, rr: 50 },
