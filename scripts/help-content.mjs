@@ -176,6 +176,7 @@ export const RELEASES = [
 
   ['0.87.0', '2026-12-14', 'Triase & Retriage IGD', '- Kunjungan IGD kini punya tab **Triase** di urutan pertama rekam medis pasien, dan tab ini langsung terbuka saat EHR pasien IGD dibuka\n- Form triase berlangkah sesuai **Emergency Severity Index (ESI)**: A tindakan penyelamatan nyawa, B situasi risiko tinggi, C perkiraan sumber daya, D zona bahaya tanda vital. Sistem menyarankan level, perawat/bidan/dokter yang memutuskan\n- **Safety catch**: GCS ≤ 8 langsung ESI 1; bayi < 28 hari demam ≥ 38 °C atau < 90 hari suhu < 36,5 °C masuk zona bahaya. Daftar "tidak dihitung sebagai sumber daya" ditampilkan agar tidak overtriage\n- Level akhir yang berbeda dari rekomendasi sistem (**override**) wajib memilih kode alasan dan menulis justifikasi klinis minimal 15 karakter; semua triase tersimpan sebagai riwayat (tidak ditimpa)\n- Warna zona ESI: Merah (1), Oranye (2), Kuning (3), Hijau (4), Biru (5), dengan target respons 0, 10, 30, 60, dan 120 menit\n- Tanda vital dan skala nyeri yang diisi saat triase langsung masuk ke TTV & EWS, tanpa input ulang\n- **Retriage terjadwal**: ESI 2 tiap 15 menit, ESI 3 tiap 30 menit, ESI 4 tiap 60 menit, ESI 5 tiap 120 menit; ESI 1 dipantau kontinu. Retriage berhenti saat pasien selesai di IGD\n- **Verifikasi dokter**: level yang ditetapkan perawat/bidan ditandai "menunggu verifikasi" sampai dokter menyetujui atau mengubahnya\n- Bila retriage menaikkan level, dokter dalam tim asuhan pasien menerima notifikasi\n- Pita pengingat di bawah header EHR: "Belum ditriase", "Retriage jatuh tempo", atau "Menunggu verifikasi dokter"\n- Worklist IGD: kartu **Perlu triase / retriage**, serta keterangan "Belum dikaji triase" dan hitung mundur retriage di setiap baris\n- **Triase obstetri (bidan · PONEK)**: untuk pasien perempuan usia subur, bidan mengisi status hamil/nifas, G-P-A, HPHT (usia kehamilan & taksiran persalinan dihitung otomatis), DJJ, gerak janin, kontraksi, ketuban, dan perdarahan. Eklamsia, perdarahan dengan syok, tali pusat menumbung, atau persalinan segera langsung ESI 1; hipertensi berat (≥ 160/110), DJJ di luar 110–160, gerak janin berkurang, ketuban bercampur mekonium, atau tanda persalinan prematur menjadi ESI 2. Area otomatis diarahkan ke PONEK\n- Angka interval retriage, ambang tanda vital, dan daftar tanda bahaya masih **usulan awal** yang menunggu pengesahan Komite Medik & Keperawatan'],
   ['0.89.0', '2026-12-15', 'Form triase IGD lebih ringkas & berlangkah', '- Form triase kini berlangkah jelas dengan **penanda kemajuan** di atas: Ancaman nyawa, Keluhan, Tanda vital, (Obstetri), Risiko tinggi, Sumber daya. Ketuk langkah untuk langsung melompat ke bagiannya\n- Pertanyaan ancaman nyawa dan risiko tinggi cukup dijawab **Tidak ada** dengan satu ketukan; daftar tanda bahaya baru muncul bila memilih **Ada**\n- Langkah yang tidak lagi diperlukan (misalnya setelah ESI 1 atau ESI 2 ditetapkan) ditandai "Tidak perlu" dan tidak perlu diisi\n- **Tidak ada input ganda**: tanda vital, kesadaran (ACVPU), GCS, dan skala nyeri diambil dari **Input TTV & EWS** dan form **Pengkajian GCS/Nyeri** yang sudah ada (catatan ≤ 30 menit). Tombol Input TTV di langkah Tanda vital membuka form TTV yang sama; hasilnya langsung dipakai triase dan tersimpan satu kali di TTV & EWS\n- Nilai tanda vital diberi warna bila masuk **zona bahaya** sesuai usia pasien, lengkap dengan ambangnya\n- **Panel hasil** (saran ESI, alasannya, level akhir, area, tombol simpan) selalu terlihat di samping form pada layar lebar; di ponsel ada bilah bawah yang menunjukkan level saat ini dan tombol Lanjut ke langkah berikutnya'],
+  ['0.90.0', '2026-12-15', 'Alat medis terhubung langsung ke rekam medis pasien', '- **Master › Alat Kesehatan** punya tab baru **Konektivitas Alat**: setiap unit alat (monitor pasien, tensimeter, oksimeter, glukometer, analyzer lab, EKG, modalitas radiologi) dapat dihubungkan ke RME dan menampilkan status **Terhubung / Tidak aktif sesaat / Terputus / Belum pernah terhubung** secara langsung\n- Atur dalam 3 langkah: pilih **fungsi alat** (TTV, Laboratorium & POCT, Radiologi, EKG), pilih **cara komunikasi** (HL7 v2, ASTM, FHIR, DICOM), lalu buat **token gateway**. Pemetaan kode bawaan sudah tersedia (LOINC, IEEE 11073, kode analyzer umum) dan bisa ditambah sendiri\n- **Uji pesan**: tempel contoh pesan dari vendor untuk melihat parameter yang dikenali, tanpa menyimpan data apa pun\n- Di **EHR pasien**: tekan **Pilih alat** (di tab TTV & EWS atau menu Lainnya › Alat Medis). Selama alat terpilih, hasil pengukuran masuk otomatis ke **TTV & EWS** (skor EWS dan alert langsung dihitung), **hasil laboratorium/EKG** (sebagai hasil sementara yang tetap divalidasi), atau **studi citra radiologi** dengan tautan ke PACS\n- **Pengaman salah pasien**: bila nomor RM atau nomor order di alat milik pasien lain, data **ditahan** dan petugas harus mencocokkan identitas sebelum menyimpan atau menolaknya. Alat yang kalibrasinya lewat tidak bisa dipilih\n- Alat yang sedang dipakai pasien lain harus **dipindahkan** dengan konfirmasi; alat otomatis terlepas dari pasien setelah waktu yang diatur (bawaan 2 jam)\n- **Mode simulator** untuk latihan tanpa perangkat keras: tombol **Kirim data** dan **Abnormal** meniru pengukuran; datanya ditandai [SIMULASI]\n- Riwayat TTV menampilkan nomor aset alat sumber data; setiap pesan alat tersimpan sebagai jejak audit integrasi'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -489,6 +490,45 @@ Alur sama dengan master: Draft → Review klinis → Disetujui (Komite) → Terb
 
 ### Template awal
 85 template awal (konteks Umum) dibangkitkan dari mapping utama master askep RS dan dapat direvisi atau dinonaktifkan oleh Komite.`],
+  ['konektivitas-alat-medis', 'GUIDE', 'Pharmacy & Medical Device', 'Menghubungkan alat medis ke rekam medis pasien', 'master.pharmacy.alkes', '0.90.0', '0.90.0', `Menu berada di **Master › Pharmacy & Medical Device › Alat Kesehatan**, tab **Konektivitas Alat**.
+
+## Cara kerja singkat
+Alat di ruangan tidak terhubung langsung ke internet. Alat tersambung ke **gateway/middleware RS** (komputer kecil atau server integrasi) lewat kabel serial, jaringan TCP/MLLP, atau DICOM. Gateway meneruskan setiap hasil ke RME lewat HTTPS dengan **token** milik alat tersebut. RME lalu membaca pesan, menentukan pasiennya, dan menyimpannya ke rekam medis.
+
+| Fungsi alat | Standar yang lazim | Hasil masuk ke |
+|---|---|---|
+| TTV / monitor pasien, tensimeter, oksimeter, termometer, timbangan, glukometer, CTG | HL7 v2 ORU^R01 (IHE PCD-01), FHIR Observation | TTV & EWS (skor dan alert langsung dihitung) |
+| Analyzer laboratorium & POCT | ASTM E1394 / LIS2-A2, HL7 v2 | Hasil order laboratorium (sementara, tetap divalidasi) |
+| EKG 12 lead | HL7 v2 / FHIR | Laporan hasil order EKG |
+| Radiologi (CR/DR, CT, MRI, USG) | DICOM Modality Worklist + studi di PACS | Studi citra pada order radiologi, dengan tautan viewer |
+
+## Menghubungkan alat
+1. Pastikan unit alat sudah ada di tab **Inventaris & Kalibrasi** (nomor aset, lokasi, tanggal kalibrasi).
+2. Buka tab **Konektivitas Alat**, klik alatnya.
+3. **Pengaturan**: pilih fungsi alat, protokol, jalur koneksi, ID stasiun (MSH-3 untuk HL7, nama pengirim ASTM, atau AE Title untuk DICOM). Pilih penyimpanan **Otomatis** atau **Tinjau dulu**.
+4. **Pemetaan kode**: pemetaan bawaan sudah mencakup LOINC, IEEE 11073 (monitor), dan kode analyzer umum. Tambahkan bila alat memakai kode lain, lalu cek di **Uji pesan**.
+5. **Gateway & token**: klik **Buat token**, salin (hanya tampil sekali), dan pasang di gateway. Gateway mengirim detak tiap ≤ 60 detik agar status **Terhubung**.
+
+## Memakai alat untuk pasien
+1. Buka EHR pasien › **TTV & EWS** › **Pilih alat** (atau menu **Lainnya › Alat Medis** untuk lab, EKG, radiologi).
+2. Pilih alat di samping pasien. Untuk lab/EKG/radiologi pilih juga ordernya (nomor order RME dipakai sebagai nomor sampel/accession).
+3. Lakukan pengukuran seperti biasa. Hasil muncul otomatis; tekan **Selesai** bila alat dilepas dari pasien.
+
+## Pengaman keselamatan pasien
+- Data **ditahan** bila nomor RM atau nomor order di alat milik pasien lain, atau alat belum dipilih untuk pasien. Petugas mencocokkan 2 identitas lalu **Simpan ke pasien ini**, atau **Tolak** dengan alasan.
+- Alat dengan kalibrasi lewat tidak bisa dipilih. Alat yang masih terikat ke pasien lain harus dipindahkan dengan konfirmasi.
+- Hasil lab dari analyzer selalu berstatus **sementara** dan tetap melalui validasi (termasuk validasi petugas kedua untuk nilai kritis).
+- Semua pesan alat tersimpan sebagai jejak audit; pesan mentah bisa dilihat pengelola master.
+
+## Mode simulator
+Centang **Mode simulator** untuk latihan tanpa perangkat. Di EHR muncul tombol **Kirim data** dan **Abnormal**. Data simulasi ditandai **[SIMULASI]**. Matikan mode ini untuk alat sungguhan.
+
+## Untuk tim IT
+- Kirim pesan: \`POST /api/mdc/ingest\` dengan header \`Authorization: Bearer <token>\` dan body \`{"protocol":"HL7V2","payload":"MSH|…"}\`, atau teks HL7/ASTM mentah. Respons berisi \`ack\` HL7 untuk diteruskan ke alat.
+- Detak: \`{"type":"heartbeat","info":{"agent":"nama-gateway"}}\`.
+- Worklist radiologi: \`GET /api/mdc/worklist\` (DICOM JSON) berisi order radiologi pasien yang sedang dipilih pada modalitas tersebut, untuk diubah gateway/PACS menjadi respons C-FIND.
+- Uji tanpa alat: \`node scripts/tools/mdc-gateway-sim.mjs --url <alamat RME> --token <token> --kind vital|lab|ekg|rad\`.
+- Kode pemetaan bawaan wajib dicocokkan dengan dokumen integrasi (conformance statement) vendor sebelum dipakai di produksi.`],
   ['master-layanan-tindakan-tarif', 'GUIDE', 'Healthcare Services', 'Master Layanan, Tindakan & Tarif', 'master.services.tarif', '0.85.0', '0.85.0', `Tiga menu di **Master › Healthcare Services** saling terhubung: **Layanan** menjadi induk **Tindakan**, dan keduanya diberi harga di **Tarif**.
 
 ## Layanan
