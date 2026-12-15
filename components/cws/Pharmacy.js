@@ -306,8 +306,8 @@ function ReviewModal({ p, busy, close, onVerify, onReject }) {
               <div className="tr-it-act"><button type="button" className={`btn sm ${on ? 'on' : ''}`} aria-expanded={on} onClick={() => setOpenId(on ? null : i.id)}><PencilLine size={13} /> {on ? 'Selesai ubah' : 'Ubah'}</button>
                 {(c || edit[i.id]) && <button type="button" className="btn sm" onClick={() => { setEdit(x => { const y = { ...x }; delete y[i.id]; return y; }); setOpenId(null); }}><Undo2 size={13} /> Kembalikan semula</button>}</div>
               {on && <div className="tr-ed">
-                <DrugPick value={e.drug || null} onPick={d => setE(i.id, 'drug', d)} />
-                {newHit?.level === 'danger' && <label id={`tr-allergy-${i.id}`} tabIndex={-1} className={`fx-ck ${e.allergy_ack ? 'on' : ''} ${errAlg && tried ? 'tr-bad' : ''}`}><input type="checkbox" checked={!!e.allergy_ack} onChange={ev => setE(i.id, 'allergy_ack', ev.target.checked)} />
+                <DrugPick value={e.drug || null} onPick={d => setEdit(x => ({ ...x, [i.id]: { ...x[i.id], drug: d, allergy_ack: null } }))} />
+                {newHit?.level === 'danger' && <label id={`tr-allergy-${i.id}`} tabIndex={-1} className={`fx-ck ${e.allergy_ack === e.drug?.id ? 'on' : ''} ${errAlg && tried ? 'tr-bad' : ''}`}><input type="checkbox" checked={e.allergy_ack === e.drug?.id} onChange={ev => setE(i.id, 'allergy_ack', ev.target.checked ? e.drug.id : null)} />
                   <span><b>Saya sudah menilai risiko alergi obat pengganti</b><small>{newHit.detail}</small></span></label>}
                 <div className="tr-ed-g">
                   <label className="fx-lbl">Jumlah<input id={`tr-qty-${i.id}`} inputMode="decimal" aria-invalid={!!errQty} className={errQty ? 'tr-inv' : ''} value={e.qty ?? String(Number(i.qty))} onChange={ev => setE(i.id, 'qty', ev.target.value)} />

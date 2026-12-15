@@ -64,6 +64,15 @@ test('obat pengganti bersinggungan alergi → wajib konfirmasi apoteker, lalu di
   assert.equal(drugAllergy(amlo, pen), null);
   let r = reviewChanges(items, { a: { drug: amox, reason: 'Duplikasi terapi' } }, pen);
   assert.equal(r.issues[0]?.field, 'allergy');
-  r = reviewChanges(items, { a: { drug: amox, reason: 'Duplikasi terapi', allergy_ack: true } }, pen);
+  r = reviewChanges(items, { a: { drug: amox, reason: 'Duplikasi terapi', allergy_ack: amox.id } }, pen);
   assert.equal(r.issues.length, 0); assert.equal(r.changes[0].allergy_ack, true);
+});
+
+test('konfirmasi alergi tidak terbawa saat obat pengganti diganti lagi', () => {
+  const ampi = { id: 'd-ampi', name: 'Ampicillin 1 g', unit: 'vial', atc_code: 'J01CA01' };
+  // konfirmasi diberikan untuk amoxicillin, lalu pilihan diganti ke ampicillin
+  const r = reviewChanges(items, { a: { drug: ampi, reason: 'Duplikasi terapi', allergy_ack: amox.id } }, pen);
+  assert.equal(r.issues[0]?.field, 'allergy'); assert.equal(r.changes[0].allergy_ack, undefined);
+  const legacy = reviewChanges(items, { a: { drug: ampi, reason: 'Duplikasi terapi', allergy_ack: true } }, pen);
+  assert.equal(legacy.issues[0]?.field, 'allergy');
 });
