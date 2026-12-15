@@ -44,6 +44,8 @@ const ALIAS = { ppi: ['asm', 'ppi'], kemo: ['asm', 'kemo'], rx: ['med', 'resep']
 const TRI = ['tri', 'Triase', Siren];
 // v0.91.0: Observasi Intensif (ICU/ICCU/PICU/NICU/HCU) — tampil di navigasi utama saat pasien menempati bed intensif
 const ICU = ['icu', 'Observasi Intensif', Wind];
+// v0.96.1: di menu Lainnya, Observasi Intensif (bila tidak tampil di navigasi utama) berada tepat di atas Status Pasien
+const moreWithIcu = on => (on ? MORE.flatMap(m => (m[0] === 'status' ? [ICU, m] : [m])) : MORE);
 const INTENSIVE = ['icu', 'hcu', 'nicu', 'picu'];
 const ALL = [TRI, ICU, ...NAV, ...MORE];
 export default function Ehr({ id: propId }) {
@@ -131,7 +133,7 @@ export default function Ehr({ id: propId }) {
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) || (tab === 'icu' && !icuOn) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
               <MoreHorizontal size={16} /> <span>{MORE.some(m => m[0] === tab) ? nm(tab, MORE.find(m => m[0] === tab)[1]) : tab === 'icu' && !icuOn ? ICU[1] : 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
-            {more && <div className="eh2-menu" role="menu">{[...MORE, ...(icuRead && !icuOn ? [ICU] : [])].filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+            {more && <div className="eh2-menu" role="menu">{moreWithIcu(icuRead && !icuOn).filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
               <Icon size={15} /> <span>{nm(k, label)}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
