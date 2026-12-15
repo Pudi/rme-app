@@ -25,6 +25,7 @@ const ORMS = 'Blueprint IMSMP / ORMS RSUD R.T. Notopuro v1.0';
 const PPI = 'Blueprint Final PPI Integrated RSUD R.T. Notopuro v1.0';
 const DPS = 'Blueprint Final Discharge Planning & Discharge Summary RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
+const ICU = 'Form Pengkajian Alat Bantu Pernafasan & Observasi Intensif RSUD R.T. Notopuro (Des 2026); KMK 1778/2010 Pedoman ICU; STARKES 2022';
 const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
 
 export const MENUS = [
@@ -120,6 +121,13 @@ export const MENUS = [
   ['svc.ppi.patients.monitor', 'Pengkajian & Monitoring PPI di EHR', 'PAGE', 'ACTIVE', '/ppi/pasien', 'ClipboardCheck', PPI],
   ['svc.ppi.validation.decide', 'Penetapan Kasus HAIs (IPCN / Ketua PPI)', 'PAGE', 'ACTIVE', '/ppi/validasi', 'BadgeCheck', PPI],
   ['svc.ppi.report.lock', 'Kunci & Revisi Periode Laporan', 'PAGE', 'ACTIVE', '/ppi/laporan', 'Lock', PPI],
+  // v0.91.0: Observasi Intensif & Alat Bantu Napas — kerja harian di EHR tab "Observasi Intensif"; halaman ini monitor lintas unit & rekap klaim
+  ['svc.icu', 'Pelayanan Intensif', 'GROUP', 'ACTIVE', null, 'HeartPulse', ICU],
+  ['svc.icu.monitor', 'Monitor Pasien Intensif', 'PAGE', 'ACTIVE', '/intensif', 'Activity', ICU],
+  ['svc.icu.claim', 'Rekap Klaim ICU & Ventilator', 'PAGE', 'ACTIVE', '/intensif/klaim', 'Receipt', ICU],
+  // hak di dalam EHR (tidak tampil di sidebar)
+  ['svc.icu.monitor.chart', 'Observasi Intensif di EHR (alat napas, TTV, obat, balance cairan)', 'PAGE', 'ACTIVE', '/intensif', 'NotebookPen', ICU],
+  ['svc.icu.monitor.validate', 'Validasi & TTD Dokter Alat Bantu Napas (QR)', 'PAGE', 'ACTIVE', '/intensif', 'BadgeCheck', ICU],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
   ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],
