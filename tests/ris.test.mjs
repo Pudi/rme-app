@@ -1,7 +1,7 @@
 // Uji logika murni RIS Radiologi (v0.93.0): slot & kapasitas, jam operasional, skrining keselamatan MRI/CT, UID DICOM. Jalankan: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanHours, freeSlots, inHours, inferProcedure, evaluateScreening, questionsFor, screeningRequired, uuidToOid, wibDate, wibMinutes, atWib, hm, parseHm, dowOf, addDays } from '../lib/ris-logic.js';
+import { validAnswer, cleanHours, freeSlots, inHours, inferProcedure, evaluateScreening, questionsFor, screeningRequired, uuidToOid, wibDate, wibMinutes, atWib, hm, parseHm, dowOf, addDays } from '../lib/ris-logic.js';
 
 const MRI = { slot_minutes: 30, buffer_minutes: 10, capacity: 1, hours: { 1: [['07:00', '10:00'], ['13:00', '15:00']] } };
 const MON = '2026-12-14'; // Senin
@@ -132,4 +132,15 @@ test('skrining kehamilan: wajib untuk perempuan 10–55 pada modalitas pengion &
   assert.equal(evaluateScreening({ mod_type: 'DX', answers: {}, sex: 'female', age: 28 }).result, 'incomplete');
   const mr = c => evaluateScreening({ ...base, sex: 'female', contrast: c, answers: { ...Object.fromEntries(questionsFor('MR', { contrast: c, sex: 'female', age: 40 }).flatMap(g => g.items).map(x => [x.id, 'no'])), pregnant: 'yes' } });
   assert.equal(mr(false).result, 'caution'); assert.equal(mr(true).result, 'blocked'); // gadolinium pada kehamilan
+});
+
+test('skrining: jawaban di luar pilihan yang sah tidak dianggap terjawab (tidak boleh menghasilkan "aman")', () => {
+  const r = evaluateScreening({ ...base, answers: mrAll(() => 'whatever') });
+  assert.equal(r.result, 'incomplete'); assert.ok(r.missing.length >= 15, `missing ${r.missing.length}`);
+  const one = evaluateScreening({ ...base, answers: { ...mrAll(() => 'no'), pacemaker: 'maybe' } });
+  assert.equal(one.result, 'incomplete'); assert.deepEqual(one.missing, ['pacemaker']);
+  const qs = questionsFor('MR', { sex: 'male', age: 40 }).flatMap(g => g.items);
+  assert.ok(validAnswer(qs.find(q => q.type === 'imp'), 'unknown'));
+  assert.ok(!validAnswer(qs.find(q => q.type === 'yn'), 'unknown')); // yn hanya ya/tidak
+  assert.ok(!validAnswer(qs[0], undefined));
 });

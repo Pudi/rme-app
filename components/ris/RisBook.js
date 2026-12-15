@@ -23,12 +23,15 @@ export default function RisBook({ unscheduled = [], mods = [], pick = null, appt
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const g = info?.groups.find(x => x.mod_type === sel?.mod_type);
-  const eligible = useMemo(() => mods.filter(m => m.status === 'active' && m.mod_type === sel?.mod_type), [mods, sel]);
+  const needsContrast = ['MR', 'CT', 'RF', 'XA'].includes(sel?.mod_type) && (g?.contrast === 'required' || (g?.contrast !== 'none' && contrast));
+  const active = useMemo(() => mods.filter(m => m.status === 'active' && m.mod_type === sel?.mod_type), [mods, sel]);
+  const eligible = useMemo(() => active.filter(m => !needsContrast || m.contrast_capable), [active, needsContrast]);
   const mod = mods.find(m => m.id === modId);
   const prio = info?.order.priority || 'routine';
 
   useEffect(() => { if (!sel) return; setInfo(null); api(`/api/ris/order/${sel.order_id}`).then(setInfo).catch(e => setErr(e.message)); }, [sel?.order_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sel && !modId && eligible.length === 1) setModId(eligible[0].id); }, [sel, eligible, modId]);
+  useEffect(() => { if (modId && !eligible.some(m => m.id === modId)) { setModId(''); setStart(''); } }, [eligible]); // eslint-disable-line react-hooks/exhaustive-deps
   const loadSlots = () => {
     if (!mod || mod.mode === 'QUEUE' || !g) return;
     setSlots(null);
@@ -73,7 +76,7 @@ export default function RisBook({ unscheduled = [], mods = [], pick = null, appt
         {prio === 'stat' && <p className="nc-callout warn"><Siren size={14} /> CITO: dapat disisipkan di slot yang sudah penuh{mod?.stat_24h ? ' dan di luar jam operasional' : ''}; pasien didahulukan di antrian.</p>}
         <label className="ris-f"><span>Modalitas</span>
           <select value={modId} onChange={e => { setModId(e.target.value); setStart(''); }}><option value="">— pilih —</option>{eligible.map(m => <option key={m.id} value={m.id}>{m.name}{m.room ? ` · ${m.room}` : ''}{m.mode === 'QUEUE' ? ' (antrian)' : ''}</option>)}</select></label>
-        {!eligible.length && <p className="nc-callout warn">Belum ada modalitas {MOD_TYPES[sel.mod_type]?.label} yang aktif. Aktifkan di tab Modalitas & Slot.</p>}
+        {!eligible.length && <p className="nc-callout warn">{active.length && needsContrast ? `Tidak ada modalitas ${MOD_TYPES[sel.mod_type]?.label} aktif yang mampu kontras. Tandai "Mampu kontras" di tab Modalitas & Slot atau batalkan kontras.` : `Belum ada modalitas ${MOD_TYPES[sel.mod_type]?.label} yang aktif. Aktifkan di tab Modalitas & Slot.`}</p>}
         {mod && mod.mode === 'QUEUE' && <p className="nc-callout">{mod.name} memakai sistem antrian (tanpa slot). Pasien masuk antrian hari ini dan dipanggil menurut prioritas & urutan hadir.</p>}
         {mod && mod.mode !== 'QUEUE' && <>
           <div className="ris-days" role="radiogroup" aria-label="Tanggal">{days.map(d => <button key={d} role="radio" aria-checked={date === d} className={date === d ? 'on' : ''} onClick={() => { setDate(d); setStart(''); }}>
