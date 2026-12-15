@@ -1,9 +1,8 @@
 'use client';
-import { postDiagnosis } from './dx-post';
 import { allergyState, latestBy, LEVEL_CLS } from './EhrAssessment';
 import { FORM, levelLabel } from '@/lib/assessment-forms';
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight, ClipboardList, FlaskConical, NotebookPen, Pill, Route, Stethoscope, TestTube, Activity, AlertTriangle, Bot, Brain, CheckCircle2, ChevronDown, Clock, FilePen, Gauge, HeartPulse, Plus, Search, ShieldCheck, Thermometer, Trash2, TrendingDown, TrendingUp, Wind } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ChevronRight, ClipboardList, FlaskConical, NotebookPen, Pill, Route, Stethoscope, TestTube, Activity, AlertTriangle, Bot, Brain, CheckCircle2, ChevronDown, Clock, FilePen, Gauge, HeartPulse, Plus, ShieldCheck, Thermometer, TrendingDown, TrendingUp, Wind } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { NEWS2_LEVEL } from '@/lib/ews';
 import VitalsPanel from '../ews/VitalsPanel';
@@ -132,7 +131,7 @@ export function Summary({ d, go, id, toast, reload, can }) {
     drafts > 0 && ['info', FilePen, `${drafts} draft CPPT belum ditandatangani`, 'soap'],
     !pw.length && d.pathway_suggestions.length > 0 && ['info', Route, `Pathway tersedia: ${d.pathway_suggestions.map(s => s.name).join(', ')}`, 'cp'],
   ].filter(Boolean);
-  const kpis = [['dx', Stethoscope, d.diagnoses.length, 'Diagnosa'], ['cppt', NotebookPen, signed.length, 'CPPT'], ['pen', FlaskConical, openOrders.length, 'Order aktif'],
+  const kpis = [['dx', Stethoscope, d.diagnoses.length, 'Dx & Tindakan'], ['cppt', NotebookPen, signed.length, 'CPPT'], ['pen', FlaskConical, openOrders.length, 'Order aktif'],
     ['pen', TestTube, results.length, `Hasil${abn ? ` · ${abn} abnormal` : ''}`, abn ? 'warn' : ''], ['rx', Pill, rxItems.length, 'Obat aktif']];
   return (
     <div className="ks">
@@ -144,7 +143,7 @@ export function Summary({ d, go, id, toast, reload, can }) {
       <div className="ks-kpis">{kpis.map(([tab, I, n, l, t], i) => <button key={i} type="button" className={`ks-kpi ${t || ''}`} onClick={() => go(tab)}><span className="ks-ic"><I size={15} aria-hidden="true" /></span><b>{n}</b><small>{l}</small></button>)}</div>
       <SnapVitals d={d} list={d.vitals} go={go} id={id} toast={toast} reload={reload} can={can} />
       <div className="ks-grid">
-        <Card icon={Stethoscope} title="Diagnosa" count={d.diagnoses.length} action="Kelola" onAction={() => go('dx')}>
+        <Card icon={Stethoscope} title="Diagnosa & Tindakan" count={d.diagnoses.length} action="Kelola" onAction={() => go('dx')}>
           {primary ? <div className="ks-dx main"><span className="code">{primary.code}</span><span><b>{primary.display}</b><small>Diagnosa utama</small></span></div>
             : <Empty icon={Stethoscope} text="Diagnosa utama belum ditetapkan." cta="Tetapkan diagnosa" onCta={can?.cppt ? () => go('dx') : null} />}
           {dxOther.map(x => <div key={x.id} className="ks-dx"><span className="code">{x.code}</span><span>{x.display}</span></div>)}
@@ -250,39 +249,7 @@ export function Cppt({ d, id, reload, toast, can, openAi, listOnly }) {
   );
 }
 
-/* ---------- Diagnosa ICD-10 ---------- */
-export function Diagnoses({ d, id, reload, toast, can }) {
-  const [term, setTerm] = useState('');
-  const [list, setList] = useState([]);
-  const [rank, setRank] = useState(d.diagnoses.some(x => x.rank === 'primary') ? 'secondary' : 'primary');
-  // pencarian otomatis saat mengetik (debounce) — tanpa harus menekan tombol Cari
-  useEffect(() => {
-    const t = term.trim(); if (t.length < 2) { setList([]); return; }
-    const h = setTimeout(() => api(`/api/cws/icd?q=${encodeURIComponent(t)}`, 'GET', undefined, { background: true }).then(r => setList(Array.isArray(r) ? r : [])).catch(() => setList([])), 250);
-    return () => clearTimeout(h);
-  }, [term]);
-  const search = e => e?.preventDefault();
-  async function add(x) { try { await postDiagnosis(id, { code: x.code, display: x.display, rank }); toast('Diagnosa ditambahkan', `${x.code} ${x.display}`); setList([]); setTerm(''); setRank('secondary'); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
-  async function del(x) { const reason = prompt(`Hapus ${x.code}? Tuliskan alasan:`); if (!reason) return; try { await api(`/api/cws/diagnoses/${x.id}`, 'DELETE', { reason }); reload(); } catch (er) { toast('Gagal', er.message, 'danger'); } }
-  return (
-    <div className="ehr-stack">
-      {can.cppt && <section className="ehr-card">
-        <header><h3>Tambah Diagnosa (ICD-10)</h3></header>
-        <form className="row" onSubmit={search}><div className="search-box grow"><Search size={16} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Ketik kode (A91) atau nama penyakit…" /></div>
-          <select value={rank} onChange={e => setRank(e.target.value)} aria-label="Jenis"><option value="primary">Diagnosa utama</option><option value="secondary">Diagnosa sekunder</option></select>
-</form>
-        {list.length > 0 && <ul className="pick-list">{list.map((x, i) => <li key={x.code + i}><button onClick={() => add(x)}><span className="code">{x.code}</span> {x.display} <small className="muted">{x.src}</small><Plus size={14} /></button></li>)}</ul>}
-      </section>}
-      <section className="ehr-card">
-        <header><h3>Diagnosa Episode</h3><small className="muted">Diagnosa utama wajib sebelum status pulang (resume & klaim)</small></header>
-        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Kode</th><th>Diagnosa</th><th>Jenis</th><th>Dicatat</th><th /></tr></thead>
-          <tbody>{d.diagnoses.map(x => <tr key={x.id}><td><span className="code">{x.code}</span></td><td>{x.display}</td><td>{x.rank === 'primary' ? <b>Utama</b> : 'Sekunder'}</td><td className="small">{x.recorded_by_name} · {fmtTime(x.created_at)}</td>
-            <td>{can.cppt && <button className="icon-btn" onClick={() => del(x)} title="Hapus"><Trash2 size={14} /></button>}</td></tr>)}
-            {!d.diagnoses.length && <tr><td colSpan={5} className="muted">Belum ada diagnosa.</td></tr>}</tbody></table></div>
-      </section>
-    </div>
-  );
-}
+/* Diagnosa & Tindakan (ICD-10 + ICD-9-CM, riwayat, sering dipakai) → components/cws/EhrDxTx.js (v0.95.0) */
 
 /* ---------- Timeline ---------- */
 const ACT = { CREATE: 'membuat', CREATE_SIGNED: 'menandatangani', CREATE_DRAFT: 'menyimpan draft', SIGN: 'menandatangani', AMEND: 'addendum', ORDER: 'order', CANCEL: 'membatalkan', DPJP_VERIFY: 'verifikasi DPJP',
