@@ -64,7 +64,7 @@ export default function CpPatient({ d, id, toast, go, can, reload }) {
           <p>Pathway diaktifkan DPJP setelah menilai kelayakan pasien. Setelah aktif, jadwal aktivitas tiap profesi tersusun otomatis dan bukti diambil dari CPPT, pengkajian, order, resep, dan modul lain — tanpa input ulang.</p></div></section>}
       {(!active.length || sugg.some(r => r.match)) && sugg.length > 0 && <section className="cpx-sugg">
         <header><h3><Sparkles size={16} /> {sugg.some(r => r.match) ? 'Pathway yang sesuai diagnosa' : 'Pathway tersedia'}</h3>
-          {!cand.diagnoses.length && <small className="muted">Belum ada diagnosa — tambahkan di menu <button className="link" onClick={() => go('dx')}>Diagnosa</button> agar pathway yang sesuai disarankan.</small>}</header>
+          {!cand.diagnoses.length && <small className="muted">Belum ada diagnosa — tambahkan di menu <button className="link" onClick={() => go('dx')}>Diagnosa & Tindakan</button> agar pathway yang sesuai disarankan.</small>}</header>
         <div className="cpx-sgrid">{sugg.slice(0, active.length ? 3 : 6).map(r => <article key={r.id} className={`cpx-scard ${r.match ? 'hit' : ''}`}>
           <div><b>{r.name}</b><small>{r.code} v{r.version} · target {r.target_los} hari · {r.activities} aktivitas</small>
             {r.match ? <span className="cpx-chip ok"><Check size={12} /> {r.match.code} {r.match.primary ? 'diagnosa utama' : 'diagnosa sekunder'}</span> : <span className="cpx-chip mute">ICD {r.icd10_codes.join(', ')}</span>}</div>

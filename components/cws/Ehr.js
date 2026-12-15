@@ -8,7 +8,8 @@ import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
 import { BgLive } from '../rme/BreakGlass';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
-import { Summary, Vitals, Diagnoses, Timeline } from './EhrClinical';
+import { Summary, Vitals, Timeline } from './EhrClinical';
+import { DiagnosaTindakan } from './EhrDxTx';
 import { Prescriptions, Services } from './EhrOrders';
 import { Soap } from './EhrSoap';
 import { CpptBoard } from './CpptBoard';
@@ -35,7 +36,7 @@ import { useCan } from '../Shell';
 /* Unified Clinical Workspace — EHR satu episode.
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
-const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa', Stethoscope],
+const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa & Tindakan', Stethoscope],
   ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['alat', 'Alat Medis', PlugZap], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
 // v0.87.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
 const TRI = ['tri', 'Triase', Siren];
@@ -141,7 +142,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'asm' && <Assessments {...ctx} />}
           {tab === 'ttv' && <Vitals {...ctx} />}
           {tab === 'cppt' && <CpptBoard {...ctx} />}
-          {tab === 'dx' && <Diagnoses {...ctx} />}
+          {tab === 'dx' && <DiagnosaTindakan {...ctx} />}
           {tab === 'rx' && <Prescriptions {...ctx} />}
           {tab === 'med' && <MedTab {...ctx} />}
           {tab === 'kemo' && <ChemoTab {...ctx} />}

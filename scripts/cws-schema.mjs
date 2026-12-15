@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS cws.diagnosis (
   note varchar(500), recorded_by integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cws_dx_primary ON cws.diagnosis (encounter_id) WHERE rank = 'primary' AND status = 'active';
 CREATE INDEX IF NOT EXISTS ix_cws_dx_patient ON cws.diagnosis (patient_id, created_at DESC);
+-- v0.95: "sering dipakai" per pengguna di Diagnosa & Tindakan (aditif, idempoten)
+CREATE INDEX IF NOT EXISTS ix_cws_dx_recorder ON cws.diagnosis (recorded_by, created_at DESC) WHERE status = 'active';
 
 -- Formularium lokal (Medication). kfa_code disiapkan untuk mapping KFA SATUSEHAT.
 CREATE TABLE IF NOT EXISTS cws.drug (
