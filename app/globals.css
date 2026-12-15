@@ -9176,3 +9176,15 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .dvl-cx { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 4px 0 }
 .dvl-cx-l { font-size: 12px; font-weight: 600; color: var(--muted) } .dvl-cx > small { flex: 1 1 100%; font-size: 12px }
 .seg.sm button { min-height: 34px; padding: .2em .7em; font-size: 13px; min-width: 34px }
+
+/* ===== Telaah resep TRES: tombol Validasi menjelaskan apa yang kurang (v0.90.1) ===== */
+.tr-why { flex: 1 1 100%; min-width: 0; display: flex; align-items: flex-start; gap: 6px; color: var(--warn); font-size: 12.5px; line-height: 1.35; }
+.tr-why svg { flex: none; margin-top: 2px; }
+.btn.primary.tr-pend { opacity: .72; }
+.btn.primary.tr-pend:hover { opacity: .9; }
+.tr-need { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.tr-err { display: block; margin-top: 4px; color: var(--danger); font-size: 12px; line-height: 1.35; }
+.fx-items.tr-edit li.tr-bad { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent); }
+.tr-edit input.tr-inv { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 15%, transparent); }
+.fx-ck.tr-bad, .tr-bad-box { border-radius: 12px; outline: 2px solid var(--danger); outline-offset: 2px; }
+.modal-foot:has(> .tr-why) { flex-wrap: wrap; row-gap: 8px }

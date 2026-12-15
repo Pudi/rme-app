@@ -8,6 +8,7 @@ import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import { qzConnect, detectPrinters } from '@/lib/print-router';
 import { LABEL_SIZES, sizeOf, labelHtml, labelCss, labelDocument } from '@/lib/etiket';
 import { PatientAvatar, ageFull, rm7 } from '../rme/common';
+import { REVIEW_CHECKS, drugAllergy, reviewChanges, reviewBlockers } from '@/lib/rx-review';
 
 /* Farmasi — alur TRES (v0.86):
    T  Terima & telaah resep (apoteker): administratif, farmasetik, klinis (Permenkes 72/2016); boleh mengubah obat dengan alasan → notifikasi & tanggapan dokter
@@ -242,29 +243,40 @@ function DrugPick({ value, onPick }) {
 }
 
 function ReviewModal({ p, busy, close, onVerify, onReject }) {
+  const toast = useToast();
   const [checks, setChecks] = useState({});
   const [note, setNote] = useState('');
-  const [edit, setEdit] = useState({}); // item_id → { drug, qty, signa, excluded, reason }
+  const [edit, setEdit] = useState({}); // item_id → { drug, qty, signa, excluded, reason, allergy_ack }
   const [openId, setOpenId] = useState(null);
   const [cat, setCat] = useState('ketersediaan');
-  const n = CHECKS.filter(([k]) => checks[k]).length, all = n === CHECKS.length;
-  const hits = useMemo(() => p.items.filter(i => allergyHit(i, p.allergies || [])), [p]);
+  const [tried, setTried] = useState(false); // tampilkan kesalahan per kolom setelah tombol Validasi ditekan
+  const alg = p.allergies || [];
+  const n = REVIEW_CHECKS.filter(k => checks[k]).length, all = n === REVIEW_CHECKS.length;
+  const hits = useMemo(() => p.items.filter(i => drugAllergy(i, p.allergies || [])), [p]);
   const setE = (id, k, v) => setEdit(e => ({ ...e, [id]: { ...e[id], [k]: v } }));
-  const changes = p.items.map(i => { const e = edit[i.id]; if (!e) return null;
-    const c = { item_id: i.id, reason: (e.reason || '').trim() };
-    if (e.drug && e.drug.id !== i.drug_id) c.drug_id = e.drug.id;
-    if (e.qty !== undefined && String(e.qty).trim() !== '' && Number(String(e.qty).replace(',', '.')) !== Number(i.qty)) c.qty = Number(String(e.qty).replace(',', '.'));
-    if (e.signa !== undefined && e.signa.trim() && e.signa.trim() !== i.signa) c.signa = e.signa.trim();
-    if (e.excluded !== undefined && !!e.excluded !== !!i.excluded) c.excluded = !!e.excluded;
-    return Object.keys(c).length > 2 ? c : null; }).filter(Boolean);
-  const missing = changes.filter(c => c.reason.length < 5).length;
-  const allOut = changes.length > 0 && p.items.every(i => (changes.find(c => c.item_id === i.id)?.excluded ?? i.excluded));
+  const { changes, issues } = reviewChanges(p.items, edit, alg);
+  const blockers = reviewBlockers({ items: p.items, checks, changes, issues });
+  const missing = issues.filter(x => x.field === 'reason').length;
+  const allOut = blockers.some(b => b.field === 'excluded');
+  const issueOf = (id, f) => issues.find(x => x.item_id === id && x.field === f);
   const addReason = t => setNote(v => (v.includes(t) ? v : (v ? `${v.trim()}; ` : '') + t));
-  const canVerify = all && !missing && !allOut;
+  /* v0.90.1: tombol Validasi tidak lagi mati tanpa penjelasan — bila belum lengkap, tunjukkan & fokuskan kolom yang kurang */
+  const validate = () => {
+    if (!blockers.length) { onVerify({ checks, note, changes, category: cat }); return; }
+    setTried(true);
+    const b = blockers[0];
+    toast('Belum dapat divalidasi', b.msg, 'warn');
+    if (b.item_id) setOpenId(b.item_id);
+    setTimeout(() => { // tunggu editor obat terbuka, lalu arahkan ke kolom yang perlu diisi
+      const el = document.getElementById(b.item_id ? `tr-${b.field}-${b.item_id}` : `tr-${b.field}`);
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus?.({ preventScroll: true }); }
+    }, 60);
+  };
   return (
     <Modal wide title={`T · Telaah resep ${p.number}`} onClose={close} footer={<>
+      {blockers.length > 0 && <small id="tr-why" className="tr-why" role="status"><AlertTriangle size={13} /> {blockers[0].msg}{blockers.length > 1 && ` (+${blockers.length - 1} lagi)`}</small>}
       <button className="btn danger" disabled={busy || !note.trim()} title={note.trim() ? '' : 'Tuliskan alasan terlebih dahulu'} onClick={() => onReject(note, catOf(note))}><Undo2 size={15} /> Kembalikan ke dokter</button>
-      <button className="btn primary" disabled={busy || !canVerify} onClick={() => onVerify({ checks, note, changes, category: cat })}><ShieldCheck size={15} /> {changes.length ? `Validasi + ${changes.length} perubahan` : 'Validasi'}{!all && ` (${n}/3)`}</button></>}>
+      <button className={`btn primary ${blockers.length ? 'tr-pend' : ''}`} disabled={busy} aria-describedby={blockers.length ? "tr-why" : undefined} onClick={validate}><ShieldCheck size={15} /> {changes.length ? `Validasi + ${changes.length} perubahan` : 'Validasi'}{!all && ` (${n}/3)`}</button></>}>
       <div className="fx-rev">
         <section className="fx-rev-rx"><Patient p={p} />
           {p.cito && <p className="nc-callout danger"><Zap size={15} /> Resep CITO — prioritaskan.</p>}
@@ -274,23 +286,36 @@ function ReviewModal({ p, busy, close, onVerify, onReject }) {
           <p className="fx-dx"><span>Diagnosis</span>{p.diagnoses || <i className="muted">belum ada diagnosis</i>}</p>
           <Allergy p={p} />
           {p.ddd_override_reason && <p className="fx-ddd-r"><AlertTriangle size={14} /> <span><b>Alasan klinis dokter atas alert dosis:</b> {p.ddd_override_reason}</span></p>}
-          <ol className="fx-items tr-edit">{p.items.map(i => { const e = edit[i.id] || {}; const c = changes.find(x => x.item_id === i.id); const hit = allergyHit(i, p.allergies || []); const on = openId === i.id; return (
-            <li key={i.id} className={`${hit ? 'hit' : ''} ${c ? 'tr-chgd' : ''} ${(e.excluded ?? i.excluded) ? 'tr-ex' : ''}`}>
-              <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{e.drug?.name || i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}{c && <span className="tr-chg">Diubah</span>}</div>
+          <ol className="fx-items tr-edit">{p.items.map(i => {
+            const e = edit[i.id] || {}; const c = changes.find(x => x.item_id === i.id); const on = openId === i.id;
+            const swapped = !!(e.drug && e.drug.id !== i.drug_id);
+            const hit = swapped ? null : drugAllergy(i, alg); const newHit = swapped ? drugAllergy(e.drug, alg) : null;
+            const errReason = issueOf(i.id, 'reason'), errQty = issueOf(i.id, 'qty'), errAlg = issueOf(i.id, 'allergy');
+            const bad = !!(errReason || errQty || errAlg);
+            return (
+            <li key={i.id} className={`${hit || newHit ? 'hit' : ''} ${c ? 'tr-chgd' : ''} ${(e.excluded ?? i.excluded) ? 'tr-ex' : ''} ${bad && tried ? 'tr-bad' : ''}`}>
+              <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{e.drug?.name || i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}{c && <span className="tr-chg">Diubah</span>}{bad && <span className="tr-need">Perlu dilengkapi</span>}</div>
               <div className="fx-it-q"><b>{e.qty || Number(i.qty)}</b> {e.drug?.unit || i.unit}</div>
               <div className="fx-it-s">{e.signa || i.signa}{i.note && <small className="muted"> · {i.note}</small>}</div>
               {c && <div className="tr-orig">Semula: <s>{i.name} · {Number(i.qty)} {i.unit} · {i.signa}</s></div>}
-              {hit && <div className="fx-it-w"><AlertTriangle size={13} /> Kemungkinan alergi: {hit.substance}</div>}
-              {i.ddd_alerts?.map(a => <div key={a.code + a.title} className={`fx-it-w ${a.level === 'danger' ? '' : 'warn'}`}><AlertTriangle size={13} /> {a.title} <small>(dikonfirmasi dokter)</small></div>)}
+              {hit && <div className="fx-it-w"><AlertTriangle size={13} /> {hit.title}</div>}
+              {newHit && <div className={`fx-it-w ${newHit.level === 'danger' ? '' : 'warn'}`}><AlertTriangle size={13} /> Obat pengganti: {newHit.title}</div>}
+              {!swapped && i.ddd_alerts?.map(a => <div key={a.code + a.title} className={`fx-it-w ${a.level === 'danger' ? '' : 'warn'}`}><AlertTriangle size={13} /> {a.title} <small>(dikonfirmasi dokter)</small></div>)}
+              {swapped && i.ddd_alerts?.length > 0 && <div className="tr-orig">Alert dosis yang dikonfirmasi dokter berlaku untuk obat semula — nilai ulang dosis obat pengganti.</div>}
+              {!on && bad && <div className="tr-err">{(errReason || errQty || errAlg).msg}</div>}
               <div className="tr-it-act"><button type="button" className={`btn sm ${on ? 'on' : ''}`} aria-expanded={on} onClick={() => setOpenId(on ? null : i.id)}><PencilLine size={13} /> {on ? 'Selesai ubah' : 'Ubah'}</button>
-                {c && <button type="button" className="btn sm" onClick={() => { setEdit(x => { const y = { ...x }; delete y[i.id]; return y; }); setOpenId(null); }}><Undo2 size={13} /> Kembalikan semula</button>}</div>
+                {(c || edit[i.id]) && <button type="button" className="btn sm" onClick={() => { setEdit(x => { const y = { ...x }; delete y[i.id]; return y; }); setOpenId(null); }}><Undo2 size={13} /> Kembalikan semula</button>}</div>
               {on && <div className="tr-ed">
                 <DrugPick value={e.drug || null} onPick={d => setE(i.id, 'drug', d)} />
+                {newHit?.level === 'danger' && <label id={`tr-allergy-${i.id}`} tabIndex={-1} className={`fx-ck ${e.allergy_ack ? 'on' : ''} ${errAlg && tried ? 'tr-bad' : ''}`}><input type="checkbox" checked={!!e.allergy_ack} onChange={ev => setE(i.id, 'allergy_ack', ev.target.checked)} />
+                  <span><b>Saya sudah menilai risiko alergi obat pengganti</b><small>{newHit.detail}</small></span></label>}
                 <div className="tr-ed-g">
-                  <label className="fx-lbl">Jumlah<input inputMode="decimal" value={e.qty ?? String(Number(i.qty))} onChange={ev => setE(i.id, 'qty', ev.target.value)} /></label>
+                  <label className="fx-lbl">Jumlah<input id={`tr-qty-${i.id}`} inputMode="decimal" aria-invalid={!!errQty} className={errQty ? 'tr-inv' : ''} value={e.qty ?? String(Number(i.qty))} onChange={ev => setE(i.id, 'qty', ev.target.value)} />
+                    {errQty && <small className="tr-err">{errQty.msg}</small>}</label>
                   <label className="fx-lbl">Aturan pakai (signa)<input value={e.signa ?? i.signa ?? ''} onChange={ev => setE(i.id, 'signa', ev.target.value)} /></label></div>
                 <label className={`fx-ck ${(e.excluded ?? i.excluded) ? 'on' : ''}`}><input type="checkbox" checked={!!(e.excluded ?? i.excluded)} onChange={ev => setE(i.id, 'excluded', ev.target.checked)} /><span><b>Tidak diberikan</b><small>Mis. stok kosong tanpa pengganti atau kontraindikasi</small></span></label>
-                <label className="fx-lbl">Alasan perubahan <em className="req">*</em><input value={e.reason || ''} placeholder="Wajib — dikirim ke dokter penulis resep" onChange={ev => setE(i.id, 'reason', ev.target.value)} /></label>
+                <label className="fx-lbl">Alasan perubahan <em className="req">*</em><input id={`tr-reason-${i.id}`} aria-invalid={!!errReason} className={errReason && (tried || c) ? 'tr-inv' : ''} value={e.reason || ''} placeholder="Wajib — dikirim ke dokter penulis resep" onChange={ev => setE(i.id, 'reason', ev.target.value)} />
+                  {errReason && <small className="tr-err">Wajib diisi (min. 5 karakter) — pilih alasan cepat di bawah atau ketik sendiri.</small>}</label>
                 <div className="fx-reasons">{CHANGE_REASONS.map(t => <button key={t} type="button" className={`fx-chip btnish ${e.reason === t ? 'on' : ''}`} onClick={() => setE(i.id, 'reason', t)}>{t}</button>)}</div>
               </div>}
             </li>); })}</ol>
@@ -300,12 +325,13 @@ function ReviewModal({ p, busy, close, onVerify, onReject }) {
           <div className="fx-ck-h"><b>Telaah resep</b><small className="muted">Permenkes 72/2016</small>
             <button className="btn sm" onClick={() => setChecks(all ? {} : Object.fromEntries(CHECKS.map(([k]) => [k, true])))}>{all ? 'Batalkan semua' : 'Centang semua'}</button></div>
           <div className="fx-prog"><i style={{ width: `${(n / 3) * 100}%` }} /></div>
+          <div id="tr-checks" tabIndex={-1} className={tried && !all ? 'tr-bad-box' : ''}>
           {CHECKS.map(([k, l, d]) => <label key={k} className={`fx-ck ${checks[k] ? 'on' : ''}`}><input type="checkbox" checked={!!checks[k]} onChange={e => setChecks(c => ({ ...c, [k]: e.target.checked }))} />
-            <span><b>{l}</b><small>{d}</small></span>{checks[k] && <CheckCircle2 size={18} />}</label>)}
+            <span><b>{l}</b><small>{d}</small></span>{checks[k] && <CheckCircle2 size={18} />}</label>)}</div>
           {changes.length > 0 && <div className="tr-sum"><b><BellRing size={14} /> {changes.length} perubahan akan dikirim ke dokter penulis resep</b>
             <small>Dokter menerima notifikasi dan menanggapi (setuju / modifikasi / tolak) dari EHR. Tanggapan tampil di kartu resep sebelum penyerahan.</small>
-            {missing > 0 && <small className="bad-txt">{missing} perubahan belum diberi alasan (min. 5 karakter).</small>}
-            {allOut && <small className="bad-txt">Semua obat ditandai tidak diberikan — gunakan “Kembalikan ke dokter”.</small>}
+            {missing > 0 && <small className="bad-txt">{missing} perubahan belum diberi alasan (min. 5 karakter). Alasan diisi pada kolom “Alasan perubahan” di setiap obat.</small>}
+            {allOut && <small id="tr-excluded" tabIndex={-1} className="bad-txt">Semua obat ditandai tidak diberikan — gunakan “Kembalikan ke dokter”.</small>}
             <label className="fx-lbl">Kategori intervensi<select value={cat} onChange={e => setCat(e.target.value)}>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label></div>}
           <label className="fx-lbl">{changes.length ? 'Pesan untuk dokter' : 'Catatan / konfirmasi ke dokter'}<textarea rows={3} value={note} placeholder={changes.length ? 'Opsional — mis. sudah dikonfirmasi via telepon' : 'Opsional saat validasi; wajib bila resep dikembalikan'} onChange={e => setNote(e.target.value)} /></label>
           <div className="fx-reasons"><small className="muted">Alasan cepat bila dikembalikan:</small>{REASONS.map(t => <button key={t} type="button" className={`fx-chip btnish ${note.includes(t) ? 'on' : ''}`} onClick={() => addReason(t)}>{t}</button>)}</div>
