@@ -5,10 +5,11 @@ import { api } from '@/lib/client';
 import { Modal } from '../ui';
 import { useRealtime } from '@/lib/realtime-client';
 import { hm, dmy } from '../rme/common';
+import { Prescriptions } from '../cws/EhrOrders';
 
 /* IMMS — Patient Medication 360 (Blueprint IMMS Mockup B): satu tempat untuk riwayat obat, rekonsiliasi, pemberian (eMAR),
-   farmasi klinik (intervensi, PIO/KIE, PTO, dugaan ESO) dan jejak perjalanan obat. Resep tetap dibuat di menu Resep (tidak diduplikasi). */
-const SECS = [['profil', 'Profil obat', Pill], ['recon', 'Rekonsiliasi', GitCompareArrows], ['emar', 'Pemberian', Syringe], ['klinik', 'Farmasi klinik', Stethoscope], ['jejak', 'Jejak obat', History]];
+   farmasi klinik (intervensi, PIO/KIE, PTO, dugaan ESO) dan jejak perjalanan obat. v0.96.0: Resep (buat resep, templat, status farmasi) kini menjadi bagian di sini (bagian "Resep"), bukan menu tersendiri. */
+const SECS = [['profil', 'Profil obat', Pill], ['recon', 'Rekonsiliasi', GitCompareArrows], ['resep', 'Resep', FileSignature], ['emar', 'Pemberian', Syringe], ['klinik', 'Farmasi klinik', Stethoscope], ['jejak', 'Jejak obat', History]];
 const n2 = v => { const x = Number(v); return Number.isFinite(x) ? String(Math.round(x * 100) / 100).replace('.', ',') : '-'; };
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Terverifikasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
@@ -28,7 +29,8 @@ const EV_LABEL = {
 const St = ({ m, s }) => <span className={`wl-st ${m[s]?.[1] || ''}`}>{m[s]?.[0] || s}</span>;
 const Empty = ({ I = ClipboardList, t, s }) => <div className="im-empty"><I size={22} /><b>{t}</b>{s && <span>{s}</span>}</div>;
 
-export default function MedTab({ id, go, toast }) {
+export default function MedTab(props) {
+  const { id, go, toast, sub } = props; // props = konteks EHR (d, id, reload, toast, can, go) + bagian awal dari go('rx')
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
   const [sec, setSec] = useState('profil');
@@ -39,6 +41,7 @@ export default function MedTab({ id, go, toast }) {
   useEffect(() => { try { const s = sessionStorage.getItem(`im-sec:${id}`); if (s && SECS.some(x => x[0] === s)) setSec(s); } catch {} }, [id]);
   useRealtime(['pharmacy'], () => { if (!document.hidden) load(true); }, { ref: id, wait: 800 });
   const pick = k => { setSec(k); try { sessionStorage.setItem(`im-sec:${id}`, k); } catch {} };
+  useEffect(() => { if (sub && SECS.some(x => x[0] === sub.k)) setSec(sub.k); }, [sub]); // go('rx') dari tempat lain → bagian Resep
   const act = async (action, body = {}, ok = 'Tersimpan') => {
     setBusy(true);
     try { const r = await api(`/api/imms/encounters/${id}`, 'POST', { action, ...body }); toast('Berhasil', ok); setM(null); await load(true); return r; }
@@ -50,7 +53,8 @@ export default function MedTab({ id, go, toast }) {
   const can = { pharm: ['pharmacist', 'admin'].includes(role), ttk: ['pharmacist', 'ttk', 'admin'].includes(role), doc: ['doctor', 'admin'].includes(role),
     nurse: ['nurse', 'admin'].includes(role), clin: ['pharmacist', 'doctor', 'admin'].includes(role), any: role !== 'other' };
   const P = { d, can, act, busy, setM, go, toast };
-  const badge = { recon: s.discrepancy_open || null, emar: s.handover_pending || null, klinik: (s.interventions_open + s.pto_overdue + s.meso_open) || null };
+  const badge = { recon: s.discrepancy_open || null, emar: s.handover_pending || null, klinik: (s.interventions_open + s.pto_overdue + s.meso_open) || null,
+    resep: (props.d?.prescriptions || []).filter(x => x.status === 'ordered').length || null };
   return (
     <div className="im">
       <div className="im-head"><h3><Pill size={18} /> Obat & Farmasi Klinik</h3><small className="muted">Perjalanan obat pasien: riwayat → rekonsiliasi → resep → serah-terima → pemberian → pemantauan</small></div>
@@ -67,6 +71,7 @@ export default function MedTab({ id, go, toast }) {
       <div className="seg im-seg" role="tablist">{SECS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={sec === k} className={sec === k ? 'on' : ''} onClick={() => pick(k)}><I size={14} /> {l}{badge[k] && <em>{badge[k]}</em>}</button>)}</div>
       {sec === 'profil' && <Profil {...P} />}
       {sec === 'recon' && <Recon {...P} />}
+      {sec === 'resep' && <div className="im-embed"><Prescriptions d={props.d} id={id} reload={props.reload} toast={toast} can={props.can} /></div>}
       {sec === 'emar' && <Emar {...P} />}
       {sec === 'klinik' && <Klinik {...P} />}
       {sec === 'jejak' && <Jejak {...P} />}
@@ -108,8 +113,8 @@ function Profil({ d, can, act, busy, setM, go }) {
       {ended.length > 0 && <details className="im-more"><summary>{ended.length} obat dihentikan</summary><ul className="im-list">{ended.map(h => <li key={h.id} className="im-row off"><div className="im-row-m"><b>{h.name}</b><small className="muted">dihentikan {when(h.ended_at)} · {h.end_reason}</small></div></li>)}</ul></details>}
     </section>
     <section className="im-card">
-      <header><h4><Pill size={16} /> Resep episode ini</h4><button className="btn sm" onClick={() => go('rx')}>Buka menu Resep</button></header>
-      {!rxs.length && <Empty t="Belum ada resep" s="Resep dibuat dari menu Resep; status farmasi tampil di sini." />}
+      <header><h4><Pill size={16} /> Resep episode ini</h4><button className="btn sm" onClick={() => go('rx')}>Buka Resep</button></header>
+      {!rxs.length && <Empty t="Belum ada resep" s="Resep dibuat di bagian Resep; status farmasi tampil di sini." />}
       <ul className="im-list">{rxs.map(r => <li key={r.prescription_id} className="im-row col">
         <div className="im-row-h"><code>{r.number}</code><St m={RX_ST} s={r.status} />{r.kind === 'pulang' && <span className="fx-chip info">Obat pulang</span>}<small className="muted">{r.prescriber_name} · {when(r.created_at)}</small></div>
         <ul className="im-sub">{r.items.map(i => <li key={i.id}>{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{i.name}</b> <span className="muted">{n2(i.qty)} {i.unit} · {i.signa || '-'}</span></li>)}</ul></li>)}</ul>

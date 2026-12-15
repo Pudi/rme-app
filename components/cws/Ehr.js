@@ -10,21 +10,20 @@ import { BgLive } from '../rme/BreakGlass';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Timeline } from './EhrClinical';
 import { DiagnosaTindakan } from './EhrDxTx';
-import { Prescriptions, Services } from './EhrOrders';
+import { Services } from './EhrOrders';
 import { Soap } from './EhrSoap';
 import { CpptBoard } from './CpptBoard';
 import { Discharge, AiDrawer } from './EhrStatus';
 import CpPatient from '../cp/CpPatient';
-import { Assessments, allergyState, fallRisk } from './EhrAssessment';
+import { allergyState, fallRisk } from './EhrAssessment';
+import AsmHub from './EhrAsmHub';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import ConsentHub from '../dcms/ConsentHub';
 import { BloodPanel, DietPanel } from '../bg/EhrBloodDiet';
-import { Droplet, Scissors, PillBottle, Biohazard, ShieldPlus } from 'lucide-react';
+import { Droplet, Scissors, PillBottle } from 'lucide-react';
 import MedTab from '../imms/MedTab';
-import ChemoTab from '../onko/ChemoTab';
 import OrJourney from '../orms/OrJourney';
 import ConsentChip from '../dcms/ConsentChip';
-import EhrPpi from '../ppi/EhrPpi';
 import EhrDischarge from '../dps/EhrDischarge';
 import { TriageBanner, TriageTab, useTriage } from './EhrTriage';
 import DeviceLink from '../mdc/DeviceLink';
@@ -37,7 +36,10 @@ import { useCan } from '../Shell';
    v0.46: navigasi utama hanya SOAP, Snapshot Klinis, Timeline & Log; modul lain lewat menu "Lainnya" / ikon di dalam SOAP */
 const NAV = [['soap', 'SOAP', NotebookPen], ['sum', 'Snapshot Klinis', LayoutDashboard], ['log', 'Timeline & Log', FileClock]];
 const MORE = [['asm', 'Pengkajian', ClipboardCheck], ['ttv', 'TTV & EWS', HeartPulse], ['cppt', 'Daftar CPPT', NotebookPen], ['dx', 'Diagnosa & Tindakan', Stethoscope],
-  ['rx', 'Resep', Pill], ['med', 'Obat & Farmasi', PillBottle], ['kemo', 'Kemoterapi', Biohazard], ['pen', 'Penunjang', FlaskConical], ['alat', 'Alat Medis', PlugZap], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['ppi', 'Pengkajian PPI', ShieldPlus], ['status', 'Status Pasien', LogOut]];
+  ['med', 'Obat & Farmasi', PillBottle], ['pen', 'Penunjang', FlaskConical], ['alat', 'Alat Medis', PlugZap], ['bg', 'Darah & Gizi', Droplet], ['cp', 'Clinical Pathway', Route], ['consent', 'Persetujuan', FileSignature], ['ops', 'Operasi', Scissors], ['status', 'Status Pasien', LogOut]];
+/* v0.96.0: menu dirapikan — Pengkajian PPI & Kemoterapi menjadi bagian Pengkajian; Resep menjadi bagian Obat & Farmasi.
+   Tautan/kunci lama (#ppi, #kemo, #rx, go('rx')) diarahkan ke tab induk + bagian di dalamnya. */
+const ALIAS = { ppi: ['asm', 'ppi'], kemo: ['asm', 'kemo'], rx: ['med', 'resep'] };
 // v0.87.0: kunjungan IGD → tab Triase di urutan pertama dan menjadi tab awal
 const TRI = ['tri', 'Triase', Siren];
 // v0.91.0: Observasi Intensif (ICU/ICCU/PICU/NICU/HCU) — tampil di navigasi utama saat pasien menempati bed intensif
@@ -52,6 +54,7 @@ export default function Ehr({ id: propId }) {
   const [d, setD] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(null);
+  const [sub, setSub] = useState(null); // bagian di dalam tab induk (mis. Pengkajian › PPI), n = pemicu agar go() yang sama diproses ulang
   const [ai, setAi] = useState(false);
   const [more, setMore] = useState(false);
   const consentRead = useCan('svc.consent.dashboard').read;
@@ -68,10 +71,11 @@ export default function Ehr({ id: propId }) {
   useRealtime(['ehr', 'orders', 'pharmacy', 'worklist'], () => { if (!document.hidden) load(true); }, { ref: id, wait: 800 });
   useEffect(() => { const h = () => load(); window.addEventListener('rme-synced', h); window.addEventListener('online', h); return () => { window.removeEventListener('rme-synced', h); window.removeEventListener('online', h); }; }, [load]);
   // Tab awal: dari #hash; bila tidak ada → pasien rawat jalan yang belum selesai langsung ke SOAP, lainnya Snapshot Klinis
-  useEffect(() => { if (!d || tab) return; const h = window.location.hash.slice(1);
+  useEffect(() => { if (!d || tab) return; const [h, sb] = ALIAS[window.location.hash.slice(1)] || [window.location.hash.slice(1), null];
+    if (sb) setSub({ k: sb, n: 0 });
     setTab(ALL.some(n => n[0] === h) && (h !== 'tri' || d.type === 'IGD') ? h : d.type === 'IGD' ? 'tri' : d.type === 'RJ' && !['done', 'cancelled', 'referred'].includes(d.status) ? 'soap' : 'sum'); }, [d, tab]);
   useEffect(() => { if (!more) return; const h = ev => { if (!moreRef.current?.contains(ev.target)) setMore(false); }; document.addEventListener('pointerdown', h); return () => document.removeEventListener('pointerdown', h); }, [more]);
-  const go = t => { setTab(t); setMore(false); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const go = t => { const [tb, sb] = ALIAS[t] || [t, null]; setTab(tb); setSub(sb ? { k: sb, n: Date.now() } : null); setMore(false); history.replaceState(null, '', `#${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   if (error) return <div className="ehr"><p className="nc-callout warn"><ShieldAlert size={16} /> {error.message}</p>
     {error.data?.breakGlass && <Link className="btn" href={`/rme/worklist?encounter=${id}`}>Buka Worklist untuk Emergency Break Glass</Link>}</div>;
   if (!d) return <div className="ehr"><p className="muted">Memuat rekam medis…</p></div>;
@@ -87,7 +91,7 @@ export default function Ehr({ id: propId }) {
   const nm = (k, l) => (k === 'status' && dpsOn ? 'Pemulangan' : l);
   const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
-  const badge = { tri: d.type === 'IGD' && tri && !tri.closed && (!tri.current || (tri.due_at && new Date(tri.due_at) <= Date.now())) ? '!' : null, soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, rx: d.prescriptions.filter(x => x.status === 'ordered').length || null,
+  const badge = { tri: d.type === 'IGD' && tri && !tri.closed && (!tri.current || (tri.due_at && new Date(tri.due_at) <= Date.now())) ? '!' : null, soap: d.notes.filter(n => n.status === 'draft').length ? 'draft' : null, cppt: d.notes.filter(n => n.status === 'draft').length || null, pen: pendingOrders || null, med: d.prescriptions.filter(x => x.status === 'ordered').length || null,
     status: d.discharge && !d.discharge.revoked_at ? '✓' : null, asm: (d.assessments || []).filter(a => a.status === 'draft').length || null, cp: d.pathways.reduce((n, x) => n + (x.status === 'active' ? x.overdue || 0 : 0), 0) || (d.pathway_suggestions.length && !d.pathways.some(x => x.status === 'active') ? 'baru' : null) };
   return (
     <div className="ehr">
@@ -127,7 +131,7 @@ export default function Ehr({ id: propId }) {
           <div className="eh2-more" ref={moreRef}>
             <button className={MORE.some(m => m[0] === tab) || (tab === 'icu' && !icuOn) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
               <MoreHorizontal size={16} /> <span>{MORE.some(m => m[0] === tab) ? nm(tab, MORE.find(m => m[0] === tab)[1]) : tab === 'icu' && !icuOn ? ICU[1] : 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
-            {more && <div className="eh2-menu" role="menu">{[...MORE, ...(icuRead && !icuOn ? [ICU] : [])].filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead) && (m[0] !== 'ppi' || ppiRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+            {more && <div className="eh2-menu" role="menu">{[...MORE, ...(icuRead && !icuOn ? [ICU] : [])].filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
               <Icon size={15} /> <span>{nm(k, label)}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
@@ -139,13 +143,11 @@ export default function Ehr({ id: propId }) {
           {tab === 'tri' && d.type === 'IGD' && <TriageTab id={id} d={d} t={tri} reload={() => { loadTri(); load(true); }} toast={toast} />}
           {tab === 'soap' && <Soap key={id} {...ctx} />}
           {tab === 'sum' && <Summary {...ctx} />}
-          {tab === 'asm' && <Assessments {...ctx} />}
+          {tab === 'asm' && <AsmHub {...ctx} sub={sub} ppiRead={ppiRead} />}
           {tab === 'ttv' && <Vitals {...ctx} />}
           {tab === 'cppt' && <CpptBoard {...ctx} />}
           {tab === 'dx' && <DiagnosaTindakan {...ctx} />}
-          {tab === 'rx' && <Prescriptions {...ctx} />}
-          {tab === 'med' && <MedTab {...ctx} />}
-          {tab === 'kemo' && <ChemoTab {...ctx} />}
+          {tab === 'med' && <MedTab {...ctx} sub={sub} />}
           {tab === 'pen' && <Services {...ctx} />}
           {tab === 'alat' && <div className="ehr-stack"><DeviceLink id={id} toast={toast} onApplied={() => load(true)} canWrite={!!(d.can?.cppt || d.can?.order)} /></div>}
           {tab === 'cp' && <CpPatient {...ctx} />}
@@ -153,7 +155,6 @@ export default function Ehr({ id: propId }) {
           {tab === 'consent' && <ConsentHub encounterId={id} compact />}
           {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}
           {tab === 'ops' && <OrJourney {...ctx} />}
-          {tab === 'ppi' && <EhrPpi id={id} toast={toast} />}
           {tab === 'icu' && icuRead && <EhrIcu {...ctx} />}
           {tab === 'log' && <Timeline {...ctx} />}
         </main>

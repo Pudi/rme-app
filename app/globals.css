@@ -9604,3 +9604,9 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
   .dt-pick button { flex-wrap: wrap } .dt-src { display: none } .dt-enc-h > .btn { width: 100%; justify-content: center }
   .dt-copybar > span { flex: 1 0 100% } .dt-copybar .btn { flex: 1 }
 }
+/* Menu EHR dirapikan v0.96.0 (prefix ah-): Pengkajian memuat Alergi & pengkajian, Pengkajian PPI, Kemoterapi; Obat & Farmasi memuat Resep */
+.ah { min-width: 0 } .ah-seg { display: flex; overflow-x: auto; max-width: 100%; min-width: 0; scrollbar-width: none; align-self: flex-start } .ah-seg::-webkit-scrollbar { display: none }
+.ah-seg button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; min-height: 38px }
+.ah-seg em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--danger); color: #fff; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center }
+.im-embed { min-width: 0 }
+@media (max-width: 640px) { .ah-seg { align-self: stretch } .ah-seg button { min-height: 36px } }
