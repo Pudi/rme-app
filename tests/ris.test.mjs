@@ -1,7 +1,7 @@
 // Uji logika murni RIS Radiologi (v0.93.0): slot & kapasitas, jam operasional, skrining keselamatan MRI/CT, UID DICOM. Jalankan: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validAnswer, cleanHours, freeSlots, inHours, inferProcedure, evaluateScreening, questionsFor, screeningRequired, uuidToOid, wibDate, wibMinutes, atWib, hm, parseHm, dowOf, addDays } from '../lib/ris-logic.js';
+import { needsPregnancy, validAnswer, cleanHours, freeSlots, inHours, inferProcedure, evaluateScreening, questionsFor, screeningRequired, uuidToOid, wibDate, wibMinutes, atWib, hm, parseHm, dowOf, addDays } from '../lib/ris-logic.js';
 
 const MRI = { slot_minutes: 30, buffer_minutes: 10, capacity: 1, hours: { 1: [['07:00', '10:00'], ['13:00', '15:00']] } };
 const MON = '2026-12-14'; // Senin
@@ -143,4 +143,14 @@ test('skrining: jawaban di luar pilihan yang sah tidak dianggap terjawab (tidak 
   assert.ok(validAnswer(qs.find(q => q.type === 'imp'), 'unknown'));
   assert.ok(!validAnswer(qs.find(q => q.type === 'yn'), 'unknown')); // yn hanya ya/tidak
   assert.ok(!validAnswer(qs[0], undefined));
+});
+
+test('kehamilan: jenis kelamin tidak diketahui/lainnya tetap ditanyakan; hanya laki-laki dikecualikan', () => {
+  assert.equal(needsPregnancy({ sex: 'male', age: 30 }), false);
+  assert.equal(needsPregnancy({ sex: 'female', age: 30 }), true);
+  assert.equal(needsPregnancy({ sex: null, age: 30 }), true);   // other/unknown dinormalisasi menjadi null
+  assert.equal(needsPregnancy({ sex: null, age: 70 }), false);  // di luar usia subur
+  assert.equal(needsPregnancy({ sex: null, age: null }), true);
+  assert.equal(screeningRequired('DX', { sex: null, age: 28 }), true);
+  assert.ok(questionsFor('MR', { contrast: true, sex: null, age: 28 }).some(g => g.items.some(i => i.id === 'pregnant')));
 });
