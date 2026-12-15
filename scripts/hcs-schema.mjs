@@ -147,6 +147,7 @@ export const HCS_PROCEDURES = [
   ['TK-CVC', 'Pemasangan kateter vena sentral', 'RI-ICU', 'NON_OPERATIF', 'BESAR', 'DOKTER_SP', ['38.93'], ['RI'], 'TINDAKAN', true],
   ['TK-VENT', 'Ventilasi mekanik invasif', 'RI-ICU', 'NON_OPERATIF', 'BESAR', 'DOKTER_SP', ['96.71'], ['RI'], 'HARI', true],
   ['TK-NIV', 'Ventilasi non-invasif (CPAP/BiPAP)', 'RI-ICU', 'NON_OPERATIF', 'SEDANG', 'DOKTER_SP', ['93.90'], ['IGD', 'RI'], 'HARI', true],
+  ['TK-HFNC', 'Terapi oksigen aliran tinggi (HFNC)', 'RI-ICU', 'NON_OPERATIF', 'SEDANG', 'DOKTER_SP', ['93.96'], ['IGD', 'RI'], 'HARI', false], // v0.91.0: 93.96 = kode pendekatan (asumsi)
   ['TK-TRF', 'Transfusi packed red cells (per kantong)', 'BDRS', 'NON_OPERATIF', 'KECIL', 'PERAWAT', ['99.04'], ['IGD', 'RI'], 'TINDAKAN', true],
   ['TK-HD', 'Hemodialisis (per sesi)', 'HD', 'NON_OPERATIF', 'BESAR', 'DOKTER_SP', ['39.95'], ['RJ', 'RI'], 'SESI', true],
   ['TK-KEMO', 'Pemberian kemoterapi intravena', 'RJ-ONK', 'NON_OPERATIF', 'SEDANG', 'DOKTER_SUBSP', ['99.25'], ['RJ', 'RI'], 'TINDAKAN', true],

@@ -260,7 +260,7 @@ function ReviewModal({ p, busy, close, onVerify, onReject }) {
   const allOut = blockers.some(b => b.field === 'excluded');
   const issueOf = (id, f) => issues.find(x => x.item_id === id && x.field === f);
   const addReason = t => setNote(v => (v.includes(t) ? v : (v ? `${v.trim()}; ` : '') + t));
-  /* v0.90.1: tombol Validasi tidak lagi mati tanpa penjelasan — bila belum lengkap, tunjukkan & fokuskan kolom yang kurang */
+  /* v0.91.1: tombol Validasi tidak lagi mati tanpa penjelasan — bila belum lengkap, tunjukkan & fokuskan kolom yang kurang */
   const validate = () => {
     if (!blockers.length) { onVerify({ checks, note, changes, category: cat }); return; }
     setTried(true);

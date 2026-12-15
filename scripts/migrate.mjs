@@ -11,6 +11,7 @@ import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { MDC_SCHEMA } from './mdc-schema.mjs';
+import { ICU_SCHEMA, ICU_SETTING } from './icu-schema.mjs';
 import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
@@ -692,6 +693,9 @@ try {
   await db.query(ALKES_SCHEMA);
   // v0.90.0: Konektivitas alat medis (HL7 v2 / ASTM / FHIR / DICOM) — koneksi per unit alat, sesi pilih alat, log pesan, studi citra
   await db.query(MDC_SCHEMA);
+  // v0.91.0: Observasi Intensif & Alat Bantu Napas (ICU/ICCU/PICU/NICU/HCU) — episode intensif, ventilator/NIV/HFNC, observasi, balance cairan. Seed tidak menimpa konfigurasi.
+  await db.query(ICU_SCHEMA);
+  await db.query(`INSERT INTO icu.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ICU_SETTING)]);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
   // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)
@@ -1115,6 +1119,7 @@ try {
   const dpsNew = !(await has('svc.pulang'));
   const ormsNew = !(await has('svc.ibs'));
   const tresNew = !(await has('svc.resep.telaah'));
+  const icuNew = !(await has('svc.icu'));
   let order = 0;
   for (const [code, label, kind, status, path, icon, doc] of MENUS) {
     const parent = code.includes('.') ? code.slice(0, code.lastIndexOf('.')) : null;
@@ -1428,6 +1433,18 @@ try {
     console.log('[migrate] Menu Bank Darah & Instalasi Gizi diaktifkan.');
   }
   await seedDone('perm.seed.bank-darah-gizi');
+  if (await seedPending('perm.seed.icu', icuNew, 'svc.icu')) { // v0.91.0: hak awal Observasi Intensif sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const CHART = [['svc.icu.monitor', 0], ['svc.icu.monitor.chart', 1]];
+    const G = { PERAWAT: CHART, BIDAN: CHART, PERAWAT_ANESTESI: CHART, PPDS: CHART, DOKTER: [...CHART, ['svc.icu.monitor.validate', 1]], DOKTER_SP: [...CHART, ['svc.icu.monitor.validate', 1]],
+      KARU: [['svc.icu.monitor', 0]], MANAJEMEN: [['svc.icu.monitor', 0], ['svc.icu.claim', 0]], REKAM_MEDIS: [['svc.icu.monitor', 0], ['svc.icu.claim', 0]],
+      VERIFIKATOR: [['svc.icu.claim', 0]], MPP: [['svc.icu.monitor', 0], ['svc.icu.claim', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Pelayanan Intensif diaktifkan.');
+  }
+  await seedDone('perm.seed.icu');
   if (await seedPending('perm.seed.tres', tresNew, 'svc.resep.telaah')) { // v0.86: hak awal TRES farmasi sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const G = { APOTEKER: [['svc.resep.telaah', 1], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 1]],
       ASISTEN_APOTEKER: [['svc.resep.telaah', 0], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 0]] };
