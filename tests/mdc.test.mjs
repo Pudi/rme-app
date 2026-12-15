@@ -106,3 +106,15 @@ test('sidik isi stabil untuk deduplikasi', () => {
   const p = parse('ASTM', 'H|\\^&\rP|1||1\rO|1|A\rR|1|^^^K|4.1|mmol/L');
   assert.equal(fingerprint(p), fingerprint(parse('ASTM', 'H|\\^&\rP|1||1\rO|1|A\rR|1|^^^K|4.1|mmol/L')));
 });
+
+test('observasi berstatus D/W/X (dihapus/ditarik) tidak menjadi data klinis', () => {
+  const del = (raw) => raw.split(/\r\n?|\n/).map(l => { if (!l.startsWith('OBX|')) return l; const f = l.split('|'); f[11] = 'D'; return f.join('|'); }).join('\r');
+  const v = parse('HL7V2', del(simVitalHL7({ patient }).raw));
+  const { used, skipped } = toVitalBody(v, []);
+  assert.equal(used.length, 0);
+  assert.ok(skipped.length > 0);
+  const l = parse(null, del(simLabHL7({ patient, order }).raw));
+  assert.equal(toResults(l, [], order.items).results.length, 0);
+  const f = parse('FHIR', { resourceType: 'Observation', status: 'entered-in-error', code: { coding: [{ system: 'http://loinc.org', code: '8867-4' }] }, valueQuantity: { value: 80, code: '/min' } });
+  assert.equal(toVitalBody(f, []).used.length, 0);
+});
