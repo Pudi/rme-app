@@ -9,6 +9,8 @@ import { qzConnect, detectPrinters } from '@/lib/print-router';
 import { LABEL_SIZES, sizeOf, labelHtml, labelCss, labelDocument } from '@/lib/etiket';
 import { PatientAvatar, ageFull, rm7 } from '../rme/common';
 import { REVIEW_CHECKS, drugAllergy, reviewChanges, reviewBlockers } from '@/lib/rx-review';
+import { PrepSummary, RacikTag } from './rx-parts';
+import { isRacik } from '@/lib/rx-racik';
 
 /* Farmasi — alur TRES (v0.86):
    T  Terima & telaah resep (apoteker): administratif, farmasetik, klinis (Permenkes 72/2016); boleh mengubah obat dengan alasan → notifikasi & tanggapan dokter
@@ -151,10 +153,11 @@ function DocFeedback({ p, full }) {
 
 function Items({ p, warn }) {
   return (<>
+    <PrepSummary prep={p.prep} open />
     {p.ddd_override_reason && <p className="fx-ddd-r"><AlertTriangle size={14} /> <span><b>Alasan klinis dokter atas alert dosis:</b> {p.ddd_override_reason}</span></p>}
     <ol className="fx-items">{p.items.map(i => { const hit = warn && !i.excluded && allergyHit(i, p.allergies || []); return (
       <li key={i.id} className={`${hit ? 'hit' : ''} ${i.excluded ? 'tr-ex' : ''}`}>
-        <div className="fx-it-n">{i.high_alert && <span className="ha" title="High alert">HA</span>}{i.narcotic && <span className="ha nk" title="Narkotika/psikotropika">N</span>}<b>{i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}
+        <div className="fx-it-n">{i.high_alert && <span className="ha" title="High alert">HA</span>}{i.narcotic && <span className="ha nk" title="Narkotika/psikotropika">N</span>}<RacikTag i={i} full /><b>{i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}
           {i.orig && <span className="tr-chg" title={i.change_reason || ''}>{i.excluded ? 'Tidak diberikan' : 'Diubah farmasi'}</span>}</div>
         <div className="fx-it-q"><b>{Number(i.qty)}</b> {i.unit}</div>
         <div className="fx-it-s">{i.signa || <span className="muted">aturan pakai belum diisi</span>}{i.note && <small className="muted"> · {i.note}</small>}</div>
@@ -294,7 +297,7 @@ function ReviewModal({ p, busy, close, onVerify, onReject }) {
             const bad = !!(errReason || errQty || errAlg);
             return (
             <li key={i.id} className={`${hit || newHit ? 'hit' : ''} ${c ? 'tr-chgd' : ''} ${(e.excluded ?? i.excluded) ? 'tr-ex' : ''} ${bad && tried ? 'tr-bad' : ''}`}>
-              <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{e.drug?.name || i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}{c && <span className="tr-chg">Diubah</span>}{bad && <span className="tr-need">Perlu dilengkapi</span>}</div>
+              <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<RacikTag i={i} /><b>{e.drug?.name || i.name}</b>{i.route && <small className="muted"> · {i.route}</small>}{c && <span className="tr-chg">Diubah</span>}{bad && <span className="tr-need">Perlu dilengkapi</span>}</div>
               <div className="fx-it-q"><b>{e.qty || Number(i.qty)}</b> {e.drug?.unit || i.unit}</div>
               <div className="fx-it-s">{e.signa || i.signa}{i.note && <small className="muted"> · {i.note}</small>}</div>
               {c && <div className="tr-orig">Semula: <s>{i.name} · {Number(i.qty)} {i.unit} · {i.signa}</s></div>}
@@ -349,10 +352,11 @@ function CompoundModal({ p, busy, close, onOk }) {
     <Modal wide title={`R · Racik / siapkan obat ${p.number}`} onClose={close} footer={<button className="btn primary" disabled={busy || !ok} onClick={() => onOk({ items: Object.keys(done).filter(k => done[k]), checks: { double: true }, note })}><FlaskConical size={15} /> Selesai racik → Etiket{!ok && ` (${n}/${items.length})`}</button>}>
       <Patient p={p} />
       <DocFeedback p={p} full />
+      <PrepSummary prep={p.prep} open />
       {p.items.some(i => i.high_alert || i.narcotic) && <p className="nc-callout warn"><AlertTriangle size={15} /> Ada obat high alert/narkotika — siapkan terpisah & minta cek ganda.</p>}
       <div className="fx-prog"><i style={{ width: `${items.length ? (n / items.length) * 100 : 0}%` }} /></div>
       <div className="tr-ck-list">{items.map(i => <label key={i.id} className={`fx-ck ${done[i.id] ? 'on' : ''}`}><input type="checkbox" checked={!!done[i.id]} onChange={e => setDone(d => ({ ...d, [i.id]: e.target.checked }))} />
-        <span><b>{i.high_alert && <span className="ha">HA</span>} {i.name} — {Number(i.qty)} {i.unit}</b><small>{i.signa}{i.note ? ` · ${i.note}` : ''}{i.orig ? ' · diubah farmasi' : ''}</small></span>{done[i.id] && <CheckCircle2 size={18} />}</label>)}</div>
+        <span><b>{i.high_alert && <span className="ha">HA</span>} {isRacik(i) && <RacikTag i={i} />} {i.name} — {Number(i.qty)} {i.unit}</b><small>{i.signa}{i.note ? ` · ${i.note}` : ''}{i.orig ? ' · diubah farmasi' : ''}</small></span>{done[i.id] && <CheckCircle2 size={18} />}</label>)}</div>
       {p.items.some(i => i.excluded) && <p className="muted tr-small">{p.items.filter(i => i.excluded).length} obat tidak diberikan (keputusan telaah apoteker).</p>}
       <label className={`fx-ck ${dbl ? 'on' : ''}`}><input type="checkbox" checked={dbl} onChange={e => setDbl(e.target.checked)} /><span><b>Cek ulang</b><small>Nama obat, kekuatan sediaan, jumlah & tanggal kedaluwarsa sudah sesuai</small></span>{dbl && <CheckCircle2 size={18} />}</label>
       <label className="fx-lbl">Catatan racik<input value={note} placeholder="Opsional, mis. puyer 10 bungkus, sirup kering direkonstitusi" onChange={e => setNote(e.target.value)} /></label>

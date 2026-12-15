@@ -189,6 +189,7 @@ export const RELEASES = [
   ['0.96.0', '2026-12-15', 'Menu rekam medis lebih ringkas: Pengkajian dan Obat & Farmasi', '- Menu **Pengkajian** kini memuat tiga bagian dalam satu tempat: **Alergi & pengkajian**, **Pengkajian PPI**, dan **Kemoterapi**. Pilih bagiannya di tab bagian atas. Menu **Pengkajian PPI** dan **Kemoterapi** yang sebelumnya terpisah di **Lainnya** dihapus\n- **Resep** kini menjadi bagian di dalam **Obat & Farmasi** (urutan: Profil obat, Rekonsiliasi, **Resep**, Pemberian, Farmasi klinik, Jejak obat). Menu **Resep** di **Lainnya** dihapus, dan angka resep yang menunggu farmasi pindah ke menu Obat & Farmasi\n- Tombol dan tautan lama, mis. dari Snapshot Klinis, Status Pasien, daftar Sitostatika, atau alamat yang berakhiran #kemo, #ppi dan #rx, tetap membuka bagian yang benar'],
   ['0.96.1', '2026-12-15', 'Observasi Intensif di atas Status Pasien', '- Di menu **Lainnya** pada rekam medis pasien, **Observasi Intensif** kini berada tepat di atas **Status Pasien**, bukan di paling bawah'],
   ['0.97.0', '2026-12-15', 'Diagnosa & Tindakan lebih ringkas dan mudah dipakai', '- Tampilan **Diagnosa & Tindakan** dirombak: satu kolom cari saja, tanpa pilihan jenis kode dan tanpa teks penjelasan yang panjang\n- Ketik kode atau nama, lalu tekan **Enter** untuk menambahkan hasil teratas, atau gunakan tombol panah untuk memilih. Diagnosa pertama otomatis menjadi **diagnosa utama**; untuk mengganti, tekan ikon bintang pada diagnosa lain\n- **Sering dipakai** kini berupa satu baris pintasan yang bisa digeser di ponsel; yang sudah tercatat otomatis hilang dari pintasan\n- Daftar diagnosa dan tindakan episode ini lebih padat, dengan tanda **Utama** dan sorotan sesaat pada baris yang baru ditambahkan\n- **Riwayat** kunjungan sebelumnya tampil di samping pada layar lebar dan di bawah pada ponsel. Salin per item dengan tombol **+**, atau **Salin semua** untuk satu kunjungan; tanpa kotak centang lagi\n- Aturan tidak berubah: kode di luar master atau tidak sesuai jenis kelamin/usia tetap meminta alasan klinis'],
+  ['0.98.0', '2026-12-15', 'Resep & Obat: racik, template campuran, dan paket operasi', '- Tab **Obat & Farmasi** kini ringkas: urutannya **Resep** lebih dulu, lalu **Profil obat**, Rekonsiliasi, Pemberian, Farmasi klinik, dan Jejak obat. Ringkasan alergi dan hal yang perlu perhatian tampil satu baris; yang kosong tidak ditampilkan\n- **Resep** dirapikan: di layar lebar ada dua kolom (pilih obat di kiri, resep di kanan); di ponsel ada dua tombol **Pilih** dan **Resep** dengan tombol melayang untuk melihat isi resep\n- Tombol **+ Racik** membuat **obat racik** (puyer, kapsul, salep): ketuk obat untuk menjadikannya komponen, atur dosis tiap komponen (¼, ½, 1, 2) dan jumlah bungkus. Jumlah obat dihitung otomatis. Satu resep boleh berisi racik dan non-racik sekaligus\n- Pemeriksaan keselamatan tetap berjalan **per komponen**: alergi, duplikasi, dan DDD. Ada peringatan tambahan untuk obat salut enterik/lepas lambat yang tidak boleh digerus, obat golongan narkotika, dan racikan dengan lebih dari 5 komponen\n- **Template** kini bisa berupa obat biasa, **racik**, **campuran** (racik + non-racik), atau **paket operasi**; jenisnya terdeteksi otomatis dan bisa disaring\n- **Paket operasi**: selain obat (profilaksis, anestesi, analgesik, antimual, cairan), dokter bisa menambahkan **instrumen**, **alat kesehatan**, dan **persiapan pra-operasi**. Daftar alat tersimpan bersama resep, tampil di Farmasi, dan tidak ikut menjadi jadwal pemberian obat\n- Tersedia **5 paket rekomendasi** (operasi umum, sectio caesarea, hernia, ortopedi, tindakan minor) dengan acuan standar Kemenkes/akreditasi. Isinya **asumsi kerja yang wajib disahkan Komite Farmasi & Terapi (KFT)** sebelum dipakai sebagai standar RS; dokter tetap bisa mengubahnya\n- Etiket dicetak **satu per racikan**; Farmasi menampilkan penanda racikan dan daftar alat paket operasi'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -582,6 +583,33 @@ Deretan pintasan berisi diagnosa dan tindakan yang paling sering **Anda sendiri*
 3. Hasil salinan diberi catatan *Disalin dari <nomor kunjungan>* dan tetap berstatus kerja (belum final). Periksa kembali kesesuaiannya dengan kondisi pasien hari ini.
 
 > Master ICD-10 dan ICD-9-CM dimuat oleh admin Terminologi (Master › Clinical Terminology). Tanpa master ICD-9-CM, tindakan tidak dapat dicatat.`],
+  ['resep-obat-racik-paket', 'GUIDE', 'Rekam Medis', 'Resep: obat racik, template, dan paket operasi', 'svc.rekam_medis.worklist.order', '0.98.0', '0.98.0', `Buka rekam medis pasien › **Obat & Farmasi** (tab **Resep** tampil pertama), atau bagian **Planning (P)** pada SOAP. Layar lebar memakai dua kolom: pilih di kiri, resep di kanan. Di ponsel gunakan tombol **Pilih** dan **Resep**.
+
+## Obat biasa
+1. Cari obat (Enter menambah hasil teratas) atau ketuk pintasan **Sering**.
+2. Isi jumlah dan signa di resep (mis. *3 x 1*). Tekan **Kirim** bila sudah siap.
+
+## Obat racik
+1. Tekan **+ Racik**, lalu ketuk obat satu per satu sebagai komponen. Tekan **Selesai** bila cukup.
+2. Pilih bentuk: **puyer** (bungkus), **kapsul**, atau **salep** (pot). Isi jumlah bungkus/kapsul/pot dan signa.
+3. Atur dosis tiap komponen per bungkus (¼, ½, 1, 2 atau angka lain). Jumlah obat yang diminta ke farmasi dihitung otomatis = dosis x jumlah bungkus.
+4. Peringatan: obat salut enterik/lepas lambat tidak boleh digerus, obat narkotika perlu perhatian, dan racikan dengan lebih dari 5 komponen sebaiknya ditinjau ulang. Alergi, duplikasi, dan DDD tetap diperiksa per komponen.
+5. Satu resep boleh berisi racikan dan obat non-racik. Etiket dicetak satu per racikan.
+
+## Template
+- Tekan **Simpan template** pada resep. Jenisnya terdeteksi otomatis: **obat**, **racik**, **campuran** (racik + non-racik), atau **paket operasi**.
+- Di sisi **Template**, saring menurut jenis lalu ketuk untuk memakainya. Template selalu bisa diubah sebelum dikirim.
+
+## Paket operasi
+1. Tekan **+ Paket operasi** pada resep (atau pilih paket rekomendasi di sisi **Paket**).
+2. Tambahkan obat (profilaksis antibiotik, analgesik, antimual, cairan, dll.) dan **daftar alat**: **instrumen**, **alat kesehatan**, dan **persiapan pra-operasi**. Isi nama, jumlah, dan catatan.
+3. Daftar alat tersimpan bersama resep, tampil bagi apoteker dan petugas, tetapi **tidak** menjadi jadwal pemberian obat.
+4. **Simpan ke template saya** agar paket bisa dipakai ulang.
+
+## Paket rekomendasi
+Tersedia paket operasi umum, sectio caesarea, hernia, ortopedi, dan tindakan minor. Pratinjau menampilkan obat per fase (pra, intra, pasca), alat dan persiapan, serta bagian **Asumsi & acuan**. Obat yang belum ada di formularium ditandai agar bisa diganti.
+
+> Isi paket rekomendasi (dosis, waktu, daftar alat) adalah **asumsi kerja** yang disusun dari pedoman umum (antara lain PMK 28/2021 tentang panduan penggunaan antibiotik, program PPRA, Sasaran Keselamatan Pasien 4, dan pedoman WHO/ASHP). **Wajib disahkan Komite Farmasi & Terapi (KFT)** dan disesuaikan dengan formularium serta kebijakan RS sebelum dijadikan standar. Nomor bab standar akreditasi perlu dicocokkan oleh Komite Mutu.`],
   ['master-layanan-tindakan-tarif', 'GUIDE', 'Healthcare Services', 'Master Layanan, Tindakan & Tarif', 'master.services.tarif', '0.85.0', '0.85.0', `Tiga menu di **Master › Healthcare Services** saling terhubung: **Layanan** menjadi induk **Tindakan**, dan keduanya diberi harga di **Tarif**.
 
 ## Layanan

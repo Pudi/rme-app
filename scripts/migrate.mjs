@@ -31,6 +31,7 @@ import { BG_SCHEMA } from './bg-schema.mjs';
 import { DDD_SCHEMA, WHO_DDD, MAX_DAILY, DRUG_ATC } from './ddd-schema.mjs';
 import { IMMS_SCHEMA } from './imms-schema.mjs';
 import { TRES_SCHEMA } from './tres-schema.mjs';
+import { RX_TPL_SCHEMA } from './rx-tpl-schema.mjs';
 import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
 import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
 import { HCS_DEFAULTS } from './hcs-const.mjs';
@@ -822,6 +823,7 @@ try {
   await db.query(`INSERT INTO onko.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ONKO_DEFAULTS)]);
   await db.query(DDD_SCHEMA);
   await db.query(TRES_SCHEMA); // v0.86: alur TRES farmasi (Telaah-Racik-Etiket-Serah)
+  await db.query(RX_TPL_SCHEMA); // v0.98: obat racik, template campuran, paket operasi
   await db.query(`INSERT INTO cws.drug (code, name, form, strength, unit, route, high_alert, narcotic, atc_code, notes)
     SELECT x.code, x.name, x.form, x.strength, x.unit, x.route, x.high_alert, false, x.atc, 'Data contoh — verifikasi Instalasi Farmasi & lengkapi kode KFA'
     FROM jsonb_to_recordset($1::jsonb) AS x(code text, name text, form text, strength text, unit text, route text, atc text, high_alert boolean)

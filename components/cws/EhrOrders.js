@@ -7,15 +7,15 @@ import { Modal } from '../ui';
 import { allergyState } from './EhrAssessment';
 import { LineChart, PairBars, RankBars } from './Charts';
 
-const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Diproses farmasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
+export const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Diproses farmasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
 const OR_ST = { ordered: ['Dikirim', 'st-wait'], accepted: ['Diterima unit', 'st-mon'], in_progress: ['Diproses', 'st-serve'], completed: ['Selesai', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
 const IT_ST = { pending: 'Menunggu', collected: 'Sampel diambil', received: 'Diterima', in_progress: 'Diproses', resulted: 'Hasil sementara', validated: 'Tervalidasi', cancelled: 'Batal' };
 const PRIO = { routine: 'Rutin', urgent: 'Urgent', stat: 'CITO' };
-const St = ({ m, s }) => <span className={`wl-st ${m[s]?.[1] || ''}`}>{m[s]?.[0] || s}</span>;
+export const St = ({ m, s }) => <span className={`wl-st ${m[s]?.[1] || ''}`}>{m[s]?.[0] || s}</span>;
 const key = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()));
 
 /* Statistik order & template milik pengguna */
-function MyStats({ data }) {
+export function MyStats({ data }) {
   const [own, setOwn] = useState(null);
   useEffect(() => { if (data === undefined) api('/api/cws/stats', 'GET', undefined, { background: true }).then(setOwn).catch(() => setOwn({ error: true })); }, [data]);
   const s = data === undefined ? own : data;
@@ -66,7 +66,7 @@ function SaveTemplate({ kind, items, onClose, toast, onSaved }) {
 
 /* TRES (v0.86): perubahan resep oleh farmasi → dokter penulis menanggapi (setuju / modifikasi / tolak); tanggapan kembali ke farmasi */
 const FB_ST = { pending: ['Menunggu tanggapan Anda', 'warn'], accepted: ['Anda setujui', 'ok'], modified: ['Dimodifikasi', 'info'], rejected: ['Anda tolak', 'bad'] };
-function RxFeedback({ p, id, can, toast, reload }) {
+export function RxFeedback({ p, id, can, toast, reload }) {
   const iv = p.intervention; const [m, setM] = useState(null); const [busy, setBusy] = useState(false);
   const [l, t] = FB_ST[iv.response] || FB_ST.pending;
   const send = async () => { setBusy(true);
@@ -86,146 +86,11 @@ function RxFeedback({ p, id, can, toast, reload }) {
     </Modal>}
   </div>);
 }
-/* ================= Resep (v0.67: komposer resep — Obat · Template · Grafik) ================= */
-const SIGNA_Q = ['1 x 1', '2 x 1', '3 x 1', '1 x 1 malam', 'k/p bila nyeri', 'k/p bila demam'];
-const RX_KIND = [['regular', 'Reguler'], ['pulang', 'Obat pulang'], ['plan', 'Plan']];
-const nItem = (dr, p = {}) => ({ drug_id: dr.drug_id || dr.id, name: dr.name, unit: dr.unit, route: dr.route, qty: p.qty || dr.qty || 1, signa: p.signa ?? dr.signa ?? '', note: dr.note || '', high_alert: dr.high_alert, narcotic: dr.narcotic });
-export function Prescriptions({ d, id, reload, toast, can }) {
-  const [side, setSide] = useState('obat');
-  const [view, setView] = useState('pick'); // ponsel: pick | cart
-  const [term, setTerm] = useState('');
-  const [drugs, setDrugs] = useState(null);
-  const [cart, setCart] = useState([]);
-  const [opt, setOpt] = useState({ cito: false, kind: 'regular', note: '' });
-  const [tplKey, setTplKey] = useState(0);
-  const [saveTpl, setSaveTpl] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [usedTpl, setUsedTpl] = useState(null);
-  const [stats, setStats] = useState(null);
-  const [noteOpen, setNoteOpen] = useState({});
-  useEffect(() => { const t = setTimeout(() => api(`/api/cws/drugs?q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setDrugs).catch(() => setDrugs([])), 250); return () => clearTimeout(t); }, [term]);
-  useEffect(() => { api('/api/cws/stats', 'GET', undefined, { background: true }).then(setStats).catch(() => setStats({ error: true })); }, [tplKey]);
-  const inCart = new Set(cart.map(x => x.drug_id));
-  const add = (dr, p) => { if (inCart.has(dr.drug_id || dr.id)) { toast('Sudah di resep', dr.name, 'warn'); return; } setCart(c => [...c, nItem(dr, p)]); };
-  const upd = (i, k, v) => setCart(c => c.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
-  const useTpl = t => { const have = new Set(cart.map(x => x.drug_id || x.name)); const fresh = t.items.filter(x => !have.has(x.drug_id || x.name)).map(x => nItem(x));
-    setCart(c => [...c, ...fresh]); setUsedTpl(t.id); setView('cart'); toast('Template dimuat', `${t.name} · ${fresh.length} obat ditambahkan${fresh.length < t.items.length ? ` (${t.items.length - fresh.length} sudah ada)` : ''}`); };
-  // Cek ATC/DDD WHO langsung saat resep disusun (dosis harian, dosis maksimum, duplikasi zat/kelas terapi)
-  const [chk, setChk] = useState(null);
-  const [ddd, setDdd] = useState(null); // modal konfirmasi alert saat kirim
-  const sig = JSON.stringify(cart.map(x => [x.drug_id, x.qty, x.signa]));
-  useEffect(() => {
-    if (!cart.length) { setChk(null); return undefined; }
-    const t = setTimeout(() => api(`/api/cws/encounters/${id}/prescriptions/check`, 'POST', { items: cart.map(({ drug_id, name, qty, signa, route }) => ({ drug_id, name, qty, signa, route })) }, { background: true })
-      .then(setChk).catch(() => setChk(null)), 450);
-    return () => clearTimeout(t);
-  }, [sig, id]); // eslint-disable-line react-hooks/exhaustive-deps
-  async function submit(confirm_duplicate = false, ack = {}) {
-    const miss = cart.findIndex(x => !String(x.signa || '').trim());
-    if (miss >= 0) { toast('Aturan pakai belum diisi', `${cart[miss].name}: isi signa sebelum mengirim.`, 'warn'); setView('cart'); document.querySelector(`[data-sig="${miss}"]`)?.focus(); return undefined; }
-    setBusy(true);
-    try {
-      const r = await api(`/api/cws/encounters/${id}/prescriptions`, 'POST', { ...opt, items: cart, idempotency_key: key(), confirm_duplicate, template_id: usedTpl, ...ack });
-      toast('Resep terkirim ke farmasi', r.number); setCart([]); setUsedTpl(null); setOpt({ cito: false, kind: 'regular', note: '' }); setDdd(null); setView('pick'); reload();
-    } catch (e) {
-      if (e.code === 'CWS-DUP' && confirm(`${e.message}\n\nTetap kirim?`)) return submit(true, ack);
-      if (e.code === 'CWS-DDD') { setDdd({ alerts: e.data?.alerts || [], reason: ack.ddd_reason || '', dup: confirm_duplicate, msg: e.message }); return undefined; }
-      toast('Gagal', e.message, 'danger');
-    } finally { setBusy(false); }
-    return undefined;
-  }
-  const lvOf = i => { const a = chk?.alerts?.filter(x => x.idx === i) || []; return a.some(x => x.level === 'danger') ? 'danger' : a.some(x => x.level === 'warn') ? 'warn' : a.length ? 'info' : 'ok'; };
-  const cancel = async p => { const reason = prompt(`Batalkan resep ${p.number}? Alasan:`); if (!reason) return; try { await api(`/api/cws/prescriptions/${p.id}`, 'POST', { reason }); reload(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
-  const al = allergyState(d);
-  const freq = (stats?.freqRx || []).filter(x => !term);
-  return (
-    <div className="po">
-      <p className={`as-al ${al.kind} as-rx po-al`}>{al.kind === 'none' ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
-        <span>{al.kind === 'unknown' ? 'Riwayat alergi belum dikaji — tanyakan sebelum meresepkan (menu Pengkajian).' : al.text}</span></p>
-      {can.order && <>
-        <div className="seg po-mswitch" role="tablist" aria-label="Tampilan">
-          <button role="tab" aria-selected={view === 'pick'} className={view === 'pick' ? 'on' : ''} onClick={() => setView('pick')}><Search size={14} /> Pilih obat</button>
-          <button role="tab" aria-selected={view === 'cart'} className={view === 'cart' ? 'on' : ''} onClick={() => setView('cart')}><Pill size={14} /> Resep{cart.length > 0 && <em className="po-n">{cart.length}</em>}</button></div>
-        <div className={`po-grid v-${view}`}>
-          <section className="ehr-card po-pick">
-            <div className="seg po-side" role="tablist">{[['obat', 'Obat', Pill], ['tpl', 'Template', Bookmark], ['stat', 'Grafik', BarChart3]].map(([k, l, I]) => <button key={k} role="tab" aria-selected={side === k} className={side === k ? 'on' : ''} onClick={() => setSide(k)}><I size={14} /> {l}</button>)}</div>
-            {side === 'obat' && <>
-              <div className="search-box po-q"><Search size={15} /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari obat formularium… (nama / kode)" aria-label="Cari obat"
-                onKeyDown={e => { if (e.key === 'Enter' && drugs?.[0]) { e.preventDefault(); add(drugs[0]); } }} />{term && <button className="icon-btn" onClick={() => setTerm('')} aria-label="Hapus pencarian"><X size={14} /></button>}</div>
-              {freq.length > 0 && <div className="po-freq"><small className="po-lbl"><Activity size={12} /> Sering Anda resepkan</small>
-                <div className="po-chips">{freq.map(x => <button key={x.id} type="button" className={inCart.has(x.id) ? 'on' : ''} onClick={() => add(x, { qty: Number(x.qty) || 1, signa: x.signa || '' })} title={x.signa ? `Signa terakhir: ${x.signa}` : undefined}>
-                  {inCart.has(x.id) ? <Check size={12} /> : <Plus size={12} />}{x.name}{x.signa && <small>{x.signa}</small>}</button>)}</div></div>}
-              <small className="po-lbl">{term ? `${drugs?.length ?? 0} hasil untuk “${term}”${drugs?.length === 30 ? ' (30 teratas)' : ''}` : 'Formularium'}</small>
-              <ul className="po-drugs">{!drugs && [0, 1, 2, 3].map(i => <li key={i} className="skl" />)}
-                {drugs?.map(dr => { const on = inCart.has(dr.id); return <li key={dr.id}><button disabled={!can.order} className={on ? 'on' : ''} onClick={() => add(dr)} aria-label={`${on ? 'Sudah di resep' : 'Tambah'} ${dr.name}`}>
-                  <span className="po-dic"><Pill size={15} /></span>
-                  <span className="po-dn"><b>{dr.name}</b><small>{[dr.form, dr.route].filter(Boolean).join(' · ')}{dr.high_alert && <i className="ha">HA</i>}{dr.narcotic && <i className="ha nk">N</i>}{dr.fornas && <i className="po-fn">Fornas</i>}{!dr.verified && <i className="po-uv">perlu verifikasi</i>}</small></span>
-                  <span className="po-add">{on ? <><Check size={14} /><em>Di resep</em></> : <Plus size={16} />}</span></button></li>; })}
-                {drugs && !drugs.length && <li className="po-none"><Search size={22} /><p>Obat “{term}” tidak ditemukan di formularium.</p></li>}</ul>
-            </>}
-            {side === 'tpl' && <Templates kind="RX" toast={toast} refreshKey={tplKey} onUse={useTpl} />}
-            {side === 'stat' && <MyStats data={stats} />}
-          </section>
-
-          <section className="ehr-card po-cart">
-            <header className="po-ch"><h3><Pill size={17} /> Resep baru{cart.length > 0 && <em className="po-n">{cart.length}</em>}</h3>
-              <button type="button" className={`po-cito${opt.cito ? ' on' : ''}`} aria-pressed={opt.cito} onClick={() => setOpt(o => ({ ...o, cito: !o.cito }))}><Zap size={13} /> CITO</button></header>
-            <div className="seg po-kind" role="radiogroup" aria-label="Jenis resep">{RX_KIND.map(([k, l]) => <button key={k} role="radio" aria-checked={opt.kind === k} className={opt.kind === k ? 'on' : ''} onClick={() => setOpt(o => ({ ...o, kind: k }))}>{l}</button>)}</div>
-            {!cart.length ? <div className="po-empty"><Pill size={30} /><b>Resep masih kosong</b><p>Cari obat di formularium, ketuk “Sering Anda resepkan”, atau muat <button className="link" onClick={() => { setSide('tpl'); setView('pick'); }}>Template</button>.</p></div>
-              : <ol className="po-items">{cart.map((x, i) => { const r = chk?.items?.[i]; const lv = lvOf(i); const noSig = !String(x.signa || '').trim();
-                return <li key={x.drug_id || i} className={`po-it lv-${lv}`}>
-                  <div className="po-it-h"><span className="po-it-n">{i + 1}</span><span className="po-it-t"><b>{x.name}</b><small>{x.route}{x.high_alert && <i className="ha" title="High alert — double check">HA</i>}{x.narcotic && <i className="ha nk" title="Narkotika/psikotropika">N</i>}</small></span>
-                    <button className="icon-btn" onClick={() => setCart(c => c.filter((_, j) => j !== i))} aria-label={`Hapus ${x.name}`}><Trash2 size={14} /></button></div>
-                  {r && (r.atc_code || r.daily_text) && <span className={`rx-ddd ${lv}`} title={r.atc_name ? `${r.atc_code} ${r.atc_name}` : r.atc_code || ''}><Gauge size={12} aria-hidden="true" />{r.daily_text ? <b>{r.daily_text}/hari</b> : r.prn ? <b>k/p</b> : null}{r.ratio != null && <span>{String(Math.round(r.ratio * 100) / 100).replace('.', ',')} DDD</span>}
-                    {r.days != null && r.days >= 1 && <span>{Math.floor(r.days)} hari</span>}{r.atc_code && <code>{r.atc_code}</code>}</span>}
-                  <div className="po-it-f">
-                    <div className="po-qty"><span className="po-fl">Jumlah</span><div className="qty"><button className="icon-btn" onClick={() => upd(i, 'qty', Math.max(1, Number(x.qty) - 1))} aria-label="Kurangi"><Minus size={12} /></button><input type="number" inputMode="numeric" min="1" value={x.qty} onChange={e => upd(i, 'qty', e.target.value)} aria-label={`Jumlah ${x.name}`} /><button className="icon-btn" onClick={() => upd(i, 'qty', Number(x.qty) + 1)} aria-label="Tambah"><Plus size={12} /></button></div><small>{x.unit}</small></div>
-                    <div className="po-sig"><span className="po-fl">Aturan pakai</span><input data-sig={i} className={noSig ? 'need' : ''} value={x.signa} onChange={e => upd(i, 'signa', e.target.value)} placeholder="mis. 3 x 1 tab sesudah makan" list="signa-list" aria-label={`Aturan pakai ${x.name}`} />
-                      <div className="po-sq">{SIGNA_Q.map(s => <button key={s} type="button" className={x.signa === s ? 'on' : ''} onClick={() => upd(i, 'signa', s)}>{s}</button>)}</div></div></div>
-                  {noteOpen[i] || x.note ? <input className="po-note" value={x.note || ''} onChange={e => upd(i, 'note', e.target.value)} placeholder="Catatan obat (opsional)" aria-label={`Catatan ${x.name}`} autoFocus={noteOpen[i] && !x.note} />
-                    : <button type="button" className="link small po-note-b" onClick={() => setNoteOpen(o => ({ ...o, [i]: true }))}><Plus size={12} /> Catatan</button>}
-                </li>; })}</ol>}
-            <datalist id="signa-list">{['1 x 1', '2 x 1', '3 x 1', '4 x 1', '3 x 1 sesudah makan', '1 x 1 malam', 'k/p bila demam', 'k/p bila nyeri', 'tiap 8 jam IV', 'tiap 12 jam IV', 'tiap 24 jam IV'].map(s => <option key={s} value={s} />)}</datalist>
-            {cart.some(x => x.high_alert) && <p className="nc-callout warn"><AlertTriangle size={15} /> Terdapat obat <b>high alert</b>: lakukan double check independen saat pemberian.</p>}
-            {chk?.alerts?.length > 0 && <DddAlerts alerts={chk.alerts} />}
-            {cart.length > 0 && <label className="po-fnote">Catatan untuk farmasi<input value={opt.note} onChange={e => setOpt(o => ({ ...o, note: e.target.value }))} placeholder="opsional" /></label>}
-            <div className="po-acts">{cart.length > 0 && <><button className="btn ghost sm" onClick={() => { if (confirm('Kosongkan resep?')) { setCart([]); setUsedTpl(null); } }}><Trash2 size={14} /> Kosongkan</button>
-              <button className="btn sm" onClick={() => setSaveTpl(true)}><Save size={14} /> Simpan template</button></>}
-              <button className="btn primary" disabled={!cart.length || busy} onClick={() => submit()}><Send size={15} /> {busy ? 'Mengirim…' : `Kirim ke Farmasi${cart.length ? ` (${cart.length})` : ''}`}</button></div>
-          </section>
-        </div>
-        {view === 'pick' && cart.length > 0 && <button type="button" className="po-float" onClick={() => setView('cart')}><Pill size={16} /><span><b>{cart.length} obat di resep</b><small>{cart.filter(x => !String(x.signa || '').trim()).length ? `${cart.filter(x => !String(x.signa || '').trim()).length} belum ada aturan pakai` : 'Siap dikirim'}</small></span><ChevronRight size={18} /></button>}
-      </>}
-      <section className="ehr-card po-hist">
-        <header><h3>Daftar resep</h3><small className="muted">{d.prescriptions.length} resep</small></header>
-        {d.prescriptions.map(p => <div key={p.id} className="rx-card">
-          <header><b>{p.number}</b>{p.cito && <span className="pill-mini bad">CITO</span>}{p.kind !== 'regular' && <span className="pill-mini">{p.kind === 'pulang' ? 'Obat pulang' : 'Plan'}</span>}<St m={RX_ST} s={p.status} />
-            <small className="muted">{p.prescriber_name} · {fmtTime(p.created_at)}</small>{can.order && p.status === 'ordered' && <button className="link danger" onClick={() => cancel(p)}>Batalkan</button>}</header>
-          <ul className="plain">{p.items.map(i => <li key={i.id} className={i.excluded ? 'tr-ex' : ''}>{i.high_alert && <span className="ha">HA</span>} {i.name} — <b>{Number(i.qty)} {i.unit}</b> <span className="muted">· {i.signa}</span>
-            {i.orig && <><span className="tr-chg" title={i.change_reason || ''}>{i.excluded ? 'Tidak diberikan farmasi' : 'Diubah farmasi'}</span><small className="tr-orig">Semula: <s>{i.orig.name} · {Number(i.orig.qty)} {i.orig.unit} · {i.orig.signa}</s>{i.change_reason && <> — {i.change_reason}</>}</small></>}
-            {i.ddd_alerts?.length > 0 && <span className={`rx-ddd ${i.ddd_alerts.some(a => a.level === 'danger') ? 'danger' : 'warn'}`} title={i.ddd_alerts.map(a => a.title).join('\n')}><Gauge size={12} /> {i.ddd_alerts.length} alert dikonfirmasi</span>}</li>)}</ul>
-          {p.ddd_override_reason && <small className="muted">Alasan klinis: {p.ddd_override_reason}</small>}
-          {p.verify_note && !p.pharmacy_changed && <small className="muted">Farmasi: {p.verify_note}</small>}{p.cancel_reason && <small className="bad-txt">{p.cancel_reason}</small>}
-          {p.pharmacy_changed && p.intervention && <RxFeedback p={p} id={id} can={can} toast={toast} reload={reload} />}
-        </div>)}
-        {!d.prescriptions.length && <p className="muted">Belum ada resep.</p>}
-      </section>
-      {saveTpl && <SaveTemplate kind="RX" items={cart} toast={toast} onClose={() => setSaveTpl(false)} onSaved={() => setTplKey(k => k + 1)} />}
-      {ddd && (() => { const danger = ddd.alerts.some(a => a.level === 'danger'); const ok = !danger || ddd.reason.trim().length >= 10; return (
-        <Modal title={ddd.alerts.some(a => a.code === 'ALLERGY') ? 'Obat bertentangan dengan alergi pasien' : danger ? 'Dosis melebihi batas aman' : 'Konfirmasi alert peresepan'} onClose={() => setDdd(null)}
-          footer={<><button className="btn" onClick={() => setDdd(null)}>Perbaiki resep</button>
-            <button className={`btn ${danger ? 'danger' : 'primary'}`} disabled={!ok || busy} onClick={() => submit(ddd.dup, { ddd_ack: true, ddd_reason: ddd.reason.trim() })}>{busy ? 'Mengirim…' : danger ? 'Kirim dengan alasan' : 'Saya sudah meninjau, kirim'}</button></>}>
-          <p className="muted small">{ddd.msg} Alert dihitung dari alergi aktif pasien, DDD WHO (ATC/DDD), dan batas Komite Farmasi & Terapi; konfirmasi Anda tercatat dan terlihat oleh farmasi saat telaah resep.</p>
-          <DddAlerts alerts={ddd.alerts.filter(a => a.level !== 'info')} />
-          {danger && <label>Alasan klinis (wajib, min. 10 karakter)<textarea rows={3} value={ddd.reason} onChange={e => setDdd(x => ({ ...x, reason: e.target.value }))} placeholder="mis. dosis loading sesuai protokol, sudah dikonsultasikan dengan apoteker" autoFocus /></label>}
-        </Modal>); })()}
-    </div>
-  );
-}
+/* Komposer Resep (obat, racikan, template, paket operasi) dipindah ke components/cws/EhrRx.js (v0.98.0) */
 
 /* Daftar alert ATC/DDD: bahaya → peringatan → info */
 const LV = { danger: [ShieldAlert, 'Bahaya'], warn: [AlertTriangle, 'Peringatan'], info: [Info, 'Info'] };
-function DddAlerts({ alerts }) {
+export function DddAlerts({ alerts }) {
   const [more, setMore] = useState(false);
   const main = alerts.filter(a => a.level !== 'info'), info = alerts.filter(a => a.level === 'info');
   const Row = a => { const [I, l] = LV[a.level]; return <li key={a.key} className={`rx-al ${a.level}`}><I size={15} aria-hidden="true" /><div><b><span className="sr-only">{l}: </span>{a.title}</b><small>{a.detail}</small></div></li>; };
