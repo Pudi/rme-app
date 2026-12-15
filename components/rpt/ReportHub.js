@@ -196,7 +196,7 @@ function Viewer({ def, group, canLock, onBack }) {
         {d.ages && <div className="seg rp-ages rp-noprint" role="group" aria-label="Tampilan kelompok umur">
           <button type="button" className={ages === 'band' ? 'on' : ''} onClick={() => setAges('band')}>Ringkas (6 kelompok)</button>
           <button type="button" className={ages === 'full' ? 'on' : ''} onClick={() => setAges('full')}>25 kelompok umur RL</button></div>}
-        <Table d={d} ages={d.ages ? ages : null} onManual={def.manual && group.write && !d.lock ? row => setModal({ kind: 'manual', row }) : null} />
+        <Table d={d} ages={d.ages ? ages : null} onManual={def.manual && group.write && !d.lock && d.period ? row => setModal({ kind: 'manual', row }) : null} />
         {!!d.notes?.length && <ul className="rp-notes">{d.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
         <p className="muted small rp-gen">Dihitung {new Date(d.generated_at).toLocaleString('id-ID')} dari data RME.</p>
       </>)}
