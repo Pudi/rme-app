@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS icu.resp_support (
   CHECK (end_at IS NULL OR end_at >= start_at), CHECK (extubation_at IS NULL OR airway_at IS NULL OR extubation_at >= airway_at));
 CREATE INDEX IF NOT EXISTS ix_icu_resp_enc ON icu.resp_support (encounter_id, start_at);
 CREATE INDEX IF NOT EXISTS ix_icu_resp_open ON icu.resp_support (kind) WHERE end_at IS NULL AND status <> 'ENTERED_IN_ERROR';
+ALTER TABLE icu.resp_support ADD COLUMN IF NOT EXISTS ppi_auto boolean NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_icu_resp_open ON icu.resp_support (encounter_id) WHERE end_at IS NULL AND status <> 'ENTERED_IN_ERROR';
 CREATE UNIQUE INDEX IF NOT EXISTS uq_icu_resp_token ON icu.resp_support (verify_token) WHERE verify_token IS NOT NULL;
 
