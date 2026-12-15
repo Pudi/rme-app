@@ -200,6 +200,7 @@ export const MPP_CLAIM_ITEMS = [
   ['PROCEDURE', 'Tindakan/prosedur & laporan operasi lengkap', 'DPJP', null, true, 'ALL', 100],
   ['CONSENT', 'Informed consent lengkap', 'Perawat/DPJP', null, true, 'ALL', 110],
   ['BILLING', 'Rincian biaya final', 'Kasir', null, false, 'ALL', 120],
+  ['ICU_RESP', 'Alat bantu napas & jam ventilator lengkap, tervalidasi dokter', 'DPJP/Perawat ICU', 'ICU_RESP', true, 'ALL', 105], // v0.91.0
 ];
 
 // Expected LOS bawaan (contoh, verified=false — wajib disahkan). CP aktif (cws.pathway.target_los) dibaca langsung.
