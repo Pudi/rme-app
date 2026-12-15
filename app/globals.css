@@ -9624,3 +9624,122 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .ah-seg em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--danger); color: #fff; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center }
 .im-embed { min-width: 0 }
 @media (max-width: 640px) { .ah-seg { align-self: stretch } .ah-seg button { min-height: 36px } }
+
+/* ===== Resep: obat racik, template campuran & paket operasi (v0.98.0, prefix rc-) dan Obat & Farmasi yang diringkas (prefix md-) ===== */
+.rc { display: flex; flex-direction: column; gap: 12px; min-width: 0 } .rc-al { margin: 0 }
+.rc-cq { container: rc / inline-size; min-width: 0; display: flex; flex-direction: column; gap: 10px }
+.rc-ms { display: flex; width: 100% } .rc-ms button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px }
+.rc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0 }
+.rc-grid > .ehr-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; margin: 0 }
+.rc-grid.v-pick > .rc-cart, .rc-grid.v-cart > .rc-pick { display: none }
+.rc-float { display: none; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 14px; padding: 10px 14px; background: var(--grad-primary); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(29,78,216,.7); position: sticky; bottom: 10px; z-index: 5 }
+.rc-float > span { flex: 1; display: flex; flex-direction: column } .rc-float small { opacity: .85; font-size: 12px }
+@container rc (min-width: 760px) {
+  .rc-ms { display: none }
+  .rc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) }
+  .rc-grid.v-pick > .rc-cart, .rc-grid.v-cart > .rc-pick { display: flex }
+  .rc-cart { position: sticky; top: calc(var(--top-h, 0px) + 84px); max-height: calc(100vh - var(--top-h, 0px) - 104px); overflow-y: auto }
+}
+@container rc (max-width: 759px) { .rc-float { display: flex } }
+@container rc (max-width: 460px) { .rc-side button span { display: none } .rc-side button.on span { display: inline } }
+.rc-pick-h { display: flex; align-items: center; gap: 6px } .rc-side { flex: 1; min-width: 0; display: flex } .rc-side button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: .45em .5em; white-space: nowrap }
+.rc-tgt { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, #7c3aed 10%, var(--card)); border: 1px solid color-mix(in srgb, #7c3aed 35%, var(--line)); font-size: 13px }
+.rc-tgt svg { color: #7c3aed; flex: none } .rc-tgt span { flex: 1; min-width: 0 }
+.rc-q { min-height: 44px; border-radius: 12px } .rc-q input { flex: 1; min-width: 0; font-size: 15px; min-height: 42px }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0 } .rc-chips > svg { flex: none; color: var(--warn) } .rc-chips .rc-lbl { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); margin-left: -2px }
+.rc-chips button { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; max-width: 240px; padding: 4px 11px; border-radius: 99px; border: 1px dashed var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer }
+.rc-chips button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rc-chips button:hover { border-color: var(--brand); background: var(--brand-l) } .rc-chips button.on { border-style: solid; border-color: var(--ok-b); background: var(--ok-l); color: var(--ok) }
+.rc-filter button { border-style: solid } .rc-filter button.on { background: var(--brand); border-color: var(--brand); color: #fff } .rc-filter small { opacity: .75 }
+@container rc (max-width: 559px) { .rc-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px } .rc-chips::-webkit-scrollbar { display: none } .rc-chips button { min-height: 38px } }
+.rc-list, .rc-tpls, .rc-items, .rc-comps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.rc-list { max-height: min(52vh, 460px); overflow: auto }
+.rc-list li.skl { height: 50px; flex: none; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+.rc-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer }
+.rc-list button:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-l) } .rc-list button.on { border-color: var(--ok-b); background: var(--ok-l) }
+.rc-dn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px } .rc-dn b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.rc-dn small { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center } .rc-dn i, .rc-it-t i { font-style: normal } .rc-fn { color: var(--ok); font-weight: 600 } .rc-uv { color: var(--warn) }
+.rc-add { flex: none; color: var(--brand); display: inline-grid; place-items: center } .rc-list button.on .rc-add { color: var(--ok) }
+.rc-none { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 10px; color: var(--muted); text-align: center } .rc-none p { margin: 0; font-size: 13px }
+.rc-tpls li { display: flex; gap: 4px; align-items: center }
+.rc-tpl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer }
+.rc-tpl:hover { border-color: var(--brand); background: var(--brand-l) } .rc-tpl > svg { flex: none; color: var(--muted) }
+.rc-ti { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand) }
+.rc-ti.racik { background: color-mix(in srgb, #7c3aed 14%, var(--card)); color: #7c3aed } .rc-ti.campuran { background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok) } .rc-ti.operasi { background: color-mix(in srgb, var(--warn) 16%, var(--card)); color: var(--warn) }
+.rc-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px } .rc-tt b { font-size: 14px; overflow-wrap: anywhere } .rc-tt small { color: var(--muted); font-size: 12px }
+.rc-tk { flex: none; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted) }
+.rc-hint { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 12.5px; color: var(--warn) } .rc-hint svg { flex: none; margin-top: 2px }
+.rc-empty { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 22px 14px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 13px }
+.rc-empty svg { color: var(--brand); opacity: .55 } .rc-empty b { color: var(--ink); font-size: 14px } .rc-empty.sm { padding: 14px 10px }
+.rc-ch { display: flex; align-items: center; justify-content: space-between; gap: 8px } .rc-ch h3 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px } .rc-ch h3 svg { color: var(--brand) }
+.rc-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 700; margin-left: 6px }
+.rc-cito { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 34px }
+.rc-cito.on { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 4px 12px -4px var(--danger) }
+.rc-kind { display: flex; width: 100% } .rc-kind button { flex: 1 1 0; min-height: 36px; white-space: nowrap }
+.rc-adds { display: flex; gap: 6px; flex-wrap: wrap } .rc-adds .btn { min-height: 36px; display: inline-flex; align-items: center; gap: 6px }
+.rc-items { gap: 8px }
+.rc-it, .rc-rk { border: 1px solid var(--line); border-left: 4px solid var(--ok-b); border-radius: 12px; padding: 10px; background: var(--card); display: flex; flex-direction: column; gap: 8px; min-width: 0; animation: rc-in .2s ease }
+@keyframes rc-in { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .rc-it, .rc-rk { animation: none } }
+.rc-it.lv-warn { border-left-color: var(--warn) } .rc-it.lv-danger { border-left-color: var(--danger); background: var(--danger-l) } .rc-it.lv-info { border-left-color: var(--brand) }
+.rc-it-h, .rc-comp-h { display: flex; align-items: flex-start; gap: 8px }
+.rc-it-t { flex: 1; min-width: 0; display: flex; flex-direction: column } .rc-it-t b { font-size: 14px; overflow-wrap: anywhere } .rc-it-t small { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.rc-it .rx-ddd, .rc-comp .rx-ddd { align-self: flex-start }
+.rc-it-f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start }
+@container rc (max-width: 400px) { .rc-it-f { grid-template-columns: minmax(0, 1fr) } }
+.rc-fl { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em }
+.rc-qty small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px }
+.rc-stp { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card) }
+.rc-stp input { width: 52px; text-align: center; border: 0; min-height: 36px; padding: 0; background: transparent; color: var(--ink); -moz-appearance: textfield } .rc-stp input::-webkit-outer-spin-button, .rc-stp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+.rc-stp .icon-btn { border-radius: 0; width: 36px; height: 36px; min-height: 36px }
+.rc-sig input, .rc-note, .rc-fnote { width: 100%; box-sizing: border-box } .rc-sig input.need { border-color: var(--warn); background: var(--warn-l) } .rc-fnote { min-height: 38px }
+.rc-sq { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px } .rc-sq button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; min-height: 30px; color: var(--ink) }
+.rc-sq button:hover:not(.on) { border-color: var(--brand) } .rc-sq button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.rc-note-b { align-self: flex-start }
+.rc-rk { border-left-color: #7c3aed } .rc-rk.act { box-shadow: 0 0 0 2px color-mix(in srgb, #7c3aed 40%, transparent) }
+.rc-rk > header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .rc-rk-n { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 14px; color: #7c3aed }
+.rc-forms { margin-left: auto; max-width: 100% } .rc-forms button { min-height: 32px; font-size: 12.5px; padding: .3em .7em; white-space: nowrap }
+.rc-comp { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.rc-comp.lv-warn { border-color: var(--warn-b) } .rc-comp.lv-danger { border-color: var(--danger); background: var(--danger-l) }
+.rc-comp-e { padding: 10px; text-align: center; font-size: 12.5px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 10px }
+.rc-dose { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px } .rc-dose .rc-fl { margin: 0; flex-basis: 100% } .rc-dose > small { color: var(--muted); font-size: 12px }
+.rc-fr { display: inline-flex; gap: 4px } .rc-fr button { min-width: 36px; min-height: 36px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink) } .rc-fr button.on { background: var(--brand); border-color: var(--brand); color: #fff }
+.rc-rk > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px } .rc-rk > footer .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px }
+.rc-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #7c3aed; background: color-mix(in srgb, #7c3aed 12%, var(--card)); border: 1px solid color-mix(in srgb, #7c3aed 30%, var(--line)); white-space: nowrap; margin-right: 4px; vertical-align: 1px }
+.rc-tag i { font-style: normal; font-weight: 500; color: var(--muted) }
+.rc-pp { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 12px; padding: 10px; background: var(--card); display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+.rc-pp > header { display: flex; align-items: center; gap: 8px } .rc-pp > header > svg { color: var(--warn); flex: none } .rc-pp-name { flex: 1; min-width: 0; font-weight: 600; min-height: 38px }
+.rc-pp-t { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 40px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; padding: 0 2px }
+.rc-pp-t em { margin-left: auto; font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line) }
+.rc-pp-g ul { list-style: none; margin: 0 0 4px; padding: 0 } .rc-pp-g li { display: flex; align-items: center; gap: 6px; padding: 3px 0 3px 18px; font-size: 13px; border-top: 1px solid var(--line) }
+.rc-pp-n { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column } .rc-pp-n small { color: var(--muted); font-size: 11.5px } .rc-pp-q { width: 60px; min-height: 34px; text-align: center; padding: 0 4px; flex: none } .rc-pp-e { color: var(--muted); font-size: 12.5px }
+.rc-pp-add { display: flex; gap: 6px; align-items: center; margin-top: 4px } .rc-pp-add select { flex: none; max-width: 40%; min-height: 40px } .rc-pp-add input { flex: 1; min-width: 0; min-height: 40px } .rc-pp-add .btn { min-height: 40px; min-width: 40px }
+.rc-ha { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--warn) } .rc-ha svg { flex: none }
+.rc-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center } .rc-acts .btn { display: inline-flex; align-items: center; gap: 6px } .rc-acts .btn.primary { margin-left: auto; min-height: 42px }
+.rc-hist > header { margin-bottom: 6px }
+.rc-rx { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; margin-bottom: 6px } .rc-rx.open { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)) }
+.rc-rx-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; padding: 8px 10px; min-height: 46px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left }
+.rc-rx-t { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px } .rc-rx-s { flex-basis: 100%; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 23px }
+.rc-rx-b { border-top: 1px solid var(--line); padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px } .rc-rx-b > small { overflow-wrap: anywhere }
+.rc-rx-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px } .rc-rx-l li { overflow-wrap: anywhere }
+.rc-rx-rk > ul { list-style: none; margin: 3px 0 0; padding: 0 0 0 12px; border-left: 2px solid color-mix(in srgb, #7c3aed 35%, var(--line)); display: flex; flex-direction: column; gap: 3px }
+.rc-rx > .tr-fb { margin: 0 10px 10px }
+.rc-prep-r { border: 1px dashed var(--line); border-radius: 10px; padding: 4px 10px; font-size: 13px; background: var(--card) } .rc-prep-r summary { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px } .rc-prep-r summary em { font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); margin-left: auto }
+.rc-prep-g > small { display: block; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-size: 11px; margin: 6px 0 2px } .rc-prep-g ul { margin: 0 0 4px; padding-left: 16px } .rc-prep-g li { overflow-wrap: anywhere }
+.rc-pv-sum { margin: 0 0 6px; font-size: 14px } .rc-pv-h { margin: 14px 0 4px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.rc-pv-g { margin-bottom: 8px } .rc-pv-g > small { font-weight: 700; font-size: 12px } .rc-pv-g ul { list-style: none; margin: 2px 0 0; padding: 0 }
+.rc-pv-g li { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; overflow-wrap: anywhere } .rc-pv-g li > span { color: var(--muted) } .rc-pv-g li > small { flex-basis: 100%; color: var(--muted); font-size: 12px }
+.rc-pv-g li.miss b { color: var(--warn) }
+.rc-sub { font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted) } .rc-sub.warn { color: var(--warn); background: var(--warn-l); border-color: var(--warn-b) }
+.rc-pv-as { margin-top: 12px; font-size: 13px } .rc-pv-as summary { cursor: pointer; font-weight: 600; min-height: 32px } .rc-pv-as ul { margin: 4px 0 8px; padding-left: 18px }
+.rc-sv { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 13.5px; flex-wrap: wrap } .rc-sv > span:last-child { color: var(--muted) }
+@media (max-width: 640px) { .rc-q input { font-size: 16px } .rc-it .icon-btn, .rc-comp .icon-btn, .rc-rk > header .icon-btn { min-width: 40px; min-height: 40px } .rc-list { max-height: none } }
+/* Obat & Farmasi diringkas (prefix md-): hanya hal yang perlu perhatian tampil di atas, tab Resep di urutan pertama */
+.md { gap: 10px }
+.md-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px } .md-alg { flex: 1 1 280px; min-width: 0; padding: 6px 10px; font-size: 13px; min-height: 40px }
+.md-alg > span { overflow-wrap: anywhere } .md-alg .btn { margin-left: auto; min-height: 32px; padding: 0 12px }
+.md-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 2px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: 12.5px; color: var(--ink); white-space: nowrap } button.md-chip { cursor: pointer }
+.md-chip b { font-size: 12.5px } .md-chip.warn { border-color: var(--warn-b); background: var(--warn-l); color: var(--warn) } .md-chip.bad { border-color: var(--danger-b); background: var(--danger-l); color: var(--danger) }
+.md-tabs { width: 100% } .md-tabs button { min-height: 40px }
+.md-sk { display: grid; gap: 8px } .md-sk i { height: 44px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
+@media (max-width: 640px) { .md-alg { flex-basis: 100% } .md-tabs button { min-height: 42px } }

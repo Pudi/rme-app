@@ -5,11 +5,12 @@ import { api } from '@/lib/client';
 import { Modal } from '../ui';
 import { useRealtime } from '@/lib/realtime-client';
 import { hm, dmy } from '../rme/common';
-import { Prescriptions } from '../cws/EhrOrders';
+import { Prescriptions } from '../cws/EhrRx';
+import { RacikTag } from '../cws/rx-parts';
 
 /* IMMS — Patient Medication 360 (Blueprint IMMS Mockup B): satu tempat untuk riwayat obat, rekonsiliasi, pemberian (eMAR),
-   farmasi klinik (intervensi, PIO/KIE, PTO, dugaan ESO) dan jejak perjalanan obat. v0.96.0: Resep (buat resep, templat, status farmasi) kini menjadi bagian di sini (bagian "Resep"), bukan menu tersendiri. */
-const SECS = [['profil', 'Profil obat', Pill], ['recon', 'Rekonsiliasi', GitCompareArrows], ['resep', 'Resep', FileSignature], ['emar', 'Pemberian', Syringe], ['klinik', 'Farmasi klinik', Stethoscope], ['jejak', 'Jejak obat', History]];
+   farmasi klinik (intervensi, PIO/KIE, PTO, dugaan ESO) dan jejak perjalanan obat. v0.96.0: Resep menjadi bagian di sini; v0.98.0: Resep jadi bagian pertama, tampilan diringkas (hanya hal yang perlu perhatian tampil di atas). */
+const SECS = [['resep', 'Resep', FileSignature], ['profil', 'Profil obat', Pill], ['recon', 'Rekonsiliasi', GitCompareArrows], ['emar', 'Pemberian', Syringe], ['klinik', 'Farmasi klinik', Stethoscope], ['jejak', 'Jejak obat', History]];
 const n2 = v => { const x = Number(v); return Number.isFinite(x) ? String(Math.round(x * 100) / 100).replace('.', ',') : '-'; };
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const RX_ST = { ordered: ['Menunggu farmasi', 'st-wait'], verified: ['Terverifikasi', 'st-serve'], dispensed: ['Diserahkan', 'st-done'], cancelled: ['Batal', 'st-cancel'] };
@@ -33,7 +34,7 @@ export default function MedTab(props) {
   const { id, go, toast, sub } = props; // props = konteks EHR (d, id, reload, toast, can, go) + bagian awal dari go('rx')
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
-  const [sec, setSec] = useState('profil');
+  const [sec, setSec] = useState('resep');
   const [m, setM] = useState(null); // modal aktif
   const [busy, setBusy] = useState(false);
   const load = useCallback(bg => api(`/api/imms/encounters/${id}`, 'GET', undefined, { background: !!bg }).then(x => { setD(x); setErr(null); }).catch(setErr), [id]);
@@ -42,36 +43,34 @@ export default function MedTab(props) {
   useRealtime(['pharmacy'], () => { if (!document.hidden) load(true); }, { ref: id, wait: 800 });
   const pick = k => { setSec(k); try { sessionStorage.setItem(`im-sec:${id}`, k); } catch {} };
   useEffect(() => { if (sub && SECS.some(x => x[0] === sub.k)) setSec(sub.k); }, [sub]); // go('rx') dari tempat lain → bagian Resep
+  useEffect(() => { document.querySelector('.md-tabs button.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [sec, d]); // tab aktif tetap terlihat di ponsel
   const act = async (action, body = {}, ok = 'Tersimpan') => {
     setBusy(true);
     try { const r = await api(`/api/imms/encounters/${id}`, 'POST', { action, ...body }); toast('Berhasil', ok); setM(null); await load(true); return r; }
     catch (e) { toast('Gagal', e.message, 'danger'); return null; } finally { setBusy(false); }
   };
   if (err) return <p className="nc-callout warn"><AlertTriangle size={16} /> {err.message}</p>;
-  if (!d) return <div className="im"><div className="im-strip">{[0, 1, 2, 3].map(i => <div key={i} className="im-sc skl" />)}</div></div>;
+  if (!d) return <div className="im md"><div className="md-sk"><i /><i /><i /></div></div>;
   const s = d.summary, role = d.role;
   const can = { pharm: ['pharmacist', 'admin'].includes(role), ttk: ['pharmacist', 'ttk', 'admin'].includes(role), doc: ['doctor', 'admin'].includes(role),
     nurse: ['nurse', 'admin'].includes(role), clin: ['pharmacist', 'doctor', 'admin'].includes(role), any: role !== 'other' };
-  const P = { d, can, act, busy, setM, go, toast };
+  const P = { d, can, act, busy, setM, go, toast, onResep: () => pick('resep') };
   const badge = { recon: s.discrepancy_open || null, emar: s.handover_pending || null, klinik: (s.interventions_open + s.pto_overdue + s.meso_open) || null,
     resep: (props.d?.prescriptions || []).filter(x => x.status === 'ordered').length || null };
+  // Hanya hal yang perlu perhatian yang tampil di atas; angka lengkap ada di tiap bagian
+  const attn = [['Perbedaan obat', s.discrepancy_open, 'recon', 'warn'], ['Menunggu diterima', s.handover_pending, 'emar', 'warn'], ['PTO jatuh tempo', s.pto_overdue, 'klinik', 'bad'],
+    ['Dugaan ESO', s.meso_open, 'klinik', 'bad'], ['Intervensi terbuka', s.interventions_open, 'klinik', 'warn']].filter(x => x[1] > 0);
   return (
-    <div className="im">
-      <div className="im-head"><h3><Pill size={18} /> Obat & Farmasi Klinik</h3><small className="muted">Perjalanan obat pasien: riwayat → rekonsiliasi → resep → serah-terima → pemberian → pemantauan</small></div>
-      <div className="im-strip" role="list">
-        <Sc i={ClipboardList} n={s.home_active} l="Obat sebelum masuk" onClick={() => pick('profil')} />
-        <Sc i={GitCompareArrows} n={s.discrepancy_open} l="Perbedaan terbuka" tone={s.discrepancy_open ? 'warn' : ''} onClick={() => pick('recon')} sub={s.recon_admisi_signed ? 'admisi ✓' : 'admisi belum'} />
-        <Sc i={PackageCheck} n={s.custody_items} l="Obat di ruangan" sub={s.handover_pending ? `${s.handover_pending} menunggu diterima` : ''} tone={s.handover_pending ? 'warn' : ''} onClick={() => pick('emar')} />
-        <Sc i={Activity} n={s.pto_active} l="PTO aktif" sub={s.pto_overdue ? `${s.pto_overdue} jatuh tempo` : ''} tone={s.pto_overdue ? 'bad' : ''} onClick={() => pick('klinik')} />
-        <Sc i={TriangleAlert} n={s.meso_open} l="Dugaan ESO" tone={s.meso_open ? 'bad' : ''} onClick={() => pick('klinik')} />
-        <Sc i={MessageSquareText} n={s.interventions_open} l="Intervensi terbuka" tone={s.interventions_open ? 'warn' : ''} onClick={() => pick('klinik')} />
+    <div className="im md">
+      <div className="md-bar">
+        <Allergies d={d} go={go} />
+        {s.high_alert && <span className="md-chip warn" title="Obat high-alert/narkotika: pemberian memerlukan double-check petugas kedua"><AlertTriangle size={13} /> High-alert</span>}
+        {attn.map(([l, n, k, tone]) => <button key={l} type="button" className={`md-chip ${tone}`} onClick={() => pick(k)}>{l} <b>{n}</b></button>)}
       </div>
-      <Allergies d={d} go={go} />
-      {s.high_alert && <p className="im-ha"><AlertTriangle size={15} /><span>Terdapat obat <b>high-alert/narkotika</b> — pemberian memerlukan double-check petugas kedua.</span></p>}
-      <div className="seg im-seg" role="tablist">{SECS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={sec === k} className={sec === k ? 'on' : ''} onClick={() => pick(k)}><I size={14} /> {l}{badge[k] && <em>{badge[k]}</em>}</button>)}</div>
+      <div className="seg im-seg md-tabs" role="tablist" aria-label="Obat & Farmasi">{SECS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={sec === k} className={sec === k ? 'on' : ''} onClick={() => pick(k)}><I size={14} /> {l}{badge[k] && <em>{badge[k]}</em>}</button>)}</div>
+      {sec === 'resep' && <div className="im-embed"><Prescriptions d={props.d} id={id} reload={props.reload} toast={toast} can={props.can} hideAllergy /></div>}
       {sec === 'profil' && <Profil {...P} />}
       {sec === 'recon' && <Recon {...P} />}
-      {sec === 'resep' && <div className="im-embed"><Prescriptions d={props.d} id={id} reload={props.reload} toast={toast} can={props.can} /></div>}
       {sec === 'emar' && <Emar {...P} />}
       {sec === 'klinik' && <Klinik {...P} />}
       {sec === 'jejak' && <Jejak {...P} />}
@@ -80,29 +79,26 @@ export default function MedTab(props) {
   );
 }
 
-function Sc({ i: I, n, l, sub, tone = '', onClick }) {
-  return <button type="button" role="listitem" className={`im-sc ${tone}`} onClick={onClick}><I size={16} /><b>{n}</b><span>{l}</span>{sub && <small>{sub}</small>}</button>;
-}
-
 function Allergies({ d, go }) {
   const a = d.allergies.filter(x => x.category !== 'nka');
   const nka = d.allergies.some(x => x.category === 'nka');
-  return <div className={`im-alg ${a.length ? 'bad' : nka ? 'ok' : 'none'}`}>
-    {a.length ? <><AlertTriangle size={15} /> <span><b>Alergi:</b> {a.map(x => `${x.substance}${x.reaction ? ` (${x.reaction})` : ''}${x.severity === 'berat' ? ' — berat' : ''}`).join(' · ')}</span></>
-      : nka ? <><CheckCircle2 size={15} /> <span>Tidak ada alergi yang diketahui</span></> : <><AlertTriangle size={15} /> <span>Alergi belum dikaji</span></>}
-    <button type="button" className="btn sm" onClick={() => go('asm')}>Kelola di Pengkajian</button>
+  const txt = a.map(x => `${x.substance}${x.reaction ? ` (${x.reaction})` : ''}${x.severity === 'berat' ? ' — berat' : ''}`).join(' · ');
+  return <div className={`im-alg md-alg ${a.length ? 'bad' : nka ? 'ok' : 'none'}`} title={a.length ? `Alergi: ${txt}` : undefined}>
+    {a.length ? <><AlertTriangle size={14} /> <span><b>Alergi:</b> {txt}</span></>
+      : nka ? <><CheckCircle2 size={14} /> <span>Tanpa alergi diketahui</span></> : <><AlertTriangle size={14} /> <span>Alergi belum dikaji</span></>}
+    <button type="button" className="btn sm" onClick={() => go('asm')}>Kelola</button>
   </div>;
 }
 
 /* ---------- Profil obat (D01) ---------- */
-function Profil({ d, can, act, busy, setM, go }) {
+function Profil({ d, can, act, busy, setM, onResep }) {
   const L = d.labels;
   const active = d.home_meds.filter(h => h.status === 'active'), ended = d.home_meds.filter(h => h.status !== 'active');
   const rxs = useMemo(() => { const g = new Map(); for (const o of d.orders) { if (!g.has(o.prescription_id)) g.set(o.prescription_id, { ...o, items: [] }); g.get(o.prescription_id).items.push(o); } return [...g.values()]; }, [d.orders]);
   return <div className="im-grid">
     <section className="im-card">
       <header><h4><ClipboardList size={16} /> Obat sebelum masuk / BPMH</h4>{can.any && <button className="btn sm primary" onClick={() => setM({ k: 'home' })}><Plus size={14} /> Tambah</button>}</header>
-      {!active.length && <Empty t="Belum ada riwayat obat" s="Catat obat rutin, obat luar, OTC, suplemen & herbal beserta sumber informasinya." />}
+      {!active.length && <Empty t="Belum ada riwayat obat" />}
       <ul className="im-list">{active.map(h => <li key={h.id} className="im-row">
         <div className="im-row-m"><b>{h.name}</b>{h.high_alert && <span className="ha">HA</span>}<small>{[h.strength, h.dose, h.route, h.frequency].filter(Boolean).join(' · ') || 'dosis belum dicatat'}</small>
           <small className="muted">{L.kind[h.kind]} · sumber: {L.source[h.source]}{h.source_note ? ` (${h.source_note})` : ''}{h.last_taken ? ` · terakhir ${h.last_taken}` : ''}{h.adherence !== 'tidak_diketahui' ? ` · ${h.adherence === 'patuh' ? 'patuh' : 'tidak patuh'}` : ''}</small>
@@ -113,11 +109,11 @@ function Profil({ d, can, act, busy, setM, go }) {
       {ended.length > 0 && <details className="im-more"><summary>{ended.length} obat dihentikan</summary><ul className="im-list">{ended.map(h => <li key={h.id} className="im-row off"><div className="im-row-m"><b>{h.name}</b><small className="muted">dihentikan {when(h.ended_at)} · {h.end_reason}</small></div></li>)}</ul></details>}
     </section>
     <section className="im-card">
-      <header><h4><Pill size={16} /> Resep episode ini</h4><button className="btn sm" onClick={() => go('rx')}>Buka Resep</button></header>
-      {!rxs.length && <Empty t="Belum ada resep" s="Resep dibuat di bagian Resep; status farmasi tampil di sini." />}
+      <header><h4><Pill size={16} /> Resep episode ini</h4><button className="btn sm" onClick={onResep}>Buka Resep</button></header>
+      {!rxs.length && <Empty t="Belum ada resep" />}
       <ul className="im-list">{rxs.map(r => <li key={r.prescription_id} className="im-row col">
         <div className="im-row-h"><code>{r.number}</code><St m={RX_ST} s={r.status} />{r.kind === 'pulang' && <span className="fx-chip info">Obat pulang</span>}<small className="muted">{r.prescriber_name} · {when(r.created_at)}</small></div>
-        <ul className="im-sub">{r.items.map(i => <li key={i.id}>{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{i.name}</b> <span className="muted">{n2(i.qty)} {i.unit} · {i.signa || '-'}</span></li>)}</ul></li>)}</ul>
+        <ul className="im-sub">{r.items.map(i => <li key={i.id}>{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<RacikTag i={i} /><b>{i.name}</b> <span className="muted">{n2(i.qty)} {i.unit} · {i.signa || '-'}</span></li>)}</ul></li>)}</ul>
     </section>
   </div>;
 }
@@ -128,13 +124,13 @@ function Recon({ d, can, act, busy, setM }) {
   const [edit, setEdit] = useState({});
   const set = (id, k, v) => setEdit(x => ({ ...x, [id]: { ...x[id], [k]: v } }));
   return <div className="im-col">
-    <div className="im-bar"><p className="muted">Bandingkan obat sebelum masuk (BPMH) dengan order saat ini. Setiap perbedaan wajib diklasifikasi, diputuskan prescriber, dan didokumentasikan sebelum ditandatangani.</p>
+    <div className="im-bar">
       {can.clin && <div className="im-bar-a">{['admisi', 'transfer', 'pulang'].map(t => <button key={t} className="btn sm" disabled={busy} onClick={() => setM({ k: 'recon', t })}><Plus size={14} /> {L.transition[t]}</button>)}</div>}</div>
-    {!d.reconciliations.length && <Empty I={GitCompareArrows} t="Belum ada rekonsiliasi" s={d.home_meds.length ? 'Mulai rekonsiliasi admisi untuk membandingkan BPMH dengan order.' : 'Catat dulu obat sebelum masuk (BPMH) di Profil obat.'} />}
+    {!d.reconciliations.length && <Empty I={GitCompareArrows} t="Belum ada rekonsiliasi" s={d.home_meds.length ? '' : 'Catat dulu obat sebelum masuk di Profil obat.'} />}
     {d.reconciliations.map(r => { const open = r.items.filter(i => i.status === 'open').length; return <section key={r.id} className="im-card">
       <header><h4><GitCompareArrows size={16} /> Rekonsiliasi {L.transition[r.transition].toLowerCase()}</h4><St m={RECON_ST} s={r.status} />
         <small className="muted">{r.performed_by_name} · {when(r.created_at)}{r.signed_at ? ` · ditandatangani ${r.signed_by_name} ${when(r.signed_at)}` : ''}</small></header>
-      {!r.items.length && <Empty t="Tidak ada obat untuk dibandingkan" s="BPMH dan order kosong." />}
+      {!r.items.length && <Empty t="Tidak ada obat untuk dibandingkan" />}
       <div className="im-cmp" role="table">
         <div className="im-cmp-h" role="row"><span>Obat sebelum masuk</span><span>Order saat ini</span><span>Hasil & keputusan</span></div>
         {r.items.map(i => { const e = { classification: i.classification || '', decision: i.decision || '', assignee: i.assignee || '', clarification: i.clarification || '', responder: i.responder || '', ...edit[i.id] };
@@ -181,8 +177,8 @@ function Emar({ d, can, act, busy, setM }) {
       {can.nurse && <footer className="im-foot"><button className="btn primary sm" disabled={busy} onClick={() => act('handover.accept', { items: g.items.map(c => ({ id: c.id, ...(acc[c.id] || { accepted_qty: Number(c.handover_qty) }) })) }, 'Penerimaan obat tercatat.')}><PackageCheck size={14} /> Konfirmasi penerimaan</button></footer>}
     </section>)}
     <section className="im-card">
-      <header><h4><PackageCheck size={16} /> Obat di ruangan</h4><small className="muted">Saldo = diterima − diberikan − retur diterima farmasi</small></header>
-      {!held.length && <Empty I={PackageX} t="Belum ada obat diterima ruangan" s="Obat IGD/rawat inap muncul setelah farmasi menyerahkan dan perawat mengonfirmasi penerimaan." />}
+      <header><h4><PackageCheck size={16} /> Obat di ruangan</h4></header>
+      {!held.length && <Empty I={PackageX} t="Belum ada obat diterima ruangan" />}
       <ul className="im-list">{held.map(c => <li key={c.id} className={`im-row ${c.custody > 0 ? '' : 'off'}`}>
         <div className="im-row-m"><b>{c.name}</b>{c.high_alert && <span className="ha">HA</span>}{c.narcotic && <span className="ha nk">N</span>}<small>{c.signa || '-'}{c.route ? ` · ${c.route}` : ''} · {c.rx_number}</small>
           <div className="im-qty"><span>Diterima <b>{n2(c.accepted_qty)}</b></span><span>Diberikan <b>{n2(c.given_qty)}</b></span><span>Retur <b>{n2(c.returned_qty)}</b>{Number(c.return_pending_qty) > 0 && <em> (+{n2(c.return_pending_qty)} diajukan)</em>}</span><span className="sal">Saldo <b>{n2(c.custody)} {c.unit}</b></span></div>
@@ -219,7 +215,7 @@ function Klinik({ d, can, act, busy, setM }) {
   return <div className="im-grid">
     <section className="im-card">
       <header><h4><MessageSquareText size={16} /> Intervensi farmasi</h4>{can.pharm && <button className="btn sm primary" onClick={() => setM({ k: 'interv' })}><Plus size={14} /> Catat</button>}</header>
-      {!d.interventions.length && <Empty t="Belum ada intervensi" s="Masalah terkait obat, rekomendasi, respons dokter dan outcome tercatat di sini." />}
+      {!d.interventions.length && <Empty t="Belum ada intervensi" />}
       <ul className="im-list">{d.interventions.map(i => <li key={i.id} className={`im-row col ${i.status}`}>
         <div className="im-row-h"><b>{L.intervention[i.category] || i.category}</b><St m={RESP} s={i.response} />{i.status === 'closed' && <span className="wl-st st-done">Ditutup</span>}{i.rx_number && <code>{i.rx_number}</code>}</div>
         <p>{i.problem}</p>{i.recommendation && <p className="muted small">Rekomendasi: {i.recommendation}</p>}
@@ -230,7 +226,7 @@ function Klinik({ d, can, act, busy, setM }) {
     </section>
     <section className="im-card">
       <header><h4><MessageSquareText size={16} /> PIO / KIE</h4>{can.ttk && <button className="btn sm primary" onClick={() => setM({ k: 'couns' })}><Plus size={14} /> Catat</button>}</header>
-      {!d.counseling.length && <Empty t="Belum ada edukasi obat" s="Termasuk PIO saat penyerahan obat oleh farmasi." />}
+      {!d.counseling.length && <Empty t="Belum ada edukasi obat" />}
       <ul className="im-list">{d.counseling.map(c => <li key={c.id} className="im-row col">
         <div className="im-row-h"><b>{c.medications || 'Edukasi obat'}</b>{c.status === 'planned' ? <span className="wl-st st-wait">Terjadwal</span> : <span className={`wl-st ${c.teach_back === 'berhasil' ? 'st-done' : c.teach_back === 'gagal' ? 'st-cancel' : 'st-mon'}`}>teach-back: {c.teach_back.replace('_', ' ')}</span>}</div>
         {c.topics.length > 0 && <small>{c.topics.join(' · ')}</small>}
@@ -240,7 +236,7 @@ function Klinik({ d, can, act, busy, setM }) {
     </section>
     <section className="im-card">
       <header><h4><Activity size={16} /> Pemantauan terapi obat (PTO)</h4>{can.clin && <button className="btn sm primary" onClick={() => setM({ k: 'pto' })}><Plus size={14} /> Kasus</button>}</header>
-      {!d.pto.length && <Empty t="Belum ada kasus PTO" s="Masalah, target, parameter, baseline dan jadwal evaluasi." />}
+      {!d.pto.length && <Empty t="Belum ada kasus PTO" />}
       <ul className="im-list">{d.pto.map(c => <li key={c.id} className={`im-row col ${c.overdue ? 'due' : ''}`}>
         <div className="im-row-h"><b>{c.parameter}</b>{c.target && <small>target {c.target}</small>}{c.status === 'closed' ? <span className="wl-st st-done">Selesai</span> : c.overdue ? <span className="wl-st st-cancel">Jatuh tempo</span> : <span className="wl-st st-serve">Aktif</span>}</div>
         <p>{c.problem}</p>
@@ -276,7 +272,7 @@ function Jejak({ d }) {
     ['Diberikan', x => (x.t['administration.given'] || 0) + (x.t['administration.corrected'] || 0) || undefined], ['Retur diajukan', x => x.t['return.requested']], ['Retur diterima', x => x.t['return.received']], ['Layak stok', x => x.t['return.reusable']]];
   return <div className="im-col">
     <section className="im-card">
-      <header><h4><ArrowRightLeft size={16} /> Kuantitas per tahap</h4><small className="muted">Setiap tahap adalah kejadian berbeda — order ≠ dilayani ≠ diterima ≠ diberikan</small></header>
+      <header><h4><ArrowRightLeft size={16} /> Kuantitas per tahap</h4></header>
       {!items.length ? <Empty t="Belum ada item obat" /> : <div className="im-tbl-w"><table className="im-tbl"><thead><tr><th>Obat</th>{cols.map(([l]) => <th key={l}>{l}</th>)}</tr></thead>
         <tbody>{items.map(x => <tr key={x.id} className={sel === x.id ? 'on' : ''} onClick={() => setSel(s => (s === x.id ? '' : x.id))}><td><b>{x.name}</b></td>{cols.map(([l, f]) => { const v = f(x); return <td key={l} data-l={l}>{v == null ? <span className="muted">–</span> : n2(v)}</td>; })}</tr>)}</tbody></table></div>}
     </section>
