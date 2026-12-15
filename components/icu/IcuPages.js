@@ -86,6 +86,7 @@ export function IcuClaims() {
         <div className="card"><small>Total LOS intensif</small><b>{tot.los} hari</b></div>
         <div className="card"><small>Total jam ventilator</small><b>{tot.vh} jam</b></div>
       </div>}
+      {d?.truncated && <p className="ic-note warn" role="alert">Hasil dibatasi {d.max} kunjungan pertama, jadi total & CSV belum mencakup semua kunjungan. Persempit periode atau pilih unit.</p>}
       {!d ? <p className="card ic-empty">Memuat…</p> : !rows.length ? <p className="card ic-empty">Tidak ada data pada periode ini.</p> :
         <div className="ic-claims">{rows.map(r => (
           <Link key={r.encounter_id} href={`/rme/ehr/${r.encounter_id}#icu`} className="card ic-crow">
