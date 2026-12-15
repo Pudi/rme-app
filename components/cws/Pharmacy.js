@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowRight, Ban, BellRing, CheckCircle2, ClipboardCheck, Clock, Eye, FileX2, FlaskConical, HandHelping, MessageSquareText, PencilLine, Pill, Printer, RefreshCw, Search, Settings2, ShieldCheck, Stethoscope, Undo2, X, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Ban, BellRing, CheckCircle2, ClipboardCheck, Clock, Eye, FileX2, FlaskConical, HandHelping, MessageSquareText, PencilLine, Pill, Printer, RefreshCw, Scissors, Search, Settings2, ShieldCheck, Stethoscope, Undo2, X, Zap } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
@@ -225,7 +225,7 @@ function RxCard({ p, perm, open }) {
     <article className={`fx-card s-${p.status} tr-s-${p.stage} ${p.cito && active ? 'cito' : ''}`}>
       <header className="fx-head"><Patient p={p} />
         <div className="fx-no"><code>{p.number}</code>
-          <span className="fx-flags">{p.chemo_session_id && <span className="fx-chip bad">Kemoterapi</span>}{p.cito && <span className="fx-chip bad"><Zap size={12} /> CITO</span>}{ha && <span className="fx-chip warn">High alert</span>}
+          <span className="fx-flags">{p.chemo_session_id && <span className="fx-chip bad">Kemoterapi</span>}{p.cito && <span className="fx-chip bad"><Zap size={12} /> CITO</span>}{p.orms && <span className="fx-chip info" title={p.orms.procedure || ''}><Scissors size={12} /> Operasi {p.orms.at ? `${new Date(p.orms.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}${p.orms.room ? ` · ${p.orms.room}` : ''}` : p.orms.number}</span>}{ha && <span className="fx-chip warn">High alert</span>}
             <DocFeedback p={p} />
             {active ? <span className={`fx-chip wait ${waitCls}`} title={p.stage === 'ordered' ? 'Lama menunggu telaah' : 'Lama di tahap ini'}><Clock size={12} /> {waitTxt(mins)}</span> : <small className="muted">{hm(p.created_at)}</small>}</span></div>
       </header>

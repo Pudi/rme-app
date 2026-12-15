@@ -8,7 +8,7 @@ import { PREP_CATS, RACIK_FORMS, fmtDose, isRacik, racikLabel } from '@/lib/rx-r
 export function RacikTag({ i, full }) {
   if (!isRacik(i)) return null;
   const F = RACIK_FORMS[i.racik_form];
-  return <span className="rc-tag" title={racikLabel(i)}>{full ? racikLabel(i) : `Racik ${i.racik_no}`}{i.racik_dose > 0 && <i>{fmtDose(i.racik_dose)} {i.unit || ''}{F ? `/${F.unit}` : ''}</i>}</span>;
+  return <span className="rc-tag" title={racikLabel(i)}>{full ? racikLabel(i) : `Racik ${i.racik_no}`}{i.racik_dose > 0 && <i>{fmtDose(i.racik_dose)} {i.unit || ''}{F ? `/${F.liquid ? 'sdt' : F.unit}` : ''}</i>}</span>;
 }
 
 /* Bagian non-obat paket operasi (instrumen, alkes/BMHP, persiapan) — hanya baca */

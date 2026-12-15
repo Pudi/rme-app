@@ -9743,3 +9743,31 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .md-tabs { width: 100% } .md-tabs button { min-height: 40px }
 .md-sk { display: grid; gap: 8px } .md-sk i { height: 44px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
 @media (max-width: 640px) { .md-alg { flex-basis: 100% } .md-tabs button { min-height: 42px } }
+
+/* ===== Sirup racik & paket operasi terhubung ORMS (v0.99.0, prefix rc-/ok-/ox-) ===== */
+.rc-veh { display: grid; gap: 4px } .rc-veh input { width: 100%; box-sizing: border-box; min-height: 38px }
+.rc-qty .rc-fr { margin-top: 6px; flex-wrap: wrap }
+.rc-warn { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--danger-l); color: var(--danger); font-size: 12.5px } .rc-warn svg { flex: none; margin-top: 2px }
+.rc-op { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; background: var(--card) }
+.rc-op.on { border-style: solid; border-color: var(--brand); background: var(--brand-l) } .rc-op svg { flex: none; color: var(--brand) } .rc-op > span { font-weight: 600; white-space: nowrap }
+.rc-op select { flex: 1 1 200px; min-width: 0; max-width: 100%; min-height: 38px }
+.rc-sug { margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--ok-l); color: var(--ok); font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap }
+.rc-hint-op { color: var(--muted) } .rc-hint-op svg { color: var(--brand) }
+/* Paket operasi di ORMS (Perjalanan Operasi & Jadwal Operasi) */
+.ok-kit { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.ok-kit > header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .ok-kit > header b, .ok-kit.empty > b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px } .ok-kit > header .btn { margin-left: auto }
+.ok-kit.empty { align-items: flex-start; border-style: dashed } .ok-kit.empty p { margin: 0 }
+.ok-sum { padding: 2px 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 600; white-space: nowrap } .ok-sum.ok { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) }
+.ok-rx { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.ok-rx-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .ok-rx-h small { color: var(--muted); font-size: 12px }
+.ok-drugs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px }
+.ok-drugs li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; align-items: start } .ok-drugs li svg { margin-top: 3px; color: var(--muted) } .ok-drugs li span { overflow-wrap: anywhere } .ok-drugs li small { grid-column: 2; color: var(--muted); font-size: 12px } .ok-drugs li.rk svg { color: #7c3aed }
+.ok-g { display: flex; flex-direction: column; gap: 4px; min-width: 0 } .ok-g > small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted) }
+.ok-g ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) }
+.ok-g li { min-width: 0 } .ok-g li > small { display: block; margin: 2px 0 0 4px; font-size: 11.5px }
+.ok-g .or-cb { padding: 8px 10px; min-height: 40px } .ok-g .or-cb span { min-width: 0; overflow-wrap: anywhere }
+.ok-g li.done .or-cb { background: var(--ok-l); border-color: var(--ok-b) }
+.ok-ro { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; min-height: 36px; font-size: 13px; overflow-wrap: anywhere } .ok-ro > svg { flex: none; color: var(--ok) } .ok-ro > i { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line) }
+.ok-g li.done .ok-ro { background: var(--ok-l); border-color: var(--ok-b) }
+.ox-kit { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; white-space: nowrap } .ox-kit.ok { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) }
+@media (max-width: 640px) { .rc-op > span { flex-basis: 100% } .ok-g ul { grid-template-columns: minmax(0, 1fr) } .ok-kit > header .btn { margin-left: 0 } }
