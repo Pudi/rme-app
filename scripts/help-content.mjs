@@ -188,6 +188,7 @@ export const RELEASES = [
   ['0.95.0', '2026-12-15', 'Diagnosa & Tindakan dalam satu form, dengan riwayat dan yang sering dipakai', '- Menu **Diagnosa** di rekam medis pasien (Lainnya) kini bernama **Diagnosa & Tindakan**. Dokter bisa mengisi **diagnosa ICD-10** dan **tindakan ICD-9-CM** dalam **satu form**: ketik kode atau nama, hasilnya dikelompokkan menjadi Diagnosa dan Tindakan. Nama tindakan dari **Master Tindakan** RS ikut muncul bila sudah dipetakan ke kode ICD-9-CM\n- Kartu **Sering Anda gunakan** menampilkan diagnosa dan tindakan yang paling sering Anda catat dalam 12 bulan terakhir; cukup klik untuk menambahkan. Daftarnya milik masing-masing pengguna yang sedang login\n- Kartu **Riwayat Kunjungan Sebelumnya** menampilkan diagnosa dan tindakan pasien di kunjungan lalu. Centang lalu **Salin ke kunjungan ini**, atau **Salin semua** per kunjungan. Aturan validasi tetap berlaku: kode di luar master atau tidak sesuai jenis kelamin/usia meminta **alasan klinis** lebih dulu\n- Diagnosa sekunder kini punya tombol **Jadikan utama**. Menghapus diagnosa atau tindakan memakai dialog alasan, bukan kotak isian bawaan peramban\n- Tindakan juga ikut tersimpan di perangkat saat koneksi putus dan terkirim otomatis begitu online'],
   ['0.96.0', '2026-12-15', 'Menu rekam medis lebih ringkas: Pengkajian dan Obat & Farmasi', '- Menu **Pengkajian** kini memuat tiga bagian dalam satu tempat: **Alergi & pengkajian**, **Pengkajian PPI**, dan **Kemoterapi**. Pilih bagiannya di tab bagian atas. Menu **Pengkajian PPI** dan **Kemoterapi** yang sebelumnya terpisah di **Lainnya** dihapus\n- **Resep** kini menjadi bagian di dalam **Obat & Farmasi** (urutan: Profil obat, Rekonsiliasi, **Resep**, Pemberian, Farmasi klinik, Jejak obat). Menu **Resep** di **Lainnya** dihapus, dan angka resep yang menunggu farmasi pindah ke menu Obat & Farmasi\n- Tombol dan tautan lama, mis. dari Snapshot Klinis, Status Pasien, daftar Sitostatika, atau alamat yang berakhiran #kemo, #ppi dan #rx, tetap membuka bagian yang benar'],
   ['0.96.1', '2026-12-15', 'Observasi Intensif di atas Status Pasien', '- Di menu **Lainnya** pada rekam medis pasien, **Observasi Intensif** kini berada tepat di atas **Status Pasien**, bukan di paling bawah'],
+  ['0.97.0', '2026-12-15', 'Diagnosa & Tindakan lebih ringkas dan mudah dipakai', '- Tampilan **Diagnosa & Tindakan** dirombak: satu kolom cari saja, tanpa pilihan jenis kode dan tanpa teks penjelasan yang panjang\n- Ketik kode atau nama, lalu tekan **Enter** untuk menambahkan hasil teratas, atau gunakan tombol panah untuk memilih. Diagnosa pertama otomatis menjadi **diagnosa utama**; untuk mengganti, tekan ikon bintang pada diagnosa lain\n- **Sering dipakai** kini berupa satu baris pintasan yang bisa digeser di ponsel; yang sudah tercatat otomatis hilang dari pintasan\n- Daftar diagnosa dan tindakan episode ini lebih padat, dengan tanda **Utama** dan sorotan sesaat pada baris yang baru ditambahkan\n- **Riwayat** kunjungan sebelumnya tampil di samping pada layar lebar dan di bawah pada ponsel. Salin per item dengan tombol **+**, atau **Salin semua** untuk satu kunjungan; tanpa kotak centang lagi\n- Aturan tidak berubah: kode di luar master atau tidak sesuai jenis kelamin/usia tetap meminta alasan klinis'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -564,19 +565,19 @@ Centang **Mode simulator** untuk latihan tanpa perangkat. Di EHR muncul tombol *
 - **Keluar dari ruang intensif** saat pasien pindah, dan **Selesaikan** lembar harian dengan tanda tangan pasien/keluarga.
 
 > Cara hitung jam ventilator (mulai intubasi s.d. ekstubasi, < 96 jam = 96.71, ≥ 96 jam = 96.72), LOS intensif dan kode HFNC 93.96 adalah asumsi kerja yang perlu disahkan Tim Casemix.`],
-  ['diagnosa-tindakan', 'GUIDE', 'Rekam Medis', 'Diagnosa & Tindakan (ICD-10 dan ICD-9-CM)', 'svc.rekam_medis.worklist.cppt', '0.95.0', '0.95.0', `Buka rekam medis pasien › **Lainnya › Diagnosa & Tindakan**. Diagnosa (ICD-10) dan tindakan (ICD-9-CM) diisi dalam satu form.
+  ['diagnosa-tindakan', 'GUIDE', 'Rekam Medis', 'Diagnosa & Tindakan (ICD-10 dan ICD-9-CM)', 'svc.rekam_medis.worklist.cppt', '0.95.0', '0.97.0', `Buka rekam medis pasien › **Lainnya › Diagnosa & Tindakan**. Diagnosa (ICD-10) dan tindakan (ICD-9-CM) dicari dan dicatat dari satu kolom.
 
 ## Menambah diagnosa atau tindakan
-1. Pilih **Semua**, **Diagnosa**, atau **Tindakan**, lalu ketik kode atau nama (mis. A09, *demam berdarah*, 96.04, *pasang infus*).
-2. Klik baris yang sesuai. Diagnosa dicatat sebagai **utama** atau **sekunder** menurut pilihan *Catat diagnosa sebagai*; tindakan tidak punya jenis utama/sekunder.
-3. Diagnosa sekunder bisa dijadikan utama dengan tombol **Jadikan utama**. Diagnosa utama wajib ada sebelum status pulang.
+1. Ketik kode atau nama di kolom cari (mis. A09, *demam berdarah*, 96.04, *pasang infus*). Hasil diagnosa dan tindakan muncul bersama.
+2. Tekan **Enter** untuk menambahkan baris yang tersorot, atau gunakan tombol panah untuk memilih lain, atau klik/ketuk barisnya.
+3. Diagnosa pertama otomatis menjadi **utama**, berikutnya **sekunder**. Untuk mengganti diagnosa utama, tekan ikon bintang pada diagnosa lain. Diagnosa utama wajib ada sebelum status pulang.
 4. Kode di luar master ICD-10, atau tidak sesuai jenis kelamin/usia pasien, meminta **alasan klinis** (minimal 10 karakter) sebelum disimpan.
 
-## Sering Anda gunakan
-Kartu ini berisi diagnosa dan tindakan yang paling sering **Anda sendiri** catat dalam 12 bulan terakhir. Setiap pengguna melihat daftarnya sendiri. Klik untuk menambahkan; tanda centang berarti sudah ada di kunjungan ini.
+## Sering dipakai
+Deretan pintasan berisi diagnosa dan tindakan yang paling sering **Anda sendiri** catat dalam 12 bulan terakhir. Setiap pengguna melihat daftarnya sendiri. Ketuk untuk menambahkan; yang sudah tercatat tidak ditampilkan lagi.
 
-## Riwayat kunjungan sebelumnya
-1. Buka kunjungan di kartu **Riwayat Kunjungan Sebelumnya**, centang item, lalu tekan **Salin ke kunjungan ini**. **Salin semua** menyalin seluruh isi satu kunjungan yang belum ada.
+## Riwayat
+1. Kunjungan sebelumnya tampil di kartu **Riwayat** (di samping pada layar lebar, di bawah pada ponsel). Ketuk tanda **+** untuk menyalin satu item, atau **Salin semua** untuk seluruh isi satu kunjungan yang belum ada.
 2. Diagnosa utama lama menjadi utama hanya bila kunjungan ini belum punya diagnosa utama; selain itu disalin sebagai sekunder.
 3. Hasil salinan diberi catatan *Disalin dari <nomor kunjungan>* dan tetap berstatus kerja (belum final). Periksa kembali kesesuaiannya dengan kondisi pasien hari ini.
 
