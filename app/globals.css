@@ -9559,50 +9559,64 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .ris-slip .doc-kv > div { grid-template-columns: 28mm minmax(0, 1fr) } .ris-slip .doc-kv dd { overflow-wrap: anywhere }
 .ris-slip .doc-kop { gap: 8px; flex-wrap: wrap } .ris-slip .doc-no > div { min-width: 0 } .ris-slip .slip-qr { flex: none }
 @media print { .doc.ris-slip { width: auto } }
-/* Diagnosa & Tindakan v0.95.0 (prefix dt-) — satu form ICD-10 + ICD-9-CM, riwayat kunjungan & "sering digunakan" */
+/* Diagnosa & Tindakan v0.95.0, tampilan dirombak v0.97.0 (prefix dt-) — satu kolom cari, daftar ringkas, riwayat di samping bila layar lebar */
 .dt { min-width: 0 }
-.dt-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-bottom: 8px; min-width: 0 }
-.dt-seg { max-width: 100%; min-width: 0 } .dt-seg button { min-height: 36px }
-.dt-rank { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12.5px; color: var(--muted); min-width: 0 } .dt-rank select { min-height: 36px; border-radius: 9px; font-size: 13px; min-width: 0; max-width: 100% }
-.dt-search { position: relative } .dt-search input { flex: 1; min-width: 0; background: none; color: var(--ink) }
-.dt-x { border: 0; background: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none } .dt-x:hover { background: var(--line); color: var(--danger) }
-.dt-res { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; min-width: 0 }
-.dt-grp h5 { margin: 0 0 4px; font-size: 11.5px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px } .dt-grp h5 em, .dt-sub em { font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted) }
+.dt-cq { container: dt / inline-size; min-width: 0 }
+.dt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0 }
+@container dt (min-width: 760px) { .dt-grid:not(.solo) { grid-template-columns: minmax(0, 1fr) minmax(270px, 330px) } }
+.dt-main > header, .dt-hist > header { margin-bottom: 8px } .dt-nopri { font-weight: 600 }
+.dt-find { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; min-width: 0 }
+.dt-search { position: relative; min-height: 44px; border-radius: 12px } .dt-search input, .dt-search input:focus { flex: 1; min-width: 0; background: none; color: var(--ink); min-height: 42px; font-size: 15px; border: 0; box-shadow: none; outline: 0 }
+.dt-x { border: 0; background: none; color: var(--muted); cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none } .dt-x:hover { background: var(--line); color: var(--danger) }
 .dt-pick, .dt-list, .dt-hlist, .dt-ask { list-style: none; margin: 0; padding: 0; min-width: 0 }
-.dt-pick { border: 1px solid var(--line); border-radius: 10px; max-height: 280px; overflow: auto }
+.dt-pick { border: 1px solid var(--line); border-radius: 12px; max-height: min(52vh, 380px); overflow: auto; background: var(--card) }
+.dt-gh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line) }
+.dt-pick button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: left; font: inherit; font-size: 14px; cursor: pointer }
 .dt-pick li:last-child button { border-bottom: 0 }
-.dt-pick button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: left; font: inherit; font-size: 13.5px; cursor: pointer }
-.dt-pick button:hover:not(:disabled) { background: var(--brand-l) } .dt-pick button:disabled { cursor: default; opacity: .7 }
+.dt-pick button:hover:not(:disabled), .dt-pick button.hi { background: var(--brand-l) } .dt-pick button.hi { box-shadow: inset 3px 0 0 var(--brand) }
+.dt-pick button:disabled { cursor: default; opacity: .65 } .dt-pick button > svg { flex: none; color: var(--muted) }
+.dt-none { padding: 12px; font-size: 13.5px }
 .dt-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow-wrap: anywhere } .dt-t b { font-weight: 600 } .dt-t small { font-size: 11.5px } .dt-note { color: var(--muted); font-size: 11.5px; font-style: italic }
-.dt-src { flex: none; font-size: 11px; white-space: nowrap } .dt-none { margin: 4px 0 0 }
-.dt .code, .dt-ask .code { flex: none; align-self: flex-start } .dt .code.alt, .dt-ask .code.alt { background: var(--bg); color: var(--ink); border: 1px solid var(--line) }
-.dt-freq { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line) } .dt-freq h4 { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13.5px } .dt-freq h4 svg { color: var(--warn) } .dt-freq h4 small { font-weight: 400 }
-.dt-frow { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; min-width: 0 } .dt-flbl { flex: none; width: 64px; padding-top: 7px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted) }
+.dt-line { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center }
+.dt .code, .dt-ask .code { flex: none; align-self: flex-start; min-width: 54px; text-align: center; box-sizing: border-box } .dt-row .code { margin-top: 1px } .dt-pick .code, .dt-hrow .code { align-self: center } .dt .code.alt, .dt-ask .code.alt { background: var(--bg); color: var(--ink); border: 1px solid var(--line) }
+.dt-pri { display: inline-flex; align-items: center; gap: 3px; background: var(--brand-l); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)) } .dt-pri svg { fill: currentColor }
+.dt-freq { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.dt-flbl { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 22px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); white-space: nowrap } .dt-flbl svg { color: var(--warn) }
 .dt-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 }
-.dt-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; max-width: min(100%, 360px); min-width: 0; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer }
-.dt-chip b { color: var(--brand); flex: none } .dt-chip.proc b { color: var(--ink) } .dt-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .dt-chip em { flex: none; font-style: normal; font-size: 11.5px; color: var(--muted); display: inline-flex }
-.dt-chip:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-l) } .dt-chip:disabled { cursor: default } .dt-chip.there { opacity: .6 } .dt-chip.there em { color: var(--ok) }
-.dt-sub { margin: 12px 0 6px; font-size: 13.5px; display: flex; align-items: center; gap: 6px } .dt-sub:first-of-type { margin-top: 0 }
+.dt-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; max-width: min(100%, 250px); min-width: 0; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer }
+.dt-chip b { color: var(--brand); flex: none } .dt-chip.proc b { color: var(--ink) } .dt-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dt-chip:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-l) } .dt-chip:disabled { cursor: default; opacity: .6 }
+.dt-chip.more { color: var(--brand); border-style: dashed; font-weight: 600 }
+.dt-sub { margin: 14px 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px } .dt-sub:first-child { margin-top: 0 }
+.dt-sub em { font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); letter-spacing: 0 }
 .dt-list { display: flex; flex-direction: column; gap: 6px }
-.dt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 10px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13.5px } .dt-row.pri { border-color: var(--brand); background: var(--grad-soft, var(--brand-l)) }
-.dt-list > li.muted { padding: 6px 2px; font-size: 13px }
-.dt-acts { display: inline-flex; gap: 6px; align-items: center }
+.dt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 8px 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px }
+.dt-row.pri { border-color: var(--brand); background: var(--grad-soft, var(--brand-l)) }
+.dt-row.fresh { animation: dt-fresh 2.4s ease-out }
+@keyframes dt-fresh { 0% { background: color-mix(in srgb, var(--ok) 20%, var(--card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 35%, transparent) } 100% { box-shadow: 0 0 0 0 transparent } }
+@media (prefers-reduced-motion: reduce) { .dt-row.fresh { animation: none; border-color: var(--ok) } }
+.dt-acts { display: inline-flex; gap: 2px; align-items: center; align-self: center } .dt-acts .icon-btn { color: var(--muted) } .dt-acts .icon-btn:hover:not(:disabled) { color: var(--brand) } .dt-acts .icon-btn:last-child:hover:not(:disabled) { color: var(--danger) }
+.dt-empty { margin: 4px 2px 2px; font-size: 13.5px }
 .dt-encs { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
-.dt-enc { border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0 } .dt-enc.open { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)) }
-.dt-enc-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; padding: 6px 10px }
-.dt-enc-t { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; flex: 1 1 260px; min-height: 36px; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left }
-.dt-hlist { display: flex; flex-direction: column; border-top: 1px solid var(--line) } .dt-hlist li + li { border-top: 1px solid var(--line) }
-.dt-hrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; min-height: 40px; cursor: pointer; font-size: 13.5px } .dt-hrow:hover { background: var(--brand-l) } .dt-hrow.there { cursor: default; opacity: .65 } .dt-hrow.there:hover { background: none }
-.dt-hrow input { flex: none; width: 18px; height: 18px; margin-top: 2px }
-.dt-copybar { position: sticky; bottom: 8px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--brand); border-radius: 12px; background: var(--card); box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .5) } .dt-copybar > span { margin-right: auto }
+.dt-enc { border: 1px solid var(--line); border-radius: 12px; background: var(--card); min-width: 0; overflow: hidden } .dt-enc.open { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)) }
+.dt-enc-h { display: flex; flex-wrap: nowrap; gap: 2px 8px; align-items: center; justify-content: space-between; padding: 2px 8px 2px 4px }
+.dt-enc-t { display: flex; gap: 6px; align-items: center; min-width: 0; flex: 1 1 0; min-height: 44px; border: 0; background: none; padding: 0 4px; color: var(--ink); font: inherit; cursor: pointer; text-align: left }
+.dt-enc-t > svg { flex: none; color: var(--muted) } .dt-enc-d { display: flex; flex-direction: column; min-width: 0; gap: 1px } .dt-enc-d b { font-size: 13.5px } .dt-enc-d small { font-size: 11.5px; overflow-wrap: anywhere }
+.dt-enc-h > .btn { flex: none } .dt-done { flex: none; display: inline-flex; gap: 4px; align-items: center; font-size: 12px; color: var(--ok); white-space: nowrap }
+.dt-hlist { border-top: 1px solid var(--line) } .dt-hlist li + li { border-top: 1px solid var(--line) }
+.dt-hrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 6px 6px 12px; min-height: 46px; font-size: 13.5px } .dt-hrow.there { opacity: .6 } .dt-ok { color: var(--ok); margin-right: 9px }
 .dt-intro { margin: 0 0 10px; font-size: 13.5px; overflow-wrap: anywhere } .dt-ask { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px } .dt-ask li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px } .dt-ask li > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere } .dt-ask small { font-size: 11.5px }
 .dt-reason { display: flex; flex-direction: column; gap: 4px; font-size: 13px } .dt-reason textarea { width: 100%; min-width: 0; box-sizing: border-box }
+/* layar sempit: pintasan jadi satu baris yang bisa digeser, target sentuh nyaman */
+@container dt (max-width: 560px) {
+  .dt-freq { gap: 0 }
+  .dt-chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding: 2px 2px 6px; scrollbar-width: none } .dt-chips::-webkit-scrollbar { display: none }
+  .dt-chip { flex: none; min-height: 38px; max-width: 280px }
+  .dt-row { gap: 8px; padding-left: 10px } .dt .code { min-width: 48px }
+}
 @media (max-width: 640px) {
-  .dt-bar { align-items: stretch } .dt-seg { display: flex; overflow-x: auto } .dt-seg button { flex: none; white-space: nowrap } .dt-rank { justify-content: space-between; width: 100% } .dt-rank select { flex: 1 }
-  .dt-acts:not(.solo) { grid-column: 1 / -1; justify-content: flex-end }
-  .dt .btn.sm, .dt .icon-btn { min-height: 36px; min-width: 36px } .dt-frow { flex-direction: column; gap: 4px } .dt-flbl { width: auto; padding-top: 0 }
-  .dt-pick button { flex-wrap: wrap } .dt-src { display: none } .dt-enc-h > .btn { width: 100%; justify-content: center }
-  .dt-copybar > span { flex: 1 0 100% } .dt-copybar .btn { flex: 1 }
+  .dt-search input { font-size: 16px } .dt-acts .icon-btn, .dt-hrow .icon-btn { min-width: 40px; min-height: 40px }
+  .dt-pick { max-height: 50vh }
 }
 /* Menu EHR dirapikan v0.96.0 (prefix ah-): Pengkajian memuat Alergi & pengkajian, Pengkajian PPI, Kemoterapi; Obat & Farmasi memuat Resep */
 .ah { min-width: 0 } .ah-seg { display: flex; overflow-x: auto; max-width: 100%; min-width: 0; scrollbar-width: none; align-self: flex-start } .ah-seg::-webkit-scrollbar { display: none }
