@@ -26,21 +26,22 @@ function previewFlag(v, i) {
   if (i.ref_high != null && n > Number(i.ref_high)) return 'H';
   return 'N';
 }
-export default function DeptWorklist({ dept, depts }) {
+export default function DeptWorklist({ dept, depts, embedded = false, openId = null, onOpenConsumed }) {
   const toast = useToast();
   const [d, setD] = useState(null);
   const [status, setStatus] = useState('open');
   const [term, setTerm] = useState('');
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(openId);
+  useEffect(() => { if (openId) { setOpen(openId); onOpenConsumed?.(); } }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback(() => api(`/api/cws/penunjang/${dept}?status=${status}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setD).catch(e => setD({ error: e.message })), [dept, status, term]);
   useEffect(() => { load(); const t = setInterval(fallbackPoll(load), 30000); return () => clearInterval(t); }, [load]);
   useRealtime(['orders'], () => load(), { wait: 800 });
   const row = open && d?.rows?.find(r => r.id === open);
   return (
     <div className="wl">
-      <div className="rg-head"><div><h2><FlaskConical size={22} /> {d?.label || 'Penunjang Medis'}</h2><p className="muted">Order masuk dari EHR secara real-time. Hasil tervalidasi langsung tampil di EHR peminta; nilai kritis dikirim sebagai notifikasi.</p></div>
+      {!embedded && <div className="rg-head"><div><h2><FlaskConical size={22} /> {d?.label || 'Penunjang Medis'}</h2><p className="muted">Order masuk dari EHR secara real-time. Hasil tervalidasi langsung tampil di EHR peminta; nilai kritis dikirim sebagai notifikasi.</p></div>
         <div className="row">{depts.length > 1 && <div className="seg">{depts.map(([k, l]) => <Link key={k} href={`/penunjang?dept=${k}`} className={k === dept ? 'on' : ''}>{l}</Link>)}</div>}
-          <button className="btn" onClick={load}><RefreshCw size={15} /> Perbarui</button></div></div>
+          <button className="btn" onClick={load}><RefreshCw size={15} /> Perbarui</button></div></div>}
       {d?.error && <p className="nc-callout warn">{d.error}</p>}
       <div className="wl-stats">{Object.entries(OR_ST).slice(0, 4).map(([k, [l, c]]) => <div key={k} className={`wl-stat ${c}`}><span>{l}</span><b>{d?.counts?.[k] || 0}</b></div>)}</div>
       <div className="row wl-filters">

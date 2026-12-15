@@ -8,6 +8,8 @@ import { REG_MENUS } from '@/lib/reg-http';
 import { GENDER_LABEL } from '@/lib/nik';
 import PrintNow from './PrintNow';
 import { rm7 } from '@/lib/mrn';
+import { detail as risDetail } from '@/lib/ris';
+import { MOD_TYPES } from '@/lib/ris-logic';
 
 export const metadata = { title: 'Cetak - RME NOTOPURO' };
 const fmtD = d => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '-');
@@ -19,10 +21,14 @@ const LINE = { reguler: 'Rawat Jalan Spesialis', eksekutif: 'Rawat Jalan Eksekut
 export default async function Page({ params, searchParams }) {
   const { kind, id } = await params;
   const sp = (await searchParams) || {};
-  if (!['bukti', 'gelang', 'sep', 'skdp'].includes(kind)) notFound();
+  if (!['bukti', 'gelang', 'sep', 'skdp', 'jadwal-rad'].includes(kind)) notFound();
   const user = await currentUser();
   if (!user) redirect('/login');
   const access = await getAccess(user, {});
+  if (kind === 'jadwal-rad') { // v0.93.0: jadwal & persiapan pemeriksaan radiologi (RIS) — hak menu Radiologi, bukan Pendaftaran
+    if (!can(access, 'svc.penunjang_medis.rad', 'read')) redirect('/dashboard');
+    return <JadwalRad id={id} user={user} printer={sp.printer} />;
+  }
   if (!REG_MENUS.some(m => can(access, m, 'read'))) redirect('/dashboard');
   if (kind === 'skdp') return <Skdp id={id} user={user} printer={sp.printer} />;
   const r = await registrationDetail(id);
@@ -124,6 +130,33 @@ async function Skdp({ id, user, printer }) {
         {l.reason && <p className="small">Keterangan: {l.reason}</p>}
         <div className="doc-sign"><div /><div><small>DPJP</small><span>{l.practitioner_name || '(......................................)'}</span></div></div>
         <footer className="doc-foot">Bawa surat ini, kartu identitas, dan kartu JKN saat kontrol. Berlaku untuk satu kali kunjungan kontrol.</footer>
+      </section>
+    </main>
+  );
+}
+
+/* Jadwal & persiapan pemeriksaan radiologi (RIS): nomor antrian, waktu, instruksi persiapan. QR hanya berisi nomor order (accession). */
+async function JadwalRad({ id, user, printer }) {
+  let d; try { d = await risDetail(id); } catch { notFound(); }
+  const a = d.appointment;
+  await audit(user.id, 'PRINT_RIS_SCHEDULE', { patientId: a.patient_id, encounterId: a.encounter_id, resource: 'ris.appointment' });
+  const qr = await QRCode.toString(a.order_number, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+  const t = new Date(a.scheduled_start);
+  const day = t.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const hm = x => new Date(x).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+  return (
+    <main className="print-page">
+      <PrintNow printer={printer} />
+      <section className="doc a5 ris-slip">
+        <Kop title={`JADWAL PEMERIKSAAN ${(MOD_TYPES[a.mod_type]?.label || 'RADIOLOGI').toUpperCase()}`} />
+        <div className="doc-no"><div><small>No. Antrian</small><b>{a.queue_label}</b><span>Order {a.order_number}</span></div><div className="slip-qr" dangerouslySetInnerHTML={{ __html: qr }} /></div>
+        <dl className="doc-kv">
+          {[['Nama', a.full_name], ['No. RM', rm7(a.mrn)], ['Tgl. Lahir', fmtD(a.birth_date)], ['Pemeriksaan', a.exams], ['Lokasi', `${a.modality_name}${a.room ? ` · ${a.room}` : ''}`]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '-'}</dd></div>)}
+        </dl>
+        <div className="doc-plan"><b>{day}</b><span>Pukul {hm(a.scheduled_start)} WIB · hadir 30 menit lebih awal</span></div>
+        {(d.exam.fasting_hours > 0 || a.contrast) && <p><b>{d.exam.fasting_hours > 0 ? `Puasa ${d.exam.fasting_hours} jam sebelum pemeriksaan (boleh minum air putih). ` : ''}{a.contrast ? 'Pemeriksaan memakai kontras: bawa hasil kreatinin terbaru dan beri tahu petugas bila pernah alergi kontras.' : ''}</b></p>}
+        {d.exam.prep && <p className="small" style={{ whiteSpace: 'pre-line' }}>{d.exam.prep}</p>}
+        <footer className="doc-foot">Bawa kartu identitas, kartu JKN/asuransi, dan surat pengantar. Bila berhalangan hadir, hubungi Instalasi Radiologi untuk menjadwalkan ulang. Dicetak {new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}.</footer>
       </section>
     </main>
   );

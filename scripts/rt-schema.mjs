@@ -70,7 +70,7 @@ export const RT_TRIGGERS = [
   ['imms.pto_case', 'pharmacy', 'ROW'], ['imms.meso', 'pharmacy', 'ROW'], ['imms.handover', 'pharmacy', 'ROW'], ['imms.handover_item', 'pharmacy', 'STATEMENT'],
   ['imms.administration', 'pharmacy', 'ROW'], ['imms.med_return', 'pharmacy', 'ROW'],
   ['onko.protocol', 'pharmacy', 'ROW'], ['onko.session', 'pharmacy', 'ROW'], ['onko.compounding', 'pharmacy', 'ROW'], ['onko.regimen', 'pharmacy', 'ROW'],
-  ['cws.blood_request', 'orders', 'ROW'], ['cws.blood_unit', 'orders', 'ROW'], ['cws.transfusion_obs', 'orders', 'ROW'], ['cws.diet_order', 'orders', 'ROW'], ['cws.diet_meal', 'orders', 'ROW'],
+  ['ris.appointment', 'orders', 'ROW'], ['cws.blood_request', 'orders', 'ROW'], ['cws.blood_unit', 'orders', 'ROW'], ['cws.transfusion_obs', 'orders', 'ROW'], ['cws.diet_order', 'orders', 'ROW'], ['cws.diet_meal', 'orders', 'ROW'],
   ['orms.request', 'orms', 'ROW'], ['orms.surgical_case', 'orms', 'ROW'], ['orms.procedure', 'orms', 'STATEMENT'], ['orms.checklist', 'orms', 'STATEMENT'],
   ['rwm.bed', 'bed', 'STATEMENT'], ['rwm.bed_request', 'bed', 'STATEMENT'], ['rwm.assignment', 'bed', 'STATEMENT'], ['rwm.reservation', 'bed', 'STATEMENT'],
   ['rwm.transfer', 'bed', 'STATEMENT'], ['rwm.cleaning_task', 'bed', 'STATEMENT'], ['rwm.maintenance_ticket', 'bed', 'STATEMENT'],

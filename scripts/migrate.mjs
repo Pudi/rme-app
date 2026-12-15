@@ -11,6 +11,7 @@ import { WL_SCHEMA } from './wl-schema.mjs';
 import { MDI_SCHEMA, PROVINCES, REGENCIES } from './mdi-schema.mjs';
 import { ALKES_SCHEMA, ALKES_CATEGORIES, ALKES_SAMPLES } from './alkes-schema.mjs';
 import { MDC_SCHEMA } from './mdc-schema.mjs';
+import { RIS_SCHEMA, RIS_MODALITIES } from './ris-schema.mjs';
 import { ICU_SCHEMA, ICU_SETTING } from './icu-schema.mjs';
 import { RPT_SCHEMA } from './rpt-schema.mjs';
 import { applyRealtime } from './rt-schema.mjs';
@@ -694,6 +695,16 @@ try {
   await db.query(ALKES_SCHEMA);
   // v0.90.0: Konektivitas alat medis (HL7 v2 / ASTM / FHIR / DICOM) — koneksi per unit alat, sesi pilih alat, log pesan, studi citra
   await db.query(MDC_SCHEMA);
+  // v0.93.0: RIS Radiologi — modalitas, jadwal & antrian, skrining keselamatan (MRI/CT/kontras/kehamilan). Aditif; modalitas contoh ditanam sekali sebagai DRAF nonaktif.
+  await db.query(RIS_SCHEMA);
+  await db.query(`CREATE TABLE IF NOT EXISTS app_migration_marks (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  if ((await db.query(`INSERT INTO app_migration_marks (key) VALUES ('ris.seed.modalities') ON CONFLICT DO NOTHING RETURNING key`)).rows.length) {
+    let n = 0;
+    for (const [code, name, mod, room, mode, slot, buf, cap, hours, x] of RIS_MODALITIES)
+      await db.query(`INSERT INTO ris.modality (code, name, mod_type, room, mode, status, hours, slot_minutes, buffer_minutes, capacity, field_tesla, weight_limit_kg, contrast_capable, stat_overbook, stat_24h, notes, sort)
+        VALUES ($1,$2,$3,$4,$5,'inactive',$6,$7,$8,$9,$10,$11,$12,$13,$14,'DRAF contoh — sesuaikan dengan alat Instalasi Radiologi lalu aktifkan.',$15) ON CONFLICT DO NOTHING`,
+      [code, name, mod, room, mode, JSON.stringify(hours), slot, buf, cap, x.field_tesla ?? null, x.weight_limit_kg ?? null, !!x.contrast_capable, x.stat_overbook !== false, !!x.stat_24h, (n += 10)]);
+  }
   // v0.91.0: Observasi Intensif & Alat Bantu Napas (ICU/ICCU/PICU/NICU/HCU) — episode intensif, ventilator/NIV/HFNC, observasi, balance cairan. Seed tidak menimpa konfigurasi.
   await db.query(ICU_SCHEMA);
   await db.query(`INSERT INTO icu.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ICU_SETTING)]);
@@ -1124,6 +1135,7 @@ try {
   const tresNew = !(await has('svc.resep.telaah'));
   const icuNew = !(await has('svc.icu'));
   const rptNew = !(await has('svc.laporan.rm'));
+  const risNew = !(await has('svc.penunjang_medis.rad.master'));
   // v0.92.0: menu rencana "Laporan & Statistik" (PAGE) menjadi grup berisi laporan per kelompok pengguna — hanya bila belum diubah admin
   if (rptNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = $1 WHERE code = 'svc.laporan' AND kind = 'PAGE' AND status = 'PLANNED' AND path IS NULL`,
     [MENUS.find(m => m[0] === 'svc.laporan')[6]]);
@@ -1465,6 +1477,16 @@ try {
     console.log('[migrate] Menu Laporan & Statistik diaktifkan.');
   }
   await seedDone('perm.seed.rpt');
+  if (await seedPending('perm.seed.ris', risNew, 'svc.penunjang_medis.rad.master')) { // v0.93.0: hak awal RIS Radiologi sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const G = { DOKTER_SP_RAD: [['svc.penunjang_medis.rad.master', 1], ['svc.penunjang_medis.rad.override', 1]], RADIOGRAFER: [['svc.penunjang_medis.rad.master', 0]],
+      MANAJEMEN: [['svc.penunjang_medis.rad.master', 0]], AUDITOR: [['svc.penunjang_medis.rad.master', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu RIS Radiologi (master & override) diaktifkan.');
+  }
+  await seedDone('perm.seed.ris');
   if (await seedPending('perm.seed.tres', tresNew, 'svc.resep.telaah')) { // v0.86: hak awal TRES farmasi sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const G = { APOTEKER: [['svc.resep.telaah', 1], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 1]],
       ASISTEN_APOTEKER: [['svc.resep.telaah', 0], ['svc.resep.racik', 1], ['svc.resep.etiket', 1], ['svc.resep.serah', 0]] };

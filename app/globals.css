@@ -9472,3 +9472,90 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
   body:has(.rp-v) .rp-tbl-wrap { max-height: none; overflow: visible; border: 0 } body:has(.rp-v) .rp-tbl th { position: static }
   body:has(.rp-v) .rp-tbl th, body:has(.rp-v) .rp-tbl td { border: 1px solid #999; font-size: 10px; padding: 3px 5px } body:has(.rp-v) .rp-tbl tfoot td { position: static }
 }
+
+/* ===== RIS Radiologi — jadwal & antrian modalitas, skrining keselamatan (prefix ris-, v0.93.0) ===== */
+.ris { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.ris-tabs { flex-wrap: wrap; align-self: flex-start; max-width: 100% } .ris-tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px }
+.ris-n { background: var(--brand); color: #fff; border-radius: 99px; min-width: 20px; padding: 0 6px; font-size: 11.5px; line-height: 20px; text-align: center } .ris-n.warn { background: var(--warn) }
+.ris-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center } .ris-date { display: inline-flex; align-items: center; gap: 4px }
+.ris-date input[type=date] { min-height: 40px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 10px; font: inherit }
+.ris-dl { font-size: 15px } .ris-mf { flex-wrap: wrap }
+.ris-kpi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px } .ris-kpi .wl-stat span { font-size: 12.5px }
+.ris-over, .ris-clos { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap } .ris-over .link { margin-right: 10px }
+.ris-queue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start }
+.ris-mod { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.ris-mod.maintenance, .ris-mod.inactive { border-style: dashed }
+.ris-mod > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap } .ris-mod > header > div { display: flex; flex-direction: column; min-width: 0; flex: 1 1 140px }
+.ris-mc { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: auto }
+.ris-none { margin: 4px 0 } .ris-grp { display: flex; flex-direction: column; gap: 6px } .ris-grp > small, .ris-grp > summary { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; cursor: default }
+.ris-grp > summary { cursor: pointer; margin-bottom: 6px }
+.ris-pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--muted) }
+.ris-pill.ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .ris-pill.warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) }
+.ris-chips { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; min-width: 0 }
+.ris-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+.ris-chip.warn { background: var(--warn-l); border-color: var(--warn-b); color: var(--warn) } .ris-chip.bad { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) }
+.ris-chip.scr-ok { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) } .ris-chip.scr-warn { background: var(--warn-l); border-color: var(--warn-b); color: var(--warn) } .ris-chip.scr-bad { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) }
+.ris-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: start; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; min-height: 56px }
+.ris-row:hover { border-color: var(--brand) } .ris-row.s-in_progress { border-left-color: var(--ok); background: var(--ok-l) } .ris-row.s-arrived { border-left-color: var(--warn) } .ris-row.s-booked { border-left-color: var(--brand) }
+.ris-row.s-completed, .ris-row.s-noshow, .ris-row.s-cancelled, .ris-row.s-discontinued { opacity: .75 } .ris-row.late { border-left-color: var(--danger) }
+.ris-time { display: flex; flex-direction: column; font-variant-numeric: tabular-nums } .ris-time b { font-size: 16px } .ris-time small { color: var(--muted); font-size: 11px }
+.ris-main { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .ris-main b { font-size: 14.5px; overflow-wrap: anywhere } .ris-main small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere } .ris-ex { color: var(--ink) !important }
+.ris-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right } .ris-side small { font-size: 12px }
+.ris-grid-v { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card) }
+.ris-gr { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line); align-items: start; min-height: 44px } .ris-gr:first-child { border-top: 0 }
+.ris-gr.past { opacity: .55 } .ris-gr.closed { background: repeating-linear-gradient(45deg, var(--bg), var(--bg) 8px, transparent 8px, transparent 16px) } .ris-gr.now { box-shadow: inset 3px 0 0 var(--brand); background: var(--brand-l) }
+.ris-gt { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); padding-top: 8px } .ris-gc { display: flex; flex-direction: column; gap: 5px; min-width: 0 } .ris-gcont { font-size: 12.5px; padding: 8px 0 }
+.ris-gcard { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: inherit; background: var(--brand-l); border: 1px solid var(--brand); border-radius: 9px; padding: 7px 10px; cursor: pointer; min-width: 0 }
+.ris-gcard b { overflow-wrap: anywhere } .ris-gcard small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere } .ris-gcard.s-arrived { background: var(--warn-l); border-color: var(--warn) } .ris-gcard.s-in_progress { background: var(--ok-l); border-color: var(--ok) } .ris-gcard.s-completed { background: var(--bg); border-color: var(--line) }
+.ris-gfree { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; font: inherit; font-size: 13px; background: none; border: 1px dashed var(--line); border-radius: 8px; padding: 6px 12px; color: var(--brand); cursor: pointer; min-height: 34px } .ris-gfree:hover { border-color: var(--brand); background: var(--brand-l) }
+.ris-unsch { display: flex; flex-direction: column; gap: 8px }
+.ris-un { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 10px 14px } .ris-un.p-stat { border-left-color: var(--danger) } .ris-un.p-urgent { border-left-color: var(--warn) }
+.ris-un-m { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .ris-un-m b { overflow-wrap: anywhere } .ris-un-m small { overflow-wrap: anywhere } .ris-un-s { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end }
+.ris-pick { display: flex; flex-direction: column; gap: 8px } .ris-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 48px } .ris-opt:hover { border-color: var(--brand) }
+.ris-opt-m { display: flex; flex-direction: column; min-width: 0 } .ris-opt-m small { color: var(--muted); overflow-wrap: anywhere }
+.ris-book { display: flex; flex-direction: column; gap: 10px; min-width: 0 } .ris-bk-hd { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: space-between; align-items: flex-start }
+.ris-f { display: flex; flex-direction: column; gap: 4px; min-width: 0 } .ris-f > span { font-size: 12.5px; color: var(--muted); font-weight: 600 }
+.ris-f input, .ris-f select, .ris-f textarea { min-height: 42px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 10px; font: inherit; min-width: 0; width: 100% } .ris-f input.need { border-color: var(--danger) }
+.ris-ck { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; min-height: 34px; cursor: pointer } .ris-ck input { width: 20px; height: 20px; flex: none; margin-top: 1px }
+.ris-days { display: flex; gap: 6px; flex-wrap: wrap; align-items: center } .ris-days button { display: flex; flex-direction: column; align-items: center; min-width: 48px; padding: 6px 8px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; min-height: 52px }
+.ris-days button small { color: var(--muted); font-size: 11.5px } .ris-days button.on { background: var(--brand); border-color: var(--brand); color: #fff } .ris-days button.on small { color: #fff }
+.ris-days input[type=date] { min-height: 44px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 8px; font: inherit }
+.ris-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px } .ris-slots > span { grid-column: 1 / -1 }
+.ris-slots button { position: relative; font: inherit; font-variant-numeric: tabular-nums; background: var(--card); color: inherit; border: 1px solid var(--line); border-radius: 9px; min-height: 42px; cursor: pointer }
+.ris-slots button:hover:not(:disabled) { border-color: var(--brand) } .ris-slots button.on { background: var(--brand); color: #fff; border-color: var(--brand) } .ris-slots button.full:disabled { text-decoration: line-through; opacity: .45; cursor: not-allowed }
+.ris-slots button i { position: absolute; top: 2px; right: 5px; font-size: 10px; font-style: normal; color: var(--muted) } .ris-slots button.full:not(:disabled) i { color: var(--danger); font-weight: 700 }
+.ris-prep { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg) } .ris-prep summary { cursor: pointer; font-weight: 600; font-size: 13.5px } .ris-prep p { white-space: pre-line; margin: 8px 0 0; font-size: 13.5px; line-height: 1.5 }
+.ris-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 14px; margin: 8px 0 } .ris-kv > div { display: flex; flex-direction: column; min-width: 0 } .ris-kv small { color: var(--muted); font-size: 12px } .ris-kv b { font-weight: 600; overflow-wrap: anywhere }
+.ris-sec { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; display: flex; flex-direction: column; gap: 8px } .ris-sec h4 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px }
+.ris-scr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg) }
+.ris-scr.ok { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) } .ris-scr.warn { background: var(--warn-l); border-color: var(--warn-b); color: var(--warn) } .ris-scr.bad { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) }
+.ris-scr.live { position: sticky; top: 0; z-index: 2 } .ris-scr small { color: var(--muted) }
+.ris-flag { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 10px; border-radius: 9px; font-size: 13.5px; line-height: 1.45; border: 1px solid var(--line); background: var(--bg) } .ris-flag svg { flex: none; margin-top: 2px }
+.ris-flag.block { background: var(--danger-l); border-color: var(--danger-b); color: var(--danger) } .ris-flag.caution { background: var(--warn-l); border-color: var(--warn-b); color: var(--warn) } .ris-flags { display: flex; flex-direction: column; gap: 6px }
+.ris-foot { margin: 14px 0 0; font-size: 13px }
+.ris-bio { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 8px 0 } .ris-bio .ris-f { flex: 1 1 150px } .ris-egfr { padding-bottom: 10px }
+.ris-fs { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 12px; margin: 10px 0 0; min-width: 0 } .ris-fs legend { font-weight: 700; font-size: 13px; padding: 0 6px; color: var(--muted) }
+.ris-q { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line) } .ris-q:first-of-type { border-top: 0 } .ris-q.need { box-shadow: inset 3px 0 0 var(--danger); padding-left: 8px }
+.ris-q-t { display: flex; flex-direction: column; gap: 2px } .ris-q-t small { color: var(--muted); font-size: 12.5px }
+.ris-opts { display: flex; flex-wrap: wrap; gap: 6px } .ris-opts button { font: inherit; font-size: 13.5px; background: var(--card); color: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; min-height: 38px; cursor: pointer; text-align: left }
+.ris-opts button:hover { border-color: var(--brand) } .ris-opts button.on { background: var(--brand); border-color: var(--brand); color: #fff } .ris-opts button.on.v-unknown, .ris-opts button.on.v-severe, .ris-opts button.on.v-yes { background: var(--danger); border-color: var(--danger) } .ris-opts button.on.v-ok, .ris-opts button.on.v-mild, .ris-opts button.on.v-unsure { background: var(--warn); border-color: var(--warn) } .ris-opts button.on.v-no { background: var(--ok); border-color: var(--ok) }
+.ris-master { display: flex; flex-direction: column; gap: 14px; min-width: 0 } .ris-msec { display: flex; flex-direction: column; gap: 8px; min-width: 0 } .ris-msec > header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between } .ris-msec h3 { margin: 0; font-size: 16px }
+.ris-search { min-height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 12px; font: inherit; max-width: 100%; flex: 1 1 200px }
+.ris-mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px } .ris-mcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0 } .ris-mcard.inactive { border-style: dashed }
+.ris-mc-h { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .ris-mcard small { display: flex; gap: 5px; align-items: flex-start; overflow-wrap: anywhere } .ris-mcard small svg { flex: none; margin-top: 2px }
+.ris-clo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px } .ris-clo li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px }
+.ris-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 12px; margin-bottom: 10px }
+.ris-hrs { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line) } .ris-hw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.ris-win { display: inline-flex; align-items: center; gap: 4px } .ris-win input { min-height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 6px; font: inherit }
+@media (max-width: 900px) { .ris-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)) } .ris-queue { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 640px) {
+  .ris-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) } .ris-row { grid-template-columns: 54px minmax(0, 1fr) } .ris-side { grid-column: 2; align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; gap: 8px }
+  .ris-un { grid-template-columns: minmax(0, 1fr) } .ris-un-s { justify-content: flex-start } .ris-opt { grid-template-columns: auto minmax(0, 1fr) } .ris-opt > small:last-child { display: none }
+  .ris-gr { grid-template-columns: 46px minmax(0, 1fr); padding: 6px 8px } .ris-tabs button { padding: 0 10px; font-size: 13px } .ris-hrs { grid-template-columns: minmax(0, 1fr) }
+}
+.ris-ehr { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13.5px; background: var(--brand-l); border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px }
+/* RIS Radiologi v0.93.0 — slip jadwal: muat di layar ponsel (lebar A5 hanya di kertas) */
+.doc.ris-slip { width: min(148mm, 100%); max-width: 100%; box-sizing: border-box; min-width: 0 }
+.ris-slip .doc-kv > div { grid-template-columns: 28mm minmax(0, 1fr) } .ris-slip .doc-kv dd { overflow-wrap: anywhere }
+.ris-slip .doc-kop { gap: 8px; flex-wrap: wrap } .ris-slip .doc-no > div { min-width: 0 } .ris-slip .slip-qr { flex: none }
+@media print { .doc.ris-slip { width: auto } }
