@@ -44,7 +44,7 @@ export default function RisBook({ unscheduled = [], mods = [], pick = null, appt
     try {
       const body = { order_id: sel.order_id, mod_type: sel.mod_type, modality_id: modId, contrast, sedation, note, duration_min: g.duration_min, ...(walkIn ? {} : { start }) };
       const r = appt ? await api(`/api/ris/appt/${appt.id}`, 'POST', { action: 'reschedule', ...body }) : await api('/api/ris/appt', 'POST', body);
-      toast(appt ? 'Jadwal diubah' : 'Terjadwal', `${r.queue_label}${r.overbooked ? ' · CITO disisipkan (overbook)' : ''}${walkIn ? ' · masuk antrian hari ini' : ''}`);
+      toast(appt ? 'Jadwal diubah' : 'Terjadwal', `${r.queue_label}${r.overbooked ? ' · CITO disisipkan (overbook)' : ''}${walkIn ? ' · masuk antrian hari ini' : ''}${r.screening_reset ? ' · skrining perlu diulang (modalitas/kontras berubah)' : ''}`);
       onDone(r);
     } catch (e) { setErr(e.message); if (e.code === 'RIS-CONFLICT' || /terisi/.test(e.message)) { setStart(''); loadSlots(); } } finally { setBusy(false); }
   };

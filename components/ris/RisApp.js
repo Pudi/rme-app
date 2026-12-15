@@ -5,7 +5,7 @@ import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { useCan } from '../Shell';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
-import { PRIORITY, APPT_STATUS, DAYS_SHORT, dowOf, addDays, windowsOf, hm, atWib } from '@/lib/ris-logic';
+import { PRIORITY, APPT_STATUS, DAYS_SHORT, dowOf, addDays, windowsOf, hm, atWib, wibMinutes } from '@/lib/ris-logic';
 import { T, DAYLONG, sexAge, encOf, mins, dur, ST_CLASS, SCR, typeLabel, todayWib } from './util';
 import DeptWorklist from '../cws/DeptWorklist';
 import RisBook from './RisBook';
@@ -39,8 +39,9 @@ export default function RisApp({ initialTab = 'antrian', depts }) {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   useRealtime(['orders'], () => load(), { wait: 800 });
   const mods = d?.modalities || [];
-  const activeMods = mods.filter(m => m.status !== 'inactive');
-  const selMod = mods.find(m => m.id === modId) || activeMods.find(m => m.mode === 'SLOT') || activeMods[0];
+  // modalitas nonaktif tetap tampil bila masih punya jadwal pada tanggal ini (petugas perlu check-in / menjadwal ulang pasien)
+  const activeMods = mods.filter(m => m.status !== 'inactive' || d?.appointments?.some(a => a.modality_id === m.id));
+  const selMod = mods.find(m => m.id === modId) || activeMods.find(m => m.mode === 'SLOT' && m.status === 'active') || activeMods.find(m => m.mode === 'SLOT') || activeMods[0];
   const st = d?.stats;
   const goOrder = id => { setOrderOpen(id); setOpen(null); setTab('order'); };
   const afterChange = () => load();
@@ -122,19 +123,22 @@ function Grid({ d, mod, date, now, canWrite, onOpen, onBook }) {
   const closures = d.closures.filter(c => !c.modality_id || c.modality_id === mod.id);
   const step = mod.slot_minutes, buf = mod.buffer_minutes || 0;
   const wins = windowsOf(mod, date);
-  if (mod.status !== 'active') return <p className="nc-callout warn">{mod.name} sedang {mod.status === 'maintenance' ? 'dalam perawatan' : 'nonaktif'}; tidak dapat dijadwalkan.</p>;
-  if (!wins.length) return <p className="muted">{mod.name} tidak beroperasi pada {DAYS_SHORT[dowOf(date) - 1]} (tidak ada jam operasional).</p>;
+  const bookable = mod.status === 'active';
   const rows = [];
   for (const [a, b] of wins) for (let t = a; t < b; t += step) rows.push(t);
+  // jadwal di luar jam operasional (CITO 24 jam, jam diubah setelah booking, modalitas nonaktif) tetap harus terlihat
+  for (const a of appts) { const m0 = wibMinutes(a.scheduled_start); if (!rows.some(t => m0 >= t && m0 < t + step)) rows.push(Math.floor(m0 / step) * step); }
+  rows.sort((x, y) => x - y);
+  if (!rows.length) return bookable ? <p className="muted">{mod.name} tidak beroperasi pada {DAYS_SHORT[dowOf(date) - 1]} (tidak ada jam operasional).</p> : <p className="nc-callout warn">{mod.name} sedang {mod.status === 'maintenance' ? 'dalam perawatan' : 'nonaktif'}; tidak dapat dijadwalkan.</p>;
   const ivl = a => [new Date(a.scheduled_start).getTime(), new Date(a.scheduled_end).getTime() + buf * 60000];
   const cap = mod.capacity;
-  return <div className="ris-grid-v" role="list" aria-label={`Jadwal ${mod.name}`}>{rows.map(t => {
+  return <>{!bookable && <p className="nc-callout warn">{mod.name} sedang {mod.status === 'maintenance' ? 'dalam perawatan' : 'nonaktif'}; tidak dapat dijadwalkan. Jadwal yang sudah ada tetap tampil agar pasien bisa dilayani atau dijadwal ulang.</p>}<div className="ris-grid-v" role="list" aria-label={`Jadwal ${mod.name}`}>{rows.map(t => {
     const s0 = atWib(date, t).getTime(), s1 = s0 + step * 60000;
     const starts = appts.filter(a => { const x = new Date(a.scheduled_start).getTime(); return x >= s0 && x < s1; });
     const occ = appts.filter(a => { const [x, y] = ivl(a); return x < s1 && y > s0; });
     const closed = closures.find(c => new Date(c.starts_at) < s1 && new Date(c.ends_at) > s0);
     const past = s1 < now;
-    const free = !closed && occ.length < cap && !past;
+    const free = bookable && !closed && occ.length < cap && !past;
     return <div key={t} role="listitem" className={`ris-gr${past ? ' past' : ''}${closed ? ' closed' : ''}${Math.abs(now - s0) < step * 60000 && now >= s0 && now < s1 ? ' now' : ''}`}>
       <span className="ris-gt">{hm(t)}</span>
       <div className="ris-gc">{starts.map(a => <button key={a.id} className={`ris-gcard s-${a.status}`} onClick={() => onOpen(a.id)}>
@@ -144,7 +148,7 @@ function Grid({ d, mod, date, now, canWrite, onOpen, onBook }) {
         {free && canWrite && <button className="ris-gfree" onClick={() => onBook(mod, atWib(date, t).toISOString())}><Plus size={13} /> Jadwalkan{cap > 1 ? ` (${cap - occ.length} kosong)` : ''}</button>}
         {free && !canWrite && !starts.length && <span className="ris-gcont muted">kosong</span>}
       </div></div>;
-  })}</div>;
+  })}</div></>;
 }
 
 function Unscheduled({ list, now, canWrite, onBook }) {
