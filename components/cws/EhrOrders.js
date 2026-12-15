@@ -335,6 +335,9 @@ export function Services({ d, id, reload, toast, can }) {
           <header><b>{o.number}</b><span className={`pill-mini ${o.priority === 'stat' ? 'bad' : o.priority === 'urgent' ? 'warn' : ''}`}>{PRIO[o.priority]}</span><St m={OR_ST} s={o.status} />
             <small className="muted">{o.requester_name} · {fmtTime(o.ordered_at)}</small>{can.order && ['ordered', 'accepted'].includes(o.status) && <button className="link danger" onClick={() => cancel(o)}>Batalkan</button>}</header>
           <ul className="plain">{o.items.map(i => <li key={i.id}>{i.name} <span className="muted small">· {IT_ST[i.status]}</span></li>)}</ul>
+          {o.schedule?.filter(a => ['booked', 'arrived', 'in_progress'].includes(a.status)).map(a => <p key={a.id} className="ris-ehr"><b>Jadwal {a.modality_name}</b> · {new Date(a.scheduled_start).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} WIB · {a.modality_code}-{String(a.queue_seq).padStart(3, '0')}
+            <span className="wl-st st-mon">{{ booked: 'Terjadwal', arrived: 'Pasien hadir', in_progress: 'Sedang diperiksa' }[a.status]}</span></p>)}
+          {o.schedule?.some(a => a.status === 'noshow') && <p className="ris-ehr bad-txt">Pasien tidak hadir pada jadwal radiologi — hubungi Radiologi untuk dijadwalkan ulang.</p>}
           <small className="muted">Indikasi: {o.clinical_indication}</small>{o.cancel_reason && <small className="bad-txt"> · {o.cancel_reason}</small>}
         </div>)}
         {!(tab === 'aktif' ? active : d.orders).length && <p className="muted">Tidak ada order.</p>}
