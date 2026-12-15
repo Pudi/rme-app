@@ -5,7 +5,7 @@ import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
 import { LINK, DOMAINS, PROTOCOLS, TRANSPORTS, DOMAIN_PROTOCOLS, VITAL_TARGETS, presetMapping } from '@/lib/mdc-parse';
 
-/* Konektivitas Alat (MDC v0.88.0) — tab di Master Alat Kesehatan.
+/* Konektivitas Alat (MDC v0.90.0) — tab di Master Alat Kesehatan.
    Setiap UNIT alat (aset) dapat dihubungkan: fungsi (TTV/Lab/Radiologi/EKG) → protokol → pemetaan kode → token gateway.
    Status koneksi dihitung dari detak (heartbeat) gateway: Terhubung ≤ 2 mnt, Tidak aktif sesaat ≤ 30 mnt, Terputus > 30 mnt. */
 export const DOMAIN_ICON = { VITAL: HeartPulse, LAB: FlaskConical, RAD: ScanLine, EKG: Activity };

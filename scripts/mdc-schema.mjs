@@ -1,4 +1,4 @@
-/* Medical Device Connectivity (MDC, v0.88.0) — konektivitas alat medis ke RME.
+/* Medical Device Connectivity (MDC, v0.90.0) — konektivitas alat medis ke RME.
    - mdc.connection : konfigurasi koneksi per UNIT alat (cws.device_unit) — domain, protokol, transport, ID stasiun, pemetaan kode, token gateway (hash)
    - mdc.session    : "pilih alat" di RME pasien aktif → alat terikat ke episode (dan order penunjang) sampai selesai/kedaluwarsa
    - mdc.message    : setiap pesan yang diterima (mentah + hasil parse + nasib: tersimpan/ditinjau/ditolak) — jejak audit integrasi

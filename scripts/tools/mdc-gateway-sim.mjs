@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Simulator GATEWAY alat medis (v0.88.0) — meniru middleware RS yang meneruskan pesan alat ke RME.
+/* Simulator GATEWAY alat medis (v0.90.0) — meniru middleware RS yang meneruskan pesan alat ke RME.
    Menguji jalur nyata end-to-end: token alat → /api/mdc/ingest → parse → cocokkan pasien → simpan.
    Tidak butuh dependensi tambahan (Node ≥ 20, fetch bawaan).
 
@@ -44,7 +44,7 @@ function build() {
   if (kind === 'rad') return { protocol: 'DICOM', payload: simStudyDICOM({ patient, order: { ...order, items: [{ name: String(arg('study', 'Foto Thorax PA')) }] } }).raw };
   throw new Error('--kind harus vital | lab | ekg | rad');
 }
-const hb = () => post({ type: 'heartbeat', info: { agent: 'mdc-gateway-sim', version: '0.88.0', host: 'simulator' } });
+const hb = () => post({ type: 'heartbeat', info: { agent: 'mdc-gateway-sim', version: '0.90.0', host: 'simulator' } });
 
 let n = 0;
 async function tick() {

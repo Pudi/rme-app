@@ -35,7 +35,7 @@ try {
     );
     if (r.rowCount) console.log('dibuat:', username);
   }
-  // v0.88.0: alat medis DEMO ber-mode simulator untuk mencoba konektivitas alat (TTV, lab, EKG, radiologi) tanpa perangkat keras
+  // v0.90.0: alat medis DEMO ber-mode simulator untuk mencoba konektivitas alat (TTV, lab, EKG, radiologi) tanpa perangkat keras
   const devs = [
     ['DEMO-PMON', 'Patient monitor (DEMO simulator)', 'Peralatan Kardiologi', 'VITAL', 'HL7V2', 'DEMO-MON-01', 'SIM-MON-01'],
     ['DEMO-HEMA', 'Hematology & chemistry analyzer (DEMO simulator)', 'Diagnostik In Vitro', 'LAB', 'ASTM', 'DEMO-LAB-01', 'SIM-LAB-01'],

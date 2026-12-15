@@ -690,7 +690,7 @@ try {
     VALUES ($1,$2,$3,$4,$5) ON CONFLICT (version) DO NOTHING`, [ver, vlabel, status, JSON.stringify(config), source]);
 
   await db.query(ALKES_SCHEMA);
-  // v0.88.0: Konektivitas alat medis (HL7 v2 / ASTM / FHIR / DICOM) — koneksi per unit alat, sesi pilih alat, log pesan, studi citra
+  // v0.90.0: Konektivitas alat medis (HL7 v2 / ASTM / FHIR / DICOM) — koneksi per unit alat, sesi pilih alat, log pesan, studi citra
   await db.query(MDC_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);

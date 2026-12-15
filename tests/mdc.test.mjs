@@ -1,4 +1,4 @@
-// Uji parser & pemetaan konektivitas alat medis (v0.88.0). Jalankan: npm test
+// Uji parser & pemetaan konektivitas alat medis (v0.90.0). Jalankan: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parse, detect, parseHL7, toVitalBody, toResults, normalizeVital, linkStatus, hl7Ack, fingerprint } from '../lib/mdc-parse.js';

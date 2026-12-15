@@ -6,7 +6,7 @@ import { Modal } from '../ui';
 import { DOMAINS, VITAL_TARGETS } from '@/lib/mdc-parse';
 import { DOMAIN_ICON, LinkPill, MSG, ago } from './DeviceConnect';
 
-/* Alat medis di EHR pasien (MDC v0.88.0): petugas memilih alat → alat terikat ke episode ini → hasil alat masuk otomatis.
+/* Alat medis di EHR pasien (MDC v0.90.0): petugas memilih alat → alat terikat ke episode ini → hasil alat masuk otomatis.
    domains: batasi fungsi alat (mis. ['VITAL'] di tab TTV & EWS); kosong = semua. Polling ringan tiap 4 dtk selama ada alat terpilih. */
 export default function DeviceLink({ id, domains: domainsProp = null, toast: toastProp, onApplied: onAppliedProp, canWrite = true, compact = false }) {
   const [d, setD] = useState(null); const [pick, setPick] = useState(null); const [review, setReview] = useState(null); const [busy, setBusy] = useState(null);

@@ -1,16 +1,16 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlarmClock, AlertTriangle, Baby, BadgeCheck, CheckCircle2, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
+import { AlarmClock, AlertTriangle, Baby, BadgeCheck, Check, CheckCircle2, HeartPulse, ChevronRight, ClipboardPen, History, Loader2, RefreshCw, ShieldAlert, Siren } from 'lucide-react';
 import { api } from '@/lib/client';
-import { suggest, gaFromLmp, eddFromLmp, obstetricFlags, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
+import { suggest, dangerBand, gaFromLmp, eddFromLmp, obstetricFlags, ESI_LABEL, KIND_LABEL, PROF_LABEL } from '@/lib/triage';
 import { useRealtime } from '@/lib/realtime-client';
+import { Modal } from '@/components/ui';
+import VitalsEntry from '../ews/VitalsEntry';
 
-/* Triase & Retriage IGD (v0.87.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
+/* Triase & Retriage IGD (v0.87.0; tata letak berlangkah + panel hasil v0.89.0) — tab Triase di EHR kunjungan IGD + pita pengingat di bawah header.
    Form satu layar berlangkah A–D (ESI): langkah yang sudah memutuskan level menyembunyikan langkah berikutnya.
    Saran level dihitung di perangkat dengan mesin yang sama dengan server (lib/triage.js). Prefix CSS: tr- */
 
-const AVPU = [['A', 'Sadar'], ['C', 'Bingung baru'], ['V', 'Respons suara'], ['P', 'Respons nyeri'], ['U', 'Tidak respons']];
-const VITALS = [['sbp', 'TD sistolik', 'mmHg'], ['dbp', 'TD diastolik', 'mmHg'], ['hr', 'Nadi', '/mnt'], ['rr', 'Napas', '/mnt'], ['spo2', 'SpO₂', '%'], ['temp', 'Suhu', '°C']];
 const tm = s => (s ? new Date(s).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) : '');
 const dt = s => (s ? `${new Date(s).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short' })} ${tm(s)}` : '');
 const mins = m => (m < 60 ? `${m} mnt` : `${Math.floor(m / 60)} j ${m % 60} mnt`);
@@ -53,7 +53,7 @@ export function TriageTab({ id, d, t, reload, toast }) {
   return (
     <div className="ehr-stack tr">
       <TriageNow t={t} cfg={cfg} onRetriage={() => setMode('form')} onVerify={() => setMode('verify')} busy={!!mode} />
-      {mode === 'form' && <TriageForm id={id} d={d} t={t} cfg={cfg} retriage={!!cur} toast={toast} onCancel={cur ? () => setMode(null) : null} onSaved={done} />}
+      {mode === 'form' && <TriageForm id={id} d={d} t={t} cfg={cfg} reload={reload} retriage={!!cur} toast={toast} onCancel={cur ? () => setMode(null) : null} onSaved={done} />}
       {mode === 'verify' && <VerifyForm id={id} t={t} cfg={cfg} toast={toast} onCancel={() => setMode(null)} onSaved={done} />}
       <TriageHistory t={t} cfg={cfg} />
       {!t.rule.approved && <p className="tr-rule muted small"><ShieldAlert size={13} aria-hidden="true" /> Aturan triase {t.rule.version_label}: usulan awal, menunggu pengesahan Komite Medik & Keperawatan.</p>}
@@ -103,13 +103,14 @@ const NumF = ({ label, value, onChange, unit, min, max, step }) => (
   <label className="tr-ob-n"><span>{label}</span><span className="tr-in"><input type="number" inputMode="numeric" min={min} max={max} step={step} value={value ?? ''} onChange={e => onChange(e.target.value)} />{unit && <small>{unit}</small>}</span></label>);
 
 /* Bagian obstetri (bidan · PONEK): status kehamilan/nifas, riwayat G-P-A, usia kehamilan, janin, persalinan, perdarahan */
-function ObstetricStep({ cfg, ob, vitals, bidan, retriage, onChange }) {
+function ObstetricStep({ n, state, summary, cfg, ob, vitals, bidan, retriage, onChange }) {
   const o = cfg.obstetric || {};
   const ga = ob.lmp ? gaFromLmp(ob.lmp) : null;
   const flags = obstetricFlags(cfg, { ...ob, ga: ob.ga !== '' && ob.ga != null ? ob.ga : ga }, vitals);
   const on = ['hamil', 'nifas'].includes(ob.status);
   return (
-    <div className="tr-step tr-ob"><h4><i><Baby size={13} aria-hidden="true" /></i> Obstetri {bidan && !retriage ? <span className="tr-req">wajib diisi bidan</span> : <span className="muted small">— pasien perempuan usia reproduksi</span>}</h4>
+    <Step id="tg-o" n={n} state={state} summary={summary} title={<><Baby size={15} aria-hidden="true" /> Obstetri {bidan && !retriage && <span className="tr-req">wajib diisi bidan</span>}</>} hint="Pasien perempuan usia reproduksi · PONEK">
+      <div className="tr-ob">
       <Seg label="Status" value={ob.status} options={[['hamil', 'Hamil'], ['nifas', `Nifas (≤ ${o.postpartum_days || 42} hari)`], ['tidak', 'Tidak hamil / nifas']]} onChange={v => onChange({ status: v || '' })} />
       {on && <>
         <div className="tr-ob-grid">
@@ -132,9 +133,10 @@ function ObstetricStep({ cfg, ob, vitals, bidan, retriage, onChange }) {
         </>}
         <Seg label="Perdarahan pervaginam" value={ob.bleeding} options={[['none', 'Tidak ada'], ['spotting', 'Bercak'], ['moderate', 'Aktif sedang'], ['heavy', 'Banyak']]} onChange={v => onChange({ bleeding: v })} />
         {flags.length > 0 && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> {flags.join(' · ')} — minimal ESI 2, area PONEK.</p>}
-        <p className="muted small">Tanda bahaya obstetri tambahan muncul di langkah A dan B. TD sistolik ≥ {o.sbp_severe} atau diastolik ≥ {o.dbp_severe} mmHg dinilai otomatis dari tanda vital.</p>
+        <p className="muted small">Tanda bahaya obstetri tambahan muncul di langkah ancaman nyawa dan risiko tinggi. TD sistolik ≥ {o.sbp_severe} atau diastolik ≥ {o.dbp_severe} mmHg dinilai otomatis dari tanda vital.</p>
       </>}
-    </div>);
+      </div>
+    </Step>);
 }
 
 function Chips({ list, value, onChange, tone = '' }) {
@@ -143,92 +145,217 @@ function Chips({ list, value, onChange, tone = '' }) {
     onClick={() => onChange(on.has(c) ? value.filter(x => x !== c) : [...value, c])}>{l}</button>)}</div>;
 }
 
-function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved }) {
+/* Pertanyaan ya/tidak besar: "Tidak ada" menutup langkah dengan satu ketukan, "Ada" membuka daftar temuan */
+function YesNo({ label, value, onChange, tone }) {
+  return (
+    <div className="tg-yn" role="radiogroup" aria-label={label}>
+      <button type="button" role="radio" aria-checked={value === 'no'} className={value === 'no' ? 'on no' : ''} onClick={() => onChange('no')}><CheckCircle2 size={16} aria-hidden="true" /> Tidak ada</button>
+      <button type="button" role="radio" aria-checked={value === 'yes'} className={value === 'yes' ? `on yes ${tone}` : ''} onClick={() => onChange('yes')}><AlertTriangle size={16} aria-hidden="true" /> Ada</button>
+    </div>);
+}
+
+/* Kartu satu langkah form: nomor/✓, judul, status, ringkasan */
+function Step({ id, n, title, hint, state, summary, children }) {
+  return (
+    <section id={id} className={`tg-sec ${state}`} aria-labelledby={`${id}-h`}>
+      <header>
+        <i aria-hidden="true">{state === 'done' ? <Check size={14} /> : n}</i>
+        <div><h4 id={`${id}-h`}>{title}</h4>{hint && <small>{hint}</small>}</div>
+        {state === 'skip' ? <span className="tg-st skip">Tidak perlu</span> : state === 'done' ? <span className="tg-st done">{summary || 'Lengkap'}</span> : <span className="tg-st todo">Belum</span>}
+      </header>
+      {state !== 'skip' && <div className="tg-body">{children}</div>}
+    </section>);
+}
+
+/* Status satu tanda vital terhadap ambang zona bahaya usia pasien */
+function vitalFlag(k, v, z, cfg, days = null) {
+  if (v === '' || v == null || !Number.isFinite(Number(v))) return null;
+  const x = Number(v);
+  if (k === 'hr' && z?.hr && x > z.hr) return ['bad', `> ${z.hr}`];
+  if (k === 'rr' && z?.rr && x > z.rr) return ['bad', `> ${z.rr}`];
+  if (k === 'spo2' && x < (cfg.spo2_min ?? 92)) return ['bad', `< ${cfg.spo2_min ?? 92}`];
+  if (k === 'sbp' && x < 90) return ['bad', '< 90'];
+  if (k === 'sbp' && x >= (cfg.obstetric?.sbp_severe ?? 160)) return ['warn', `≥ ${cfg.obstetric?.sbp_severe ?? 160}`];
+  if (k === 'dbp' && x >= (cfg.obstetric?.dbp_severe ?? 110)) return ['warn', `≥ ${cfg.obstetric?.dbp_severe ?? 110}`];
+  const it = cfg.infant_temp;
+  if (k === 'temp' && it && days != null) { // bayi muda: ambang suhu sama dengan mesin saran (ESI 2)
+    if (days < it.fever_days && x >= it.fever_c) return ['bad', `bayi < ${it.fever_days} hari ≥ ${it.fever_c} °C`];
+    if (days < it.hypo_days && x < it.hypo_c) return ['bad', `bayi < ${it.hypo_days} hari < ${it.hypo_c} °C`];
+  }
+  if (k === 'temp' && (x >= 38 || x < 36)) return ['warn', x >= 38 ? 'demam' : 'hipotermia'];
+  return ['ok', ''];
+}
+
+function TriageForm({ id, d, t, cfg, retriage, toast, onCancel, onSaved, reload }) {
   const prev = t.current;
-  const [f, setF] = useState(() => ({ a: [], b: [], avpu: '', pain: '', vitals: {}, resources: null, complaint: retriage ? prev?.chief_complaint || '' : '',
-    note: '', area: prev?.area || '', level: null, code: '', just: '', gcs: '',
+  const [f, setF] = useState(() => ({ a: [], b: [], aAns: '', bAns: '', resources: null, complaint: retriage ? prev?.chief_complaint || '' : '',
+    note: '', area: prev?.area || '', level: null, code: '', just: '',
     ob: retriage && prev?.answers?.ob ? { ...prev.answers.ob } : { status: '' } }));
   const [busy, setBusy] = useState(false);
+  const [ttv, setTtv] = useState(false); // dialog Input TTV (komponen TTV & EWS yang sama)
   const set = p => setF(x => ({ ...x, ...p }));
+  // TTV, ACVPU, GCS & nyeri: dari catatan TTV terakhir (≤ N menit) — tidak diinput ulang di triase
+  const maxAge = Number(cfg.vitals_max_age_min || 30);
+  const vs = d?.vitals?.[0] || null;
+  const vsAge = vs ? Math.round((Date.now() - new Date(vs.measured_at).getTime()) / 60000) : null;
+  const vsFresh = vs && vsAge <= maxAge ? vs : null;
+  const vsNew = vsFresh && (!retriage || new Date(vsFresh.measured_at) > new Date(prev.assessed_at));
+  const vsUse = vsNew ? vsFresh : null; // retriage hanya memakai TTV yang diukur sesudah triase terakhir (sama dengan aturan server)
+  const vit = vsUse ? { sbp: vsUse.sbp, dbp: vsUse.dbp, hr: vsUse.hr, rr: vsUse.rr, temp: vsUse.temp, spo2: vsUse.spo2 } : {};
+  const avpu = vsUse?.consciousness || '';
+  const pain = vsUse?.pain ?? '';
+  const gcs = vsUse && vsUse.gcs_e != null && vsUse.gcs_v != null && vsUse.gcs_m != null ? Number(vsUse.gcs_e) + Number(vsUse.gcs_v) + Number(vsUse.gcs_m) : '';
   const obOn = t.ob_eligible && ['hamil', 'nifas'].includes(f.ob.status);
   const ob = obOn ? f.ob : null;
-  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob }, { months: t.months, days: t.days }),
-    [cfg, f.a, f.b, f.avpu, f.pain, f.gcs, f.vitals, f.resources, ob, t.months, t.days]);
+  const s = useMemo(() => suggest(cfg, { a: f.a, b: f.b, avpu, pain, gcs, vitals: vit, resources: f.resources, ob }, { months: t.months, days: t.days }),
+    [cfg, f.a, f.b, avpu, pain, gcs, vsUse?.id, f.resources, ob, t.months, t.days]); // eslint-disable-line react-hooks/exhaustive-deps
   const listA = [...(cfg.step_a || []), ...(obOn ? cfg.obstetric?.step_a || [] : [])];
   const listB = [...(cfg.step_b || []), ...(obOn ? cfg.obstetric?.step_b || [] : [])];
   const level = f.level ?? s.level;
   const diff = !!(s.level && level && level !== s.level);
   const stopA = s.step === 'A', stopB = s.step === 'B';
+  const z = dangerBand(cfg, t.months);
+  const minChars = cfg.override_min_chars || 15;
+  const overrideOk = !diff || (f.code && f.just.trim().length >= minChars);
+  // "Ada" tanpa temuan yang dipilih tidak boleh tersimpan sebagai "tidak ada" (saran level bisa terlalu rendah)
+  const ynMiss = f.aAns === 'yes' && !f.a.length ? 'ancaman nyawa' : !stopA && f.bAns === 'yes' && !f.b.length ? 'risiko tinggi' : '';
+  const canSave = !!level && overrideOk && !ynMiss;
+  const lv = level ? cfg.levels?.[level] || {} : {};
+
+  // Status tiap langkah → stepper & progres
+  const aAns = f.a.length ? 'yes' : f.aAns;
+  const bAns = f.b.length ? 'yes' : f.bAns;
+  const vitDone = !!vsNew && ['hr', 'rr', 'spo2'].every(k => vit[k] != null);
+  const obDone = !!f.ob.status && (f.ob.status !== 'hamil' || (f.ob.ga !== '' && f.ob.ga != null) || !!f.ob.lmp);
+  const resN = Array.isArray(f.resources) ? f.resources.reduce((n, c) => n + ((cfg.resources || []).find(r => r[0] === c)?.[2] || 1), 0) : null;
+  const steps = [
+    { id: 'tg-a', label: 'Ancaman nyawa', done: aAns === 'no' || f.a.length > 0, summary: f.a.length ? `${f.a.length} temuan` : 'Tidak ada' },
+    { id: 'tg-k', label: retriage ? 'Perubahan' : 'Keluhan', done: !!(retriage ? f.note.trim() : f.complaint.trim()), summary: retriage ? 'Tercatat' : f.complaint.trim().slice(0, 28) },
+    { id: 'tg-v', label: 'Tanda vital', done: vitDone, summary: vsFresh ? `TTV ${tm(vsFresh.measured_at)}` : '' },
+    ...(t.ob_eligible ? [{ id: 'tg-o', label: 'Obstetri', done: obDone, summary: f.ob.status === 'hamil' ? `Hamil${f.ob.ga ? ` ${f.ob.ga} mg` : ''}` : f.ob.status === 'nifas' ? 'Nifas' : 'Tidak hamil' }] : []),
+    { id: 'tg-b', label: 'Risiko tinggi', skip: stopA, done: bAns === 'no' || f.b.length > 0, summary: f.b.length ? `${f.b.length} temuan` : 'Tidak ada' },
+    { id: 'tg-c', label: 'Sumber daya', skip: stopA || stopB, done: resN != null, summary: resN === 0 ? 'Tidak ada' : `${resN} sumber daya` },
+  ];
+  const active = steps.filter(x => !x.skip);
+  const doneN = active.filter(x => x.done).length;
+  const nextStep = active.find(x => !x.done);
+  const state = x => (x.skip ? 'skip' : x.done ? 'done' : x === nextStep ? 'now' : 'todo');
+  const go = idx => { try { document.getElementById(idx)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch {} };
+
   const save = async () => {
     if (!level) { toast('Level belum ditentukan', 'Lengkapi langkah triase atau pilih level ESI.', 'warn'); return; }
+    if (ynMiss) { toast('Temuan belum dipilih', `Anda menjawab "Ada" pada ${ynMiss}; pilih temuannya atau ubah ke "Tidak ada".`, 'warn'); return; }
     setBusy(true);
     try {
-      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, avpu: f.avpu, pain: f.pain, gcs: f.gcs, vitals: f.vitals, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
+      const r = await api(`/api/cws/encounters/${id}/triage`, 'POST', { a: f.a, b: f.b, vital_sign_id: vsUse?.id || undefined, resources: f.resources, ob: t.ob_eligible && f.ob.status ? f.ob : undefined,
         chief_complaint: f.complaint, change_note: f.note, area: f.area, level, override_code: diff ? f.code : '', override_note: diff ? f.just : '' });
       toast(`${r.kind_label}: ESI ${r.level}`, r.next_due_at ? `Retriage berikutnya pukul ${tm(r.next_due_at)}.` : 'Pasien dipantau kontinu.', r.escalated ? 'warn' : 'ok');
       onSaved();
     } catch (e) { toast('Triase belum tersimpan', e.message, 'danger'); } finally { setBusy(false); }
   };
+  const n = id2 => steps.findIndex(x => x.id === id2) + 1;
+  const st = id2 => state(steps.find(x => x.id === id2));
+
   return (
-    <section className="ehr-card tr-form">
-      <header><h3><ClipboardPen size={17} /> {retriage ? `Retriage (sebelumnya ESI ${prev.level})` : 'Triase awal'}</h3>
-        <span className="muted small">Isi berurutan; saran level di bawah diperbarui otomatis</span></header>
+    <section className="ehr-card tr-form tg">
+      <header className="tg-head">
+        <h3><ClipboardPen size={17} /> {retriage ? `Retriage (sebelumnya ESI ${prev.level})` : 'Triase awal'}</h3>
+        <span className="tg-prog" aria-label={`${doneN} dari ${active.length} langkah selesai`}><i><em style={{ width: `${Math.round((doneN / Math.max(1, active.length)) * 100)}%` }} /></i>{doneN}/{active.length} langkah</span>
+      </header>
+      <ol className="tg-steps" aria-label="Langkah triase">{steps.map((x, i) => (
+        <li key={x.id} className={state(x)}><button type="button" onClick={() => go(x.id)} disabled={x.skip}>
+          <b aria-hidden="true">{x.done && !x.skip ? <Check size={12} /> : i + 1}</b><span>{x.label}<small>{x.skip ? 'Tidak perlu' : x.done ? x.summary : 'Belum'}</small></span></button></li>))}</ol>
 
-      <div className="tr-step"><h4><i>A</i> Perlu tindakan penyelamatan nyawa segera?</h4>
-        <Chips list={listA} value={f.a} onChange={a => set({ a })} tone="red" />
-        <div className="tr-avpu" role="radiogroup" aria-label="Kesadaran AVPU">{AVPU.map(([k, l]) => (
-          <button key={k} type="button" role="radio" aria-checked={f.avpu === k} className={f.avpu === k ? 'on' : ''} onClick={() => set({ avpu: f.avpu === k ? '' : k })}><b>{k}</b><small>{l}</small></button>))}</div>
-        {stopA && <p className="tr-callout red"><Siren size={15} aria-hidden="true" /> ESI 1 — mulai resusitasi sekarang. Data lain boleh dilengkapi setelah pasien stabil.</p>}
-      </div>
+      <div className="tg-grid">
+        <div className="tg-main">
+          <Step id="tg-a" n={n('tg-a')} state={st('tg-a')} summary={steps[0].summary} title="Perlu tindakan penyelamatan nyawa segera?" hint="Henti napas/jantung, jalan napas, syok, hipoksia berat, kejang, tidak responsif. ACVPU P/U dan GCS ≤ 8 dari TTV ikut dinilai otomatis">
+            <YesNo label="Tanda ancaman nyawa" value={aAns} tone="red" onChange={v => set(v === 'no' ? { aAns: 'no', a: [] } : { aAns: 'yes' })} />
+            {aAns === 'yes' && <Chips list={listA} value={f.a} onChange={a => set({ a })} tone="red" />}
+            {aAns === 'yes' && !f.a.length && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Pilih minimal satu temuan.</small>}
+            {stopA && <p className="tr-callout red"><Siren size={15} aria-hidden="true" /> ESI 1 — mulai resusitasi sekarang. Langkah lain boleh dilengkapi setelah pasien stabil.</p>}
+          </Step>
 
-      <div className="tr-step"><h4><i>1</i> {retriage ? 'Apa yang berubah?' : 'Keluhan utama'}</h4>
-        {!retriage && <div className="tr-chips">{(cfg.complaints || []).map(c => <button key={c} type="button" className={`tr-chip${f.complaint === c ? ' on' : ''}`} aria-pressed={f.complaint === c} onClick={() => set({ complaint: f.complaint === c ? '' : c })}>{c}</button>)}</div>}
-        {retriage ? <textarea className="field" rows={2} maxLength={500} placeholder="Mis. sesak bertambah, nyeri berkurang setelah analgesik…" value={f.note} onChange={e => set({ note: e.target.value })} />
-          : <input className="field" maxLength={300} placeholder="Keluhan utama (pilih chip atau ketik)" value={f.complaint} onChange={e => set({ complaint: e.target.value })} />}
-      </div>
+          <Step id="tg-k" n={n('tg-k')} state={st('tg-k')} summary={steps[1].summary} title={retriage ? 'Apa yang berubah sejak triase terakhir?' : 'Keluhan utama'}>
+            {!retriage && <div className="tr-chips">{(cfg.complaints || []).map(c => <button key={c} type="button" className={`tr-chip${f.complaint === c ? ' on' : ''}`} aria-pressed={f.complaint === c} onClick={() => set({ complaint: f.complaint === c ? '' : c })}>{c}</button>)}</div>}
+            {retriage ? <textarea className="field" rows={2} maxLength={500} placeholder="Mis. sesak bertambah, nyeri berkurang setelah analgesik…" value={f.note} onChange={e => set({ note: e.target.value })} />
+              : <input className="field" maxLength={300} placeholder="Pilih di atas atau ketik keluhan" value={f.complaint} onChange={e => set({ complaint: e.target.value })} />}
+          </Step>
 
-      {t.ob_eligible && <ObstetricStep cfg={cfg} ob={f.ob} vitals={f.vitals} bidan={t.profession === 'bidan'} retriage={retriage}
-        onChange={o => setF(x => ({ ...x, ob: { ...x.ob, ...o }, area: o.status && ['hamil', 'nifas'].includes(o.status) && !x.area ? 'ponek' : x.area }))} />}
+          <Step id="tg-v" n={n('tg-v')} state={st('tg-v')} summary={steps[2].summary} title="Tanda vital, kesadaran, GCS & nyeri" hint={`Diambil dari input TTV & EWS dan Pengkajian GCS/Nyeri yang sudah ada (≤ ${maxAge} menit). Ambang usia ini: nadi > ${z?.hr ?? '–'}, napas > ${z?.rr ?? '–'}, SpO₂ < ${cfg.spo2_min ?? 92}%`}>
+            {vsFresh ? <>
+              <p className="tg-src"><HeartPulse size={14} aria-hidden="true" /> TTV {tm(vsFresh.measured_at)} ({vsAge < 1 ? 'baru saja' : `${vsAge} mnt lalu`}){vsFresh.recorded_by_name ? ` · ${vsFresh.recorded_by_name}` : ''}{vsFresh.ews_score != null ? ` · ${vsFresh.ews_instrument || 'EWS'} ${vsFresh.ews_score}` : ''}</p>
+              <div className="tg-vgrid">
+                {[['sbp', 'TD', vsFresh.sbp != null ? `${vsFresh.sbp}/${vsFresh.dbp ?? '–'}` : null, 'mmHg'], ['hr', 'Nadi', vsFresh.hr, '/mnt'], ['rr', 'Napas', vsFresh.rr, '/mnt'], ['spo2', 'SpO₂', vsFresh.spo2, '%'], ['temp', 'Suhu', vsFresh.temp, '°C']].map(([k, l, v, u]) => {
+                  const fl = vitalFlag(k, k === 'sbp' ? vsFresh.sbp : v, z, cfg, t.days) || (k === 'sbp' && vitalFlag('dbp', vsFresh.dbp, z, cfg)?.[0] === 'warn' ? vitalFlag('dbp', vsFresh.dbp, z, cfg) : null);
+                  return <div key={k} className={`tg-v ${v == null ? 'none' : fl ? `vf-${fl[0]}` : ''}`}><span>{l}{['hr', 'rr', 'spo2'].includes(k) && v == null && <em className="tg-req">wajib</em>}</span><b>{v ?? '–'}{v != null && <small> {u}</small>}</b>{fl && fl[1] && <small className="tg-vf">{fl[0] === 'bad' ? 'Zona bahaya' : 'Perhatikan'} {fl[1]}</small>}</div>; })}
+                <div className={`tg-v ${!avpu ? 'none' : 'PU'.includes(avpu) ? 'vf-bad' : 'CV'.includes(avpu) ? 'vf-warn' : 'vf-ok'}`}><span>ACVPU</span><b>{avpu || '–'}</b>{avpu && avpu !== 'A' && <small className="tg-vf">{'PU'.includes(avpu) ? '→ ESI 1' : '→ ESI 2'}</small>}</div>
+                <div className={`tg-v ${gcs === '' ? 'none' : gcs <= (cfg.gcs_critical ?? 8) ? 'vf-bad' : 'vf-ok'}`}><span>GCS</span><b>{gcs === '' ? '–' : gcs}</b>{gcs !== '' && gcs <= (cfg.gcs_critical ?? 8) && <small className="tg-vf">→ ESI 1</small>}</div>
+                <div className={`tg-v ${pain === '' ? 'none' : Number(pain) >= (cfg.pain_high ?? 7) ? 'vf-warn' : 'vf-ok'}`}><span>Nyeri</span><b>{pain === '' ? '–' : pain}{pain !== '' && <small> /10</small>}</b>{pain !== '' && Number(pain) >= (cfg.pain_high ?? 7) && <small className="tg-vf">→ ESI 2</small>}</div>
+              </div>
+              {retriage && !vsNew && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> TTV ini diukur sebelum triase terakhir, jadi tidak dipakai untuk retriage. Ukur TTV baru, atau tulis catatan perubahan kondisi.</p>}
+            </> : <p className="tg-empty">{vs ? `TTV terakhir ${tm(vs.measured_at)} (${vsAge} mnt lalu) sudah lebih dari ${maxAge} menit.` : 'Belum ada TTV pada kunjungan ini.'} Ukur TTV sekarang; hasilnya langsung dipakai untuk triase dan tersimpan ke TTV & EWS.</p>}
+            {t.can.write && <div className="tg-vact"><button type="button" className={`btn${vsNew ? '' : ' primary'}`} onClick={() => setTtv(true)}><HeartPulse size={15} aria-hidden="true" /> {vsFresh ? 'Ukur ulang TTV' : 'Input TTV'}</button>
+              <small className="muted">GCS & nyeri diisi lewat bagian "GCS, nyeri, BB/TB" di dalam input TTV (form Pengkajian yang sama).</small></div>}
+            {ttv && <Modal title={<span className="vx-title"><HeartPulse size={18} aria-hidden="true" /> Input Tanda Vital</span>} onClose={() => setTtv(false)} wide footer={false}>
+              <VitalsEntry id={id} d={d} last={vs} toast={toast} inModal reload={reload} onCancel={() => setTtv(false)} onSaved={() => { setTtv(false); reload?.(); }} /></Modal>}
+          </Step>
 
-      <div className="tr-step"><h4><i>2</i> Tanda vital & nyeri <span className="muted small">— tersimpan juga ke TTV & EWS</span></h4>
-        <div className="tr-vitals">{VITALS.map(([k, l, u]) => (
-          <label key={k}><span>{l}</span><span className="tr-in"><input type="number" inputMode="decimal" value={f.vitals[k] ?? ''} onChange={e => set({ vitals: { ...f.vitals, [k]: e.target.value } })} /><small>{u}</small></span></label>))}
-          <label><span>GCS (3–15)</span><span className="tr-in"><input type="number" inputMode="numeric" min={3} max={15} value={f.gcs} onChange={e => set({ gcs: e.target.value })} /><small>≤ {cfg.gcs_critical ?? 8} → ESI 1</small></span></label>
-          <label><span>Nyeri (0–10)</span><span className="tr-in"><input type="number" inputMode="numeric" min={0} max={10} value={f.pain} onChange={e => set({ pain: e.target.value })} /><small>/10</small></span></label>
+          {t.ob_eligible && <ObstetricStep n={n('tg-o')} state={st('tg-o')} summary={steps.find(x => x.id === 'tg-o').summary} cfg={cfg} ob={f.ob} vitals={vit} bidan={t.profession === 'bidan'} retriage={retriage}
+            onChange={o => setF(x => ({ ...x, ob: { ...x.ob, ...o }, area: o.status && ['hamil', 'nifas'].includes(o.status) && !x.area ? 'ponek' : x.area }))} />}
+
+          <Step id="tg-b" n={n('tg-b')} state={st('tg-b')} summary={steps.find(x => x.id === 'tg-b').summary} title="Situasi risiko tinggi?" hint="Pasien yang tidak boleh menunggu: nyeri dada, stroke, sepsis, bingung akut, nyeri berat…">
+            <YesNo label="Situasi risiko tinggi" value={bAns} tone="amber" onChange={v => set(v === 'no' ? { bAns: 'no', b: [] } : { bAns: 'yes' })} />
+            {bAns === 'yes' && <Chips list={listB} value={f.b} onChange={b => set({ b })} tone="amber" />}
+            {bAns === 'yes' && !f.b.length && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Pilih minimal satu temuan.</small>}
+            {stopB && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> ESI 2 — pasien tidak boleh menunggu; segera ke dokter.</p>}
+          </Step>
+
+          <Step id="tg-c" n={n('tg-c')} state={st('tg-c')} summary={steps.find(x => x.id === 'tg-c').summary} title="Berapa sumber daya yang diperkirakan?" hint="Pemeriksaan fisik, obat oral, dan resep tidak dihitung">
+            <div className="tr-chips">
+              <button type="button" className={`tr-chip${Array.isArray(f.resources) && !f.resources.length ? ' on' : ''}`} aria-pressed={Array.isArray(f.resources) && !f.resources.length} onClick={() => set({ resources: [] })}>Tidak ada</button>
+              {(cfg.resources || []).map(([c, l, w]) => { const on = (f.resources || []).includes(c); return (
+                <button key={c} type="button" className={`tr-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => set({ resources: on ? f.resources.filter(x => x !== c) : [...(f.resources || []), c] })}>{l}{w > 1 ? ' (+2)' : ''}</button>); })}
+            </div>
+            {resN != null && <p className="tg-count">{resN === 0 ? 'Tanpa sumber daya → ESI 5' : resN === 1 ? '1 sumber daya → ESI 4' : `${resN} sumber daya → ESI 3 (cek zona bahaya)`}</p>}
+            {(cfg.resources_zero || []).length > 0 && <details className="tr-zero small"><summary>Yang tidak dihitung</summary>{cfg.resources_zero.join(' · ')}</details>}
+          </Step>
         </div>
+
+        <aside className="tg-side" id="tg-hasil" aria-label="Hasil triase">
+          <div className={`tg-res esi-${s.level || 0}`}>
+            <span className="tg-res-k">Saran sistem</span>
+            <div className="tr-sug"><span className={`tr-big sm esi-${s.level || 0}`}>{s.level || '?'}</span>
+              <div><b>{s.level ? `ESI ${s.level} · ${ESI_LABEL[s.level]}` : 'Belum tersedia'}</b>
+                <small>{s.level ? `Zona ${cfg.levels?.[s.level]?.color || ''}${cfg.levels?.[s.level]?.response_min > 0 ? ` · respons ≤ ${cfg.levels[s.level].response_min} mnt` : ' · respons segera'}` : nextStep ? `Lanjutkan langkah "${nextStep.label}".` : 'Lengkapi langkah triase.'}</small></div></div>
+            {s.level && s.reasons.length > 0 && <ul className="tg-why">{s.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>}
+            {!s.complete && s.level && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Nadi, napas, dan SpO₂ belum lengkap — zona bahaya belum dinilai.</small>}
+          </div>
+
+          <div className="tg-fin">
+            <h4>Level akhir {f.level && f.level !== s.level && <button type="button" className="link small" onClick={() => set({ level: null, code: '', just: '' })}>kembali ke saran</button>}</h4>
+            <div className="esi-seg" role="radiogroup" aria-label="Level ESI akhir">{[1, 2, 3, 4, 5].map(k => (
+              <button key={k} type="button" role="radio" aria-checked={level === k} className={`esi-${k}${level === k ? ' on' : ''}`} onClick={() => set({ level: k })}><b>{k}</b><span>{cfg.levels?.[k]?.color || ESI_LABEL[k]}</span></button>))}</div>
+            {diff && <OverrideFields cfg={cfg} from={s.level} code={f.code} just={f.just} onChange={set} />}
+            <h4>Area tujuan</h4>
+            <div className="tr-chips">{(cfg.areas || []).map(([c, l]) => <button key={c} type="button" className={`tr-chip${f.area === c ? ' on' : ''}`} aria-pressed={f.area === c} onClick={() => set({ area: f.area === c ? '' : c })}>{l}</button>)}</div>
+            {level && <p className="tg-next small">{level === 1 ? 'ESI 1: pemantauan kontinu, tanpa jadwal retriage.' : `Retriage berikutnya ${lv.retriage_min} mnt setelah disimpan.`}</p>}
+            <div className="tr-actions">
+              {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={busy}>Batal</button>}
+              <button type="button" className="btn primary" onClick={save} disabled={busy || !canSave}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan {retriage ? 'retriage' : 'triase'}{level ? ` · ESI ${level}` : ''}</button>
+            </div>
+            {ynMiss ? <small className="tr-warn">Pilih temuan {ynMiss} (Anda menjawab "Ada") sebelum menyimpan.</small>
+              : level && !overrideOk && <small className="tr-warn">Lengkapi alasan override untuk menyimpan.</small>}
+          </div>
+        </aside>
       </div>
 
-      {!stopA && <div className="tr-step"><h4><i>B</i> Situasi risiko tinggi?</h4>
-        <Chips list={listB} value={f.b} onChange={b => set({ b })} tone="amber" />
-        {stopB && <p className="tr-callout amber"><AlertTriangle size={15} aria-hidden="true" /> ESI 2 — pasien tidak boleh menunggu; segera ke dokter.</p>}
-      </div>}
-
-      {!stopA && !stopB && <div className="tr-step"><h4><i>C</i> Sumber daya yang diperkirakan</h4>
-        <p className="muted small">Pemeriksaan fisik, obat oral, dan resep tidak dihitung.</p>
-        <div className="tr-chips">
-          <button type="button" className={`tr-chip${Array.isArray(f.resources) && !f.resources.length ? ' on' : ''}`} aria-pressed={Array.isArray(f.resources) && !f.resources.length} onClick={() => set({ resources: [] })}>Tidak ada</button>
-          {(cfg.resources || []).map(([c, l, n]) => { const on = (f.resources || []).includes(c); return (
-            <button key={c} type="button" className={`tr-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => set({ resources: on ? f.resources.filter(x => x !== c) : [...(f.resources || []), c] })}>{l}{n > 1 ? ' (+2)' : ''}</button>); })}
-        </div>
-        {(cfg.resources_zero || []).length > 0 && <p className="tr-zero small"><b>Tidak dihitung:</b> {cfg.resources_zero.join(' · ')}</p>}
-      </div>}
-
-      <div className={`tr-result esi-${s.level || 0}`}>
-        <div className="tr-sug"><span className={`tr-big sm esi-${s.level || 0}`}>{s.level || '?'}</span>
-          <div><b>{s.level ? `Saran sistem: ESI ${s.level} · ${ESI_LABEL[s.level]}` : 'Saran belum tersedia'}</b>
-            <small>{s.level ? s.reasons.join(' · ') : 'Jawab langkah sumber daya (C) atau tandai temuan di langkah A/B.'}</small>
-            {!s.complete && s.level && <small className="tr-warn"><AlertTriangle size={12} aria-hidden="true" /> Nadi, napas, dan SpO₂ belum diisi — zona bahaya belum dapat dinilai.</small>}</div></div>
-        <h4>Level akhir {f.level && f.level !== s.level && <button type="button" className="link small" onClick={() => set({ level: null, code: '', just: '' })}>kembali ke saran</button>}</h4>
-        <div className="esi-seg" role="radiogroup" aria-label="Level ESI akhir">{[1, 2, 3, 4, 5].map(k => (
-          <button key={k} type="button" role="radio" aria-checked={level === k} className={`esi-${k}${level === k ? ' on' : ''}`} onClick={() => set({ level: k })}><b>{k}</b><span>{ESI_LABEL[k]}</span></button>))}</div>
-        {diff && <OverrideFields cfg={cfg} from={s.level} code={f.code} just={f.just} onChange={set} />}
-        <h4>Area tujuan</h4>
-        <div className="tr-chips">{(cfg.areas || []).map(([c, l]) => <button key={c} type="button" className={`tr-chip${f.area === c ? ' on' : ''}`} aria-pressed={f.area === c} onClick={() => set({ area: f.area === c ? '' : c })}>{l}</button>)}</div>
-      </div>
-
-      <div className="tr-actions">
-        {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={busy}>Batal</button>}
-        <button type="button" className="btn primary" onClick={save} disabled={busy || !level || (diff && (!f.code || f.just.trim().length < (cfg.override_min_chars || 15)))}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan {retriage ? 'retriage' : 'triase'}{level ? ` · ESI ${level}` : ''}</button>
+      {/* Dok ponsel: saran level selalu terlihat, satu ketukan ke hasil */}
+      <div className={`tg-dock esi-${level || 0}`}>
+        <span className={`tr-big sm esi-${level || 0}`}>{level || '?'}</span>
+        <span className="tg-dock-t"><b>{level ? `ESI ${level} · ${cfg.levels?.[level]?.color || ''}` : 'Saran belum ada'}</b><small>{doneN}/{active.length} langkah{nextStep ? ` · berikutnya: ${nextStep.label}` : ' · siap disimpan'}</small></span>
+        {nextStep || !canSave
+          ? <button type="button" className="btn primary" onClick={() => go(nextStep ? nextStep.id : 'tg-hasil')}>{nextStep ? 'Lanjut' : 'Ke hasil'} <ChevronRight size={15} aria-hidden="true" /></button>
+          : <button type="button" className="btn primary" onClick={save} disabled={busy}>{busy ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />} Simpan</button>}
       </div>
     </section>);
 }
