@@ -26,6 +26,7 @@ const PPI = 'Blueprint Final PPI Integrated RSUD R.T. Notopuro v1.0';
 const DPS = 'Blueprint Final Discharge Planning & Discharge Summary RSUD R.T. Notopuro v1.0';
 const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.0';
 const ICU = 'Form Pengkajian Alat Bantu Pernafasan & Observasi Intensif RSUD R.T. Notopuro (Des 2026); KMK 1778/2010 Pedoman ICU; STARKES 2022';
+const RPT = 'Juknis SIRS Online v6; PMK 30/2022 (13 INM); Pedoman SKDR & STP Dinkes; KMK 1423/2022 SATUSEHAT; STARKES KMK 1596/2024';
 const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
 
 export const MENUS = [
@@ -150,7 +151,12 @@ export const MENUS = [
   ['svc.penunjang_medis.darah', 'Bank Darah (Pelayanan Darah)', 'PAGE', 'ACTIVE', '/penunjang/darah', 'Droplet', 'Permenkes 91/2015 Standar Pelayanan Transfusi Darah'],
   ['svc.penunjang_medis.gizi', 'Instalasi Gizi (Order Diet)', 'PAGE', 'ACTIVE', '/penunjang/gizi', 'Utensils', 'Permenkes 78/2013 Pedoman Pelayanan Gizi RS'],
   ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
-  ['svc.laporan', 'Laporan & Statistik', 'PAGE', 'PLANNED', null, 'ChartColumn', null],
+  // v0.92.0: Laporan & Statistik modular per kelompok pengguna (satu halaman /laporan, tab per kelompok; hak akses terpisah)
+  ['svc.laporan', 'Laporan & Statistik', 'GROUP', 'ACTIVE', null, 'ChartColumn', RPT],
+  ['svc.laporan.rm', 'Rekam Medis & Pelaporan Eksternal', 'PAGE', 'ACTIVE', '/laporan?g=rm', 'FileStack', RPT],
+  ['svc.laporan.ppa', 'Laporan PPA (Klinis)', 'PAGE', 'ACTIVE', '/laporan?g=ppa', 'Stethoscope', RPT],
+  ['svc.laporan.mgmt', 'Manajemen & Mutu (INM)', 'PAGE', 'ACTIVE', '/laporan?g=mgmt', 'Gauge', RPT],
+  ['svc.laporan.lock', 'Kunci Periode Laporan (aksi)', 'PAGE', 'ACTIVE', '/laporan?g=rm', 'Lock', RPT],
 
   ['master', 'Master', 'SECTION', 'ACTIVE', null, null, null],
 
