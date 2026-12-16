@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, CheckCircle2, Copy, FlaskConical, HeartPulse, KeyRound, ListChecks, Plug, PlugZap, Plus, RefreshCw, ScanLine, Search, Trash2, Unplug, Wand2, XCircle } from 'lucide-react';
 import { api, fmtTime } from '@/lib/client';
 import { Modal } from '../ui';
+import { locParts } from '../cws/UnitLocation';
 import { LINK, DOMAINS, PROTOCOLS, TRANSPORTS, DOMAIN_PROTOCOLS, VITAL_TARGETS, presetMapping } from '@/lib/mdc-parse';
 
 /* Konektivitas Alat (MDC v0.90.0) — tab di Master Alat Kesehatan.
@@ -45,7 +46,7 @@ export default function DeviceConnect({ canWrite, toast }) {
     <div className="dvc-list">{data?.rows.map(r => { const I = DOMAIN_ICON[r.domain] || Plug; return (
       <button type="button" key={r.unit_id} className={`dvc-row${r.configured ? '' : ' off'}`} onClick={() => setEd(r)} disabled={!canWrite && !r.configured}>
         <span className={`dvc-ic d-${r.domain || 'none'}`}><I size={18} /></span>
-        <span className="dvc-main"><b>{r.name}</b><small>{r.asset_code}{r.location ? ` · ${r.location}` : ''}{r.unit_name ? ` · ${r.unit_name}` : ''}</small>
+        <span className="dvc-main"><b>{r.name}</b><small>{[r.asset_code, locParts(r).main, locParts(r).sub].filter(Boolean).join(' · ')}</small>
           <small>{r.configured ? <>{DOMAINS[r.domain]?.label} · {PROTOCOLS[r.protocol]}{r.station_id ? ` · ${r.station_id}` : ''}{r.mode === 'REVIEW' ? ' · mode tinjau' : ''}</> : <i>Belum dihubungkan — klik untuk mengatur</i>}</small>
           {r.session && <small className="dvc-sess">Dipakai: {r.session.patient} ({r.session.mrn})</small>}</span>
         <span className="dvc-side"><LinkPill link={r.link} />

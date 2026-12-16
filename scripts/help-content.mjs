@@ -190,6 +190,7 @@ export const RELEASES = [
   ['0.96.1', '2026-12-15', 'Observasi Intensif di atas Status Pasien', '- Di menu **Lainnya** pada rekam medis pasien, **Observasi Intensif** kini berada tepat di atas **Status Pasien**, bukan di paling bawah'],
   ['0.97.0', '2026-12-15', 'Diagnosa & Tindakan lebih ringkas dan mudah dipakai', '- Tampilan **Diagnosa & Tindakan** dirombak: satu kolom cari saja, tanpa pilihan jenis kode dan tanpa teks penjelasan yang panjang\n- Ketik kode atau nama, lalu tekan **Enter** untuk menambahkan hasil teratas, atau gunakan tombol panah untuk memilih. Diagnosa pertama otomatis menjadi **diagnosa utama**; untuk mengganti, tekan ikon bintang pada diagnosa lain\n- **Sering dipakai** kini berupa satu baris pintasan yang bisa digeser di ponsel; yang sudah tercatat otomatis hilang dari pintasan\n- Daftar diagnosa dan tindakan episode ini lebih padat, dengan tanda **Utama** dan sorotan sesaat pada baris yang baru ditambahkan\n- **Riwayat** kunjungan sebelumnya tampil di samping pada layar lebar dan di bawah pada ponsel. Salin per item dengan tombol **+**, atau **Salin semua** untuk satu kunjungan; tanpa kotak centang lagi\n- Aturan tidak berubah: kode di luar master atau tidak sesuai jenis kelamin/usia tetap meminta alasan klinis'],
   ['0.98.0', '2026-12-15', 'Resep & Obat: racik, template campuran, dan paket operasi', '- Tab **Obat & Farmasi** kini ringkas: urutannya **Resep** lebih dulu, lalu **Profil obat**, Rekonsiliasi, Pemberian, Farmasi klinik, dan Jejak obat. Ringkasan alergi dan hal yang perlu perhatian tampil satu baris; yang kosong tidak ditampilkan\n- **Resep** dirapikan: di layar lebar ada dua kolom (pilih obat di kiri, resep di kanan); di ponsel ada dua tombol **Pilih** dan **Resep** dengan tombol melayang untuk melihat isi resep\n- Tombol **+ Racik** membuat **obat racik** (puyer, kapsul, salep): ketuk obat untuk menjadikannya komponen, atur dosis tiap komponen (¼, ½, 1, 2) dan jumlah bungkus. Jumlah obat dihitung otomatis. Satu resep boleh berisi racik dan non-racik sekaligus\n- Pemeriksaan keselamatan tetap berjalan **per komponen**: alergi, duplikasi, dan DDD. Ada peringatan tambahan untuk obat salut enterik/lepas lambat yang tidak boleh digerus, obat golongan narkotika, dan racikan dengan lebih dari 5 komponen\n- **Template** kini bisa berupa obat biasa, **racik**, **campuran** (racik + non-racik), atau **paket operasi**; jenisnya terdeteksi otomatis dan bisa disaring\n- **Paket operasi**: selain obat (profilaksis, anestesi, analgesik, antimual, cairan), dokter bisa menambahkan **instrumen**, **alat kesehatan**, dan **persiapan pra-operasi**. Daftar alat tersimpan bersama resep, tampil di Farmasi, dan tidak ikut menjadi jadwal pemberian obat\n- Tersedia **5 paket rekomendasi** (operasi umum, sectio caesarea, hernia, ortopedi, tindakan minor) dengan acuan standar Kemenkes/akreditasi. Isinya **asumsi kerja yang wajib disahkan Komite Farmasi & Terapi (KFT)** sebelum dipakai sebagai standar RS; dokter tetap bisa mengubahnya\n- Etiket dicetak **satu per racikan**; Farmasi menampilkan penanda racikan dan daftar alat paket operasi'],
+  ['0.100.0', '2026-12-16', 'Tambah unit alat: REST client dan informasi lokasi', '- Tombol **Tambah unit alat** (Master › Alat Kesehatan › Inventaris & Kalibrasi) kini punya tiga tab: **Data & kalibrasi**, **Lokasi**, dan **REST client**\n- **Lokasi**: pilih ruangan dari Register Ruangan, lalu **gedung, lantai, penanggung jawab ruangan, dan unit layanan** tampil otomatis. Unit layanan mengikuti ruangan; isi **Lokasi detail** untuk posisi spesifik (mis. Bed 3). Daftar unit menampilkan ruangan, gedung, dan lantai, dan bisa dicari berdasarkan nama ruangan atau gedung\n- **REST client**: atur alamat API alat/gateway/vendor (metode, path, parameter, header, autentikasi Bearer/Basic/API key), lalu tekan **Uji koneksi** untuk melihat status, waktu respons, dan isi balasan\n- **Ambil data unit**: petakan nilai dari balasan JSON (nomor seri, UDI, tanggal dan sertifikat kalibrasi) ke form, tekan **Terapkan ke form**, periksa, lalu Simpan. Tidak ada yang tersimpan tanpa Anda menekan Simpan\n- Kredensial **disimpan terenkripsi** dan tidak pernah ditampilkan kembali. Alamat jaringan lokal/privat ditolak karena server RME berada di cloud; alat di dalam RS dihubungkan lewat gateway HTTPS (tab Konektivitas Alat)'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -542,6 +543,37 @@ Centang **Mode simulator** untuk latihan tanpa perangkat. Di EHR muncul tombol *
 - Worklist radiologi: \`GET /api/mdc/worklist\` (DICOM JSON) berisi order radiologi pasien yang sedang dipilih pada modalitas tersebut, untuk diubah gateway/PACS menjadi respons C-FIND.
 - Uji tanpa alat: \`node scripts/tools/mdc-gateway-sim.mjs --url <alamat RME> --token <token> --kind vital|lab|ekg|rad\`.
 - Kode pemetaan bawaan wajib dicocokkan dengan dokumen integrasi (conformance statement) vendor sebelum dipakai di produksi.`],
+  ['unit-alat-rest-lokasi', 'GUIDE', 'Pharmacy & Medical Device', 'Tambah unit alat: lokasi dan REST client', 'master.pharmacy.alkes', '0.100.0', '0.100.0', `Menu **Master › Pharmacy & Medical Device › Alat Kesehatan**, tab **Inventaris & Kalibrasi**, tombol **Tambah unit alat**. Formulirnya punya tiga tab; bilah di atas tab selalu menampilkan lokasi alat yang sedang diisi.
+
+## Tab Data & kalibrasi
+Pilih produk dari katalog (jenis Alat atau Implan), isi nomor aset, nomor seri, UDI, status, dan data kalibrasi. Alat elektromedik aktif wajib memiliki tanggal kalibrasi terakhir; tanggal berikutnya dihitung otomatis dari interval kalibrasi produk bila dikosongkan.
+
+## Tab Lokasi
+1. Pilih **Ruangan** dari **Register Ruangan** (dikelompokkan per gedung dan lantai; ketik untuk menyaring bila daftarnya panjang).
+2. Kartu **Informasi lokasi** menampilkan gedung, lantai, ruangan beserta kodenya, penanggung jawab ruangan, dan unit layanan.
+3. **Unit layanan** terisi otomatis mengikuti ruangan; ubah bila alat dikelola unit lain.
+4. Isi **Lokasi detail** untuk posisi spesifik, mis. "Bed 3" atau "troli emergency".
+
+Bila Register Ruangan belum diisi, impor dulu di **Master › Lokasi & Ruangan**; sementara itu cukup pilih unit layanan dan tulis lokasi detail. Informasi lokasi ikut dikirim pada resource Device SATUSEHAT.
+
+## Tab REST client
+Dipakai untuk **menguji koneksi** ke API alat atau portal vendor dan **mengambil data unit** (nomor seri, UDI, kalibrasi) tanpa mengetik ulang.
+1. Pilih **metode** (GET, HEAD, POST, PUT, PATCH), isi **alamat dasar** (contoh \`https://gateway.rs/api/v1\`) dan **path** (contoh \`/devices/SN-001\`). Pratinjau permintaan tampil di bawahnya.
+2. Atur **Autentikasi** (tanpa, Bearer token, Basic, atau API key), serta **Parameter**, **Header**, dan **Body** bila perlu.
+3. Tekan **Uji koneksi**. Hasil menampilkan kode status, waktu respons, isi balasan, dan header. Pesan kegagalan dibuat jelas (DNS, koneksi ditolak, sertifikat, batas waktu, kredensial ditolak).
+4. Di **Pemetaan respons**, pilih isian unit dan jalur nilainya pada balasan JSON (contoh \`data.serialNumber\` atau \`items[0].serial\`). Jalur yang terdeteksi dari uji terakhir bisa diklik. Tekan **Terapkan ke form**, periksa nilainya, lalu **Simpan**.
+
+## Aturan dan pengaman
+- Yang memanggil endpoint adalah **server RME (cloud)**, bukan browser Anda. Karena itu alamat harus **HTTPS yang dapat dijangkau dari internet**. Alamat jaringan lokal/privat (10.x, 192.168.x, localhost) ditolak. Alat yang berada di dalam jaringan RS dihubungkan lewat gateway di tab **Konektivitas Alat**.
+- Kredensial **disimpan terenkripsi** dan tidak pernah ditampilkan lagi. Kolom dikosongkan; isi hanya bila ingin menggantinya. Jangan menaruh token di Header atau Parameter biasa.
+- Pengalihan (redirect) tidak diikuti, batas waktu 3–15 detik, ukuran balasan dibatasi, dan metode DELETE tidak tersedia.
+- Setiap uji dicatat (alamat server, status, waktu; tanpa kredensial dan tanpa isi balasan) dan dibatasi 20 kali per 5 menit per pengguna. Perlu hak **ubah** pada menu Alat Kesehatan.
+- Pemanggilan hanya terjadi saat Anda menekan **Uji koneksi**; tidak ada pengambilan otomatis terjadwal.
+
+## Untuk tim IT
+- Instalasi RME **on-premise** (bukan Vercel) dapat mengizinkan alamat privat dan http dengan variabel lingkungan \`ALKES_REST_ALLOW_PRIVATE=1\`. Jangan aktifkan di cloud.
+- Penyimpanan kredensial memakai kunci \`PII_ENC_KEY\` yang sama dengan data identitas. Bila kunci diganti, kredensial lama tidak dapat dibuka dan harus diisi ulang.
+- Status uji terakhir tampil sebagai label **REST OK / REST gagal / REST belum diuji** pada daftar unit.`],
   ['observasi-intensif', 'GUIDE', 'Rekam Medis', 'Observasi Intensif & alat bantu napas', 'svc.icu.monitor', '0.91.0', '0.91.0', `Buka rekam medis pasien › tab **Observasi Intensif** (muncul di navigasi utama saat pasien menempati bed ICU/ICCU/PICU/NICU/HCU; selain itu ada di **Lainnya**).
 
 ## Mulai

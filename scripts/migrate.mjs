@@ -727,6 +727,9 @@ try {
     CREATE TABLE IF NOT EXISTS rwm.register_import (
       import_id uuid PRIMARY KEY DEFAULT gen_random_uuid(), hash varchar(64) NOT NULL, file_name varchar(200) NOT NULL DEFAULT '',
       summary jsonb NOT NULL DEFAULT '{}', actor_id integer REFERENCES users(id) ON DELETE SET NULL, created_at timestamptz NOT NULL DEFAULT now());`);
+  // v0.100.0: lokasi terstruktur unit alat (gedung › lantai › ruangan) mengacu register ruangan; kolom lokasi teks lama tetap dipakai sebagai detail
+  await db.query(`ALTER TABLE cws.device_unit ADD COLUMN IF NOT EXISTS space_id uuid REFERENCES rwm.space(space_id) ON DELETE SET NULL;
+    CREATE INDEX IF NOT EXISTS ix_cws_device_unit_space ON cws.device_unit (space_id) WHERE space_id IS NOT NULL;`);
   // v0.25: kebijakan 1 akun 1 perangkat — alasan pencabutan sesi
   await db.query(`ALTER TABLE sessions ADD COLUMN IF NOT EXISTS revoke_reason text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ua text; ALTER TABLE sessions ADD COLUMN IF NOT EXISTS replaced_by_ip text;
     CREATE INDEX IF NOT EXISTS sessions_user_active ON sessions (user_id) WHERE revoked_at IS NULL;`);
