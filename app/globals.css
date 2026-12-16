@@ -9743,3 +9743,57 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .md-tabs { width: 100% } .md-tabs button { min-height: 40px }
 .md-sk { display: grid; gap: 8px } .md-sk i { height: 44px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), var(--line), var(--bg)); background-size: 200% 100%; animation: fxSk 1.2s linear infinite }
 @media (max-width: 640px) { .md-alg { flex-basis: 100% } .md-tabs button { min-height: 42px } }
+
+/* ---- Unit alat: Lokasi (ul-) & REST client (ur-) — Master Alat Kesehatan v0.100.0 ---- */
+.ul-where { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; padding: 6px 12px; border-radius: 99px; background: var(--brand-l); color: var(--ink); font-size: 13px; font-weight: 600; min-width: 0; overflow-wrap: anywhere }
+.ul-where svg { flex: none; color: var(--brand) } .ul-where.off { background: var(--bg); color: var(--muted); font-weight: 500 }
+.ul-main { font-weight: 600 }
+.ur-mtabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px }
+.ur-n { font-style: normal; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--brand); color: #fff; display: inline-grid; place-items: center; margin-left: 5px }
+.ul-form { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 4px }
+.ul-pick label { display: grid; gap: 6px } .ul-find { max-width: none }
+.ul-card { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); min-width: 0 }
+.ul-card.off { background: var(--bg); border-style: dashed }
+.ul-card-h { display: flex; gap: 6px; align-items: center; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 8px }
+.ul-card dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px }
+.ul-card dl > div { min-width: 0 } .ul-card dt { display: flex; gap: 5px; align-items: center; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em }
+.ul-card dd { margin: 2px 0 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere } .ul-card dl > .na dd { color: var(--muted); font-weight: 400 }
+.ur { display: grid; gap: 10px; min-width: 0 }
+.ur-intro { display: flex; gap: 10px; align-items: flex-start; background: var(--brand-l); border-radius: 12px; padding: 10px 14px }
+.ur-intro svg { color: var(--brand); flex: none; margin-top: 2px } .ur-intro p { margin: 0; font-size: 13px; line-height: 1.5 }
+.ur-body { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px }
+.ur-req { display: grid; grid-template-columns: 110px minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 8px; align-items: end }
+.ur-req label { min-width: 0 } .ur-send { min-height: 42px; white-space: nowrap }
+.ur-prev { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere }
+.ur-prev b { color: var(--brand); margin-right: 6px } .ur-prev code, .ur-mono, .ur-pre, .ur-chip code, .ur-vals code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+.ur-tabs { margin-bottom: 0 } .ur-rtabs { margin: 8px 0 }
+.ur-seg { display: flex; flex-wrap: wrap } .ur-seg button { flex: 1 1 auto }
+.ur-auth { display: grid; gap: 8px; min-width: 0 }
+.ur-kv { display: grid; gap: 8px; min-width: 0 }
+.ur-kv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center }
+.ur-mono { width: 100%; font-size: 12.5px }
+.ur-map { display: grid; gap: 8px; min-width: 0 }
+.ur-map-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr) auto; gap: 8px; align-items: center }
+.ur-paths summary { cursor: pointer; font-size: 13px; color: var(--brand) }
+.ur-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 180px; overflow: auto }
+.ur-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; max-width: 100%; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 4px 10px; cursor: pointer; text-align: left; min-height: 36px; color: var(--ink) }
+.ur-chip:hover { border-color: var(--brand) } .ur-chip code { font-size: 12px; overflow-wrap: anywhere } .ur-chip small { color: var(--muted); font-size: 11px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ur-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-top: 4px; border-top: 1px dashed var(--line) }
+.ur-to { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; margin: 0 } .ur-to select { width: auto; min-width: 0 }
+.ur-last .ok-t { color: var(--ok) } .ur-last .bad-t { color: var(--danger) }
+.ur-res { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; background: var(--card) }
+.ur-res.ok { border-color: var(--ok-b); background: color-mix(in srgb, var(--ok-l) 45%, var(--card)) } .ur-res.bad { border-color: var(--danger-b); background: color-mix(in srgb, var(--danger-l) 45%, var(--card)) }
+.ur-res-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center } .ur-res.ok .ur-res-h svg { color: var(--ok) } .ur-res.bad .ur-res-h svg { color: var(--danger) } .ur-res-h small { color: var(--muted) }
+.ur-err { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 0; font-size: 13px; color: var(--danger) } .ur-err svg { flex: none; margin-top: 2px }
+.ur-vals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px }
+.ur-vals > div { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); min-width: 0 }
+.ur-vals span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em } .ur-vals b { overflow-wrap: anywhere } .ur-vals small { color: var(--muted); overflow-wrap: anywhere }
+.ur-vals .na b { color: var(--muted); font-weight: 400 }
+.ur-pre { margin: 0; max-height: 280px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere }
+.ur-hdr { margin: 0; display: grid; gap: 4px; font-size: 12.5px } .ur-hdr > div { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); gap: 8px } .ur-hdr dt { color: var(--muted) } .ur-hdr dd { margin: 0; overflow-wrap: anywhere }
+@media (max-width: 700px) {
+  .ur-req { grid-template-columns: 1fr } .ul-card dl, .ur-vals { grid-template-columns: minmax(0, 1fr) }
+  .ur-kv-row { grid-template-columns: minmax(0, 1fr) auto } .ur-kv-row input:nth-child(2) { grid-column: 1 } .ur-kv-row .icon-btn { grid-row: 1 / span 2; grid-column: 2 }
+  .ur-map-row { grid-template-columns: minmax(0, 1fr) auto } .ur-map-row > span { display: none } .ur-map-row .icon-btn { grid-row: 1 / span 2; grid-column: 2 }
+  .ur-send { width: 100% } .ur-chip small { max-width: 140px }
+}

@@ -1,7 +1,10 @@
 /* Master Alat Kesehatan (Pharmacy & Medical Device).
    - Katalog produk alkes mengacu KFA SATUSEHAT (Kamus Farmasi & Alat Kesehatan; product_type alkes) dan izin edar Kemenkes (AKL/AKD/PKRT).
    - Kelas risiko A–D & kategori mengacu Permenkes 62/2017 tentang Izin Edar Alat Kesehatan, AKD dan PKRT (wajib diverifikasi).
-   - Inventaris unit alat (aset, nomor seri, lokasi, kalibrasi) → resource FHIR Device SATUSEHAT. */
+   - Inventaris unit alat (aset, nomor seri, lokasi, kalibrasi) → resource FHIR Device SATUSEHAT.
+   - v0.100.0: REST client per unit alat (cws.device_unit_rest) — endpoint, metode, header, autentikasi (rahasia dienkripsi), uji koneksi,
+     dan pemetaan respons JSON → isian unit. Lokasi terstruktur (device_unit.space_id → rwm.space) ditambahkan di scripts/migrate.mjs
+     karena rwm.space dibuat setelah skema ini. Seluruhnya aditif & idempoten. */
 export const ALKES_SCHEMA = `
 CREATE TABLE IF NOT EXISTS cws.device (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), code varchar(40) NOT NULL UNIQUE, name text NOT NULL,
@@ -24,6 +27,15 @@ CREATE TABLE IF NOT EXISTS cws.device_unit (
   acquired_on date, last_calibration date, next_calibration date, calibration_cert varchar(80), calibration_by varchar(120),
   satusehat_device_id varchar(80), notes text NOT NULL DEFAULT '', updated_by integer REFERENCES users(id) ON DELETE SET NULL, updated_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS ix_cws_device_unit_cal ON cws.device_unit (next_calibration) WHERE status IN ('active','maintenance');
+CREATE TABLE IF NOT EXISTS cws.device_unit_rest (
+  unit_id uuid PRIMARY KEY REFERENCES cws.device_unit(id) ON DELETE CASCADE, enabled boolean NOT NULL DEFAULT true,
+  base_url varchar(300) NOT NULL, method varchar(6) NOT NULL DEFAULT 'GET' CHECK (method IN ('GET','HEAD','POST','PUT','PATCH')), path varchar(300) NOT NULL DEFAULT '/',
+  query jsonb NOT NULL DEFAULT '[]', headers jsonb NOT NULL DEFAULT '[]', body text NOT NULL DEFAULT '',
+  auth_type varchar(8) NOT NULL DEFAULT 'NONE' CHECK (auth_type IN ('NONE','BEARER','BASIC','APIKEY')), auth_name varchar(120) NOT NULL DEFAULT '',
+  auth_in varchar(6) NOT NULL DEFAULT 'header' CHECK (auth_in IN ('header','query')), auth_secret_enc text,
+  timeout_ms integer NOT NULL DEFAULT 8000, field_map jsonb NOT NULL DEFAULT '[]', config_hash varchar(64),
+  last_test_at timestamptz, last_test_ok boolean, last_test_status integer, last_test_ms integer, last_test_error text,
+  updated_by integer REFERENCES users(id) ON DELETE SET NULL, updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS cws.device_log (
   id bigserial PRIMARY KEY, device_id uuid, unit_id uuid, actor_id integer REFERENCES users(id) ON DELETE SET NULL, action varchar(30) NOT NULL, detail jsonb, at timestamptz NOT NULL DEFAULT now());
 `;
