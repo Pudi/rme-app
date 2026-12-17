@@ -38,6 +38,7 @@ import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onk
 import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
 import { HCS_DEFAULTS } from './hcs-const.mjs';
 import { BIL_SCHEMA, BIL_DEFAULTS } from './bil-schema.mjs';
+import { INV_SCHEMA, INV_FUNCTIONS, INV_LOCATIONS } from './inv-schema.mjs';
 import { TRIAGE_SCHEMA, TRIAGE_RULESETS } from './triage-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -721,6 +722,14 @@ try {
   // v0.105.0: Biaya Pasien (Kasir/Billing) — entri biaya manual, harga obat/BMHP, pemetaan penunjang, plafon INA-CBG, audit. Biaya otomatis DITURUNKAN dari modul lain (tidak disalin).
   await db.query(BIL_SCHEMA);
   await db.query(`INSERT INTO bil.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(BIL_DEFAULTS)]);
+  // v0.106.0: SIM-Farmasi — persediaan per batch & lokasi, penerimaan, distribusi QR, pengadaan, formularium KFT, recall, audit berantai. Mode stok bawaan 'off' (tidak memotong stok) sampai Kepala Instalasi mengaktifkan.
+  await db.query(INV_SCHEMA);
+  await db.query(INV_FUNCTIONS);
+  await db.query(`INSERT INTO inv.setting (id, config) VALUES (1, '{}'::jsonb) ON CONFLICT (id) DO NOTHING`); // nilai bawaan digabung saat dibaca (lib/inv.js) agar perubahan bawaan ikut tanpa migrasi data
+  if (!(await db.query(`SELECT 1 FROM app_migration_marks WHERE key = 'inv.seed.locations'`)).rowCount) { // lokasi bawaan sekali saja (admin boleh mengubah/menonaktifkan)
+    for (const l of INV_LOCATIONS) await db.query(`INSERT INTO inv.location (code, name, kind, dispense, serves, sort) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (code) DO NOTHING`, l);
+    await db.query(`INSERT INTO app_migration_marks (key) VALUES ('inv.seed.locations') ON CONFLICT DO NOTHING`);
+  }
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
   // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)
@@ -1153,6 +1162,7 @@ try {
   const rptNew = !(await has('svc.laporan.rm'));
   const risNew = !(await has('svc.penunjang_medis.rad.master'));
   const bilNew = !(await has('svc.kasir.biaya'));
+  const invNew = !(await has('svc.resep.stok'));
   // v0.105.0: menu rencana "Kasir / Billing" (PAGE) menjadi grup berisi Biaya Pasien — hanya bila belum diubah admin
   if (bilNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = $1 WHERE code = 'svc.kasir' AND kind = 'PAGE' AND status = 'PLANNED' AND path IS NULL`,
     [MENUS.find(m => m[0] === 'svc.kasir')[6]]);
@@ -1506,6 +1516,20 @@ try {
     console.log('[migrate] Menu Biaya Pasien (Kasir / Billing) diaktifkan.');
   }
   await seedDone('perm.seed.bil');
+  if (await seedPending('perm.seed.inv', invNew, 'svc.resep.stok')) { // v0.106.0: hak awal SIM-Farmasi sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const ALL = ['svc.resep.stok', 'svc.resep.gudang', 'svc.resep.pengadaan', 'svc.resep.pengadaan.approve', 'svc.resep.kft', 'svc.resep.kft.propose', 'svc.resep.kft.decide', 'svc.resep.mutu', 'svc.resep.config'];
+    const G = { APOTEKER: [['svc.resep.stok', 1], ['svc.resep.gudang', 1], ['svc.resep.pengadaan', 1], ['svc.resep.kft', 1], ['svc.resep.mutu', 1]],
+      ASISTEN_APOTEKER: [['svc.resep.stok', 1], ['svc.resep.gudang', 1], ['svc.resep.pengadaan', 0], ['svc.resep.kft', 0], ['svc.resep.mutu', 0]],
+      DOKTER: [['svc.resep.kft', 0], ['svc.resep.kft.propose', 1]], DOKTER_SP: [['svc.resep.kft', 0], ['svc.resep.kft.propose', 1]],
+      MANAJEMEN: ALL.filter(m => !/config|decide|approve|propose/.test(m)).map(m => [m, 0]) };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    // Keputusan KFT, persetujuan PR/PO, dan pengaturan sengaja tidak diberikan otomatis: admin menunjuk Ketua KFT / Kepala Instalasi Farmasi lewat Hak Akses.
+    console.log('[migrate] SIM-Farmasi (Persediaan, Gudang, Pengadaan, Formularium, Mutu) diaktifkan.');
+  }
+  await seedDone('perm.seed.inv');
   if (await seedPending('perm.seed.rpt', rptNew, 'svc.laporan.rm')) { // v0.92.0: hak awal Laporan & Statistik sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const PPA_R = [['svc.laporan.ppa', 0]];
     const G = { REKAM_MEDIS: [['svc.laporan.rm', 1], ['svc.laporan.lock', 1], ['svc.laporan.ppa', 0], ['svc.laporan.mgmt', 0]],

@@ -28,6 +28,7 @@ const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.
 const ICU = 'Form Pengkajian Alat Bantu Pernafasan & Observasi Intensif RSUD R.T. Notopuro (Des 2026); KMK 1778/2010 Pedoman ICU; STARKES 2022';
 const RPT = 'Juknis SIRS Online v6; PMK 30/2022 (13 INM); Pedoman SKDR & STP Dinkes; KMK 1423/2022 SATUSEHAT; STARKES KMK 1596/2024';
 const RIS = 'IHE Radiology Scheduled Workflow (SWF.b); DICOM PS3.4 Modality Worklist; ACR Manual on MR Safety & Contrast Media; SATUSEHAT Radiologi (ServiceRequest › ImagingStudy › DiagnosticReport); Permenkes 24/2020; Perba BAPETEN 4/2020';
+const SIMF = 'Master Blueprint Sistem Farmasi RSUD R.T. Notopuro (SIM-Farmasi); PMK 72/2016 Standar Pelayanan Kefarmasian RS; JCI Medication Management & Use (MMU); FEFO, VEN/ABC, three-way matching';
 const KEM = 'WHO ICD-10 Vol. 2 (Medical certification of cause of death; aturan seleksi & modifikasi penyebab dasar); format sertifikat medis penyebab kematian WHO; MPDN Kemenkes';
 const BIL = 'Blueprint AI Tarif, Unit Cost & Claim Protection RSUD R.T. Notopuro v2.0 (Kasir/Billing = sumber tunggal tagihan; MPP & Laporan hanya membaca); Permenkes 6/2026 ps. 71';
 const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
@@ -149,6 +150,16 @@ export const MENUS = [
   ['svc.resep.racik', 'TRES · Racik / Penyiapan Obat (Asisten Apoteker)', 'PAGE', 'ACTIVE', '/farmasi', 'FlaskConical', null],
   ['svc.resep.etiket', 'TRES · Cetak Etiket (Printer Thermal)', 'PAGE', 'ACTIVE', '/farmasi', 'ScanLine', null],
   ['svc.resep.serah', 'TRES · Penyerahan Obat & PIO (Apoteker)', 'PAGE', 'ACTIVE', '/farmasi', 'HandHeart', null],
+  // v0.106.0: SIM-Farmasi — hak di dalam halaman Farmasi (tab Persediaan, Penerimaan, Distribusi, Pengadaan, Formularium, Mutu); tidak tampil di sidebar
+  ['svc.resep.stok', 'SIM-Farmasi · Persediaan, Kartu Stok & Opname', 'PAGE', 'ACTIVE', '/farmasi?tab=stok', 'Boxes', SIMF],
+  ['svc.resep.gudang', 'SIM-Farmasi · Penerimaan Barang & Distribusi Gudang → Depo', 'PAGE', 'ACTIVE', '/farmasi?tab=terima', 'PackageCheck', SIMF],
+  ['svc.resep.pengadaan', 'SIM-Farmasi · Pengadaan: PR, PO & Skor Pemasok', 'PAGE', 'ACTIVE', '/farmasi?tab=pengadaan', 'ShoppingCart', SIMF],
+  ['svc.resep.pengadaan.approve', 'SIM-Farmasi · Persetujuan PR/PO (Kepala Instalasi)', 'PAGE', 'ACTIVE', '/farmasi?tab=pengadaan', 'Stamp', SIMF],
+  ['svc.resep.kft', 'SIM-Farmasi · Formularium: Lihat Usulan & Keputusan KFT', 'PAGE', 'ACTIVE', '/farmasi?tab=formularium', 'BookMarked', SIMF],
+  ['svc.resep.kft.propose', 'SIM-Farmasi · Formularium: Ajukan Usulan Obat (KSM/Dokter)', 'PAGE', 'ACTIVE', '/farmasi?tab=formularium', 'FilePlus', SIMF],
+  ['svc.resep.kft.decide', 'SIM-Farmasi · Formularium: Keputusan KFT & Tanda Tangan Elektronik', 'PAGE', 'ACTIVE', '/farmasi?tab=formularium', 'PenLine', SIMF],
+  ['svc.resep.mutu', 'SIM-Farmasi · Recall, Karantina, Audit Berantai & Dasbor Mutu', 'PAGE', 'ACTIVE', '/farmasi?tab=mutu', 'ShieldCheck', SIMF],
+  ['svc.resep.config', 'SIM-Farmasi · Pengaturan Mode Stok, Depo & Ambang', 'PAGE', 'ACTIVE', '/farmasi?tab=mutu&sub=atur', 'Settings', SIMF],
   // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
   ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],
   ['svc.penunjang_medis.lab_pk', 'Laboratorium Patologi Klinik', 'PAGE', 'ACTIVE', '/penunjang?dept=LAB_PK', 'TestTube', UCW],

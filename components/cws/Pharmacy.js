@@ -11,6 +11,7 @@ import { PatientAvatar, ageFull, rm7 } from '../rme/common';
 import { REVIEW_CHECKS, drugAllergy, reviewChanges, reviewBlockers } from '@/lib/rx-review';
 import { PrepSummary, RacikTag } from './rx-parts';
 import { isRacik } from '@/lib/rx-racik';
+import { SignaPanel, DispensePlan, signaOf } from '../farmasi/RxStock';
 
 /* Farmasi — alur TRES (v0.86):
    T  Terima & telaah resep (apoteker): administratif, farmasetik, klinis (Permenkes 72/2016); boleh mengubah obat dengan alasan → notifikasi & tanggapan dokter
@@ -161,11 +162,20 @@ function Items({ p, warn }) {
           {i.orig && <span className="tr-chg" title={i.change_reason || ''}>{i.excluded ? 'Tidak diberikan' : 'Diubah farmasi'}</span>}</div>
         <div className="fx-it-q"><b>{Number(i.qty)}</b> {i.unit}</div>
         <div className="fx-it-s">{i.signa || <span className="muted">aturan pakai belum diisi</span>}{i.note && <small className="muted"> · {i.note}</small>}</div>
+        <SignaLine i={i} />
         {i.orig && <div className="tr-orig">Semula: <s>{i.orig.name} · {Number(i.orig.qty)} {i.orig.unit} · {i.orig.signa}</s>{i.change_reason && <> — <i>{i.change_reason}</i></>}</div>}
         {hit && <div className="fx-it-w"><AlertTriangle size={13} /> Kemungkinan alergi: {hit.substance}</div>}
         {(i.atc_code || i.ddd_ratio != null) && <div className="fx-it-d">{i.atc_code && <code>ATC {i.atc_code}</code>}{i.ddd_ratio != null && <span>{String(Math.round(Number(i.ddd_ratio) * 100) / 100).replace('.', ',')}× DDD/hari</span>}{i.ddd_value != null && <span>{String(Math.round(Number(i.ddd_value) * 10) / 10).replace('.', ',')} DDD total</span>}</div>}
         {i.ddd_alerts?.map(a => <div key={a.code + a.title} className={`fx-it-w ${a.level === 'danger' ? '' : 'warn'}`}><AlertTriangle size={13} /> {a.title} <small>(dikonfirmasi dokter)</small></div>)}
       </li>); })}</ol></>);
+}
+
+/* Terjemahan aturan pakai untuk etiket (mesin signa v0.106.0) — dibaca apoteker saat telaah */
+function SignaLine({ i }) {
+  if (!i.signa || i.excluded) return null;
+  const ts = signaOf(i);
+  if (!ts.text) return null;
+  return <div className={`sf-sg-line${ts.needsApproval ? ' need' : ''}`} title="Teks yang akan tercetak di etiket"><span className="sf-sg-k">Etiket:</span> {ts.text}{ts.needsApproval && <em> · perlu persetujuan apoteker sebelum cetak</em>}{ts.final && <em> · disetujui apoteker</em>}</div>;
 }
 
 /* Jejak TRES: Order → Telaah → Racik → Etiket → Serah (atau Dikembalikan / Dibatalkan) */
@@ -369,20 +379,30 @@ function LabelModal({ p, busy, close, toast, settingsOnly, onPrinted }) {
   const [printers, setPrinters] = useState(null);
   const [pick, setPick] = useState(() => Object.fromEntries((p ? live(p) : []).map(i => [i.id, true])));
   const [working, setWorking] = useState(false);
+  const [finals, setFinals] = useState({}); // teks etiket yang baru disetujui apoteker di dialog ini
+  const [batches, setBatches] = useState({}); // batch FEFO per item (hanya bila mode stok aktif) agar tercetak di etiket QZ
   useEffect(() => { setEt(readEt()); }, []);
+  useEffect(() => {
+    if (!p || settingsOnly) return undefined;
+    let on = true;
+    api(`/api/inv?view=dispense&rx=${p.id}`, 'GET', undefined, { background: true }).then(r => { if (on && r.items) setBatches(Object.fromEntries(r.items.filter(x => x.plan?.length).map(x => [x.id, x.plan.map(b => ({ batch_no: b.batch_no, expiry: b.expiry }))]))); }).catch(() => {});
+    return () => { on = false; };
+  }, [p, settingsOnly]);
+  const items = p ? live(p).map(i => ({ ...i, signa_final: finals[i.id] ?? i.signa_final, batches: batches[i.id] || i.batches })) : [];
+  const needApproval = items.filter(i => pick[i.id] && signaOf(i).needsApproval).length;
   const upd = v => setEt(x => { const n = { ...x, ...v }; saveEt(n); return n; });
   const z = sizeOf(et?.size);
   const ids = Object.keys(pick).filter(k => pick[k]);
   const findPrinters = async () => { setWorking(true); try { const l = await detectPrinters(); setPrinters(l); if (!et.printer) { const hit = l.find(x => /(etiket|label|thermal|zebra|tsc|xprinter|godex|gainscha)/i.test(x)); if (hit) upd({ printer: hit }); } } catch (e) { toast('QZ Tray', e.message, 'warn'); } finally { setWorking(false); } };
   const print = async () => {
-    if (!ids.length) return;
+    if (!ids.length || needApproval) return;
     setWorking(true);
     try {
       if (et.mode === 'qz') {
         if (!et.printer) throw new Error('Pilih printer etiket terlebih dahulu.');
         const qz = await qzConnect();
         const cfg = qz.configs.create(et.printer, { size: { width: z.w, height: z.h }, units: 'mm', margins: 0, colorType: 'blackwhite', scaleContent: true });
-        await qz.print(cfg, [{ type: 'pixel', format: 'html', flavor: 'plain', data: labelDocument({ ...p, items: live(p) }, { w: z.w, h: z.h, items: ids }) }]);
+        await qz.print(cfg, [{ type: 'pixel', format: 'html', flavor: 'plain', data: labelDocument({ ...p, items }, { w: z.w, h: z.h, items: ids }) }]);
         toast('Etiket terkirim', `${ids.length} etiket → ${et.printer}`);
       } else {
         const q = new URLSearchParams({ size: z.id, items: ids.join(','), ...(et.printer ? { printer: et.printer } : {}) });
@@ -403,15 +423,16 @@ function LabelModal({ p, busy, close, toast, settingsOnly, onPrinted }) {
   </div>;
   if (settingsOnly) return <Modal title="Pengaturan printer etiket" onClose={close}>{Settings}</Modal>;
   return (
-    <Modal wide title={`E · Cetak etiket ${p.number}`} onClose={close} footer={<button className="btn primary" disabled={busy || working || !ids.length} onClick={print}><Printer size={15} /> Cetak {ids.length} etiket{p.label_count ? ' (ulang)' : ''}</button>}>
+    <Modal wide title={`E · Cetak etiket ${p.number}`} onClose={close} footer={<button className="btn primary" disabled={busy || working || !ids.length || needApproval > 0} onClick={print} title={needApproval ? 'Setujui teks etiket yang ditandai terlebih dahulu' : undefined}><Printer size={15} /> Cetak {ids.length} etiket{p.label_count ? ' (ulang)' : ''}</button>}>
       <div className="tr-et">
         <section className="tr-et-l"><Patient p={p} />
           <div className="tr-ck-list">{live(p).map(i => <label key={i.id} className={`fx-ck ${pick[i.id] ? 'on' : ''}`}><input type="checkbox" checked={!!pick[i.id]} onChange={e => setPick(x => ({ ...x, [i.id]: e.target.checked }))} />
             <span><b>{i.name}</b><small>{Number(i.qty)} {i.unit} · {i.signa}</small></span></label>)}</div>
+          <SignaPanel items={items} finals={finals} canEdit onFinal={(id, text) => setFinals(f => ({ ...f, [id]: text }))} />
           {Settings}</section>
         <section className="tr-et-r" aria-label="Pratinjau etiket"><small className="muted">Pratinjau ({z.w} × {z.h} mm)</small>
           <style>{labelCss(z.w, z.h)}</style>
-          <div className="tr-et-prev" dangerouslySetInnerHTML={{ __html: labelHtml({ ...p, items: live(p) }, { w: z.w, h: z.h, items: ids }) }} /></section>
+          <div className="tr-et-prev" dangerouslySetInnerHTML={{ __html: labelHtml({ ...p, items }, { w: z.w, h: z.h, items: ids }) }} /></section>
       </div>
     </Modal>);
 }
@@ -422,13 +443,16 @@ function DispenseModal({ p, busy, close, onOk, onReject }) {
   const [checks, setChecks] = useState({}); const [note, setNote] = useState('');
   const [recipient, setRecipient] = useState('pasien'); const [teach, setTeach] = useState('berhasil');
   const [served, setServed] = useState(() => Object.fromEntries(items.map(i => [i.id, String(Number(i.qty))])));
+  const [depo, setDepo] = useState(''); // '' = depo bawaan menurut jenis kunjungan (SIM-Farmasi)
+  const [pv, setPv] = useState(null);
   const fb = docFb(p);
   const blocked = fb === 'rejected' && docOpen(p);
   const needAck = fb === 'pending' && docOpen(p);
-  const ok = checks.id && checks.pio && (!needAck || checks.ack) && !blocked;
+  const stockBlock = pv?.mode === 'strict' && !pv.ok;
+  const ok = checks.id && checks.pio && (!needAck || checks.ack) && !blocked && !stockBlock;
   const setC = (k, v) => setChecks(c => ({ ...c, [k]: v }));
   const toRoom = ward(p);
-  const submit = () => onOk({ checks: { pio: true, id: true }, ack_pending: needAck ? !!checks.ack : undefined, note, recipient, teach_back: teach,
+  const submit = () => onOk({ checks: { pio: true, id: true }, ack_pending: needAck ? !!checks.ack : undefined, note, recipient, teach_back: teach, depo_id: (depo || pv?.depo?.id) || undefined,
     served: Object.fromEntries(Object.entries(served).map(([k, v]) => [k, Number(String(v).replace(',', '.'))])) });
   return (
     <Modal wide title={`S · Serahkan obat ${p.number}`} onClose={close} footer={<>{blocked && <button className="btn danger" onClick={onReject}><Undo2 size={15} /> Kembalikan ke dokter</button>}
@@ -437,6 +461,7 @@ function DispenseModal({ p, busy, close, onOk, onReject }) {
       <DocFeedback p={p} full />
       {blocked && <p className="nc-callout danger"><Ban size={15} /> Dokter menolak perubahan farmasi. Koordinasikan ulang atau kembalikan resep — obat tidak dapat diserahkan.</p>}
       {toRoom && <p className="nc-callout info"><HandHelping size={15} /> Obat {unitOf(p)}: setelah diserahkan, perawat ruangan mengonfirmasi jumlah yang diterima (serah-terima) sebelum obat diberikan.</p>}
+      <DispensePlan rxId={p.id} depoId={depo} onDepo={setDepo} onPreview={setPv} />
       <ol className="fx-items im-serve">{items.map(i => <li key={i.id}>
         <div className="fx-it-n">{i.high_alert && <span className="ha">HA</span>}{i.narcotic && <span className="ha nk">N</span>}<b>{i.name}</b><small className="muted"> · {i.signa || '-'}</small></div>
         <label className="im-serve-q"><small>Order {Number(i.qty)} {i.unit} · dilayani</small><input inputMode="decimal" value={served[i.id] ?? ''} onChange={e => setServed(s => ({ ...s, [i.id]: e.target.value }))} aria-label={`Jumlah dilayani ${i.name}`} /></label>

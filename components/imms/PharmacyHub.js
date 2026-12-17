@@ -1,37 +1,87 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, Biohazard, AlertTriangle, ArrowUpRight, BarChart3, ClipboardCheck, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, Stethoscope, TriangleAlert, Undo2 } from 'lucide-react';
+import { Activity, Biohazard, AlertTriangle, ArrowUpRight, BarChart3, BookMarked, Boxes, ClipboardCheck, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, ShieldCheck, ShoppingCart, Stethoscope, Truck, TriangleAlert, Undo2, Warehouse } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
+import { useCan } from '../Shell';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import { PatientAvatar, ageFull, rm7, dmy, hm } from '../rme/common';
 import Pharmacy from '../cws/Pharmacy';
 import Sitostatika from '../onko/Sitostatika';
+import { InvCtx } from '../farmasi/Common';
+import Stock from '../farmasi/Stock';
+import Receiving from '../farmasi/Receiving';
+import Transfers from '../farmasi/Transfers';
+import Procurement from '../farmasi/Procurement';
+import Formulary from '../farmasi/Formulary';
+import Quality from '../farmasi/Quality';
 
-/* IMMS — Workspace Farmasi (Blueprint IMMS Mockup A/D): satu menu Farmasi dengan empat ruang kerja.
-   Telaah & penyerahan resep memakai modul yang sudah ada (tidak diduplikasi); ruang kerja lain membaca data IMMS lintas pasien. */
-const TABS = [['resep', 'Resep · TRES', ClipboardCheck], ['sitostatika', 'Sitostatika', Biohazard], ['klinik', 'Farmasi Klinik', Stethoscope], ['distribusi', 'Distribusi & Retur', PackageCheck], ['dashboard', 'Dashboard IMMS', BarChart3]];
+/* Farmasi — satu menu, tiga kelompok ruang kerja (v0.106.0):
+   Pelayanan (IMMS: resep TRES, sitostatika, farmasi klinik, distribusi ke ruangan & retur, dashboard) ·
+   Logistik (SIM-Farmasi: persediaan, penerimaan & karantina, distribusi depo, pengadaan) · Tata kelola (formularium, mutu & audit).
+   Telaah & penyerahan resep memakai modul yang sudah ada (tidak diduplikasi); logistik dibaca/ditulis lewat /api/inv. */
+const GROUPS = [['pel', 'Pelayanan', Pill], ['log', 'Logistik', Warehouse], ['tata', 'Tata kelola', ShieldCheck]];
+const TABS = [['resep', 'Resep · TRES', ClipboardCheck, 'pel'], ['sitostatika', 'Sitostatika', Biohazard, 'pel'], ['klinik', 'Farmasi Klinik', Stethoscope, 'pel'], ['distribusi', 'Ke Ruangan & Retur', PackageCheck, 'pel'], ['dashboard', 'Dashboard IMMS', BarChart3, 'pel'],
+  ['stok', 'Persediaan', Boxes, 'log'], ['terima', 'Penerimaan', Truck, 'log'], ['depo', 'Distribusi Depo', Warehouse, 'log'], ['pengadaan', 'Pengadaan', ShoppingCart, 'log'],
+  ['formularium', 'Formularium', BookMarked, 'tata'], ['mutu', 'Mutu & Audit', ShieldCheck, 'tata']];
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const n2 = v => String(Math.round(Number(v || 0) * 100) / 100).replace('.', ',');
 const age = h => (h < 1 ? '< 1 jam' : h < 48 ? `${h} jam` : `${Math.floor(h / 24)} hari`);
 const sexOf = g => (g === 'male' ? 'L' : g === 'female' ? 'P' : '');
 const unitOf = r => r.location || (r.encounter_class === 'EMER' ? 'IGD' : r.encounter_class === 'AMB' ? 'Rawat jalan' : 'Rawat inap');
+const LEGACY = new Set(['resep', 'sitostatika', 'klinik', 'distribusi', 'dashboard']);
 
 export default function PharmacyHub({ canWrite }) {
   const [tab, setTab] = useState('resep');
-  useEffect(() => { const f = () => { const h = window.location.hash.slice(1); if (TABS.some(t => t[0] === h)) setTab(h); }; f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  const pick = k => { setTab(k); history.replaceState(null, '', k === 'resep' ? window.location.pathname : `#${k}`); };
+  const [sub, setSub] = useState('');
+  const [boot, setBoot] = useState(null);
+  const perm = {
+    farmasi: useCan('svc.resep'), serah: useCan('svc.resep.serah'), stok: useCan('svc.resep.stok'), gudang: useCan('svc.resep.gudang'), pengadaan: useCan('svc.resep.pengadaan'), approve: useCan('svc.resep.pengadaan.approve'),
+    kft: useCan('svc.resep.kft'), propose: useCan('svc.resep.kft.propose'), decide: useCan('svc.resep.kft.decide'), mutu: useCan('svc.resep.mutu'), config: useCan('svc.resep.config'),
+  };
+  const logi = perm.stok.read || perm.gudang.read || perm.pengadaan.read || perm.mutu.read;
+  const visible = useMemo(() => ({
+    resep: true, sitostatika: true, klinik: true, distribusi: true, dashboard: true,
+    stok: logi, terima: perm.gudang.read || perm.pengadaan.read || perm.mutu.read, depo: perm.gudang.read || perm.stok.read, pengadaan: perm.pengadaan.read,
+    formularium: perm.kft.read || perm.propose.read, mutu: perm.mutu.read || perm.pengadaan.read || perm.config.read,
+  }), [logi, perm.gudang.read, perm.pengadaan.read, perm.mutu.read, perm.stok.read, perm.kft.read, perm.propose.read, perm.config.read]);
+  const reload = useCallback(() => api('/api/inv?view=boot', 'GET', undefined, { background: true }).then(setBoot).catch(() => {}), []);
+  useEffect(() => { reload(); const t = setInterval(reload, 120000); return () => clearInterval(t); }, [reload]);
+  useEffect(() => {
+    const f = () => {
+      const u = new URL(window.location.href), q = u.searchParams.get('tab'), h = u.hash.slice(1), k = q || h;
+      if (TABS.some(t => t[0] === k)) setTab(k);
+      setSub(u.searchParams.get('sub') || '');
+    };
+    f(); window.addEventListener('hashchange', f); window.addEventListener('popstate', f); return () => { window.removeEventListener('hashchange', f); window.removeEventListener('popstate', f); };
+  }, []);
+  const pick = k => { setTab(k); setSub(''); history.replaceState(null, '', k === 'resep' ? window.location.pathname : LEGACY.has(k) ? `${window.location.pathname}#${k}` : `${window.location.pathname}?tab=${k}`); };
+  const curGroup = (TABS.find(t => t[0] === tab) || TABS[0])[3];
+  const c = boot?.counts || {};
+  const badge = { terima: c.quarantine, depo: c.transfers, pengadaan: (c.pr_draft || 0) + (c.po_open || 0), formularium: c.proposals, mutu: c.recalls };
+  const permKey = JSON.stringify(perm);
+  const ctx = useMemo(() => ({ boot, reload, perm }), [boot, reload, permKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const groups = GROUPS.filter(([g]) => TABS.some(t => t[3] === g && visible[t[0]]));
   return (
-    <div className="im-hub">
-      <div className="rg-head"><div><h2><Pill size={22} /> Farmasi</h2><p className="muted">Manajemen obat terintegrasi: resep alur TRES (telaah, racik, etiket, serah), farmasi klinik, distribusi ke ruangan, retur, dan indikator mutu.</p></div></div>
-      <div className="seg im-hub-tabs" role="tablist">{TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pick(k)}><I size={15} /> <span>{l}</span></button>)}</div>
-      {tab === 'resep' && <Pharmacy canWrite={canWrite} embedded />}
-      {tab === 'sitostatika' && <Sitostatika canWrite={canWrite} />}
-      {tab === 'klinik' && <Workbench canWrite={canWrite} />}
-      {tab === 'distribusi' && <Distribution canWrite={canWrite} />}
-      {tab === 'dashboard' && <Dashboard />}
-    </div>
+    <InvCtx.Provider value={ctx}>
+      <div className="im-hub">
+        <div className="rg-head"><div><h2><Pill size={22} /> Farmasi</h2><p className="muted">Sistem farmasi terintegrasi: pelayanan resep (telaah, racik, etiket, serah), farmasi klinik, persediaan per batch & ED, pengadaan, distribusi depo, formularium, dan mutu.</p></div></div>
+        {groups.length > 1 && <div className="seg im-hub-tabs sf-groups" role="tablist" aria-label="Kelompok">{groups.map(([g, l, I]) => <button key={g} role="tab" aria-selected={curGroup === g} className={curGroup === g ? 'on' : ''} onClick={() => !(curGroup === g) && pick(TABS.find(t => t[3] === g && visible[t[0]])[0])}><I size={15} /> <span>{l}</span></button>)}</div>}
+        <div className="seg im-hub-tabs" role="tablist" aria-label="Ruang kerja">{TABS.filter(t => t[3] === curGroup && visible[t[0]]).map(([k, l, I]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pick(k)}><I size={15} /> <span>{l}</span>{badge[k] > 0 && <em>{badge[k]}</em>}</button>)}</div>
+        {tab === 'resep' && <Pharmacy canWrite={canWrite} embedded />}
+        {tab === 'sitostatika' && <Sitostatika canWrite={canWrite} />}
+        {tab === 'klinik' && <Workbench canWrite={canWrite} />}
+        {tab === 'distribusi' && <Distribution canWrite={canWrite} />}
+        {tab === 'dashboard' && <Dashboard />}
+        {tab === 'stok' && visible.stok && <Stock />}
+        {tab === 'terima' && visible.terima && <Receiving />}
+        {tab === 'depo' && visible.depo && <Transfers />}
+        {tab === 'pengadaan' && visible.pengadaan && <Procurement />}
+        {tab === 'formularium' && visible.formularium && <Formulary />}
+        {tab === 'mutu' && visible.mutu && <Quality sub={sub} />}
+      </div>
+    </InvCtx.Provider>
   );
 }
 

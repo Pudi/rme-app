@@ -11,6 +11,7 @@ import { rm7 } from '@/lib/mrn';
 import { detail as risDetail } from '@/lib/ris';
 import { MOD_TYPES } from '@/lib/ris-logic';
 import Kematian from './Kematian';
+import Manifest from './Manifest';
 
 export const metadata = { title: 'Cetak - RME NOTOPURO' };
 const fmtD = d => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-') : '-');
@@ -22,7 +23,7 @@ const LINE = { reguler: 'Rawat Jalan Spesialis', eksekutif: 'Rawat Jalan Eksekut
 export default async function Page({ params, searchParams }) {
   const { kind, id } = await params;
   const sp = (await searchParams) || {};
-  if (!['bukti', 'gelang', 'sep', 'skdp', 'jadwal-rad', 'kematian'].includes(kind)) notFound();
+  if (!['bukti', 'gelang', 'sep', 'skdp', 'jadwal-rad', 'kematian', 'manifest'].includes(kind)) notFound();
   const user = await currentUser();
   if (!user) redirect('/login');
   const access = await getAccess(user, {});
@@ -33,6 +34,10 @@ export default async function Page({ params, searchParams }) {
   if (kind === 'kematian') { // v0.103.0: sertifikat medis penyebab kematian — hak menu Sertifikat Kematian
     if (!can(access, 'svc.kematian.daftar', 'read')) redirect('/dashboard');
     return <Kematian id={id} user={user} can={(m, a = 'read') => can(access, m, a)} printer={sp.printer} />;
+  }
+  if (kind === 'manifest') { // v0.106.0: manifest distribusi gudang/depo — hak menu Farmasi › Gudang atau Persediaan
+    if (!can(access, 'svc.resep.gudang', 'read') && !can(access, 'svc.resep.stok', 'read')) redirect('/dashboard');
+    return <Manifest id={id} user={user} printer={sp.printer} />;
   }
   if (!REG_MENUS.some(m => can(access, m, 'read'))) redirect('/dashboard');
   if (kind === 'skdp') return <Skdp id={id} user={user} printer={sp.printer} />;
