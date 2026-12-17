@@ -65,16 +65,19 @@ export default function Pharmacy({ canWrite, embedded }) {
   const perm = { telaah: useCan('svc.resep.telaah').write, racik: useCan('svc.resep.racik').write, etiket: useCan('svc.resep.etiket').write, serah: useCan('svc.resep.serah').write };
   const [stage, setStage] = useState('ordered');
   const [origin, setOrigin] = useState('');
+  const [depoF, setDepoF] = useState(''); // filter depo tujuan (aturan depo SIM-Farmasi): '' semua | 'mine' | 'none' | id depo
+  const [depos, setDepos] = useState([]);
   const [term, setTerm] = useState('');
   const [rows, setRows] = useState(null);
   const [sum, setSum] = useState(null);
   const [at, setAt] = useState(null);
   const [m, setM] = useState(null); // { k: 'review'|'compound'|'label'|'dispense'|'view', p, ... }
   const [busy, setBusy] = useState(false);
+  useEffect(() => { api('/api/inv?view=locations', 'GET', undefined, { background: true }).then(r => setDepos((r.rows || []).filter(l => l.kind === 'DEPO' && l.dispense))).catch(() => {}); }, []);
   const load = useCallback(() => Promise.all([
-    api(`/api/cws/farmasi?status=${stage}&origin=${origin}&q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setRows),
+    api(`/api/cws/farmasi?status=${stage}&origin=${origin}&q=${encodeURIComponent(term)}${depoF ? `&depo=${depoF}` : ''}`, 'GET', undefined, { background: true }).then(setRows),
     api('/api/cws/farmasi?summary=1', 'GET', undefined, { background: true }).then(setSum),
-  ]).then(() => setAt(new Date())).catch(e => toast('Gagal memuat', e.message, 'danger')), [stage, origin, term, toast]);
+  ]).then(() => setAt(new Date())).catch(e => toast('Gagal memuat', e.message, 'danger')), [stage, origin, term, depoF, toast]);
   useEffect(() => { const t0 = setTimeout(load, term ? 300 : 0); const t = setInterval(fallbackPoll(load), 30000); return () => { clearTimeout(t0); clearInterval(t); }; }, [load, term]);
   useRealtime(['pharmacy'], () => load(), { wait: 800 });
   const pick = k => { if (k !== stage) { setRows(null); setStage(k); setOrigin(''); } };
@@ -107,6 +110,7 @@ export default function Pharmacy({ canWrite, embedded }) {
 
       <div className="fx-tools">
         <div className="field kp-search"><Search size={16} aria-hidden="true" /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari nama pasien, No. RM, atau No. resep…" aria-label="Cari resep" /></div>
+        {depos.length > 0 && <select className="fx-depo" value={depoF} onChange={e => setDepoF(e.target.value)} aria-label="Filter depo tujuan"><option value="">Semua depo</option><option value="mine">Depo saya</option>{depos.map(d => <option key={d.id} value={d.id}>{d.code} · {d.name}</option>)}<option value="none">Belum ada depo</option></select>}
         {stage === 'cancelled' && <div className="seg">{[['', 'Semua'], ['farmasi', 'Dikembalikan farmasi'], ['dokter', 'Dibatalkan dokter']].map(([k, l]) => <button key={k} className={origin === k ? 'on' : ''} onClick={() => setOrigin(k)}>{l}</button>)}</div>}
         {stage === 'etiket' && perm.etiket && <button className="btn" onClick={() => setM({ k: 'etset' })}><Settings2 size={15} /> Printer etiket</button>}
       </div>
@@ -199,6 +203,7 @@ function RxBody({ p, full, warn }) {
   return (<>
     <div className="fx-meta">
       <span className="fx-chip"><Stethoscope size={12} /> {unitOf(p)}</span>
+      {p.depo && <span className="fx-chip info" title={p.depo.via === 'rule' ? `Aturan depo: ${p.depo.rule}` : 'Depo cadangan per jenis kunjungan'}>Depo {p.depo.code}</span>}
       {p.kind === 'pulang' && <span className="fx-chip info">Obat pulang</span>}{p.kind === 'plan' && <span className="fx-chip info">Plan</span>}
       <span className="fx-chip">dr. penulis: {p.prescriber_name || '-'}</span>
     </div>

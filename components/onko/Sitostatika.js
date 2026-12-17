@@ -6,6 +6,7 @@ import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useRealtime, fallbackPoll } from '@/lib/realtime-client';
 import { PatientAvatar, ageFull, rm7, dmy, hm } from '../rme/common';
+import CytoSheet from '../farmasi/CytoSheet';
 
 /* Farmasi › Sitostatika (v0.76.0) — Form Order Dispensing (racik aseptik), master regimen KFT & aturan keselamatan kemoterapi.
    Resep sesi kemoterapi ditelaah di tab Telaah & Penyerahan (alur existing); penyerahan memakai dispensing → serah-terima IMMS. */
@@ -105,6 +106,7 @@ function Dispensing({ sid, canWrite, onClose, onChange }) {
             <tbody>{d.doses.map(x => <tr key={x.id} className={`ph-${x.phase}`}><td>{x.phase === 'kemo' ? 'Kemo' : x.phase === 'pre' ? 'Pre' : 'Post'}</td><td><b>{x.name}</b>{x.pct !== 100 && <small className="ok-warn"> · {x.pct}%{x.reason ? ` (${x.reason})` : ''}</small>}</td>
               <td>{n2(x.final_dose)} {x.unit}</td><td>{[x.route, x.duration].filter(Boolean).join(' · ')}</td><td>{x.strength ? `${x.strength} / ${x.pack_unit}` : '–'}</td></tr>)}</tbody></table></div>
         </fieldset>
+        <CytoSheet ws={d.worksheet} f={f} setF={setF} editable={editable} />
         <fieldset disabled={!editable}><legend>Rincian racikan</legend>
           <div className="ok-items">{f.items.map((it, k) => <div key={k} className={`ok-it k-${it.kind}`}>
             <div className="ok-it-h"><b>{k + 1}</b><select value={it.kind} onChange={e => setI(k, 'kind', e.target.value)} aria-label="Tipe">{Object.entries(d.labels.kind).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>

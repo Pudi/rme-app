@@ -5,11 +5,19 @@ import * as inv from '@/lib/inv';
 import * as proc from '@/lib/inv-proc';
 import * as dist from '@/lib/inv-dist';
 import * as fm from '@/lib/inv-fm';
+import * as depo from '@/lib/inv-depo';
+import * as integ from '@/lib/inv-integrity';
+import * as cost from '@/lib/inv-cost';
+import * as epi from '@/lib/inv-epi';
+import * as bcma from '@/lib/inv-bcma';
+import * as machine from '@/lib/inv-machine';
+import * as ekat from '@/lib/inv-ekat';
+import * as integ2 from '@/lib/inv-integ';
 
 /* SIM-Farmasi (v0.106.0): satu pintu API — GET ?view=… (baca) dan POST {action} (tulis). Hak akses diperiksa per tampilan/aksi di sini
    (golongan dapat dibatasi per menu svc.resep.*), penugasan lokasi diperiksa di lib/inv.js (assertLoc), dan pemisahan tugas di fungsi masing-masing. */
 const M = inv.MENU;
-const ALL = Object.values(M);
+const ALL = Object.values(M).filter(m => m !== M.bcma); // BCMA (perawat) hanya untuk tampilan/aksi BCMA — bukan pintu masuk ke dasbor/stok
 const deny = (write) => new WlError(write ? 'Anda tidak memiliki kewenangan untuk aksi ini.' : 'Tidak memiliki hak akses ke fitur ini.', 403, { code: 'ACC-403' });
 const guard = (can, write, ...menus) => { if (!menus.some(m => can(m, write ? 'write' : 'read'))) throw deny(write); };
 const ip = ctx => ctx.ip || '';
@@ -50,16 +58,46 @@ export const GET = wlRoute(async (req, ctx) => {
     case 'audit': g(M.mutu); return json(await inv.auditList({ q: s.get('q') || '', entity: s.get('entity') || '', before: s.get('before') }));
     case 'audit_verify': g(M.mutu); return json(await inv.auditVerify());
     case 'admin': g(M.config); return json({ users: await inv.pharmacyUsers(), locations: (await inv.locations(user, { all: true })).rows, settings: await inv.getSettings() });
+    case 'unit_cost': g(M.mutu, M.pengadaan); return json(await cost.unitCostReport({ days: s.get('days') }));
+    case 'usage_list': g(M.stok, M.gudang); return json({ rows: await cost.listUsage({ loc: s.get('loc') || '', q: s.get('q') || '', days: s.get('days') }) });
+    case 'epi_forecast': g(M.pengadaan, M.mutu, M.stok); return json(await epi.epiForecast({ horizon: s.get('horizon') }));
+    case 'bcma_mode': g(M.bcma); return json({ mode: (await inv.getSettings()).bcma });
+    case 'machines': { if (!can(M.serah, 'write')) g(M.config, M.mutu); const m = await machine.machines(); if (!can(M.config, 'read') && !can(M.mutu, 'read')) m.rows.forEach(r => { delete r.key_hint; }); return json(m); }
+    case 'machine_cells': g(M.config); return json({ rows: await machine.cellList(s.get('id')) });
+    case 'machine_jobs': if (!can(M.serah, 'write')) g(M.config, M.mutu); return json(await machine.jobList({ machine: s.get('machine') || '', status: s.get('status') || '' }));
+    case 'ekat_status': g(M.config, M.pengadaan, M.mutu); return json(await ekat.ekatStatus());
+    case 'ekat_search': g(M.config, M.pengadaan, M.kft); return json({ rows: await ekat.ekatSearch({ q: s.get('q') || '' }) });
+    case 'ekat_items': { g(M.pengadaan, M.gudang); const ids = (s.get('ids') || '').split(',').filter(Boolean).slice(0, 100); return json({ rows: Object.fromEntries(await ekat.ekatForItems(ids.map(item_id => ({ item_id })))) }); }
+    case 'integration': g(M.config, M.mutu); return json(await integ2.integrationStatus());
+    case 'bcma_stats': g(M.mutu); return json({ stats: await bcma.stats(Number(s.get('days')) || 30), recent: await bcma.recentMismatches() });
+    case 'anchors': g(M.mutu); await integ.ensureAnchor(); return json(await integ.anchorList(Number(s.get('limit')) || 30));
+    case 'anchor_verify': g(M.mutu); return json(await integ.anchorVerify());
+    case 'anchor_export': g(M.mutu); return new Response(await integ.anchorExport(), { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': 'attachment; filename="jangkar-hash-farmasi.txt"' } });
+    case 'depo_rules': g(M.config, M.mutu); return json(await depo.ruleAdmin());
     case 'dispense': g(M.serah, M.farmasi, 'svc.resep.etiket', 'svc.resep.telaah'); return json(await inv.dispensePreview(user, s.get('rx'), s.get('depo') || ''));
     default: return err('Tampilan tidak dikenal.', 400);
   }
-}, [...ALL, 'svc.resep.etiket', 'svc.resep.telaah', 'svc.resep.racik']);
+}, [...ALL, M.bcma, 'svc.resep.etiket', 'svc.resep.telaah', 'svc.resep.racik']);
 
 export const POST = wlRoute(async (req, ctx) => {
   const { user, can } = ctx, b = await body(req), a = b.action, w = (...m) => guard(can, true, ...m), at = ip(ctx);
   try {
     switch (a) {
       case 'settings_save': w(M.config); return json({ ok: true, settings: await inv.saveSettings(user, at, b) });
+      case 'usage_record': w(M.stok, M.gudang); return json(await cost.recordUsage(user, at, b));
+      case 'usage_void': w(M.stok, M.gudang); return json(await cost.voidUsage(user, at, b));
+      case 'machine_save': w(M.config); return json({ ok: true, ...(await machine.machineSave(user, at, b)) });
+      case 'machine_cells_save': w(M.config); return json(await machine.cellSave(user, at, b));
+      case 'machine_job_create': w(M.serah, M.config); return json({ ok: true, ...(await machine.jobCreate(user, at, b)) });
+      case 'machine_job_cancel': w(M.serah, M.config); return json(await machine.jobCancel(user, at, b));
+      case 'ekat_import': w(M.config, M.pengadaan); return json({ ok: true, ...(await ekat.ekatImport(user, at, b)) });
+      case 'ekat_sync': w(M.config, M.pengadaan); return json({ ok: true, ...(await ekat.ekatSync(user, at)) });
+      case 'bcma_verify': w(M.bcma); return json(await bcma.verify(user, b));
+      case 'anchor_now': w(M.mutu); return json(await integ.anchorNow(user, at));
+      case 'anchor_compare': w(M.mutu); return json(await integ.anchorCompare(b.text));
+      case 'depo_rule_save': w(M.config); return json(await depo.saveRule(user, at, b));
+      case 'depo_rule_delete': w(M.config); return json(await depo.deleteRule(user, at, b));
+      case 'depo_sim': w(M.config, M.mutu); return json(await depo.simulate(b));
       case 'location_save': w(M.config); return json({ ok: true, ...(await inv.saveLocation(user, at, b)) });
       case 'user_locations': w(M.config); return json(await inv.userLocations(user, at, b));
       case 'attr_save': w(M.stok, M.kft); return json(await inv.saveAttr(user, at, b));
@@ -100,4 +138,4 @@ export const POST = wlRoute(async (req, ctx) => {
     if (m && !(e instanceof WlError)) return err(m[2].trim(), 409, { code: m[1] });
     throw e;
   }
-}, [...ALL, 'svc.resep.etiket', 'svc.resep.telaah']);
+}, [...ALL, M.bcma, 'svc.resep.etiket', 'svc.resep.telaah']);

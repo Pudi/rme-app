@@ -7,6 +7,7 @@ import { useRealtime } from '@/lib/realtime-client';
 import { hm, dmy } from '../rme/common';
 import { Prescriptions } from '../cws/EhrRx';
 import { RacikTag } from '../cws/rx-parts';
+import BcmaPanel from '../farmasi/Bcma';
 
 /* IMMS — Patient Medication 360 (Blueprint IMMS Mockup B): satu tempat untuk riwayat obat, rekonsiliasi, pemberian (eMAR),
    farmasi klinik (intervensi, PIO/KIE, PTO, dugaan ESO) dan jejak perjalanan obat. v0.96.0: Resep menjadi bagian di sini; v0.98.0: Resep jadi bagian pertama, tampilan diringkas (hanya hal yang perlu perhatian tampil di atas). */
@@ -308,8 +309,9 @@ function Forms({ m, setM, act, busy, d }) {
     case 'recon': return <Modal title={`Mulai rekonsiliasi ${L.transition[m.t].toLowerCase()}`} onClose={close} footer={Ok('Mulai & bandingkan', 'recon.create', { transition: m.t, note: f.note }, 'Rekonsiliasi dibuat.')}>
       <p className="muted">Sistem membandingkan {d.home_meds.filter(h => h.status === 'active').length} obat BPMH aktif dengan {m.t === 'pulang' ? 'resep pulang' : 'order aktif episode ini'}. Item yang sama otomatis ditandai "sesuai — lanjut".</p>{A('note', 'Catatan (opsional)')}</Modal>;
     case 'admin': { const c = m.c, ha = c.high_alert || c.narcotic; const ck = f.checks;
-      return <Modal title={`Beri obat: ${c.name}`} onClose={close} footer={Ok('Catat pemberian', 'admin.record', { handover_item_id: c.id, status: 'given', dose_qty: f.dose_qty, route: f.route, actual_at: f.actual_at, checks: ck, double_check: f.double_check }, 'Pemberian obat tercatat.')}>
+      return <Modal title={`Beri obat: ${c.name}`} onClose={close} footer={Ok('Catat pemberian', 'admin.record', { handover_item_id: c.id, status: 'given', dose_qty: f.dose_qty, route: f.route, actual_at: f.actual_at, checks: ck, double_check: f.double_check, bcma_override: f.bcma_override }, 'Pemberian obat tercatat.')}>
         <p className="muted">{c.signa || '-'} · saldo di ruangan <b>{n2(c.custody)} {c.unit}</b></p>
+        <BcmaPanel itemId={c.id} override={f.bcma_override} onOverride={v => s('bcma_override', v)} onOk={r => setF(x => ({ ...x, checks: r?.ok ? { ...x.checks, pasien: true, obat: true } : x.checks }))} />
         <div className="im-form">{T('dose_qty', `Dosis diberikan (${c.unit}) *`, { inputMode: 'decimal', autoFocus: true })}{T('route', 'Rute')}{T('actual_at', 'Waktu aktual', { type: 'datetime-local' })}</div>
         <div className="im-5r">{[['pasien', 'Benar pasien (2 identitas)'], ['obat', 'Benar obat'], ['dosis', 'Benar dosis'], ['rute', 'Benar rute'], ['waktu', 'Benar waktu']].map(([k, l]) =>
           <label key={k} className={`fx-ck ${ck[k] ? 'on' : ''}`}><input type="checkbox" checked={!!ck[k]} onChange={e => s('checks', { ...ck, [k]: e.target.checked })} /><span><b>{l}</b></span>{ck[k] && <CheckCircle2 size={16} />}</label>)}</div>
@@ -365,7 +367,7 @@ function init(m) {
   switch (m.k) {
     case 'home': return { kind: 'resep', source: 'wawancara', adherence: 'tidak_diketahui' };
     case 'homeEnd': return { status: 'stopped' };
-    case 'admin': return { dose_qty: '', route: m.c.route || '', actual_at: local(), checks: {} };
+    case 'admin': return { dose_qty: '', route: m.c.route || '', actual_at: local(), checks: {}, bcma_override: '' };
     case 'notGiven': return { status: 'hold', actual_at: local() };
     case 'interv': return { category: 'dosis', channel: 'rme', prescription_id: '' };
     case 'respond': return { response: 'accepted' };

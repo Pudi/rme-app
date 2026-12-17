@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Activity, Biohazard, AlertTriangle, ArrowUpRight, BarChart3, BookMarked, Boxes, ClipboardCheck, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, ShieldCheck, ShoppingCart, Stethoscope, Truck, TriangleAlert, Undo2, Warehouse } from 'lucide-react';
+import { Activity, Biohazard, AlertTriangle, ArrowUpRight, BarChart3, BookMarked, Boxes, Cable, Calculator, ClipboardCheck, ClipboardList, GitCompareArrows, HandHelping, MessageSquareText, PackageCheck, Pill, RefreshCw, ShieldCheck, ShoppingCart, Stethoscope, TrendingUp, Truck, TriangleAlert, Undo2, Warehouse } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
@@ -16,15 +16,19 @@ import Transfers from '../farmasi/Transfers';
 import Procurement from '../farmasi/Procurement';
 import Formulary from '../farmasi/Formulary';
 import Quality from '../farmasi/Quality';
+import Usage from '../farmasi/Usage';
+import Forecast from '../farmasi/Forecast';
+import Cost from '../farmasi/Cost';
+import Integration from '../farmasi/Integration';
 
-/* Farmasi — satu menu, tiga kelompok ruang kerja (v0.106.0):
+/* Farmasi — satu menu, tiga kelompok ruang kerja (v0.106.0; v0.107.0 menambah Pemakaian BMHP, Peramalan, Unit Cost, Integrasi):
    Pelayanan (IMMS: resep TRES, sitostatika, farmasi klinik, distribusi ke ruangan & retur, dashboard) ·
    Logistik (SIM-Farmasi: persediaan, penerimaan & karantina, distribusi depo, pengadaan) · Tata kelola (formularium, mutu & audit).
    Telaah & penyerahan resep memakai modul yang sudah ada (tidak diduplikasi); logistik dibaca/ditulis lewat /api/inv. */
 const GROUPS = [['pel', 'Pelayanan', Pill], ['log', 'Logistik', Warehouse], ['tata', 'Tata kelola', ShieldCheck]];
 const TABS = [['resep', 'Resep · TRES', ClipboardCheck, 'pel'], ['sitostatika', 'Sitostatika', Biohazard, 'pel'], ['klinik', 'Farmasi Klinik', Stethoscope, 'pel'], ['distribusi', 'Ke Ruangan & Retur', PackageCheck, 'pel'], ['dashboard', 'Dashboard IMMS', BarChart3, 'pel'],
-  ['stok', 'Persediaan', Boxes, 'log'], ['terima', 'Penerimaan', Truck, 'log'], ['depo', 'Distribusi Depo', Warehouse, 'log'], ['pengadaan', 'Pengadaan', ShoppingCart, 'log'],
-  ['formularium', 'Formularium', BookMarked, 'tata'], ['mutu', 'Mutu & Audit', ShieldCheck, 'tata']];
+  ['stok', 'Persediaan', Boxes, 'log'], ['terima', 'Penerimaan', Truck, 'log'], ['depo', 'Distribusi Depo', Warehouse, 'log'], ['pengadaan', 'Pengadaan', ShoppingCart, 'log'], ['pakai', 'Pemakaian BMHP', ClipboardList, 'log'], ['ramalan', 'Peramalan', TrendingUp, 'log'],
+  ['formularium', 'Formularium', BookMarked, 'tata'], ['mutu', 'Mutu & Audit', ShieldCheck, 'tata'], ['biaya', 'Unit Cost', Calculator, 'tata'], ['integrasi', 'Integrasi', Cable, 'tata']];
 const when = s => (s ? `${dmy(s)} ${hm(s)}` : '-');
 const n2 = v => String(Math.round(Number(v || 0) * 100) / 100).replace('.', ',');
 const age = h => (h < 1 ? '< 1 jam' : h < 48 ? `${h} jam` : `${Math.floor(h / 24)} hari`);
@@ -44,8 +48,10 @@ export default function PharmacyHub({ canWrite }) {
   const visible = useMemo(() => ({
     resep: true, sitostatika: true, klinik: true, distribusi: true, dashboard: true,
     stok: logi, terima: perm.gudang.read || perm.pengadaan.read || perm.mutu.read, depo: perm.gudang.read || perm.stok.read, pengadaan: perm.pengadaan.read,
+    pakai: perm.stok.read || perm.gudang.read, ramalan: perm.pengadaan.read || perm.mutu.read || perm.stok.read,
     formularium: perm.kft.read || perm.propose.read, mutu: perm.mutu.read || perm.pengadaan.read || perm.config.read,
-  }), [logi, perm.gudang.read, perm.pengadaan.read, perm.mutu.read, perm.stok.read, perm.kft.read, perm.propose.read, perm.config.read]);
+    biaya: perm.mutu.read || perm.pengadaan.read, integrasi: perm.config.read || perm.mutu.read || perm.serah.write || perm.pengadaan.read,
+  }), [logi, perm.gudang.read, perm.pengadaan.read, perm.mutu.read, perm.stok.read, perm.kft.read, perm.propose.read, perm.config.read, perm.serah.write]);
   const reload = useCallback(() => api('/api/inv?view=boot', 'GET', undefined, { background: true }).then(setBoot).catch(() => {}), []);
   useEffect(() => { reload(); const t = setInterval(reload, 120000); return () => clearInterval(t); }, [reload]);
   useEffect(() => {
@@ -78,8 +84,12 @@ export default function PharmacyHub({ canWrite }) {
         {tab === 'terima' && visible.terima && <Receiving />}
         {tab === 'depo' && visible.depo && <Transfers />}
         {tab === 'pengadaan' && visible.pengadaan && <Procurement />}
+        {tab === 'pakai' && visible.pakai && <Usage />}
+        {tab === 'ramalan' && visible.ramalan && <Forecast />}
         {tab === 'formularium' && visible.formularium && <Formulary />}
         {tab === 'mutu' && visible.mutu && <Quality sub={sub} />}
+        {tab === 'biaya' && visible.biaya && <Cost />}
+        {tab === 'integrasi' && visible.integrasi && <Integration sub={sub} />}
       </div>
     </InvCtx.Provider>
   );
