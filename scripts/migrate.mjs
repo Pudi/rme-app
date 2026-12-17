@@ -14,6 +14,8 @@ import { MDC_SCHEMA } from './mdc-schema.mjs';
 import { RIS_SCHEMA, RIS_MODALITIES } from './ris-schema.mjs';
 import { ICU_SCHEMA, ICU_SETTING } from './icu-schema.mjs';
 import { RPT_SCHEMA } from './rpt-schema.mjs';
+import { UCOD_SCHEMA } from './ucod-schema.mjs';
+import { DEFAULT_RULES as UCOD_RULES } from './ucod-rules-default.mjs';
 import { applyRealtime } from './rt-schema.mjs';
 import { EWS_SCHEMA, EWS_SETTINGS, EWS_PARAMS, EWS_INSTRUMENTS, EWS_RULESETS, EWS_ESCALATION, EWS_GOLDEN_NEWS2 } from './ews-schema.mjs';
 import { MPP_SCHEMA, MPP_SETTINGS, MPP_CRITERIA, MPP_BARRIERS, MPP_CLAIM_ITEMS, MPP_LOS_TARGETS } from './mpp-schema.mjs';
@@ -709,6 +711,10 @@ try {
   // v0.91.0: Observasi Intensif & Alat Bantu Napas (ICU/ICCU/PICU/NICU/HCU) — episode intensif, ventilator/NIV/HFNC, observasi, balance cairan. Seed tidak menimpa konfigurasi.
   await db.query(ICU_SCHEMA);
   await db.query(`INSERT INTO icu.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(ICU_SETTING)]);
+  // v0.103.0: Sertifikat Kematian & engine penyebab dasar kematian (UCoD) — sertifikat, riwayat pengodean, tabel aturan, audit. Benih aturan tidak menimpa perubahan admin.
+  await db.query(UCOD_SCHEMA);
+  for (const r of UCOD_RULES) await db.query(`INSERT INTO ucod.rule (key, kind, data, enabled, builtin, source, note) VALUES ($1,$2,$3,true,true,$4,$5) ON CONFLICT (key) DO NOTHING`,
+    [r.key, r.kind, JSON.stringify(r.data), r.source || '', r.note || '']);
   // v0.92.0: Laporan & Statistik — kunci periode (snapshot SHA-256), input manual indikator mutu, log ekspor
   await db.query(RPT_SCHEMA);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
@@ -1139,6 +1145,7 @@ try {
   const ormsNew = !(await has('svc.ibs'));
   const tresNew = !(await has('svc.resep.telaah'));
   const icuNew = !(await has('svc.icu'));
+  const kemNew = !(await has('svc.kematian'));
   const rptNew = !(await has('svc.laporan.rm'));
   const risNew = !(await has('svc.penunjang_medis.rad.master'));
   // v0.92.0: menu rencana "Laporan & Statistik" (PAGE) menjadi grup berisi laporan per kelompok pengguna — hanya bila belum diubah admin
@@ -1469,6 +1476,17 @@ try {
     console.log('[migrate] Menu Pelayanan Intensif diaktifkan.');
   }
   await seedDone('perm.seed.icu');
+  if (await seedPending('perm.seed.kematian', kemNew, 'svc.kematian')) { // v0.103.0: hak awal Sertifikat Kematian sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const DR = [['svc.kematian.daftar', 1], ['svc.kematian.daftar.issue', 1]];
+    const G = { DOKTER: DR, DOKTER_SP: DR, PPDS: [['svc.kematian.daftar', 1]], KARU: [['svc.kematian.daftar', 0]],
+      REKAM_MEDIS: [['svc.kematian.daftar', 1], ['svc.kematian.daftar.coder', 1], ['svc.kematian.daftar.rules', 0]], MANAJEMEN: [['svc.kematian.daftar', 0]], AUDITOR: [['svc.kematian.daftar', 0], ['svc.kematian.daftar.rules', 0]] };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Sertifikat Kematian diaktifkan.');
+  }
+  await seedDone('perm.seed.kematian');
   if (await seedPending('perm.seed.rpt', rptNew, 'svc.laporan.rm')) { // v0.92.0: hak awal Laporan & Statistik sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const PPA_R = [['svc.laporan.ppa', 0]];
     const G = { REKAM_MEDIS: [['svc.laporan.rm', 1], ['svc.laporan.lock', 1], ['svc.laporan.ppa', 0], ['svc.laporan.mgmt', 0]],

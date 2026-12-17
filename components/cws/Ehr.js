@@ -10,6 +10,7 @@ import { BgLive } from '../rme/BreakGlass';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Timeline } from './EhrClinical';
 import { DiagnosaTindakan } from './EhrDxTx';
+import EhrDeath from '../ucod/EhrDeath';
 import { Services } from './EhrOrders';
 import { Soap } from './EhrSoap';
 import { CpptBoard } from './CpptBoard';
@@ -27,7 +28,7 @@ import ConsentChip from '../dcms/ConsentChip';
 import EhrDischarge from '../dps/EhrDischarge';
 import { TriageBanner, TriageTab, useTriage } from './EhrTriage';
 import DeviceLink from '../mdc/DeviceLink';
-import { PlugZap, Wind } from 'lucide-react';
+import { PlugZap, Wind, ScrollText } from 'lucide-react';
 import EhrIcu from '../icu/EhrIcu';
 
 import { useCan } from '../Shell';
@@ -46,8 +47,11 @@ const TRI = ['tri', 'Triase', Siren];
 const ICU = ['icu', 'Observasi Intensif', Wind];
 // v0.96.1: di menu Lainnya, Observasi Intensif (bila tidak tampil di navigasi utama) berada tepat di atas Status Pasien
 const moreWithIcu = on => (on ? MORE.flatMap(m => (m[0] === 'status' ? [ICU, m] : [m])) : MORE);
+// v0.103.0: Sertifikat Kematian (UCoD) — tampil di menu Lainnya hanya untuk episode dengan disposisi "Meninggal", tepat di bawah Status Pasien
+const SK = ['sk', 'Sertifikat Kematian', ScrollText];
+const withSk = (list, on) => (on ? [...list, SK] : list);
 const INTENSIVE = ['icu', 'hcu', 'nicu', 'picu'];
-const ALL = [TRI, ICU, ...NAV, ...MORE];
+const ALL = [TRI, ICU, ...NAV, ...MORE, SK];
 export default function Ehr({ id: propId }) {
   // id dari URL: kerangka halaman EHR yang di-cache service worker bisa dipakai untuk pasien mana pun saat offline
   const pathname = usePathname();
@@ -64,6 +68,7 @@ export default function Ehr({ id: propId }) {
   const ppiRead = useCan('svc.ppi.patients.monitor').read || useCan('svc.ppi.patients').read;
   const dpsRead = useCan('svc.pulang.dashboard.plan').read || useCan('svc.pulang.dashboard.summary').read;
   const icuRead = useCan('svc.icu.monitor.chart').read || useCan('svc.icu.monitor').read;
+  const skRead = useCan('svc.kematian.daftar').read;
   const moreRef = useRef(null);
   const isIgd = d?.type === 'IGD';
   const [tri, loadTri] = useTriage(id, isIgd);
@@ -90,6 +95,7 @@ export default function Ehr({ id: propId }) {
   // Rawat inap (pernah menempati bed non-IGD): tombol Status Pasien menjadi alur Pemulangan (discharge planning & resume pulang)
   const dpsOn = dpsRead && d.beds.some(b => b.care_type && b.care_type !== 'igd');
   const icuOn = icuRead && d.beds.some(b => b.status === 'active' && INTENSIVE.includes(b.care_type));
+  const skOn = skRead && d.discharge?.disposition === 'meninggal' && !d.discharge.revoked_at;
   const nm = (k, l) => (k === 'status' && dpsOn ? 'Pemulangan' : l);
   const al = allergyState(d), fall = fallRisk(d);
   const pendingOrders = d.orders.filter(o => ['ordered', 'accepted', 'in_progress'].includes(o.status)).length;
@@ -131,9 +137,9 @@ export default function Ehr({ id: propId }) {
           {[...(d.type === 'IGD' ? [TRI, ...NAV] : NAV), ...(icuOn ? [ICU] : [])].map(([k, label, Icon]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => go(k)} aria-current={tab === k ? 'page' : undefined}>
             <Icon size={16} /> <span>{label}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}
           <div className="eh2-more" ref={moreRef}>
-            <button className={MORE.some(m => m[0] === tab) || (tab === 'icu' && !icuOn) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
-              <MoreHorizontal size={16} /> <span>{MORE.some(m => m[0] === tab) ? nm(tab, MORE.find(m => m[0] === tab)[1]) : tab === 'icu' && !icuOn ? ICU[1] : 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
-            {more && <div className="eh2-menu" role="menu">{moreWithIcu(icuRead && !icuOn).filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
+            <button className={MORE.some(m => m[0] === tab) || (tab === 'icu' && !icuOn) || (tab === 'sk' && skOn) ? 'on' : ''} onClick={() => setMore(v => !v)} aria-expanded={more} aria-haspopup="menu">
+              <MoreHorizontal size={16} /> <span>{MORE.some(m => m[0] === tab) ? nm(tab, MORE.find(m => m[0] === tab)[1]) : tab === 'icu' && !icuOn ? ICU[1] : tab === 'sk' && skOn ? SK[1] : 'Lainnya'}</span>{MORE.some(m => badge[m[0]]) && <em>•</em>}</button>
+            {more && <div className="eh2-menu" role="menu">{withSk(moreWithIcu(icuRead && !icuOn), skOn).filter(m => (m[0] !== 'consent' || consentRead) && (m[0] !== 'ops' || opsRead)).map(([k, label, Icon]) => <button key={k} role="menuitem" className={tab === k ? 'on' : ''} onClick={() => go(k)}>
               <Icon size={15} /> <span>{nm(k, label)}</span>{badge[k] && <em>{badge[k]}</em>}</button>)}</div>}
           </div>
           <div className="ehr-nav-sec">DPJP</div>
@@ -158,6 +164,7 @@ export default function Ehr({ id: propId }) {
           {tab === 'bg' && <div className="bg-ehr"><BloodPanel {...ctx} /><DietPanel {...ctx} /></div>}
           {tab === 'ops' && <OrJourney {...ctx} />}
           {tab === 'icu' && icuRead && <EhrIcu {...ctx} />}
+          {tab === 'sk' && skRead && <EhrDeath {...ctx} />}
           {tab === 'log' && <Timeline {...ctx} />}
         </main>
       </div>

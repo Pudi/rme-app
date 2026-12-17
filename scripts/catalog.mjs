@@ -28,6 +28,7 @@ const HDM = 'Blueprint Hospital Document Management (HDM) RSUD R.T. Notopuro v1.
 const ICU = 'Form Pengkajian Alat Bantu Pernafasan & Observasi Intensif RSUD R.T. Notopuro (Des 2026); KMK 1778/2010 Pedoman ICU; STARKES 2022';
 const RPT = 'Juknis SIRS Online v6; PMK 30/2022 (13 INM); Pedoman SKDR & STP Dinkes; KMK 1423/2022 SATUSEHAT; STARKES KMK 1596/2024';
 const RIS = 'IHE Radiology Scheduled Workflow (SWF.b); DICOM PS3.4 Modality Worklist; ACR Manual on MR Safety & Contrast Media; SATUSEHAT Radiologi (ServiceRequest › ImagingStudy › DiagnosticReport); Permenkes 24/2020; Perba BAPETEN 4/2020';
+const KEM = 'WHO ICD-10 Vol. 2 (Medical certification of cause of death; aturan seleksi & modifikasi penyebab dasar); format sertifikat medis penyebab kematian WHO; MPDN Kemenkes';
 const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
 
 export const MENUS = [
@@ -130,6 +131,12 @@ export const MENUS = [
   // hak di dalam EHR (tidak tampil di sidebar)
   ['svc.icu.monitor.chart', 'Observasi Intensif di EHR (alat napas, TTV, obat, balance cairan)', 'PAGE', 'ACTIVE', '/intensif', 'NotebookPen', ICU],
   ['svc.icu.monitor.validate', 'Validasi & TTD Dokter Alat Bantu Napas (QR)', 'PAGE', 'ACTIVE', '/intensif', 'BadgeCheck', ICU],
+  // v0.103.0: Sertifikat Kematian & engine penyebab dasar kematian (UCoD) — penyusunan di EHR (tab Sertifikat Kematian) atau halaman ini; hak di dalam halaman tidak tampil di sidebar
+  ['svc.kematian', 'Sertifikat Kematian', 'GROUP', 'ACTIVE', null, 'FileSignature', KEM],
+  ['svc.kematian.daftar', 'Daftar Kematian & Sertifikat', 'PAGE', 'ACTIVE', '/kematian', 'ScrollText', KEM],
+  ['svc.kematian.daftar.issue', 'Penerbitan & Pembatalan Sertifikat (dokter penanda tangan)', 'PAGE', 'ACTIVE', '/kematian', 'BadgeCheck', KEM],
+  ['svc.kematian.daftar.coder', 'Koder: Verifikasi & Override Penyebab Dasar (UCoD)', 'PAGE', 'ACTIVE', '/kematian?tab=koder', 'ScanSearch', KEM],
+  ['svc.kematian.daftar.rules', 'Master Aturan Engine UCoD & Simulator', 'PAGE', 'ACTIVE', '/kematian?tab=aturan', 'Settings', KEM],
   ['svc.ews', 'Early Warning System', 'GROUP', 'ACTIVE', null, 'Activity', EWS],
   ['svc.ews.monitor', 'Monitor EWS & Alert', 'PAGE', 'ACTIVE', '/ews', 'HeartPulse', EWS],
   ['svc.ews.analytics', 'Analitik EWS', 'PAGE', 'ACTIVE', '/ews/analitik', 'ChartLine', EWS],
