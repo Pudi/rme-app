@@ -3,10 +3,11 @@ import { body } from '@/lib/http';
 import * as or from '@/lib/orms';
 import { providers } from '@/lib/worklist';
 
-/* ORMS — Instalasi Bedah Sentral. GET ?view=episode|board|queue|rooms|quality|case ; POST {action, ...} */
+/* ORMS — Instalasi Bedah Sentral. GET ?view=episode|links|board|queue|rooms|quality|case ; POST {action, ...} */
 export const GET = wlRoute(async (req, { user, can }) => {
   const s = new URL(req.url).searchParams; const v = s.get('view') || 'board';
   if (v === 'episode') return json(await or.episode(user, s.get('encounter'), can));
+  if (v === 'links') return json(await or.links(user, s.get('encounter'), can));
   if (v === 'doctors') return json({ rows: await providers(s.get('q') || '', ['ppa', 'nurse'].includes(s.get('kind')) ? s.get('kind') : 'doctor', s.get('prefer') || '') });
   if (v === 'case') return json(await or.caseDetail(user, s.get('id'), can));
   if (!can(or.MENU.view, 'read')) return json({ error: 'Tidak memiliki hak akses Jadwal Operasi.' }, 403);
@@ -19,7 +20,7 @@ export const GET = wlRoute(async (req, { user, can }) => {
 const ACT = {
   request_create: or.requestCreate, request_update: or.requestUpdate, request_triage: or.requestTriage, request_cancel: or.requestCancel,
   schedule: or.schedule, check: or.checkSchedule, reschedule: or.reschedule, case_cancel: or.caseCancel, add_procedure: or.addProcedure,
-  prep: or.savePrep, preanesthesia: or.savePreAnesthesia, marking: or.saveMarking, site_plan: or.saveSitePlan, advance: or.advance, checklist: or.saveChecklist,
+  prep: or.savePrep, kit: or.saveKit, preanesthesia: or.savePreAnesthesia, marking: or.saveMarking, site_plan: or.saveSitePlan, advance: or.advance, checklist: or.saveChecklist,
   report: or.saveReport, pacu: or.addPacu, handover: or.handover, room_save: or.roomSave,
 };
 export const POST = wlRoute(async (req, { user, can }) => {

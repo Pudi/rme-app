@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowRight, BedDouble, BellRing, Building2, CalendarClock, ChartColumn, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, ClipboardList, Clock, DoorOpen, ExternalLink, Eye, EyeOff, Gauge, HeartPulse, MoreHorizontal, MousePointerClick, Plus, RefreshCw, Search, Settings, ShieldAlert, ShieldCheck, Siren, Timer, Wrench, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, BedDouble, BellRing, Building2, CalendarClock, ChartColumn, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, ClipboardList, Clock, DoorOpen, ExternalLink, Eye, EyeOff, Gauge, HeartPulse, Package, MoreHorizontal, MousePointerClick, Plus, RefreshCw, Search, Settings, ShieldAlert, ShieldCheck, Siren, Timer, Wrench, X } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { useCan } from '../Shell';
@@ -187,7 +187,7 @@ function CaseRow({ k, priv, onClick }) {
     <span className="ox-c-stage" role="cell"><MiniRoad status={k.status} /><small>{idx < 0 ? '—' : stageLbl}</small></span>
     <span className="ox-c-st" role="cell"><CasePill s={k.status} />
       {SCHED.includes(k.status) && <span className={`ox-ready${k.readiness.ready ? ' ok' : ''}`} title={k.readiness.ready ? 'Semua item kritis lengkap' : `Belum: ${k.readiness.missing.join(', ')}`}>{k.readiness.ready ? <Check size={12} aria-hidden="true" /> : <CircleDashed size={12} aria-hidden="true" />}{k.readiness.done}/{k.readiness.total} siap</span>}
-      {k.delay > 15 && <small className="ox-late">+{k.delay} mnt</small>}</span>
+      {k.kit?.rx > 0 && <span className={`ox-kit${k.kit.gear_total && k.kit.gear_done === k.kit.gear_total ? ' ok' : ''}`} title="Paket operasi dari dokter: instrumen/alat yang sudah disiapkan"><Package size={12} aria-hidden="true" />{k.kit.gear_total ? `${k.kit.gear_done}/${k.kit.gear_total}` : `${k.kit.rx}`}</span>}{k.delay > 15 && <small className="ox-late">+{k.delay} mnt</small>}</span>
   </button>;
 }
 
@@ -353,6 +353,7 @@ function CaseModal({ k, b, priv, setModal, onClose }) {
     </div>
     <ul className="or-procs">{k.procedures.map(p => <li key={p.procedure_id}><span className="or-seq">{p.seq}</span><div><b>{p.name}</b><small>{[p.specialty, p.operator_name].filter(Boolean).join(' · ')}</small></div><Lat v={p.laterality} /></li>)}</ul>
     {['CONFIRMED', 'PREPARATION'].includes(k.status) && <div className={`or-note ${k.readiness.ready ? 'ok' : 'warn'}`}>{k.readiness.ready ? '✓ Semua item kritis persiapan lengkap.' : `Belum lengkap: ${k.readiness.missing.join(', ')}`}</div>}
+    {k.kit?.rx > 0 && <div className="or-note ok"><Package size={14} aria-hidden="true" /> Paket operasi dari dokter: {k.kit.rx} resep{k.kit.gear_total ? ` · alat ${k.kit.gear_done}/${k.kit.gear_total} siap` : ''} · obat {k.kit.drug_state === 'dispensed' ? 'sudah diserahkan' : k.kit.drug_state === 'ordered' ? 'menunggu telaah farmasi' : 'disiapkan farmasi'}.</div>}
     <div className="or-cm-cl">{['SIGN_IN', 'TIME_OUT', 'SIGN_OUT'].map(p => { const c = k.checklists.find(x => x.phase === p); return <span key={p} className={c?.status === 'DONE' ? 'ok' : ''}>{c?.status === 'DONE' ? '✓' : '○'} {p.replace('_', ' ')}</span>; })}</div>
   </Modal>;
 }

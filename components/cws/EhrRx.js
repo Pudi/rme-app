@@ -6,7 +6,7 @@ import { Modal } from '../ui';
 import { allergyState } from './EhrAssessment';
 import { DddAlerts, MyStats, RX_ST, RxFeedback, St } from './EhrOrders';
 import { PrepSummary, RacikTag } from './rx-parts';
-import { PREP_CATS, RACIK_FORMS, RACIK_FRACTIONS, fmtDose, groupItems, isRacik, nextRacikNo, templateType } from '@/lib/rx-racik';
+import { PREP_CATS, RACIK_FORMS, RACIK_FRACTIONS, RACIK_NOTE_MAX, RACIK_SPOON_ML, RACIK_VEHICLES, RACIK_VOL, fmtDose, groupItems, isLiquidForm, isRacik, nextRacikNo, templateType } from '@/lib/rx-racik';
 import { parseStrength } from '@/lib/signa';
 
 /* Resep (v0.98.0, tampilan dirombak): satu komposer untuk obat biasa, obat racik, template (obat · racik · campuran · paket operasi)
@@ -24,11 +24,18 @@ const nOf = v => { const x = Number(String(v ?? '').replace(',', '.')); return N
 const amt = (v, u) => { const t = u === 'mg' && v >= 1000 ? `${r2(v / 1000)} g` : `${r2(v)} ${u}`; return t.replace('.', ','); };
 
 /* baris resep di keranjang */
-const base = (dr, p = {}) => ({ _k: uid(), drug_id: dr.drug_id || dr.id, name: dr.name, unit: dr.unit, route: dr.route, strength: dr.strength, qty: p.qty || dr.qty || 1, signa: p.signa ?? dr.signa ?? '',
+const base = (dr, p = {}) => ({ _k: uid(), drug_id: dr.drug_id || dr.id, name: dr.name, unit: dr.unit, unit0: dr.unit0 ?? dr.unit, dform: dr.dform ?? dr.form, route: dr.route, strength: dr.strength, qty: p.qty || dr.qty || 1, signa: p.signa ?? dr.signa ?? '',
   note: p.note ?? dr.note ?? '', high_alert: dr.high_alert, narcotic: dr.narcotic });
-const fixQty = x => (isRacik(x) ? { ...x, qty: r2(nOf(x.racik_dose) * nOf(x.racik_qty)) } : x);
-const comp = (dr, g, dose = 1) => fixQty({ ...base(dr, { signa: g.signa }), racik_no: g.no, racik_form: g.form, racik_qty: g.qty, racik_dose: dose });
-const toPayload = x => ({ drug_id: x.drug_id, name: x.name, unit: x.unit, route: x.route, qty: x.qty, signa: x.signa, note: x.note, racik_no: x.racik_no || null, racik_form: x.racik_form || null, racik_qty: x.racik_qty ?? null, racik_dose: x.racik_dose ?? null });
+/* Komponen cair pada sirup racik (sirup/suspensi/tetes): takaran & jumlah dalam mL. Item dari template tanpa bentuk obat dikenali dari satuan 'mL'. */
+const isLiqComp = x => !!RACIK_FORMS[x?.racik_form]?.liquid && (isLiquidForm(x.dform) || x.unit === 'mL');
+/* qty = takaran × jumlah sediaan; sirup racik: takaran per sendok takar (5 mL) × (volume botol ÷ 5) */
+const fixQty = x => {
+  if (!isRacik(x)) return x;
+  const F = RACIK_FORMS[x.racik_form];
+  return { ...x, qty: r2(nOf(x.racik_dose) * (F?.liquid ? nOf(x.racik_qty) / RACIK_SPOON_ML : nOf(x.racik_qty))), unit: isLiqComp(x) ? 'mL' : (x.unit0 ?? x.unit) };
+};
+const comp = (dr, g, dose = 1) => fixQty({ ...base(dr, { signa: g.signa }), racik_no: g.no, racik_form: g.form, racik_qty: g.qty, racik_dose: dose, racik_note: g.note || '' });
+const toPayload = x => ({ drug_id: x.drug_id, name: x.name, unit: x.unit, route: x.route, qty: x.qty, signa: x.signa, note: x.note, racik_no: x.racik_no || null, racik_form: x.racik_form || null, racik_qty: x.racik_qty ?? null, racik_dose: x.racik_dose ?? null, racik_note: x.racik_note || null });
 const mergePrep = (cur, add) => {
   if (!add?.items?.length) return cur;
   if (!cur) return { name: add.name || '', items: add.items.map(x => ({ ...x })) };
@@ -58,19 +65,33 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
   const [chk, setChk] = useState(null);
   const [ddd, setDdd] = useState(null);
   const [noteOpen, setNoteOpen] = useState({});
+  const [links, setLinks] = useState([]); // permintaan operasi terbuka pasien (ORMS) untuk menautkan resep/paket
+  const [opId, setOpId] = useState('');
 
   useEffect(() => { const t = setTimeout(() => api(`/api/cws/drugs?q=${encodeURIComponent(term)}`, 'GET', undefined, { background: true }).then(setDrugs).catch(() => setDrugs([])), 250); return () => clearTimeout(t); }, [term]);
   const loadTpls = useCallback(() => api('/api/cws/templates?kind=RX', 'GET', undefined, { background: true }).then(setTpls).catch(() => setTpls([])), []);
   useEffect(() => { loadTpls(); api('/api/cws/stats', 'GET', undefined, { background: true }).then(setStats).catch(() => setStats({ error: true })); }, [loadTpls]);
   useEffect(() => { if ((side === 'paket' || prep) && !pkgs) api('/api/cws/rx-packages', 'GET', undefined, { background: true }).then(setPkgs).catch(() => setPkgs({ packages: [], refs: {}, phases: {} })); }, [side, prep, pkgs]);
 
+  /* v0.99: tautkan resep/paket ke permintaan operasi ORMS. Petunjuk dari panel Perjalanan Operasi (sessionStorage 'rx.opFor') langsung memilih permintaan & membuka tab Paket. */
+  useEffect(() => {
+    let live = true;
+    api(`/api/orms?view=links&encounter=${id}`, 'GET', undefined, { background: true }).then(r => {
+      if (!live) return; const rows = r?.rows || []; setLinks(rows);
+      let hint = null; try { hint = sessionStorage.getItem('rx.opFor'); sessionStorage.removeItem('rx.opFor'); } catch { /* abaikan */ }
+      if (hint && rows.some(x => x.request_id === hint)) { setOpId(hint); setSide('paket'); setView('pick'); }
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [id]);
+  const opSel = links.find(x => x.request_id === opId) || null;
+  const suggest = useMemo(() => new Set(opSel ? opSel.suggest : links.flatMap(x => x.suggest || [])), [opSel, links]);
   const inCart = useMemo(() => new Set(cart.map(x => x.drug_id)), [cart]);
   const blocks = useMemo(() => groupItems(cart), [cart]);
   const nDrugs = cart.length;
   const nCount = blocks.length + (target && !blocks.some(b => b.type === 'racik' && b.no === target.no) ? 1 : 0);
 
   /* ---------- cek ATC/DDD langsung saat resep disusun ---------- */
-  const sig = JSON.stringify(cart.map(x => [x.drug_id, x.qty, x.signa, x.racik_no, x.racik_form, x.racik_qty, x.racik_dose]));
+  const sig = JSON.stringify(cart.map(x => [x.drug_id, x.qty, x.signa, x.racik_no, x.racik_form, x.racik_qty, x.racik_dose, x.racik_note]));
   useEffect(() => {
     if (!cart.length) { setChk(null); return undefined; }
     const t = setTimeout(() => api(`/api/cws/encounters/${id}/prescriptions/check`, 'POST', { items: cart.map(toPayload) }, { background: true }).then(setChk).catch(() => setChk(null)), 450);
@@ -86,7 +107,7 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
   };
   const addComponent = dr => {
     if (inCart.has(dr.drug_id || dr.id)) { toast('Sudah di resep', dr.name, 'warn'); return; }
-    setCart(c => { const head = c.find(x => x.racik_no === target.no) || target; const g = { no: target.no, form: head.racik_form || head.form, qty: head.racik_qty ?? head.qty, signa: head.signa || '' }; return [...c, comp(dr, g)]; });
+    setCart(c => { const head = c.find(x => x.racik_no === target.no) || target; const g = { no: target.no, form: head.racik_form || head.form, qty: head.racik_qty ?? head.qty, signa: head.signa || '', note: head.racik_note || '' }; return [...c, comp(dr, g)]; });
   };
   const pickDrug = (dr, p) => (target ? addComponent(dr) : addSingle(dr, p));
   const startRacik = () => {
@@ -95,7 +116,7 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
   };
   const setGroup = (no, patch) => {
     setCart(c => c.map(x => (x.racik_no === no ? fixQty({ ...x, ...patch }) : x)));
-    setTarget(t => (t && t.no === no ? { ...t, form: patch.racik_form ?? t.form, qty: patch.racik_qty ?? t.qty, signa: patch.signa ?? t.signa } : t));
+    setTarget(t => (t && t.no === no ? { ...t, form: patch.racik_form ?? t.form, qty: patch.racik_qty ?? t.qty, signa: patch.signa ?? t.signa, note: patch.racik_note ?? t.note } : t));
   };
   const removeGroup = no => { setCart(c => c.filter(x => x.racik_no !== no)); setTarget(t => (t && t.no === no ? null : t)); };
   const removeItem = i => setCart(c => c.filter((_, j) => j !== i));
@@ -105,7 +126,7 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
   const useTpl = t => {
     const off = Math.max(0, ...cart.map(x => x.racik_no || 0));
     const have = new Set(cart.map(x => x.drug_id || x.name));
-    const fresh = t.items.filter(x => !have.has(x.drug_id || x.name)).map(x => fixQty({ ...base(x, { qty: x.qty, signa: x.signa }), ...(x.racik_no ? { racik_no: x.racik_no + off, racik_form: x.racik_form, racik_qty: x.racik_qty, racik_dose: x.racik_dose } : {}) }));
+    const fresh = t.items.filter(x => !have.has(x.drug_id || x.name)).map(x => fixQty({ ...base(x, { qty: x.qty, signa: x.signa }), ...(x.racik_no ? { racik_no: x.racik_no + off, racik_form: x.racik_form, racik_qty: x.racik_qty, racik_dose: x.racik_dose, racik_note: x.racik_note || '' } : {}) }));
     setCart(c => [...c, ...fresh]); if (t.prep) setPrep(p => mergePrep(p, t.prep)); setTarget(null); setUsedTpl(t.id); setView('cart');
     toast('Template dimuat', `${t.name} · ${fresh.length} obat${t.prep?.items?.length ? ` · ${t.prep.items.length} alat/persiapan` : ''}${fresh.length < t.items.length ? ` (${t.items.length - fresh.length} sudah ada)` : ''}`);
   };
@@ -139,8 +160,8 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
     if (rk) { toast('Aturan pakai racikan belum diisi', `Racik ${rk.no}: isi signa sebelum mengirim.`, 'warn'); setView('cart'); setTimeout(() => document.querySelector(`[data-rsig="${rk.no}"]`)?.focus(), 50); return undefined; }
     setBusy(true);
     try {
-      const r = await api(`/api/cws/encounters/${id}/prescriptions`, 'POST', { ...opt, items: cart.map(toPayload), prep: prep?.items?.length ? prep : null, idempotency_key: uid(), confirm_duplicate, template_id: usedTpl, ...ack });
-      toast('Resep terkirim ke farmasi', r.number); setCart([]); setPrep(null); setTarget(null); setUsedTpl(null); setOpt({ cito: false, kind: 'regular', note: '' }); setDdd(null); setView('pick'); reload();
+      const r = await api(`/api/cws/encounters/${id}/prescriptions`, 'POST', { ...opt, items: cart.map(toPayload), prep: prep?.items?.length ? prep : null, idempotency_key: uid(), confirm_duplicate, template_id: usedTpl, orms_request_id: opId || null, ...ack });
+      toast('Resep terkirim ke farmasi', r.number); setCart([]); setPrep(null); setTarget(null); setUsedTpl(null); setOpt({ cito: false, kind: 'regular', note: '' }); setDdd(null); setOpId(''); setView('pick'); reload();
     } catch (e) {
       if (e.code === 'CWS-DUP' && confirm(`${e.message}\n\nTetap kirim?`)) return submit(true, ack);
       if (e.code === 'CWS-DDD') { setDdd({ alerts: e.data?.alerts || [], reason: ack.ddd_reason || '', dup: confirm_duplicate, msg: e.message }); return undefined; }
@@ -204,9 +225,10 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
               {side === 'paket' && <>
                 <p className="rc-hint"><AlertTriangle size={13} /> Rekomendasi awal — wajib disahkan Komite Farmasi & Terapi.</p>
                 {!pkgs && <ul className="rc-list">{[0, 1, 2].map(i => <li key={i} className="skl" />)}</ul>}
-                <ul className="rc-tpls">{(pkgs?.packages || []).map(p => <li key={p.id}><button type="button" className="rc-tpl" onClick={() => setPreview(p)} aria-label={`Lihat ${p.name}`}>
+                {opSel && <p className="rc-hint rc-hint-op"><Scissors size={13} /> Untuk <b>{opSel.number}</b> · {opSel.procedure}{opSel.n_proc > 1 ? ` +${opSel.n_proc - 1}` : ''}. Saran paket hanya dari kata kunci nama tindakan; dokter memilih sendiri.</p>}
+                <ul className="rc-tpls">{[...(pkgs?.packages || [])].sort((a, b) => Number(suggest.has(b.id)) - Number(suggest.has(a.id))).map(p => <li key={p.id}><button type="button" className="rc-tpl" onClick={() => setPreview(p)} aria-label={`Lihat ${p.name}`}>
                   <span className="rc-ti operasi"><Scissors size={16} /></span>
-                  <span className="rc-tt"><b>{p.name}</b><small>{p.summary} · {p.items.length} obat · {p.prep.length} alat/persiapan</small></span><ChevronRight size={15} /></button></li>)}</ul>
+                  <span className="rc-tt"><b>{p.name}{suggest.has(p.id) && <em className="rc-sug">Disarankan</em>}</b><small>{p.summary} · {p.items.length} obat · {p.prep.length} alat/persiapan</small></span><ChevronRight size={15} /></button></li>)}</ul>
               </>}
             </section>
 
@@ -217,6 +239,10 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
               <div className="seg rc-kind" role="radiogroup" aria-label="Jenis resep">{RX_KIND.map(([k, l]) => <button key={k} role="radio" aria-checked={opt.kind === k} className={opt.kind === k ? 'on' : ''} onClick={() => setOpt(o => ({ ...o, kind: k }))}>{l}</button>)}</div>
               <div className="rc-adds"><button type="button" className="btn sm" onClick={startRacik}><FlaskConical size={14} /> Racik</button>
                 {!prep && <button type="button" className="btn sm" onClick={() => setPrep({ name: '', items: [] })}><Scissors size={14} /> Paket operasi</button>}</div>
+              {links.length > 0 && <label className={`rc-op${opId ? ' on' : ''}`}><Scissors size={14} aria-hidden="true" /><span>Untuk operasi</span>
+                <select value={opId} onChange={e => setOpId(e.target.value)} aria-label="Tautkan resep ke permintaan operasi">
+                  <option value="">Tidak ditautkan</option>
+                  {links.map(l => <option key={l.request_id} value={l.request_id}>{l.number} · {l.procedure}{l.n_proc > 1 ? ` +${l.n_proc - 1}` : ''} · {l.scheduled_start ? `${fmtTime(l.scheduled_start)} ${l.room_code || ''}` : 'belum dijadwalkan'}</option>)}</select></label>}
 
               {!nCount && !prep ? <div className="rc-empty"><Pill size={26} /><b>Resep kosong</b><span>Pilih obat, template, atau paket.</span></div>
                 : <ol className="rc-items">
@@ -224,7 +250,7 @@ export function Prescriptions({ d, id, reload, toast, can, hideAllergy }) {
                     ? <SingleItem key={b.item._k} x={b.item} i={b.idx} chk={chk} lv={lvOf(b.idx)} upd={upd} remove={removeItem} noteOpen={noteOpen} setNoteOpen={setNoteOpen} />
                     : <RacikCard key={`r${b.no}`} g={b} chk={chk} lvOf={lvOf} cart={cart} active={target?.no === b.no} setGroup={setGroup} upd={upd} removeItem={removeItem} removeGroup={removeGroup}
                       activate={() => { setTarget({ no: b.no, form: b.form, qty: b.qty, signa: b.signa }); setView('pick'); setSide('obat'); }} />)}
-                  {target && !blocks.some(b => b.type === 'racik' && b.no === target.no) && <RacikCard key={`r${target.no}`} g={{ no: target.no, form: target.form, qty: target.qty, signa: target.signa, items: [], idxs: [] }} chk={chk} lvOf={lvOf} cart={cart} active
+                  {target && !blocks.some(b => b.type === 'racik' && b.no === target.no) && <RacikCard key={`r${target.no}`} g={{ no: target.no, form: target.form, qty: target.qty, signa: target.signa, note: target.note || '', items: [], idxs: [] }} chk={chk} lvOf={lvOf} cart={cart} active
                     setGroup={setGroup} upd={upd} removeItem={removeItem} removeGroup={removeGroup} activate={() => { setView('pick'); setSide('obat'); }} />}
                 </ol>}
               <datalist id="signa-list">{SIGNA_LIST.map(s => <option key={s} value={s} />)}</datalist>
@@ -285,32 +311,47 @@ function SingleItem({ x, i, chk, lv, upd, remove, noteOpen, setNoteOpen }) {
   </li>;
 }
 
-/* ---------- racikan: bentuk, jumlah sediaan, aturan pakai, dan komponen ---------- */
+/* ---------- racikan: bentuk, jumlah sediaan, aturan pakai, dan komponen ----------
+   Sirup racik (v0.99): satu botol; jumlah = volume botol (mL); takaran komponen per sendok takar (5 mL):
+   padat (tablet digerus) = jumlah tablet per sendok; cair (sirup/suspensi) = mL per sendok. Pembawa dicatat di catatan racikan. */
+const SIRUP_SIGNA_Q = ['3 x 1 sdt', '3 x 1/2 sdt', '2 x 1 sdt', '3 x 2 sdt'];
+const LIQ_ML = [1, 2.5, 5];
 function RacikCard({ g, chk, lvOf, cart, active, setGroup, upd, removeItem, removeGroup, activate }) {
   const F = RACIK_FORMS[g.form] || RACIK_FORMS.puyer;
+  const sirup = !!F.liquid;
   const noSig = !String(g.signa || '').trim();
   const idxOf = x => cart.indexOf(x);
+  const liqSum = r2(g.items.filter(isLiqComp).reduce((n, x) => n + nOf(x.racik_dose), 0));
+  const over = sirup && liqSum > RACIK_SPOON_ML;
+  const vol = nOf(g.qty);
+  const pickForm = k => setGroup(g.no, { racik_form: k, ...(k === 'sirup' && g.form !== 'sirup' ? { racik_qty: 60 } : k !== 'sirup' && g.form === 'sirup' ? { racik_qty: 10 } : {}) });
   return <li className={`rc-rk${active ? ' act' : ''}`}>
     <header><span className="rc-rk-n"><FlaskConical size={15} /> Racik {g.no}</span>
-      <div className="seg sm rc-forms" role="radiogroup" aria-label={`Bentuk racikan ${g.no}`}>{Object.entries(RACIK_FORMS).map(([k, f]) => <button key={k} role="radio" aria-checked={g.form === k} className={g.form === k ? 'on' : ''} onClick={() => setGroup(g.no, { racik_form: k })}>{f.label}</button>)}</div>
+      <div className="seg sm rc-forms" role="radiogroup" aria-label={`Bentuk racikan ${g.no}`}>{Object.entries(RACIK_FORMS).map(([k, f]) => <button key={k} role="radio" aria-checked={g.form === k} className={g.form === k ? 'on' : ''} onClick={() => pickForm(k)} title={f.label}>{f.short}</button>)}</div>
       <button className="icon-btn" onClick={() => removeGroup(g.no)} aria-label={`Hapus racikan ${g.no}`}><Trash2 size={14} /></button></header>
     <div className="rc-it-f">
-      <div className="rc-qty"><span className="rc-fl">Jumlah</span><Stepper value={g.qty} onChange={v => setGroup(g.no, { racik_qty: v })} label={`Jumlah ${F.unit} racikan ${g.no}`} /><small>{F.unit}</small></div>
-      <div className="rc-sig"><span className="rc-fl">Aturan pakai</span><input data-rsig={g.no} className={noSig ? 'need' : ''} value={g.signa || ''} onChange={e => setGroup(g.no, { signa: e.target.value })} placeholder={`mis. 3 x 1 ${F.unit}`} list="signa-list" aria-label={`Aturan pakai racikan ${g.no}`} />
-        <div className="rc-sq">{RK_SIGNA_Q.map(s => <button key={s} type="button" className={g.signa === s ? 'on' : ''} onClick={() => setGroup(g.no, { signa: s })}>{s}</button>)}</div></div></div>
+      <div className="rc-qty"><span className="rc-fl">{sirup ? 'Volume botol' : 'Jumlah'}</span><Stepper value={g.qty} step={sirup ? 10 : 1} min={sirup ? RACIK_VOL.min : 1} onChange={v => setGroup(g.no, { racik_qty: v })} label={sirup ? `Volume botol racikan ${g.no}` : `Jumlah ${F.unit} racikan ${g.no}`} /><small>{F.unit}</small>
+        {sirup && <div className="rc-fr">{RACIK_VOL.presets.map(v => <button key={v} type="button" className={vol === v ? 'on' : ''} onClick={() => setGroup(g.no, { racik_qty: v })} aria-label={`Volume ${v} mL`}>{v}</button>)}</div>}</div>
+      <div className="rc-sig"><span className="rc-fl">Aturan pakai</span><input data-rsig={g.no} className={noSig ? 'need' : ''} value={g.signa || ''} onChange={e => setGroup(g.no, { signa: e.target.value })} placeholder={sirup ? 'mis. 3 x 1 sdt' : `mis. 3 x 1 ${F.unit}`} list="signa-list" aria-label={`Aturan pakai racikan ${g.no}`} />
+        <div className="rc-sq">{(sirup ? SIRUP_SIGNA_Q : RK_SIGNA_Q).map(s => <button key={s} type="button" className={g.signa === s ? 'on' : ''} onClick={() => setGroup(g.no, { signa: s })}>{s}</button>)}</div></div></div>
+    {sirup && <div className="rc-veh"><span className="rc-fl">Pembawa</span><input value={g.note || ''} maxLength={RACIK_NOTE_MAX} onChange={e => setGroup(g.no, { racik_note: e.target.value })} placeholder={`ad ${vol || 60} mL dengan…`} aria-label={`Pembawa racikan ${g.no}`} />
+      <div className="rc-sq">{RACIK_VEHICLES.map(v => <button key={v} type="button" className={g.note === v ? 'on' : ''} onClick={() => setGroup(g.no, { racik_note: v })}>{v}</button>)}</div></div>}
     <ul className="rc-comps">
-      {g.items.map(x => { const i = idxOf(x); const lv = lvOf(i); const st = parseStrength(x.strength); const dose = nOf(x.racik_dose);
+      {g.items.map(x => { const i = idxOf(x); const lv = lvOf(i); const st = parseStrength(x.strength); const dose = nOf(x.racik_dose); const liq = isLiqComp(x); const per = sirup ? 'sendok' : F.unit;
         return <li key={x._k} className={`rc-comp lv-${lv}`}>
-          <div className="rc-comp-h"><span className="rc-it-t"><b>{x.name}</b><small>{st && dose > 0 ? `${amt(st.value * dose, st.uom)} per ${F.unit} · ` : ''}total {r2(nOf(x.qty))} {x.unit}{x.high_alert && <i className="ha">HA</i>}{x.narcotic && <i className="ha nk">N</i>}</small></span>
+          <div className="rc-comp-h"><span className="rc-it-t"><b>{x.name}</b><small>{!liq && st && dose > 0 ? `${amt(st.value * dose, st.uom)} per ${per} · ` : ''}total {r2(nOf(x.qty))} {x.unit}{x.high_alert && <i className="ha">HA</i>}{x.narcotic && <i className="ha nk">N</i>}</small></span>
             <button className="icon-btn" onClick={() => removeItem(i)} aria-label={`Hapus ${x.name} dari racikan`}><Trash2 size={14} /></button></div>
           <DddLine r={chk?.items?.[i]} lv={lv} />
-          <div className="rc-dose"><span className="rc-fl">Takaran per {F.unit}</span><Stepper value={x.racik_dose} step={nOf(x.racik_dose) < 1 ? 0.25 : 0.5} min={0.25} onChange={v => upd(i, 'racik_dose', v)} label={`Takaran ${x.name}`} />
-            <div className="rc-fr">{RACIK_FRACTIONS.map(([v, l]) => <button key={v} type="button" className={nOf(x.racik_dose) === v ? 'on' : ''} onClick={() => upd(i, 'racik_dose', v)} aria-label={`Takaran ${l} ${x.unit}`}>{l}</button>)}</div><small>{x.unit}</small></div>
+          <div className="rc-dose"><span className="rc-fl">{liq ? 'mL' : 'Takaran'} per {per}</span>
+            <Stepper value={x.racik_dose} step={liq ? 0.5 : nOf(x.racik_dose) < 1 ? 0.25 : 0.5} min={liq ? 0.5 : 0.25} onChange={v => upd(i, 'racik_dose', v)} label={`Takaran ${x.name}`} />
+            <div className="rc-fr">{liq ? LIQ_ML.map(v => <button key={v} type="button" className={nOf(x.racik_dose) === v ? 'on' : ''} onClick={() => upd(i, 'racik_dose', v)} aria-label={`Takaran ${v} mL`}>{String(v).replace('.', ',')}</button>)
+              : RACIK_FRACTIONS.map(([v, l]) => <button key={v} type="button" className={nOf(x.racik_dose) === v ? 'on' : ''} onClick={() => upd(i, 'racik_dose', v)} aria-label={`Takaran ${l} ${x.unit}`}>{l}</button>)}</div><small>{liq ? 'mL' : x.unit}</small></div>
         </li>; })}
       {!g.items.length && <li className="rc-comp-e">Pilih obat di daftar untuk menjadi komponen racikan ini.</li>}
     </ul>
+    {over && <p className="rc-warn" role="alert"><AlertTriangle size={13} /> Komponen cair {String(liqSum).replace('.', ',')} mL per sendok melebihi {RACIK_SPOON_ML} mL — kurangi takarannya.</p>}
     <footer><button type="button" className={`btn sm${active ? ' primary' : ''}`} onClick={activate} aria-pressed={active}><Plus size={14} /> {active ? 'Pilih obat…' : 'Komponen'}</button>
-      {g.items.length > 0 && <small className="muted">{g.items.length} komponen</small>}</footer>
+      {g.items.length > 0 && <small className="muted">{g.items.length} komponen{sirup ? ` · 1 sendok = ${RACIK_SPOON_ML} mL · ${r2(vol / RACIK_SPOON_ML)} sendok` : ''}</small>}</footer>
   </li>;
 }
 
@@ -386,10 +427,10 @@ function History({ list, can, id, toast, reload, cancel }) {
     {list.map(p => { const o = open.has(p.id); const bl = groupItems(p.items); const summary = bl.map(b => (b.type === 'single' ? b.item.name : `Racik ${b.no}`)).join(', ');
       return <div key={p.id} className={`rc-rx${o ? ' open' : ''}`}>
         <button type="button" className="rc-rx-h" aria-expanded={o} onClick={() => toggle(p.id)}>{o ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-          <span className="rc-rx-t"><b>{p.number}</b>{p.cito && <span className="pill-mini bad">CITO</span>}{p.kind !== 'regular' && <span className="pill-mini">{p.kind === 'pulang' ? 'Obat pulang' : 'Plan'}</span>}{p.prep?.items?.length > 0 && <span className="pill-mini"><Scissors size={10} /> Paket</span>}<St m={RX_ST} s={p.status} /></span>
+          <span className="rc-rx-t"><b>{p.number}</b>{p.cito && <span className="pill-mini bad">CITO</span>}{p.kind !== 'regular' && <span className="pill-mini">{p.kind === 'pulang' ? 'Obat pulang' : 'Plan'}</span>}{p.prep?.items?.length > 0 && <span className="pill-mini"><Scissors size={10} /> Paket</span>}{p.orms && <span className="pill-mini" title={`${p.orms.procedure || ''}${p.orms.at ? ` · ${fmtTime(p.orms.at)} ${p.orms.room || ''}` : ''}`}>Operasi {p.orms.number}</span>}<St m={RX_ST} s={p.status} /></span>
           <small className="muted">{p.prescriber_name} · {fmtTime(p.created_at)}</small>{!o && <small className="rc-rx-s">{summary}</small>}</button>
         {o && <div className="rc-rx-b">
-          <ul className="rc-rx-l">{bl.map(b => b.type === 'single' ? <RxLine key={b.item.id} i={b.item} /> : <li key={`r${b.no}`} className="rc-rx-rk"><span className="rc-tag">Racik {b.no}<i>{RACIK_FORMS[b.form]?.label} · {Number(b.qty)} {RACIK_FORMS[b.form]?.unit}</i></span><small className="muted">{b.signa}</small>
+          <ul className="rc-rx-l">{bl.map(b => b.type === 'single' ? <RxLine key={b.item.id} i={b.item} /> : <li key={`r${b.no}`} className="rc-rx-rk"><span className="rc-tag">Racik {b.no}<i>{RACIK_FORMS[b.form]?.label} · {Number(b.qty)} {RACIK_FORMS[b.form]?.unit}</i></span><small className="muted">{b.signa}{b.note ? ` · ${b.note}` : ''}</small>
             <ul>{b.items.map(i => <RxLine key={i.id} i={i} comp />)}</ul></li>)}</ul>
           <PrepSummary prep={p.prep} />
           {p.ddd_override_reason && <small className="muted">Alasan klinis: {p.ddd_override_reason}</small>}
@@ -400,7 +441,7 @@ function History({ list, can, id, toast, reload, cancel }) {
   </section>;
 }
 function RxLine({ i, comp }) {
-  return <li className={i.excluded ? 'tr-ex' : ''}>{i.high_alert && <span className="ha">HA</span>} {i.name} — <b>{comp ? `${fmtDose(i.racik_dose)} ${i.unit}/${RACIK_FORMS[i.racik_form]?.unit || 'sediaan'}` : `${Number(i.qty)} ${i.unit}`}</b>{!comp && <span className="muted"> · {i.signa}</span>}
+  return <li className={i.excluded ? 'tr-ex' : ''}>{i.high_alert && <span className="ha">HA</span>} {i.name} — <b>{comp ? `${fmtDose(i.racik_dose)} ${i.unit}/${RACIK_FORMS[i.racik_form]?.liquid ? 'sdt' : RACIK_FORMS[i.racik_form]?.unit || 'sediaan'}` : `${Number(i.qty)} ${i.unit}`}</b>{!comp && <span className="muted"> · {i.signa}</span>}
     {i.orig && <><span className="tr-chg" title={i.change_reason || ''}>{i.excluded ? 'Tidak diberikan farmasi' : 'Diubah farmasi'}</span><small className="tr-orig">Semula: <s>{i.orig.name} · {Number(i.orig.qty)} {i.orig.unit} · {i.orig.signa}</s>{i.change_reason && <> — {i.change_reason}</>}</small></>}
     {i.ddd_alerts?.length > 0 && <span className={`rx-ddd ${i.ddd_alerts.some(a => a.level === 'danger') ? 'danger' : 'warn'}`} title={i.ddd_alerts.map(a => a.title).join('\n')}><Gauge size={12} /> {i.ddd_alerts.length} alert dikonfirmasi</span>}</li>;
 }

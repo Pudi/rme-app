@@ -194,6 +194,7 @@ export const RELEASES = [
   ['0.101.0', '2026-12-16', 'REST client untuk integrasi (API RME & SATUSEHAT)', '- Tersedia pustaka REST client di lib/api untuk tim TI/integrasi: satu untuk API RME (login token, perpanjangan token otomatis, pendaftaran, EHR, farmasi TRES, KFA) dan satu untuk SATUSEHAT (token, FHIR, KFA, Master Data)\n- Pengambilan token SATUSEHAT kini memakai satu client bersama: lebih hemat permintaan token, pesan galat tetap jelas dan tidak memuat kredensial\n- Tidak ada perubahan tampilan bagi pengguna'],
   ['0.102.0', '2026-12-16', 'REST API v1 untuk integrasi sistem', '- Tersedia REST API berversi di /api/v1 untuk integrasi SIMRS/mitra: pasien, pendaftaran, antrean, worklist, EHR, resep, farmasi TRES, dan KFA\n- Login memakai token (POST /api/v1/auth/token); hak akses sama persis dengan akun di aplikasi\n- Format respons seragam ({ data, meta } / { error }), nomor pelacakan X-Request-Id, dan dokumentasi OpenAPI di /api/v1/openapi.json\n- Akses dari domain lain hanya untuk origin yang didaftarkan admin dan wajib token\n- Tidak ada perubahan tampilan bagi pengguna'],
   ['0.103.0', '2026-12-17', 'Sertifikat Kematian & penentuan otomatis penyebab dasar kematian (UCoD)', '- Menu baru **Pelayanan › Sertifikat Kematian**, dan tab **Sertifikat Kematian** di EHR (menu *Lainnya*, muncul setelah status pasien ditetapkan **Meninggal**)\n- Dokter menyusun sertifikat format WHO: **Bagian I** (a–d, penyebab langsung sampai penyebab paling awal, lengkap dengan selang waktu), **Bagian II**, cara kematian, kehamilan, dan penyebab eksternal bila cedera; kode ICD-10 dipilih lewat pencarian\n- **Engine UCoD** menentukan penyebab dasar kematian otomatis mengikuti aturan seleksi & modifikasi ICD-10 WHO Vol. 2 (prinsip umum, aturan 1–3, A–F, cedera → penyebab eksternal), lengkap dengan peringatan dan jejak “bagaimana engine memutuskan”\n- Hasil engine berstatus **Otomatis** atau **Perlu tinjauan koder**; koder rekam medis dapat **mengonfirmasi** atau **mengubah** (alasan wajib) di tab Antrean koder\n- Sertifikat diterbitkan hanya oleh **dokter** (nomor SMPK/tahun/urut, isi terkunci); koreksi lewat **Revisi** (sertifikat lama dibatalkan dengan alasan). Cetak A4 dengan QR nomor sertifikat\n- Tab **Simulator** untuk melatih/menguji engine tanpa pasien, dan tab **Aturan engine** (admin/RM) untuk melihat, menonaktifkan, atau menambah aturan\n- **Catatan penting:** tabel aturan sebab-akibat masih awal dan belum divalidasi koder/komite rekam medis; hasil engine membantu dan tidak menggantikan verifikasi koder\n- Semua langkah tercatat di jejak audit'],
+  ['0.104.0', '2026-12-17', 'Sirup racik dan paket operasi terhubung ke Jadwal Operasi', '- **Sirup racik** pada resep: tombol **+ Racik** kini punya bentuk **Sirup** selain puyer, kapsul, dan salep. Isi **volume botol** (mis. 60 mL), lalu tiap komponen diberi takaran **per sendok takar (5 mL)**: tablet digerus (mis. ½ tablet) atau sirup/suspensi dalam mL. Jumlah obat yang diminta ke Farmasi dihitung otomatis dan pembawa (aqua, sirup simplex) dicatat pada racikan\n- Pengaman tetap per komponen: alergi, duplikasi, dan dosis harian (sendok takar/hari × takaran). Tablet salut enterik/lepas lambat tetap tidak boleh digerus; total komponen cair tidak boleh melebihi 5 mL per sendok. Etiket sirup racik dicetak satu per botol dengan tulisan **KOCOK DAHULU**\n- **Paket operasi terhubung ke Jadwal Operasi (ORMS)**: pada resep tersedia pilihan **Untuk operasi** yang menautkan resep/paket ke permintaan operasi pasien. Paket rekomendasi yang cocok dengan nama tindakan ditandai **Disarankan** (hanya urutan saran; dokter memilih sendiri)\n- Di **Perjalanan Operasi** (tahap Persiapan) muncul panel **Paket operasi**: daftar obat dari dokter beserta status Farmasi, dan daftar **instrumen & alkes** yang ditandai siap satu per satu oleh tim IBS atau sekaligus dengan **Tandai semua instrumen & alkes siap**. Kesiapan tampil di daftar kesiapan dan di **Jadwal Operasi** (mis. Paket 5/8), tetapi **tidak memblokir** pasien masuk kamar operasi\n- **Farmasi** melihat penanda **Operasi** (jadwal dan kamar) pada resep paket; jejak penautan dan penandaan alat tercatat di timeline ORMS'],
 ];
 
 // [slug, kind, category, title, menu, since, updated, body]
@@ -618,7 +619,7 @@ Deretan pintasan berisi diagnosa dan tindakan yang paling sering **Anda sendiri*
 3. Hasil salinan diberi catatan *Disalin dari <nomor kunjungan>* dan tetap berstatus kerja (belum final). Periksa kembali kesesuaiannya dengan kondisi pasien hari ini.
 
 > Master ICD-10 dan ICD-9-CM dimuat oleh admin Terminologi (Master › Clinical Terminology). Tanpa master ICD-9-CM, tindakan tidak dapat dicatat.`],
-  ['resep-obat-racik-paket', 'GUIDE', 'Rekam Medis', 'Resep: obat racik, template, dan paket operasi', 'svc.rekam_medis.worklist.order', '0.98.0', '0.98.0', `Buka rekam medis pasien › **Obat & Farmasi** (tab **Resep** tampil pertama), atau bagian **Planning (P)** pada SOAP. Layar lebar memakai dua kolom: pilih di kiri, resep di kanan. Di ponsel gunakan tombol **Pilih** dan **Resep**.
+  ['resep-obat-racik-paket', 'GUIDE', 'Rekam Medis', 'Resep: obat racik, template, dan paket operasi', 'svc.rekam_medis.worklist.order', '0.98.0', '0.104.0', `Buka rekam medis pasien › **Obat & Farmasi** (tab **Resep** tampil pertama), atau bagian **Planning (P)** pada SOAP. Layar lebar memakai dua kolom: pilih di kiri, resep di kanan. Di ponsel gunakan tombol **Pilih** dan **Resep**.
 
 ## Obat biasa
 1. Cari obat (Enter menambah hasil teratas) atau ketuk pintasan **Sering**.
@@ -626,10 +627,16 @@ Deretan pintasan berisi diagnosa dan tindakan yang paling sering **Anda sendiri*
 
 ## Obat racik
 1. Tekan **+ Racik**, lalu ketuk obat satu per satu sebagai komponen. Tekan **Selesai** bila cukup.
-2. Pilih bentuk: **puyer** (bungkus), **kapsul**, atau **salep** (pot). Isi jumlah bungkus/kapsul/pot dan signa.
+2. Pilih bentuk: **puyer** (bungkus), **kapsul**, **sirup** (botol), atau **salep** (pot). Isi jumlah bungkus/kapsul/pot (untuk sirup: volume botol dalam mL) dan signa.
 3. Atur dosis tiap komponen per bungkus (¼, ½, 1, 2 atau angka lain). Jumlah obat yang diminta ke farmasi dihitung otomatis = dosis x jumlah bungkus.
 4. Peringatan: obat salut enterik/lepas lambat tidak boleh digerus, obat narkotika perlu perhatian, dan racikan dengan lebih dari 5 komponen sebaiknya ditinjau ulang. Alergi, duplikasi, dan DDD tetap diperiksa per komponen.
 5. Satu resep boleh berisi racikan dan obat non-racik. Etiket dicetak satu per racikan.
+
+## Sirup racik
+1. Pilih bentuk **Sirup**, isi **volume botol** (30, 60, 100, 120 mL atau angka lain, 10–500 mL) dan signa dalam sendok takar (mis. *3 x 1 sdt*; *sdt* = 5 mL, *sdm* = 15 mL).
+2. Takaran tiap komponen adalah **per sendok takar (5 mL)**: untuk tablet yang digerus isi jumlah tablet (mis. ½); untuk sirup/suspensi isi **mL per sendok** (mis. 2,5). Total komponen cair tidak boleh melebihi 5 mL per sendok.
+3. Jumlah yang diminta ke Farmasi dihitung otomatis (mis. ½ tablet × 12 sendok = 6 tablet; 2,5 mL × 12 = 30 mL). Tulis **pembawa** (aqua destilata, sirup simplex, sirup pembawa) pada kolom Pembawa; apoteker menentukan stabilitas dan batas pakai.
+4. Etiket sirup racik dicetak satu per botol dengan tulisan **KOCOK DAHULU**.
 
 ## Template
 - Tekan **Simpan template** pada resep. Jenisnya terdeteksi otomatis: **obat**, **racik**, **campuran** (racik + non-racik), atau **paket operasi**.
@@ -641,8 +648,16 @@ Deretan pintasan berisi diagnosa dan tindakan yang paling sering **Anda sendiri*
 3. Daftar alat tersimpan bersama resep, tampil bagi apoteker dan petugas, tetapi **tidak** menjadi jadwal pemberian obat.
 4. **Simpan ke template saya** agar paket bisa dipakai ulang.
 
+## Menautkan paket ke Jadwal Operasi (ORMS)
+1. Ajukan **Permintaan operasi** di tab **Operasi** (atau pastikan pasien sudah punya permintaan operasi yang masih terbuka).
+2. Di Resep, pilih permintaan itu pada **Untuk operasi**. Paket rekomendasi yang cocok dengan nama tindakan ditandai **Disarankan** (hanya urutan saran). Dari tab Operasi, tombol **Siapkan di Resep** membuka Resep dengan permintaan itu sudah terpilih.
+3. Setelah resep terkirim, tab **Operasi › Persiapan** memuat panel **Paket operasi**: obat beserta status Farmasi, serta daftar instrumen dan alkes. Tim IBS menandai siap per item atau **Tandai semua instrumen & alkes siap** (butuh hak dokumentasi perioperatif).
+4. Kesiapan paket tampil di daftar kesiapan dan di **Jadwal Operasi**. Ini **tidak memblokir** pasien masuk kamar operasi; checklist persiapan pasien dan WHO Surgical Safety Checklist tetap berjalan seperti biasa. Apoteker melihat penanda **Operasi** (jadwal dan kamar) pada resep paket.
+
 ## Paket rekomendasi
 Tersedia paket operasi umum, sectio caesarea, hernia, ortopedi, dan tindakan minor. Pratinjau menampilkan obat per fase (pra, intra, pasca), alat dan persiapan, serta bagian **Asumsi & acuan**. Obat yang belum ada di formularium ditandai agar bisa diganti.
+
+> Takaran sendok takar 5 mL, batas volume botol 10–500 mL, dan batas peringatan sirup racik adalah **asumsi kerja** yang wajib disahkan KFT/Instalasi Farmasi. Kesiapan paket operasi tidak memblokir pasien masuk kamar operasi sampai SOP Instalasi Bedah Sentral menetapkan sebaliknya.
 
 > Isi paket rekomendasi (dosis, waktu, daftar alat) adalah **asumsi kerja** yang disusun dari pedoman umum (antara lain PMK 28/2021 tentang panduan penggunaan antibiotik, program PPRA, Sasaran Keselamatan Pasien 4, dan pedoman WHO/ASHP). **Wajib disahkan Komite Farmasi & Terapi (KFT)** dan disesuaikan dengan formularium serta kebijakan RS sebelum dijadikan standar. Nomor bab standar akreditasi perlu dicocokkan oleh Komite Mutu.`],
   ['master-layanan-tindakan-tarif', 'GUIDE', 'Healthcare Services', 'Master Layanan, Tindakan & Tarif', 'master.services.tarif', '0.85.0', '0.85.0', `Tiga menu di **Master › Healthcare Services** saling terhubung: **Layanan** menjadi induk **Tindakan**, dan keduanya diberi harga di **Tarif**.

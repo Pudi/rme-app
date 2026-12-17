@@ -8,6 +8,8 @@ import { Modal } from '../ui';
 import { useRealtime } from '@/lib/realtime-client';
 import { CHECKLIST, PREP_ITEMS, ALDRETE, ALDRETE_OK, EVENT, PATHWAY, aldreteTotal } from '@/lib/orms-const';
 import { SiteMarking, SitePlanModal } from './SitePlan';
+import { KitPanel } from './KitPanel';
+import { useCan } from '../Shell';
 import { CasePill, ReqPill, ProcPill, UrgPill, SrcPill, Lat, DoctorPick, CodeSearch, ScheduleModal, URGENCY, LATERALITY, DESTINATION, ANESTHESIA, SOURCE, fmt, hm, dmy, mins, nowInput } from './common';
 
 /* Perjalanan Operasi (EHR) — roadmap pasien bedah dari permintaan hingga serah terima pascapemulihan.
@@ -122,7 +124,8 @@ const Note = ({ tone = '', children }) => <p className={`or-note ${tone}`}>{chil
 const Kv = ({ k, children }) => <div className="or-kv"><span>{k}</span><b>{children || '—'}</b></div>;
 
 /* ---------- Panel: Permintaan ---------- */
-function PanelRequest({ r, kase, data, setModal }) {
+function PanelRequest({ r, kase, data, setModal, go }) {
+  const canOrder = useCan('svc.rekam_medis.worklist.order').write;
   if (!r && kase) return <Note>Case dibuat dari permintaan {kase.request_id ? 'terkait' : 'langsung'}; detail tindakan ada di tahap Tindakan.</Note>;
   if (!r) return null;
   const mine = r.requester_id === data.me;
@@ -138,6 +141,7 @@ function PanelRequest({ r, kase, data, setModal }) {
     <ProcTable list={r.procedures} names={{ [r.operator_id]: r.operator_name }} />
     <Needs n={r.needs} />
     {r.note && <p className="or-para"><b>Catatan untuk IBS:</b> {r.note}</p>}
+    <KitPanel kit={kase?.kit || r.kit} kase={kase} req={r} canOrder={canOrder} go={go} />
     {editable && <div className="or-acts"><button className="btn sm" onClick={() => setModal({ t: 'request', edit: r })}><PenLine size={14} aria-hidden="true" /> {r.status === 'CLARIFICATION' ? 'Jawab klarifikasi' : 'Perbarui'}</button>
       {(mine || data.can.manage) && <button className="btn sm danger" onClick={() => setModal({ t: 'reason', title: `Batalkan ${r.number}`, label: 'Alasan pembatalan', body: { action: 'request_cancel', request_id: r.request_id }, ok: 'Permintaan dibatalkan' })}>Batalkan</button>}</div>}
   </>;
@@ -157,6 +161,7 @@ function PanelTriage({ r, kase, data, act, setModal }) {
   return <>
     <div className="or-kvs"><Kv k="Status"><ReqPill s={r.status} /></Kv><Kv k="Prioritas klinis">{URGENCY[r.urgency]?.label} · target {URGENCY[r.urgency]?.target}</Kv>{r.status_reason && <Kv k="Catatan">{r.status_reason}</Kv>}</div>
     <Readiness items={r.readiness.items} go={null} />
+    <KitPanel kit={r.kit} req={r} />
     {can ? <div className="or-triage">
       <label>Prioritas klinis (ditetapkan dokter berwenang)<div className="or-seg">{Object.entries(URGENCY).map(([k, v]) => <button type="button" key={k} className={u === k ? `on ${k.toLowerCase()}` : ''} onClick={() => setU(k)}>{v.short}</button>)}</div></label>
       <div className="or-acts">
@@ -198,7 +203,9 @@ function Readiness({ items, go }) {
 }
 function PanelPrep({ kase, req, data, act, go, setModal }) {
   const [pa, setPa] = useState(null);
-  if (!kase) return <><Note>Persiapan aktif setelah dijadwalkan. Kelengkapan yang sudah dapat disiapkan:</Note><Readiness items={req?.readiness.items || []} go={go} /></>;
+  const canOrder = useCan('svc.rekam_medis.worklist.order').write;
+  if (!kase) return <><Note>Persiapan aktif setelah dijadwalkan. Kelengkapan yang sudah dapat disiapkan:</Note><Readiness items={req?.readiness.items || []} go={go} />
+    <KitPanel kit={req?.kit} req={req} canOrder={canOrder} go={go} /></>;
   const can = data.can.periop && ['CONFIRMED', 'PREPARATION'].includes(kase.status);
   const ready = kase.readiness;
   const toggle = (key, v) => act({ action: 'prep', case_id: kase.case_id, items: { [key]: v } });
@@ -206,6 +213,7 @@ function PanelPrep({ kase, req, data, act, go, setModal }) {
   const prepKeys = ready.items.filter(i => i.key.startsWith('prep.')).map(i => i.key.slice(5));
   return <>
     <Readiness items={ready.items.filter(i => !i.key.startsWith('prep.'))} go={go} />
+    <KitPanel kit={kase.kit} kase={kase} can={data.can.periop} canOrder={canOrder} act={act} go={go} />
     <div className="or-sub"><h5><Syringe size={15} aria-hidden="true" /> Asesmen pra-anestesi</h5>
       {a.asa && !pa ? <div className="or-kvs"><Kv k="ASA">{a.asa}{a.emergency ? 'E' : ''}</Kv><Kv k="Mallampati">{a.mallampati}</Kv><Kv k="Rencana">{ANESTHESIA[a.plan]}</Kv><Kv k="Jalan napas">{a.airway}</Kv><Kv k="Oleh">{a.by_name} · {fmt(a.at)}</Kv>
         {a.risk && <Kv k="Risiko">{a.risk}</Kv>}</div> : !pa && <Note>Belum ada asesmen pra-anestesi.</Note>}
