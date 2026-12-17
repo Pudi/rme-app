@@ -10150,3 +10150,31 @@ button.sf-row { cursor: pointer; transition: border-color .15s, box-shadow .15s,
 .bc-h { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px } .bc-req, .bc-opt { font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--band); color: var(--muted) } .bc-req { background: var(--warn-l); color: var(--warn) }
 .bc-scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; min-width: 0 } .bc-scans small { display: flex; gap: 4px; align-items: center; font-weight: 700; margin-bottom: 4px } .bc-done { color: var(--ok) }
 .bc-msg { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere } .bc-msg > svg { flex: none; margin-top: 2px } .bc-msg.ok { color: var(--ok) } .bc-msg.bad { color: var(--danger) } .bc-msg.info { color: var(--muted) }
+
+/* ===== SIM-Farmasi fase 2 (v0.107.0) — lembar kerja sitostatika (cs-) ===== */
+.cs-sheet .cs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+@media (min-width: 760px) { .cs-sheet .cs-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cs-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--card); display: grid; gap: 6px; min-width: 0; align-content: start; }
+.cs-card h5 { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cs-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.cs-kv span { display: grid; min-width: 0; }
+.cs-kv small { color: var(--muted); font-size: 11px; }
+.cs-kv b em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 11px; }
+.cs-ok { color: var(--ok); display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+.cs-bad { color: var(--danger); display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+.cs-bud { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.cs-bud.blocked { background: var(--danger-l); }
+.cs-bud-h, .cs-bud-v { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.cs-bud .btn { grid-row: 1 / span 2; grid-column: 2; min-height: 34px; }
+.cs-note { margin: 0; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+.cs-note.warn { color: var(--warn); }
+.cs-notes { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.cs-tbl td, .cs-tbl th { font-size: 12.5px; }
+.cs-row-bad td { background: var(--danger-l); }
+@media print { body:has(.ok-printing-od) .cs-bud .btn { display: none; } }
+
+/* ===== SIM-Farmasi fase 2 (v0.107.0) — integrasi: kotak kunci mesin ===== */
+.sf-keybox { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--band); min-width: 0 }
+.sf-keybox code { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; user-select: all }
+/* perbaikan: judul dialog berteks gradien (fill transparan) membuat label status di dalamnya tampak kosong */
+.modal h3 .sf-tag { -webkit-text-fill-color: currentColor }

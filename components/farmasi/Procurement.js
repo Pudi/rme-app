@@ -1,7 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, FilePlus2, Scissors, ShoppingCart, Star, Truck, X } from 'lucide-react';
 import { Modal } from '../ui';
+import { comparePrice } from '@/lib/inv-ekat-calc';
+import { api } from '@/lib/client';
 import { Empty, Field, ItemPicker, Kpi, Seg, Skel, Tag, dmy, dmyHm, nf, rp, today, useInv, useInvCtx, usePost } from './Common';
 
 /* Pengadaan (blueprint 1.4–1.5): titik pesan ulang dinamis (safety stock = Z·√(LT·σd² + d²·σLT²), tingkat layanan menurut VEN×ABC) →
@@ -86,6 +88,16 @@ function Pos() {
     {mk && <PoForm onClose={() => setMk(false)} onDone={id => { setMk(false); load(true); setOpen(id); }} />}
   </>;
 }
+/* Pembanding harga PO terhadap harga acuan e-Katalog (informasi saja; tidak memblokir) */
+export function EkatBadge({ e }) {
+  if (!e) return <span className="muted">–</span>;
+  const p = e.diff_pct == null ? '' : `${e.diff_pct > 0 ? '+' : ''}${String(e.diff_pct).replace('.', ',')}%`;
+  if (e.level === 'above') return <Tag tone="warn" title={`Acuan ${rp(e.ref_price)}${e.supplier ? ` (${e.supplier})` : ''}`}>{p} di atas acuan</Tag>;
+  if (e.level === 'below' || e.level === 'ok') return <Tag tone="ok" title={`Acuan ${rp(e.ref_price)}${e.supplier ? ` (${e.supplier})` : ''}`}>{e.level === 'ok' ? 'sesuai acuan' : `${p} di bawah acuan`}</Tag>;
+  if (e.level === 'stale') return <Tag title={`Acuan kedaluwarsa ${rp(e.ref_price)}`}>acuan kedaluwarsa</Tag>;
+  if (e.level === 'noprice') return <Tag title={`Kode ${e.code} belum punya harga di e-Katalog terimpor`}>belum ada harga acuan</Tag>;
+  return <span className="muted" title="Isi kode e-Katalog di atribut obat (Formularium)">tanpa kode</span>;
+}
 function PoModal({ id, onClose, onChanged }) {
   const { perm } = useInvCtx();
   const { d, load } = useInv('po', { id });
@@ -100,9 +112,9 @@ function PoModal({ id, onClose, onChanged }) {
       {['PARTIAL', 'SENT', 'APPROVED'].includes(po.status) && perm.pengadaan.write && <button className="btn" disabled={busy || note.trim().length < 5} onClick={() => act('close', 'PO ditutup.')}>Tutup (sisa tidak dikirim)</button>}
       {po.status === 'DRAFT' && perm.approve.write && <button className="btn primary" disabled={busy} onClick={() => act('approve', 'PO disetujui.')}><Check size={15} /> Setujui</button>}
       {po.status === 'APPROVED' && perm.pengadaan.write && <button className="btn primary" disabled={busy} onClick={() => act('send', 'PO ditandai terkirim ke pemasok.')}><Truck size={15} /> Tandai terkirim</button>}</>}>
-    <div className="tbl-wrap"><table className="tbl compact"><thead><tr><th>Item</th><th className="r">Jumlah</th><th className="r">Harga</th><th className="r">Disk.</th><th className="r">Diterima</th></tr></thead>
-      <tbody>{lines.map(l => <tr key={l.id}><td>{l.name}<small className="muted"> {l.code}</small></td><td className="r">{nf(l.qty, 0)} {l.unit}</td><td className="r">{rp(l.unit_price)}</td><td className="r">{l.discount_pct}%</td><td className="r">{nf(l.qty_received, 0)}</td></tr>)}</tbody>
-      <tfoot><tr><td colSpan="2"><b>Total</b></td><td className="r" colSpan="3"><b>{rp(total)}</b></td></tr></tfoot></table></div>
+    <div className="tbl-wrap"><table className="tbl compact"><thead><tr><th>Item</th><th className="r">Jumlah</th><th className="r">Harga</th><th className="r">Disk.</th><th className="r">Diterima</th><th>e-Katalog</th></tr></thead>
+      <tbody>{lines.map(l => <tr key={l.id}><td>{l.name}<small className="muted"> {l.code}</small></td><td className="r">{nf(l.qty, 0)} {l.unit}</td><td className="r">{rp(l.unit_price)}</td><td className="r">{l.discount_pct}%</td><td className="r">{nf(l.qty_received, 0)}</td><td><EkatBadge e={l.ekat} /></td></tr>)}</tbody>
+      <tfoot><tr><td colSpan="2"><b>Total</b></td><td className="r" colSpan="4"><b>{rp(total)}</b></td></tr></tfoot></table></div>
     {po.cancel_reason && <p className="muted">Catatan: {po.cancel_reason}</p>}
     {['DRAFT', 'APPROVED', 'SENT', 'PARTIAL'].includes(po.status) && <Field label="Catatan (wajib untuk batal/tutup)"><input value={note} onChange={e => setNote(e.target.value)} /></Field>}
     {po.status === 'DRAFT' && <p className="muted small">Harga beli awal diambil dari faktur terakhir pemasok; ubah di “PO baru” bila perlu. Persetujuan harus oleh orang lain selain pembuat.</p>}
@@ -113,6 +125,10 @@ function PoForm({ onClose, onDone }) {
   const [h, setH] = useState({ supplier_id: '', promised_date: '', note: '' });
   const [lines, setLines] = useState([]);
   const [post, busy] = usePost();
+  const { boot } = useInvCtx();
+  const [refs, setRefs] = useState({});
+  const idKey = lines.map(l => l.item.item_id).join(',');
+  useEffect(() => { if (!idKey) return; api(`/api/inv?view=ekat_items&ids=${idKey}`, 'GET', undefined, { background: true }).then(r => setRefs(r.rows || {})).catch(() => {}); }, [idKey]);
   const ok = h.supplier_id && lines.length && lines.every(l => Number(l.qty) > 0);
   return <Modal wide title="Purchase Order baru" onClose={onClose} footer={<button className="btn primary" disabled={busy || !ok} onClick={async () => { const r = await post('po_save', { ...h, lines: lines.map(l => ({ item_id: l.item.item_id, qty: l.qty, unit_price: l.unit_price || 0, discount_pct: l.discount_pct || 0 })) }, x => `PO ${x.number} dibuat (draf).`); if (r) onDone(r.id); }}>Simpan draf PO</button>}>
     <div className="sf-form"><Field label="Pemasok *"><select value={h.supplier_id} onChange={e => setH(x => ({ ...x, supplier_id: e.target.value }))}><option value="">— pilih —</option>{sup.d?.rows.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
@@ -120,6 +136,8 @@ function PoForm({ onClose, onDone }) {
     <ItemPicker onPick={it => setLines(ls => (ls.some(l => l.item.item_id === it.item_id) ? ls : [...ls, { item: it, qty: '', unit_price: '', discount_pct: '0' }]))} />
     {lines.map((l, i) => <div key={l.item.item_id} className="sf-brow"><span className="sf-rn"><b>{l.item.name}</b><small>{l.item.code} · {l.item.unit}</small></span>
       {[['qty', 'Jumlah'], ['unit_price', 'Harga (Rp)'], ['discount_pct', 'Diskon %']].map(([k, lb]) => <label key={k} className="sf-rc"><small>{lb}</small><input inputMode="decimal" value={l[k]} onChange={e => setLines(ls => ls.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} /></label>)}
+      {refs[l.item.item_id] && (() => { const r = refs[l.item.item_id], price = Number(l.unit_price) * (1 - (Number(l.discount_pct) || 0) / 100), c = r.ref_price != null ? comparePrice(l.unit_price === '' ? null : price, { price: r.ref_price, supplier: r.supplier, state: r.state }, boot?.settings?.ekat_tol_pct || 0) : r;
+        return <span className="sf-rc"><small>e-Katalog</small>{c.level === 'ref' ? <Tag title={r.supplier || ''}>acuan {rp(c.ref_price)}</Tag> : <EkatBadge e={{ ...r, ...c }} />}</span>; })()}
       <button className="btn sm" onClick={() => setLines(ls => ls.filter((_, j) => j !== i))} aria-label="Hapus"><X size={13} /></button></div>)}</Modal>;
 }
 

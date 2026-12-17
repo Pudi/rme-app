@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Activity, AlertTriangle, BadgeCheck, ClipboardCheck, Clock, FileSearch, Gauge, MapPin, PackageX, Pill, Settings2, ShieldAlert, ShieldCheck, Siren, Snowflake, Tags } from 'lucide-react';
+import { Activity, AlertTriangle, BadgeCheck, ClipboardCheck, Clock, FileSearch, Gauge, MapPin, PackageX, Pill, ScanBarcode, Settings2, ShieldAlert, ShieldCheck, Siren, Snowflake, Tags } from 'lucide-react';
 import { Modal, useToast } from '../ui';
 import { api } from '@/lib/client';
 import { MODES } from '@/lib/inv-calc';
@@ -23,6 +23,7 @@ const pctTone = (v, good, warn) => (v == null ? 'gray' : v >= good ? 'ok' : v >=
 function Dashboard({ go }) {
   const { d, loading } = useInv('quality', {}, { poll: 120000 });
   const { boot } = useInvCtx();
+  const bc = useInv('bcma_stats', { days: 30 });
   if (loading && !d) return <Skel n={4} />;
   if (!d) return <Empty I={Gauge} title="Dasbor belum dapat dimuat">Anda memerlukan hak akses Mutu atau Pengadaan.</Empty>;
   const tiers = boot?.settings?.ed_tiers || [12, 6, 3];
@@ -45,6 +46,10 @@ function Dashboard({ go }) {
       <div className="sf-card"><h4><PackageX size={15} /> Pemusnahan & karantina</h4>
         <p className="sf-par"><b>{d.writeoff.pct == null ? '–' : `${nf(d.writeoff.pct, 1)}%`}</b> nilai dimusnahkan dari nilai diterima (12 bln) <small className="muted">· dimusnahkan {rp(d.writeoff.disposed)}</small></p>
         <p className="sf-par"><b>{d.quarantine.n}</b> batch di karantina {d.quarantine.n > 0 && <small className={d.quarantine.oldest_days > 3 ? 'bad-txt' : 'muted'}>· tertua {d.quarantine.oldest_days} hari</small>}</p></div>
+      {bc.d?.stats && <div className="sf-card"><h4><ScanBarcode size={15} /> Pindai tempat tidur (BCMA · 30 hari)</h4>
+        <p className="sf-par"><b>{bc.d.stats.coverage == null ? '–' : `${nf(bc.d.stats.coverage, 1)}%`}</b> pemberian obat dipindai <small className="muted">· {nf(bc.d.stats.scanned, 0)} dari {nf(bc.d.stats.given, 0)} pemberian</small></p>
+        <p className="sf-par"><b>{nf(bc.d.stats.mismatch, 0)}</b> salah pasien/obat tertangkap <small className="muted">· {nf(bc.d.stats.override, 0)} dilanjutkan dengan alasan tanpa pindai · mode {boot?.settings?.bcma === 'required' ? 'wajib' : 'opsional'}</small></p>
+        {bc.d.recent?.length > 0 && <small className="muted">Terakhir: {bc.d.recent.slice(0, 3).map(r => `${r.name || 'obat'} (${r.user_name || '–'})`).join('; ')}</small>}</div>}
       <div className="sf-card"><h4><Tags size={15} /> Kelengkapan data</h4>
         <p className="sf-par"><b>{d.no_price ?? '–'}</b> obat aktif belum bertarif di <i>Master Tarif › Harga Obat & BMHP</i> <small className="muted">· tidak ikut dihitung di Biaya Berjalan</small></p></div>
     </section></>;
@@ -184,7 +189,7 @@ function Settings() {
   const changed = JSON.stringify(f) !== JSON.stringify(d.settings);
   const save = async () => {
     const r = await post('settings_save', { mode: f.mode, ed_tiers: f.ed_tiers, cold_range: f.cold_range, min_shelf_months: f.min_shelf_months, qty_tol_pct: f.qty_tol_pct, price_tol_pct: f.price_tol_pct, total_tol: f.total_tol, adjust_limit: f.adjust_limit, fm_quorum: f.fm_quorum,
-      window_days: f.window_days, review_days: f.review_days, default_lead_days: f.default_lead_days, default_lead_sd: f.default_lead_sd, tat: f.tat, routing: f.routing, reason: 'Ubah pengaturan SIM-Farmasi' }, 'Pengaturan tersimpan.');
+      window_days: f.window_days, review_days: f.review_days, ekat_tol_pct: f.ekat_tol_pct, bcma: f.bcma, bud_facility: f.bud_facility, default_lead_days: f.default_lead_days, default_lead_sd: f.default_lead_sd, tat: f.tat, routing: f.routing, reason: 'Ubah pengaturan SIM-Farmasi' }, 'Pengaturan tersimpan.');
     if (r) { await load(); reload(); }
   };
   return <>
@@ -206,6 +211,10 @@ function Settings() {
         <Field label="Racikan (menit)"><input type="number" min={1} max={480} value={f.tat.compound} onChange={e => set('tat', { ...f.tat, compound: Number(e.target.value) })} /></Field>
         <Field label="Jendela konsumsi ROP (hari)">{num('window_days', 14, 365)}</Field><Field label="Periode tinjau (hari)">{num('review_days', 1, 60)}</Field>
         <Field label="Lead time bawaan (hari)">{num('default_lead_days', 1, 120)}</Field><Field label="Simpangan lead time (hari)">{num('default_lead_sd', 0, 60)}</Field></div></section>
+    <section className="sf-card"><h4><ShieldCheck size={15} /> Keselamatan pemberian & sitostatika</h4>
+      <div className="sf-form-l"><Field label="Pindai tempat tidur (BCMA)" hint="Opsional = tersedia, tidak wajib. Wajib = pemberian obat harus dipindai atau perawat mengisi alasan."><select value={f.bcma || 'optional'} onChange={e => set('bcma', e.target.value)}><option value="optional">Opsional</option><option value="required">Wajib (atau beralasan)</option></select></Field>
+        <Field label="Ruang racik sitostatika (USP &lt;797&gt;)" hint="Menentukan batas BUD usulan di lembar kerja sitostatika. ASUMSI — sahkan Kepala Instalasi."><select value={f.bud_facility || 'cat1'} onChange={e => set('bud_facility', e.target.value)}><option value="cat1">Kategori 1 — BSC di area tidak terpisah (12 jam / 24 jam)</option><option value="cat2">Kategori 2 — ruang bersih aseptik (4 hari / 10 hari)</option></select></Field>
+        <Field label="Toleransi harga PO di atas e-Katalog (%)">{num('ekat_tol_pct', 0, 100, 0.5)}</Field></div></section>
     <DepoRules />
     <section className="sf-card"><h4><MapPin size={15} /> Depo cadangan per jenis kunjungan</h4>
       <p className="muted">Dipakai bila tidak ada aturan depo yang cocok; hasilnya menjadi pilihan awal di dialog Serahkan, dan apoteker tetap dapat memilih depo lain.</p>
