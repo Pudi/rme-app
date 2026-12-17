@@ -9797,3 +9797,103 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
   .ur-map-row { grid-template-columns: minmax(0, 1fr) auto } .ur-map-row > span { display: none } .ur-map-row .icon-btn { grid-row: 1 / span 2; grid-column: 2 }
   .ur-send { width: 100% } .ur-chip small { max-width: 140px }
 }
+
+/* ===== Sertifikat Kematian & UCoD (kt-) — v0.103.0 ===== */
+.kt-page { display: grid; gap: 14px; min-width: 0 }
+.kt-hero { background: linear-gradient(135deg, color-mix(in srgb, #334155 90%, #000), #475569 55%, #1d4ed8); color: #fff; border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 12px; min-width: 0 }
+.kt-hero-t { display: flex; gap: 12px; align-items: center } .kt-hero-t > div { flex: 1; min-width: 0 } .kt-hero h1 { margin: 0; font-size: 20px } .kt-hero p { margin: 2px 0 0; opacity: .85; font-size: 13px }
+.kt-tabs { max-width: 100%; overflow-x: auto; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28) } .kt-tabs button { background: transparent; color: #fff; white-space: nowrap }
+.kt-tabs button.on { background: #fff; color: #1e293b }
+.kt-list, .kt-rules { display: grid; gap: 12px; min-width: 0 }
+.kt-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px }
+.kt-k { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit }
+.kt-k b { font-size: 20px; line-height: 1.1 } .kt-k span { font-size: 12.5px; color: var(--muted) }
+.kt-k.on { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: var(--brand-l) } .kt-k.warn b { color: var(--warn) }
+.kt-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .kt-tools .kp-search { flex: 1 1 220px; min-width: 0; margin: 0 }
+.kt-tools select { min-height: 40px }
+.kt-rows { display: grid; gap: 8px; min-width: 0 }
+.kt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; color: inherit; text-decoration: none; padding: 12px 14px }
+.kt-row:hover { border-color: var(--brand) }
+.kt-row-m { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .kt-row-m b { overflow-wrap: anywhere } .kt-row-m small { color: var(--muted) }
+.kt-row-s { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; justify-content: flex-end }
+.kt-go { color: var(--faint) }
+.kt-no { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--muted) } b.kt-no { color: var(--ink); font-size: 13.5px }
+.kt-ucode { display: inline-flex; align-items: center; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; color: var(--brand-d); background: var(--brand-l); border-radius: 10px; padding: 4px 12px; letter-spacing: .02em }
+.kt-ucode.sm { font-size: 14px; padding: 1px 8px; border-radius: 8px }
+.kt-st { display: inline-flex; align-items: center; gap: 4px }
+.kt-empty { display: flex; gap: 10px; align-items: center; color: var(--muted) } .kt-empty p { margin: 0 }
+.kt-back { justify-self: start; display: inline-flex; gap: 6px; align-items: center }
+.kt-dim { color: var(--muted); font-size: 13px; margin: 2px 0 } p.kt-dim { margin: 0 0 8px } small.kt-dim, small.kt-bad { display: block }
+.kt-bad { color: var(--danger); font-size: 12.5px }
+.kt-meta { color: var(--muted); font-size: 13px; flex: 1 1 200px }
+
+.kt-ed { display: grid; gap: 14px; min-width: 0 }
+.kt-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between }
+.kt-head-id { display: flex; gap: 10px; align-items: center; min-width: 0 } .kt-head-id h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere } .kt-head-id .kt-head-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px }
+.kt-head-id > svg { flex: none; color: var(--brand) } .kt-head-id > div { min-width: 0; flex: 1 1 auto } .kt-head-sub { overflow-wrap: anywhere }
+.kt-head-st { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.kt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 14px; align-items: start }
+.kt-main, .kt-side { display: grid; gap: 14px; min-width: 0 } .kt-side { position: sticky; top: 12px }
+.kt-sec h3 { margin: 0 0 8px; font-size: 15px; display: flex; gap: 6px; align-items: center } .kt-sec h4 { margin: 10px 0 4px; font-size: 13px; color: var(--muted) }
+.kt-row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px } .kt-row2 .span2 { grid-column: 1 / -1 }
+.kt-row2 label, .kt-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0 }
+.kt-row2 input, .kt-row2 select, .kt-lbl input, .kt-lbl select, .kt-lbl textarea { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; color: var(--ink) }
+.kt-lbl { margin-top: 10px }
+.kt-sug-l { display: grid; gap: 6px }
+.kt-sug-i { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px } .kt-sug-i > span:first-child { min-width: 0; overflow-wrap: anywhere }
+.kt-sug-i.used { background: var(--ok-l); border-color: var(--ok-b) } .kt-sug-b { display: flex; gap: 4px } .kt-sug-b .btn { min-width: 34px; min-height: 34px }
+.kt-line { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px dashed var(--line) } .kt-line:first-of-type { border-top: 0 }
+.kt-line-h { display: flex; flex-direction: column; gap: 2px } .kt-line-h b { width: 28px; height: 28px; border-radius: 8px; background: var(--brand-l); color: var(--brand-d); display: grid; place-items: center; font-size: 15px } .kt-line-h span { font-size: 12px; color: var(--muted) }
+.kt-line-b { min-width: 0; display: grid; gap: 6px } .kt-hint { color: var(--faint); font-size: 12px }
+.kt-conds { display: grid; gap: 6px; min-width: 0 }
+.kt-cond { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: grid; gap: 4px; min-width: 0 } .kt-cond.bad { border-color: var(--danger) }
+.kt-cond-main { display: flex; gap: 8px; align-items: center; min-width: 0 } .kt-cond-main input { flex: 1; min-width: 0; min-height: 38px }
+.kt-code { font-family: ui-monospace, monospace; font-weight: 700; font-size: 13.5px; background: var(--brand-l); color: var(--brand-d); border-radius: 7px; padding: 3px 8px; flex: none }
+.kt-extn { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13.5px }
+.kt-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--muted); cursor: pointer }
+.kt-x:hover { color: var(--danger); border-color: var(--danger) }
+.kt-cond-sub { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px }
+.kt-iv { display: inline-flex; gap: 6px; align-items: center; color: var(--muted) } .kt-iv input { width: 64px; min-height: 34px } .kt-iv select { min-height: 34px }
+.kt-chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); min-height: 34px } .kt-chk input { width: 18px; height: 18px }
+.kt-pick { position: relative; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 10px; min-width: 0 } .kt-pick > svg { color: var(--faint); flex: none }
+.kt-pick input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; min-height: 40px; color: var(--ink) } .kt-pick:focus-within { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 25%, transparent) }
+.kt-pick-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; max-height: 280px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 34px -10px rgba(15,23,42,.35) }
+.kt-pick-list li { display: flex; gap: 8px; align-items: baseline; padding: 8px 10px; min-height: 36px; border-radius: 8px; cursor: pointer; font-size: 13.5px } .kt-pick-list li.on { background: var(--brand-l) }
+.kt-pick-list b { font-family: ui-monospace, monospace; color: var(--brand-d); flex: none } .kt-pick-list span { flex: 1; min-width: 0; overflow-wrap: anywhere } .kt-pick-list i { font-style: normal; font-size: 11px; background: var(--ok-l); color: var(--ok); border-radius: 6px; padding: 0 6px }
+
+.kt-eng { border-left: 4px solid var(--line) } .kt-eng.st-auto, .kt-eng.st-confirmed { border-left-color: var(--ok) } .kt-eng.st-review, .kt-eng.st-overridden { border-left-color: var(--warn) }
+.kt-eng-h { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap } .kt-eng h3 { margin: 0; font-size: 15px }
+.kt-ucod { display: flex; gap: 12px; align-items: center; margin: 10px 0 } .kt-ucod > div { min-width: 0; display: flex; flex-direction: column; gap: 2px } .kt-ucod span { overflow-wrap: anywhere } .kt-ucod small { color: var(--muted) }
+.kt-seq { display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: center; margin: 4px 0 8px; font-size: 13px } .kt-seq-i { display: inline-flex; align-items: center; gap: 2px; color: var(--muted) } .kt-seq-i b { font-family: ui-monospace, monospace; color: var(--ink); background: var(--bg); border-radius: 6px; padding: 1px 6px }
+.kt-flags { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px }
+.kt-flags li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; font-size: 13px; background: var(--brand-l) } .kt-flags li.warn { background: var(--warn-l) } .kt-flags li svg { flex: none; margin-top: 2px } .kt-flags li.warn svg { color: var(--warn) }
+.kt-query { display: flex; gap: 6px; align-items: flex-start; color: var(--warn); font-size: 13px; margin: 6px 0 }
+.kt-trace { margin-top: 6px; font-size: 13px } .kt-trace summary { cursor: pointer; color: var(--brand-d); min-height: 34px; display: flex; align-items: center } .kt-trace ol { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px } .kt-trace li { overflow-wrap: anywhere }
+.kt-step { display: inline-block; font-weight: 700; margin-right: 6px; color: var(--brand-d) }
+.kt-foot { margin: 8px 0 0; font-size: 12px; color: var(--muted) }
+.kt-coder .kt-btns, .kt-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px } .kt-coder .btn { display: inline-flex; gap: 6px; align-items: center }
+.kt-hist summary { cursor: pointer; display: flex; gap: 6px; align-items: center; min-height: 34px; font-weight: 600 } .kt-hist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px } .kt-hist li small { color: var(--muted); display: block }
+.kt-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 14px 34px -10px rgba(15,23,42,.35) }
+.kt-bar .btn { display: inline-flex; gap: 6px; align-items: center; justify-content: center }
+.kt-dirty { color: var(--warn); font-size: 13px; font-weight: 600 } .kt-who { font-size: 13px }
+.kt-rule { display: grid; gap: 4px; padding: 12px 14px } .kt-rule.off { opacity: .6 } .kt-rule-h { display: flex; flex-wrap: wrap; gap: 2px } .kt-rule-s { margin: 0; overflow-wrap: anywhere } .kt-src { font-style: italic }
+.kt-json { font-family: ui-monospace, monospace; font-size: 12.5px; width: 100%; box-sizing: border-box; min-height: 160px }
+@media (max-width: 900px) {
+  .kt-grid { grid-template-columns: minmax(0, 1fr) } .kt-side { position: static; order: -1 }
+  .kt-row { grid-template-columns: minmax(0, 1fr) auto } .kt-row-s { grid-column: 1 / -1; justify-content: flex-start } .kt-go { display: none }
+  .kt-line { grid-template-columns: minmax(0, 1fr) } .kt-line-h { flex-direction: row; align-items: center; gap: 8px }
+  .kt-bar .btn { flex: 1 1 140px }
+  .kt-hero { padding: 14px }
+}
+
+/* Cetak Sertifikat Kematian (A4) */
+.kt-sheet { position: relative; width: 190mm; max-width: 100%; box-sizing: border-box; min-height: 270mm; padding: 12mm 14mm; border: 1px solid #ccc; background: #fff; color: #111; font-size: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden }
+.kt-sheet .kt-h { font-size: 12px; margin: 6px 0 0; padding: 3px 6px; background: #eee; border-left: 3px solid #111; line-height: 1.35 }
+.kt-kv { display: grid; gap: 3px; margin: 2px 0 } .kt-kv > div { display: grid; grid-template-columns: 42mm minmax(0, 1fr); gap: 6px } .kt-kv dt { color: #444 } .kt-kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere }
+.kt-tb { width: 100%; border-collapse: collapse; table-layout: fixed } .kt-tb th, .kt-tb td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; text-align: left; font-size: 11.5px; overflow-wrap: anywhere } .kt-tb th { background: #f3f3f3; color: #111; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 11px; white-space: normal }
+.kt-tb .kt-l { text-align: center; font-weight: 800; font-size: 14px } .kt-tb small { display: block; color: #666; font-size: 10px } .kt-sheet .kt-dim { color: #777 }
+.kt-box { border: 1px solid #444; padding: 5px 8px; min-height: 12mm }
+.kt-ucod-box { border: 2px solid #111; border-radius: 6px; padding: 6px 10px; display: grid; gap: 2px; margin-top: 4px } .kt-ucode-p { font-family: ui-monospace, monospace; font-size: 20px; letter-spacing: .04em } .kt-ucod-box small { color: #444 }
+.kt-sign { padding-top: 6mm; margin-top: auto } .kt-sign small { text-align: center } .kt-sign span { line-height: 1.5 }
+.kt-wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 54px; font-weight: 800; color: rgba(185, 28, 28, .14); transform: rotate(-28deg); text-align: center; letter-spacing: .08em; z-index: 1 }
+@media print { body:has(.kt-sheet) .kt-sheet { border: 0; width: auto; min-height: 0; padding: 6mm 8mm; overflow: visible } body:has(.kt-sheet) .print-page { padding: 0 } body:has(.kt-sheet) .kt-tb tr, body:has(.kt-sheet) .kt-ucod-box { break-inside: avoid } body:has(.kt-sheet) .kt-sheet { gap: 5px; padding: 3mm 8mm } body:has(.kt-sheet) .kt-sign { padding-top: 2mm } body:has(.kt-sheet) .kt-sign div { gap: 9mm } body:has(.kt-sheet) .kt-sheet .slip-qr { width: 22mm; height: 22mm } body:has(.kt-sheet) .kt-sheet .slip-qr svg { width: 100%; height: 100% } }
