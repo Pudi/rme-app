@@ -9925,3 +9925,126 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
 .ok-g li.done .ok-ro { background: var(--ok-l); border-color: var(--ok-b) }
 .ox-kit { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; white-space: nowrap } .ox-kit.ok { background: var(--ok-l); border-color: var(--ok-b); color: var(--ok) }
 @media (max-width: 640px) { .rc-op > span { flex-basis: 100% } .ok-g ul { grid-template-columns: minmax(0, 1fr) } .ok-kit > header .btn { margin-left: 0 } }
+
+/* ===== Biaya Berjalan (v0.105.0) — prefiks bl- : rincian biaya episode, chip header pasien, Kasir/Billing, dashboard biaya riil MPP, tab Master Tarif ===== */
+.bl { --bl-ak: var(--brand); --bl-dr: #0d9488; --bl-td: #7c3aed; --bl-pj: #d97706; --bl-ob: #16a34a; --bl-ln: #64748b; display: grid; gap: 14px; min-width: 0 }
+.bl i.c-ak, .bl-seg.c-ak { background: var(--bl-ak) } .bl i.c-dr, .bl-seg.c-dr { background: var(--bl-dr) } .bl i.c-td, .bl-seg.c-td { background: var(--bl-td) }
+.bl i.c-pj, .bl-seg.c-pj { background: var(--bl-pj) } .bl i.c-ob, .bl-seg.c-ob { background: var(--bl-ob) } .bl i.c-ln, .bl-seg.c-ln { background: var(--bl-ln) }
+.bl-cats i.c-ak { background: #2563eb } .bl-cats i.c-dr { background: #0d9488 } .bl-cats i.c-td { background: #7c3aed } .bl-cats i.c-pj { background: #d97706 } .bl-cats i.c-ob { background: #16a34a } .bl-cats i.c-ln { background: #64748b }
+.bl-seg.c-ak { background: #2563eb } .bl-seg.c-dr { background: #0d9488 } .bl-seg.c-td { background: #7c3aed } .bl-seg.c-pj { background: #d97706 } .bl-seg.c-ob { background: #16a34a } .bl-seg.c-ln { background: #64748b }
+
+.bl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; min-width: 0 }
+.bl-total { display: grid; gap: 4px; min-width: 0 } .bl-total > small { color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em }
+.bl-amt { font-size: clamp(26px, 6vw, 34px); line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; overflow-wrap: anywhere }
+.bl-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; color: var(--muted); font-size: 13px }
+.bl-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.bl-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid var(--line); white-space: nowrap; cursor: help }
+.bl-badge.sm { padding: 1px 8px; font-size: 11.5px }
+.bl-b-ok { background: var(--ok-l); color: var(--ok); border-color: var(--ok-b) } .bl-b-warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) } .bl-b-none { background: var(--bg); color: var(--muted) }
+
+.bl-warns { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.bl-warns li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; border: 1px solid var(--line); background: var(--bg); min-width: 0; overflow-wrap: anywhere }
+.bl-warns li > svg { flex: none; margin-top: 2px } .bl-warns li.w { background: var(--warn-l); border-color: var(--warn-b); color: var(--ink) } .bl-warns li.w > svg { color: var(--warn) } .bl-warns li.i > svg { color: var(--brand) }
+.bl-warns a { color: var(--brand); font-weight: 600 }
+
+.bl-capwrap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+.bl-capwrap > .btn { margin-left: auto }
+.bl-cap { flex: 1 1 260px; display: grid; gap: 5px; min-width: 0 } .bl-cap-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600 } .bl-cap-top b { font-size: 16px; font-variant-numeric: tabular-nums }
+.bl-cap-bar { display: block; height: 9px; border-radius: 99px; background: color-mix(in srgb, var(--ok) 14%, var(--bg)); overflow: hidden } .bl-cap-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--ok); transition: width .5s ease }
+.bl-cap.s-warn .bl-cap-bar { background: color-mix(in srgb, var(--warn) 16%, var(--bg)) } .bl-cap.s-warn .bl-cap-bar > span { background: var(--warn) }
+.bl-cap.s-over .bl-cap-bar { background: color-mix(in srgb, var(--danger) 14%, var(--bg)) } .bl-cap.s-over .bl-cap-bar > span { background: var(--danger) }
+.bl-cap-sub { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12.5px; color: var(--muted) } .bl-cap-sub b { color: var(--ink) } .bl-cap-sub em { font-style: normal; font-weight: 700 }
+.bl-cap.s-ok em { color: var(--ok) } .bl-cap.s-warn em { color: var(--warn) } .bl-cap.s-over em { color: var(--danger) }
+.bl-cap0 { flex: 1 1 220px; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted) }
+
+.bl-cats { display: grid; gap: 8px; min-width: 0 } .bl-cat0 { color: var(--muted); font-size: 13px }
+.bl-stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; gap: 2px; background: var(--bg) } .bl-seg { min-width: 4px; transition: flex-grow .5s ease }
+.bl-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 4px 14px; font-size: 12.5px }
+.bl-legend li { display: flex; align-items: center; gap: 6px; min-width: 0 } .bl-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px } .bl-legend span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto } .bl-legend b { font-variant-numeric: tabular-nums }
+.bl-comp { padding: 4px 0 }
+
+.bl-viewbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap } .bl-viewbar .seg button { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; font-size: 13px }
+.bl-groups { display: grid; gap: 12px } .bl-grp { border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; min-width: 0 }
+.bl-grp > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg); border-bottom: 1px solid var(--line); font-weight: 700; font-size: 13.5px }
+.bl-grp > header > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0 } .bl-grp > header i { width: 10px; height: 10px; border-radius: 3px; flex: none } .bl-grp > header em { font-style: normal; font-weight: 600; color: var(--muted); font-size: 12px }
+.bl-grp > header b { font-variant-numeric: tabular-nums } .bl-grp ul { list-style: none; margin: 0; padding: 0 }
+.bl-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) 120px 34px; gap: 4px 12px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line) } .bl-grp li:first-child { border-top: 0 }
+.bl-l-main { display: grid; gap: 1px; min-width: 0 } .bl-l-main > b { font-size: 14px; overflow-wrap: anywhere } .bl-l-main small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
+.bl-tags { display: inline-flex; flex-wrap: wrap; gap: 4px } .bl-tags:empty { display: none }
+.bl-tags em { font-style: normal; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--muted) }
+.bl-tags .t-man { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--brand-l) } .bl-tags .t-cito { color: var(--danger); background: var(--danger-l); border-color: var(--danger-b) }
+.bl-tags .t-est, .bl-tags .t-chk, .bl-tags .t-np { color: var(--warn); background: var(--warn-l); border-color: var(--warn-b) }
+.bl-l-q { color: var(--muted); font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums } .bl-l-a { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.bl-l-x { width: 34px; height: 34px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--faint); cursor: pointer; display: grid; place-items: center } .bl-l-x:hover, .bl-l-x:focus-visible { background: var(--bg); color: var(--danger); border-color: var(--line) }
+.bl-line.ex .bl-l-main > b, .bl-line.ex .bl-l-a, .bl-line.ex .bl-l-q { text-decoration: line-through; color: var(--muted) } .bl-line.ex { background: color-mix(in srgb, var(--muted) 5%, transparent) }
+.bl-line.np .bl-l-a { color: var(--warn) } .bl-exr { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--warn) !important }
+.bl-foot { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5 }
+.bl-mline { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); margin: 0 0 8px }
+
+.bl-empty { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 26px 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px } .bl-empty.sm { padding: 16px 12px } .bl-empty p { margin: 0; font-size: 13px; max-width: 460px } .bl-empty b { color: var(--ink) }
+.bl-skel { display: grid; gap: 10px } .bl-skel span { height: 64px; border-radius: 12px; background: linear-gradient(90deg, var(--bg), color-mix(in srgb, var(--line) 60%, var(--bg)), var(--bg)); background-size: 200% 100%; animation: blSh 1.2s linear infinite }
+@keyframes blSh { to { background-position: -200% 0 } } @media (prefers-reduced-motion: reduce) { .bl-skel span { animation: none } .bl-seg, .bl-cap-bar > span { transition: none } }
+
+/* entri biaya */
+.bl-add { display: grid; gap: 10px } .bl-search { position: relative; display: block } .bl-search > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none }
+.bl-search input { width: 100%; padding: 12px 14px 12px 40px; min-height: 46px; border-radius: 12px }
+.bl-res { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 44vh; overflow: auto }
+.bl-res button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; min-height: 44px; font: inherit; color: var(--ink) }
+.bl-res button:hover, .bl-res button:focus-visible { border-color: var(--brand); background: var(--brand-l) } .bl-res button > b { grid-column: 2; overflow-wrap: anywhere } .bl-res button > small { grid-column: 2; color: var(--muted); font-size: 12px }
+.bl-res button > i { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap } .bl-res button > .bl-k { grid-row: 1 / span 2 } .bl-res .np { font-style: normal; color: var(--warn); font-weight: 600; font-size: 12px }
+.bl-k { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap }
+.bl-k.k-TINDAKAN { color: #7c3aed; background: color-mix(in srgb, #7c3aed 10%, var(--card)); border-color: color-mix(in srgb, #7c3aed 30%, var(--line)) } .bl-k.k-LAYANAN { color: #0d9488; background: color-mix(in srgb, #0d9488 10%, var(--card)); border-color: color-mix(in srgb, #0d9488 30%, var(--line)) }
+.bl-k.k-OBAT, .bl-k.k-ALKES { color: var(--ok); background: var(--ok-l); border-color: var(--ok-b) }
+.bl-hint { margin: 0; font-size: 12.5px } .bl-form { display: grid; gap: 12px } .bl-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg) } .bl-pick > b { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere }
+.bl-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--brand-l); color: var(--brand-d) } .bl-sub b { font-size: 20px; font-variant-numeric: tabular-nums }
+.bl-chk { display: flex !important; align-items: center; gap: 8px; min-height: 40px; cursor: pointer } .bl-chk input { width: 18px; height: 18px; flex: none }
+.bl-err { color: var(--danger); font-size: 13px; margin: 0 } .bl-ok { color: var(--ok); font-size: 13px; margin: 0 } .bl-need { color: var(--danger); font-weight: 600 }
+.bl-form label, .bl-adm label { min-width: 0 } .bl-form input, .bl-form select { min-height: 42px }
+
+/* chip header pasien */
+.chip.bl-chip { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; background: var(--brand-l); color: var(--brand-d); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); max-width: 100% }
+.chip.bl-chip.umum { background: color-mix(in srgb, var(--warn) 14%, var(--card)); color: var(--ink); border-color: var(--warn-b) } .chip.bl-chip.umum b { color: var(--warn) } .chip.bl-chip.umum > svg { color: var(--warn) }
+.chip.bl-chip.warn { border-color: var(--warn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 18%, transparent) } .chip.bl-chip b { font-variant-numeric: tabular-nums } .chip.bl-chip small { font-size: 11px; color: var(--warn); font-weight: 700 }
+/* ponsel: baris chip header bisa digeser, jadi chip biaya didahulukan agar total selalu terlihat di samping nama pasien */
+@media (max-width: 560px) { .bl-chip-l { display: none } .eh2-chips .chip.bl-chip { order: -1 } }
+
+/* Kasir / Billing */
+.bl-page { display: grid; gap: 14px; min-width: 0 } .bl-page .rg-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap }
+.bl-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px } .bl-kpis > div { display: grid; gap: 3px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); align-content: start; min-width: 0 }
+.bl-kpis small { color: var(--muted); font-size: 12px; font-weight: 600 } .bl-kpis b { font-size: 21px; font-variant-numeric: tabular-nums } .bl-kpis b em { font-size: 12px; font-style: normal; color: var(--muted); font-weight: 600 } .bl-kpis.sm b { font-size: 18px } .bl-kpis > div.warn { border-color: var(--warn-b); background: var(--warn-l) }
+.bl-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0 } .bl-filters .bl-q { flex: 1 1 260px; margin: 0 } .bl-filters select { min-height: 40px; max-width: 100% }
+.bl-ks { display: grid; gap: 14px; min-width: 0 } .bl-ks.wide { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); align-items: start }
+.bl-list { display: grid; gap: 8px; min-width: 0 } .bl-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.bl-row { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; font: inherit; color: var(--ink); min-height: 56px }
+.bl-row:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)) } .bl-row.on { border-color: var(--brand); background: var(--brand-l); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 20%, transparent) }
+.bl-ty { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--muted) } .bl-ty.t-RI { color: var(--brand); background: var(--brand-l) } .bl-ty.t-IGD { color: var(--danger); background: var(--danger-l) }
+.bl-r-main { display: grid; gap: 1px; min-width: 0 } .bl-r-main b { overflow-wrap: anywhere } .bl-r-main small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
+.bl-r-amt { display: grid; justify-items: end; gap: 2px; text-align: right } .bl-r-amt b { font-variant-numeric: tabular-nums } .bl-r-amt em { font-style: normal; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px }
+.bl-r-amt em.w { color: var(--warn) } .bl-r-amt em.cap.s-ok { color: var(--ok) } .bl-r-amt em.cap.s-warn { color: var(--warn) } .bl-r-amt em.cap.s-over { color: var(--danger) }
+.bl-detail { min-width: 0; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto } .bl-d-head { display: grid; gap: 1px; margin-bottom: 12px } .bl-d-head span { color: var(--muted); font-size: 12.5px }
+
+/* dashboard biaya riil MPP */
+.bl-banner { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: 12px; background: var(--warn-l); border: 1px solid var(--warn-b); font-size: 13px } .bl-banner > svg { flex: none; color: var(--warn); margin-top: 2px }
+.bl-seg-h button { min-height: 36px; font-size: 13px } .mp-hero .bl-seg-h { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3) } .mp-hero .bl-seg-h button:not(.on) { background: transparent; color: #fff } .mp-hero .bl-seg-h button.on { background: #fff; color: var(--brand-d); box-shadow: none }
+.bl-board { min-width: 0 } .bl-bh { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0 } .bl-bh .kp-search { margin: 0; min-width: 220px } .bl-bh select { min-height: 40px }
+.bl-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums } .bl-link { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-align: left; min-height: 28px } .bl-link:disabled { color: var(--ink); cursor: default }
+.bl-capm { display: grid; gap: 0; font-size: 13px } .bl-capm small { color: var(--muted); font-size: 11.5px } .bl-capm.s-ok b { color: var(--ok) } .bl-capm.s-warn b { color: var(--warn) } .bl-capm.s-over b { color: var(--danger) }
+.bl-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600 } .bl-flag.w { color: var(--warn) } .bl-mask td:first-child b { color: var(--muted) }
+.bl-jknnote { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5 } .bl-lnk { margin: 12px 0 0; font-size: 13px } .bl-strip { border-left-color: #2563eb }
+.bl-strip .sa-mppstrip-ic { color: #2563eb; background: color-mix(in srgb, #2563eb 12%, transparent) } .bl-strip .sa-mppstrip-v b { color: #2563eb }
+
+/* tab Master Tarif: Harga Obat & BMHP, Biaya Berjalan */
+.bl-adm { display: grid; gap: 14px; min-width: 0 } .bl-adm .card { min-width: 0 } .bl-set > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px } .bl-set h3 { margin: 0; font-size: 15px }
+.bl-autos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px 14px } .bl-autos .bl-chk { align-items: flex-start } .bl-autos span { display: grid } .bl-autos small { color: var(--muted); font-size: 12px }
+.bl-maps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px } .bl-maps li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0 }
+.bl-maps li > span { display: grid; min-width: 0 } .bl-maps small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere } .bl-det { margin-top: 10px } .bl-det summary { cursor: pointer; font-weight: 600; font-size: 13px; min-height: 34px; display: flex; align-items: center }
+.bl-count { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--ok-l); color: var(--ok); border: 1px solid var(--ok-b) } .bl-count.warn { background: var(--warn-l); color: var(--warn); border-color: var(--warn-b) }
+.bl-off { opacity: .55 }
+
+@media (max-width: 760px) {
+  .bl-line { grid-template-columns: minmax(0, 1fr) auto 34px; grid-template-areas: 'm a x' 'q q q' } .bl-l-main { grid-area: m } .bl-l-a { grid-area: a } .bl-l-x { grid-area: x } .bl-l-q { grid-area: q; text-align: left }
+  .bl-row { grid-template-columns: auto minmax(0, 1fr) } .bl-r-amt { grid-column: 1 / -1; grid-template-columns: 1fr auto; justify-items: start; align-items: center; padding-left: 44px } .bl-r-amt b { grid-column: 2; grid-row: 1 } .bl-r-amt em { grid-column: 1 }
+  .bl-top { flex-direction: column; align-items: stretch } .bl-acts { justify-content: space-between } .bl-capwrap > .btn { margin-left: 0 } .bl-bh .kp-search { min-width: 0; flex: 1 1 100% }
+  .bl-res button { grid-template-columns: minmax(0, 1fr) auto } .bl-res button > .bl-k { grid-column: 1; grid-row: auto; justify-self: start } .bl-res button > b, .bl-res button > small { grid-column: 1 } .bl-res button > i { grid-row: 1 / span 3 }
+  .bl-filters .seg { max-width: 100%; overflow-x: auto } .form-grid.g3 { grid-template-columns: minmax(0, 1fr) }
+}

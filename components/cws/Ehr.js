@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowLeft, Bot, ChevronDown, Fingerprint, GitMerge, User
 import { api } from '@/lib/client';
 import { useToast } from '../ui';
 import { MppChip } from '../mpp/MppChip';
+import CostChip from '../bil/CostChip';
 import { BgLive } from '../rme/BreakGlass';
 import { PayerPill, PatientAvatar, SEX_NAME, ageFull, rm7, hm, dmy, dur } from '../rme/common';
 import { Summary, Vitals, Timeline } from './EhrClinical';
@@ -115,6 +116,7 @@ export default function Ehr({ id: propId }) {
               : e.esi && <span className={`chip esi-${e.esi}`}>ESI {e.esi}</span>}
             {los != null && d.type !== 'RJ' && <span className="chip">LOS {dur(los)}</span>}
             <PayerPill code={e.payer_code} label={e.payer} />
+            <CostChip id={id} payerCode={e.payer_code} tick={tab} />
             {d.type === 'RI' && <MppChip id={id} />}
             <button type="button" className={`chip as-chip ${al.kind}`} onClick={() => go('asm')} title="Buka Pengkajian & Alergi">{al.kind === 'yes' && <AlertTriangle size={12} />}{al.text}</button>
             <ConsentChip id={id} onClick={() => go('consent')} tick={tab} />

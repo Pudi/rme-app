@@ -37,6 +37,7 @@ import { RX_TPL_SCHEMA } from './rx-tpl-schema.mjs';
 import { ONKO_SCHEMA, ONKO_DEFAULTS, ONKO_DRUG_ROWS, ONKO_REGIMENS } from './onko-schema.mjs';
 import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationRows } from './hcs-schema.mjs';
 import { HCS_DEFAULTS } from './hcs-const.mjs';
+import { BIL_SCHEMA, BIL_DEFAULTS } from './bil-schema.mjs';
 import { TRIAGE_SCHEMA, TRIAGE_RULESETS } from './triage-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -717,6 +718,9 @@ try {
     [r.key, r.kind, JSON.stringify(r.data), r.source || '', r.note || '']);
   // v0.92.0: Laporan & Statistik — kunci periode (snapshot SHA-256), input manual indikator mutu, log ekspor
   await db.query(RPT_SCHEMA);
+  // v0.105.0: Biaya Pasien (Kasir/Billing) — entri biaya manual, harga obat/BMHP, pemetaan penunjang, plafon INA-CBG, audit. Biaya otomatis DITURUNKAN dari modul lain (tidak disalin).
+  await db.query(BIL_SCHEMA);
+  await db.query(`INSERT INTO bil.setting (id, config) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [JSON.stringify(BIL_DEFAULTS)]);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
   // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)
@@ -1148,6 +1152,10 @@ try {
   const kemNew = !(await has('svc.kematian'));
   const rptNew = !(await has('svc.laporan.rm'));
   const risNew = !(await has('svc.penunjang_medis.rad.master'));
+  const bilNew = !(await has('svc.kasir.biaya'));
+  // v0.105.0: menu rencana "Kasir / Billing" (PAGE) menjadi grup berisi Biaya Pasien — hanya bila belum diubah admin
+  if (bilNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = $1 WHERE code = 'svc.kasir' AND kind = 'PAGE' AND status = 'PLANNED' AND path IS NULL`,
+    [MENUS.find(m => m[0] === 'svc.kasir')[6]]);
   // v0.92.0: menu rencana "Laporan & Statistik" (PAGE) menjadi grup berisi laporan per kelompok pengguna — hanya bila belum diubah admin
   if (rptNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = $1 WHERE code = 'svc.laporan' AND kind = 'PAGE' AND status = 'PLANNED' AND path IS NULL`,
     [MENUS.find(m => m[0] === 'svc.laporan')[6]]);
@@ -1487,6 +1495,17 @@ try {
     console.log('[migrate] Menu Sertifikat Kematian diaktifkan.');
   }
   await seedDone('perm.seed.kematian');
+  if (await seedPending('perm.seed.bil', bilNew, 'svc.kasir.biaya')) { // v0.105.0: hak awal Biaya Pasien sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const SEE = [['svc.rekam_medis.worklist.cost', 0]];
+    const G = { KASIR: [['svc.kasir.biaya', 1]], REKAM_MEDIS: [['svc.kasir.biaya', 0], ['svc.mpp.cost', 0]], VERIFIKATOR: [['svc.kasir.biaya', 0], ['svc.mpp.cost', 0]], MPP: [['svc.mpp.cost', 0], ...SEE],
+      MANAJEMEN: [['svc.mpp.cost', 0]], DOKTER: SEE, DOKTER_SP: SEE, PPDS: SEE, PERAWAT: SEE, PERAWAT_BEDAH: SEE, PERAWAT_ANESTESI: SEE, BIDAN: SEE, KARU: SEE, PENDAFTARAN: SEE };
+    for (const [kode, list] of Object.entries(G)) for (const [m, w] of list) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, $2, true, $3 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, m, !!w]);
+    }
+    console.log('[migrate] Menu Biaya Pasien (Kasir / Billing) diaktifkan.');
+  }
+  await seedDone('perm.seed.bil');
   if (await seedPending('perm.seed.rpt', rptNew, 'svc.laporan.rm')) { // v0.92.0: hak awal Laporan & Statistik sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const PPA_R = [['svc.laporan.ppa', 0]];
     const G = { REKAM_MEDIS: [['svc.laporan.rm', 1], ['svc.laporan.lock', 1], ['svc.laporan.ppa', 0], ['svc.laporan.mgmt', 0]],

@@ -3,16 +3,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft, Stethoscope, BedDouble, Clock, Target, TrendingUp, CalendarClock, ShieldCheck, ClipboardList, Route, Users, LogOut, Activity, ClipboardCheck, ScrollText,
-  Plus, Ban, ListTodo, NotebookPen, CheckCircle2, Circle, AlertTriangle, FileHeart, ExternalLink, RefreshCw, UserCog, Repeat, Pill, FlaskConical, Info, XCircle, MinusCircle,
+  Plus, Ban, ListTodo, Wallet, NotebookPen, CheckCircle2, Circle, AlertTriangle, FileHeart, ExternalLink, RefreshCw, UserCog, Repeat, Pill, FlaskConical, Info, XCircle, MinusCircle,
 } from 'lucide-react';
 import { api } from '@/lib/client';
 import { Modal, useToast } from '@/components/ui';
 import { useCan } from '@/components/Shell';
+import CostPanel from '@/components/bil/CostPanel';
 import { MppHero, LosBar, LosBadge, CaseBadge, RiskBadge, Ring, CASE, DISCHARGE, CLAIM, TASK, CARE, fmtD, fmtDT, ago, dueTxt, toLocalInput, useOptions, Skel, Empty } from './common';
 
 const TABS = [
   ['overview', 'Ringkasan', Activity], ['clinical', 'Klinis', Stethoscope], ['los', 'LOS', Clock], ['pathway', 'Pathway', Route],
-  ['coord', 'Koordinasi', Users], ['discharge', 'Pulang', LogOut], ['util', 'Utilisasi', FlaskConical], ['claim', 'Klaim', ClipboardCheck], ['audit', 'Audit', ScrollText],
+  ['coord', 'Koordinasi', Users], ['discharge', 'Pulang', LogOut], ['util', 'Utilisasi', FlaskConical], ['cost', 'Biaya', Wallet], ['claim', 'Klaim', ClipboardCheck], ['audit', 'Audit', ScrollText],
 ];
 const NOTE_T = { ASSESSMENT: 'Asesmen MPP', NOTE: 'Catatan', INTERVENTION: 'Intervensi', COORDINATION: 'Koordinasi', LOS_REASON: 'Alasan perpanjangan LOS', PATHWAY_REVIEW: 'Review pathway', UTILIZATION: 'Review utilisasi', DISCHARGE: 'Discharge planning', CLOSING: 'Penutupan case' };
 const LOS_REASONS = ['Kondisi klinis belum stabil', 'Komplikasi / perburukan', 'Menunggu hasil penunjang', 'Menunggu tindakan/operasi', 'Menunggu konsultasi', 'Hambatan administrasi/penjamin', 'Keluarga/pendamping belum siap', 'Menunggu rujukan', 'Lainnya'];
@@ -32,6 +33,7 @@ export default function CaseWorkspace({ id }) {
   const censusW = useCan('svc.mpp.census').write || caseW;
   const claimW = useCan('svc.mpp.census.claim').write || caseW;
   const ehr = useCan('svc.rekam_medis.worklist').read;
+  const costR = useCan('svc.mpp.cost').read;
   const [d, setD] = useState(null);
   const [tab, setTab] = useState('overview');
   const [modal, setModal] = useState(null);
@@ -90,7 +92,7 @@ export default function CaseWorkspace({ id }) {
       </div>
 
       <nav className="mp-tabs" role="tablist" aria-label="Bagian case">
-        {TABS.map(([k, label, I]) => {
+        {TABS.filter(([k]) => k !== 'cost' || costR).map(([k, label, I]) => {
           const n = k === 'coord' ? openB.length + openT.length : k === 'claim' ? (d.claim.summary.total - d.claim.summary.ok) : 0;
           return <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pick(k)}><I size={15} aria-hidden="true" />{label}{n > 0 && <b>{n}</b>}</button>;
         })}
@@ -104,6 +106,7 @@ export default function CaseWorkspace({ id }) {
         {tab === 'coord' && <Coord d={d} censusW={censusW} setModal={setModal} act={act} reload={() => load(true)} />}
         {tab === 'discharge' && <DischargeTab d={d} censusW={censusW} act={act} opt={opt} setModal={setModal} />}
         {tab === 'util' && <UtilTab d={d} censusW={censusW} setModal={setModal} />}
+        {tab === 'cost' && costR && <CostPanel id={id} embedded />}
         {tab === 'claim' && <ClaimTab d={d} claimW={claimW} act={act} setModal={setModal} />}
         {tab === 'audit' && <AuditTab d={d} />}
       </div>
