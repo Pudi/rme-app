@@ -39,6 +39,7 @@ import { HCS_SCHEMA, HCS_SERVICES, HCS_PROCEDURES, HCS_SIM_SCHEDULE, simulationR
 import { HCS_DEFAULTS } from './hcs-const.mjs';
 import { BIL_SCHEMA, BIL_DEFAULTS } from './bil-schema.mjs';
 import { INV_SCHEMA, INV_FUNCTIONS, INV_LOCATIONS } from './inv-schema.mjs';
+import { INV2_SCHEMA, INV2_FUNCTIONS } from './inv2-schema.mjs';
 import { TRIAGE_SCHEMA, TRIAGE_RULESETS } from './triage-schema.mjs';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 
@@ -730,6 +731,9 @@ try {
     for (const l of INV_LOCATIONS) await db.query(`INSERT INTO inv.location (code, name, kind, dispense, serves, sort) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (code) DO NOTHING`, l);
     await db.query(`INSERT INTO app_migration_marks (key) VALUES ('inv.seed.locations') ON CONFLICT DO NOTHING`);
   }
+  // v0.107.0: SIM-Farmasi fase 2 — aturan depo, jangkar hash harian, unit cost/umpan BMHP, BCMA, mesin ATDPS/UDD, e-Katalog (additive)
+  await db.query(INV2_SCHEMA);
+  await db.query(INV2_FUNCTIONS);
   // v0.20: Master Data Integration — wilayah, MSI/faskes, organisasi, tenaga kesehatan
   await db.query(MDI_SCHEMA);
   // v0.40: Register ruangan (kode internal RTN-Gxx-Lxx-Rxxx) — semua ruang fisik, PJ → unit, tautan ke kamar rawat (bed management)

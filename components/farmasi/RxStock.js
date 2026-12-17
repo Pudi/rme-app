@@ -65,6 +65,9 @@ export function DispensePlan({ rxId, depoId, onDepo, onPreview }) {
     <label className="fx-lbl">Depo yang menyerahkan
       <select value={depoId || pv.depo?.id || ''} onChange={e => onDepo(e.target.value)}>
         {!pv.depo && <option value="">— pilih depo —</option>}{pv.depos.map(d => <option key={d.id} value={d.id}>{d.code} · {d.name}</option>)}</select></label>
+    {pv.auto && pv.depo?.id === pv.auto.id && <small className="muted sf-auto">Depo otomatis menurut {pv.auto.via === 'rule' ? <>aturan depo <b>{pv.auto.rule}</b></> : 'depo cadangan jenis kunjungan'}.</small>}
+    {pv.auto && pv.depo && pv.depo.id !== pv.auto.id && <p className="sf-co nc-callout warn"><AlertTriangle size={15} /> Resep ini seharusnya dilayani <b>{pv.auto.code} · {pv.auto.name}</b>{pv.auto.via === 'rule' ? ` (aturan ${pv.auto.rule})` : ''}. Pastikan memang diserahkan dari depo yang dipilih.</p>}
+    {!pv.auto && !pv.depo && <small className="muted sf-auto">Belum ada aturan depo untuk kunjungan ini.</small>}
     {!pv.depo && <p className={`sf-co nc-callout ${strict ? 'danger' : 'warn'}`}><AlertTriangle size={15} /> {strict ? 'Pilih depo agar stok dapat dipotong. Penyerahan diblokir tanpa depo.' : 'Depo belum dipilih — stok tidak dipotong untuk penyerahan ini.'}</p>}
     {pv.depo && short.length > 0 && <p className={`sf-co nc-callout ${strict ? 'danger' : 'warn'}`}><AlertTriangle size={15} /> {strict ? 'Stok batch tidak cukup — penyerahan diblokir:' : 'Stok tercatat kurang (hanya peringatan pada mode pantau):'} {short.map(i => `${i.name} kurang ${nf(i.short)} ${i.unit || ''}`).join('; ')}.</p>}
     {pv.depo && <ul className="sf-plan-l">{pv.items.map(i => <li key={i.id}>

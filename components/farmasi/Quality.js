@@ -5,6 +5,8 @@ import { Modal, useToast } from '../ui';
 import { api } from '@/lib/client';
 import { MODES } from '@/lib/inv-calc';
 import { Empty, Field, Kpi, Seg, Skel, Tag, dmy, dmyHm, nf, rp, useInv, useInvCtx, usePost } from './Common';
+import DepoRules from './DepoRules';
+import AnchorPanel from './Integrity';
 
 /* Mutu & Audit (v0.106.0): indikator mutu farmasi (JCI MMU / SNARS PKPO), recall per batch dengan dampak ke pasien, jejak audit tak dapat diubah
    (rantai hash SHA-256), dan pengaturan (mode stok, ambang ED, rantai dingin, toleransi, target TAT, routing depo, lokasi, penugasan pengguna). */
@@ -150,6 +152,7 @@ function Audit() {
   };
   const verify = async () => { setVb(true); try { setVer(await api('/api/inv?view=audit_verify')); } catch (e) { toast('Gagal', e.message, 'danger'); } finally { setVb(false); } };
   return <>
+    <AnchorPanel />
     <div className="sf-tools"><div className="field kp-search sf-grow"><FileSearch size={16} aria-hidden="true" /><input value={term} onChange={e => setTerm(e.target.value)} placeholder="Cari pelaku, aksi, nomor, alasan…" aria-label="Cari audit" /></div>
       <select value={ent} onChange={e => setEnt(e.target.value)} aria-label="Entitas"><option value="">Semua entitas</option>{['stock', 'item', 'po', 'pr', 'receipt', 'transfer', 'recall', 'fm_proposal', 'setting', 'location', 'rx_item'].map(x => <option key={x}>{x}</option>)}</select>
       <button className="btn" onClick={verify} disabled={vb}><ShieldCheck size={15} /> {vb ? 'Memverifikasi…' : 'Verifikasi rantai'}</button></div>
@@ -203,8 +206,9 @@ function Settings() {
         <Field label="Racikan (menit)"><input type="number" min={1} max={480} value={f.tat.compound} onChange={e => set('tat', { ...f.tat, compound: Number(e.target.value) })} /></Field>
         <Field label="Jendela konsumsi ROP (hari)">{num('window_days', 14, 365)}</Field><Field label="Periode tinjau (hari)">{num('review_days', 1, 60)}</Field>
         <Field label="Lead time bawaan (hari)">{num('default_lead_days', 1, 120)}</Field><Field label="Simpangan lead time (hari)">{num('default_lead_sd', 0, 60)}</Field></div></section>
-    <section className="sf-card"><h4><MapPin size={15} /> Depo bawaan per jenis kunjungan</h4>
-      <p className="muted">Dipakai sebagai pilihan awal di dialog Serahkan; apoteker tetap dapat memilih depo lain.</p>
+    <DepoRules />
+    <section className="sf-card"><h4><MapPin size={15} /> Depo cadangan per jenis kunjungan</h4>
+      <p className="muted">Dipakai bila tidak ada aturan depo yang cocok; hasilnya menjadi pilihan awal di dialog Serahkan, dan apoteker tetap dapat memilih depo lain.</p>
       <div className="sf-form-l">{CLASSES.map(([k, l]) => <Field key={k} label={l}><select value={f.routing[k] || ''} onChange={e => set('routing', { ...f.routing, [k]: e.target.value })}><option value="">— pilih manual —</option>{depos.map(l2 => <option key={l2.id} value={l2.code}>{l2.code} · {l2.name}</option>)}</select></Field>)}</div></section>
     <div className="ax-save sf-sticky" role="region" aria-label="Simpan pengaturan"><span>{changed ? 'Ada perubahan belum disimpan' : 'Tidak ada perubahan'}</span><button className="btn primary" disabled={!changed || busy} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan pengaturan'}</button></div>
     <section className="sf-card"><div className="sf-tools"><h4><MapPin size={15} /> Gudang & depo</h4><button className="btn sm" onClick={() => setEdLoc({})}>Tambah lokasi</button></div>

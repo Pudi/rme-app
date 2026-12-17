@@ -10129,3 +10129,17 @@ button.sf-row { cursor: pointer; transition: border-color .15s, box-shadow .15s,
 }
 /* callout SIM-Farmasi: isi campuran (teks tebal/miring) harus mengalir sebagai satu paragraf, bukan kolom flex */
 .nc-callout.sf-co { display: block; margin: 0 0 10px; line-height: 1.5 } .nc-callout.sf-co > svg { display: inline-block; vertical-align: -2px; margin: 0 6px 0 0 } .sf-pane > .nc-callout.sf-co { margin-bottom: 0 }
+
+/* ===== SIM-Farmasi fase 2 (v0.107.0) — dr- aturan depo ===== */
+.dr { min-width: 0 }
+.dr-cov { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; font-size: 13px; min-width: 0 } .dr-cov > svg { flex: none; margin-top: 2px }
+.dr-cov.ok { background: var(--ok-l); color: var(--ok) } .dr-cov.warn { background: var(--warn-l); color: var(--warn) } .dr-cov span { min-width: 0; overflow-wrap: anywhere }
+.dr-gaps { display: grid; gap: 4px; min-width: 0 } .dr-gaps ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 13px } .dr-gaps li { overflow-wrap: anywhere }
+.dr-row.off { opacity: .6 } .dr-pri { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--band); display: grid; place-items: center; font-weight: 800; font-size: 13px }
+.dr-act { display: flex; flex-wrap: wrap; gap: 6px; flex: none } .dr-row .sf-rn small { display: block; overflow-wrap: anywhere }
+.dr-multi { display: grid; gap: 6px; min-width: 0 } .dr-multi select { min-height: 38px; max-width: 100% } .dr-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; align-items: center }
+.dr-tag { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--brand-l, var(--band)); color: var(--brand, inherit); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer }
+.dr-res { display: grid; gap: 8px; min-width: 0 } .dr-trace { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px } .dr-trace li { overflow-wrap: anywhere } .dr-trace li small { display: block; color: var(--muted) }
+.dr-trace li.win { color: var(--ok) } .dr-trace li.hit small { color: var(--warn) }
+.sf-auto { display: block } .fx-tools > select.fx-depo { min-height: 38px; max-width: 100%; flex: 0 1 220px }
+@media (max-width: 640px) { .dr-row { flex-wrap: wrap } .dr-act { width: 100% } }

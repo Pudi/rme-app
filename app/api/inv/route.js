@@ -5,6 +5,8 @@ import * as inv from '@/lib/inv';
 import * as proc from '@/lib/inv-proc';
 import * as dist from '@/lib/inv-dist';
 import * as fm from '@/lib/inv-fm';
+import * as depo from '@/lib/inv-depo';
+import * as integ from '@/lib/inv-integrity';
 
 /* SIM-Farmasi (v0.106.0): satu pintu API — GET ?view=… (baca) dan POST {action} (tulis). Hak akses diperiksa per tampilan/aksi di sini
    (golongan dapat dibatasi per menu svc.resep.*), penugasan lokasi diperiksa di lib/inv.js (assertLoc), dan pemisahan tugas di fungsi masing-masing. */
@@ -50,6 +52,10 @@ export const GET = wlRoute(async (req, ctx) => {
     case 'audit': g(M.mutu); return json(await inv.auditList({ q: s.get('q') || '', entity: s.get('entity') || '', before: s.get('before') }));
     case 'audit_verify': g(M.mutu); return json(await inv.auditVerify());
     case 'admin': g(M.config); return json({ users: await inv.pharmacyUsers(), locations: (await inv.locations(user, { all: true })).rows, settings: await inv.getSettings() });
+    case 'anchors': g(M.mutu); await integ.ensureAnchor(); return json(await integ.anchorList(Number(s.get('limit')) || 30));
+    case 'anchor_verify': g(M.mutu); return json(await integ.anchorVerify());
+    case 'anchor_export': g(M.mutu); return new Response(await integ.anchorExport(), { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': 'attachment; filename="jangkar-hash-farmasi.txt"' } });
+    case 'depo_rules': g(M.config, M.mutu); return json(await depo.ruleAdmin());
     case 'dispense': g(M.serah, M.farmasi, 'svc.resep.etiket', 'svc.resep.telaah'); return json(await inv.dispensePreview(user, s.get('rx'), s.get('depo') || ''));
     default: return err('Tampilan tidak dikenal.', 400);
   }
@@ -60,6 +66,11 @@ export const POST = wlRoute(async (req, ctx) => {
   try {
     switch (a) {
       case 'settings_save': w(M.config); return json({ ok: true, settings: await inv.saveSettings(user, at, b) });
+      case 'anchor_now': w(M.mutu); return json(await integ.anchorNow(user, at));
+      case 'anchor_compare': w(M.mutu); return json(await integ.anchorCompare(b.text));
+      case 'depo_rule_save': w(M.config); return json(await depo.saveRule(user, at, b));
+      case 'depo_rule_delete': w(M.config); return json(await depo.deleteRule(user, at, b));
+      case 'depo_sim': w(M.config, M.mutu); return json(await depo.simulate(b));
       case 'location_save': w(M.config); return json({ ok: true, ...(await inv.saveLocation(user, at, b)) });
       case 'user_locations': w(M.config); return json(await inv.userLocations(user, at, b));
       case 'attr_save': w(M.stok, M.kft); return json(await inv.saveAttr(user, at, b));
