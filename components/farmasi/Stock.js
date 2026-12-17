@@ -86,7 +86,7 @@ function Kartu({ id, unit, defaultLoc }) {
   const [loc, setLoc] = useState(defaultLoc || '');
   const [kind, setKind] = useState('');
   const { d, loading } = useInv('ledger', { id, loc, kind });
-  const KINDS = { RECEIPT: 'Terima', DISPENSE: 'Serah resep', XFER_OUT: 'Keluar gudang', XFER_TRANSIT: 'Transit', XFER_IN: 'Masuk depo', XFER_RETURN: 'Kembali asal', STATUS: 'Ubah status', ADJUST: 'Koreksi', DISPOSE: 'Musnah', RETURN_SUP: 'Retur PBF', LOSS: 'Hilang/rusak', OPNAME: 'Opname' };
+  const KINDS = { RECEIPT: 'Terima', DISPENSE: 'Serah resep', USE: 'Pemakaian ruangan', USE_VOID: 'Batal pemakaian', XFER_OUT: 'Keluar gudang', XFER_TRANSIT: 'Transit', XFER_IN: 'Masuk depo', XFER_RETURN: 'Kembali asal', STATUS: 'Ubah status', ADJUST: 'Koreksi', DISPOSE: 'Musnah', RETURN_SUP: 'Retur PBF', LOSS: 'Hilang/rusak', OPNAME: 'Opname' };
   return <div className="sf-kartu"><div className="sf-tools"><LocSelect all value={loc} onChange={setLoc} /><select value={kind} aria-label="Jenis mutasi" onChange={e => setKind(e.target.value)}><option value="">Semua mutasi</option>{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
     {loading ? <Skel n={3} /> : !d?.rows.length ? <Empty I={ClipboardList} title="Belum ada mutasi">Kartu stok hanya bertambah — tidak dapat diubah atau dihapus.</Empty> :
       <div className="tbl-wrap"><table className="tbl compact"><thead><tr><th>Waktu</th><th>Mutasi</th><th>Lokasi</th><th>Batch</th><th className="r">Jumlah</th><th className="r">Saldo batch</th><th>Oleh / ref</th></tr></thead>

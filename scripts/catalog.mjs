@@ -160,6 +160,7 @@ export const MENUS = [
   ['svc.resep.kft.decide', 'SIM-Farmasi · Formularium: Keputusan KFT & Tanda Tangan Elektronik', 'PAGE', 'ACTIVE', '/farmasi?tab=formularium', 'PenLine', SIMF],
   ['svc.resep.mutu', 'SIM-Farmasi · Recall, Karantina, Audit Berantai & Dasbor Mutu', 'PAGE', 'ACTIVE', '/farmasi?tab=mutu', 'ShieldCheck', SIMF],
   ['svc.resep.config', 'SIM-Farmasi · Pengaturan Mode Stok, Depo & Ambang', 'PAGE', 'ACTIVE', '/farmasi?tab=mutu&sub=atur', 'Settings', SIMF],
+  ['svc.resep.bcma', 'SIM-Farmasi · BCMA: Pindai Gelang & Etiket di Sisi Tempat Tidur (Perawat)', 'PAGE', 'ACTIVE', '/rme/worklist', 'ScanBarcode', SIMF],
   // Penunjang Medis: satu worklist per instalasi (Blueprint UCW — Service-Based Worklist)
   ['svc.penunjang_medis', 'Penunjang Medis', 'GROUP', 'ACTIVE', null, 'Microscope', UCW],
   ['svc.penunjang_medis.lab_pk', 'Laboratorium Patologi Klinik', 'PAGE', 'ACTIVE', '/penunjang?dept=LAB_PK', 'TestTube', UCW],

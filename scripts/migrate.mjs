@@ -1167,6 +1167,7 @@ try {
   const risNew = !(await has('svc.penunjang_medis.rad.master'));
   const bilNew = !(await has('svc.kasir.biaya'));
   const invNew = !(await has('svc.resep.stok'));
+  const bcmaNew = !(await has('svc.resep.bcma'));
   // v0.105.0: menu rencana "Kasir / Billing" (PAGE) menjadi grup berisi Biaya Pasien — hanya bila belum diubah admin
   if (bilNew) await db.query(`UPDATE menus SET kind = 'GROUP', status = 'ACTIVE', path = NULL, doc_ref = $1 WHERE code = 'svc.kasir' AND kind = 'PAGE' AND status = 'PLANNED' AND path IS NULL`,
     [MENUS.find(m => m[0] === 'svc.kasir')[6]]);
@@ -1534,6 +1535,15 @@ try {
     console.log('[migrate] SIM-Farmasi (Persediaan, Gudang, Pengadaan, Formularium, Mutu) diaktifkan.');
   }
   await seedDone('perm.seed.inv');
+  if (await seedPending('perm.seed.bcma', bcmaNew, 'svc.resep.bcma')) { // v0.107.0: hak awal BCMA sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
+    const G = { PERAWAT: 1, PERAWAT_BEDAH: 1, PERAWAT_ANESTESI: 1, BIDAN: 1, KARU: 1, APOTEKER: 0, MANAJEMEN: 0 };
+    for (const [kode, w] of Object.entries(G)) {
+      await db.query(`INSERT INTO role_menu_permissions (group_id, menu_code, can_read, can_write) SELECT id, 'svc.resep.bcma', true, $2 FROM user_groups WHERE kode = $1
+        ON CONFLICT (group_id, menu_code) DO UPDATE SET can_write = role_menu_permissions.can_write OR EXCLUDED.can_write`, [kode, !!w]);
+    }
+    console.log('[migrate] BCMA (pindai di sisi tempat tidur) diaktifkan.');
+  }
+  await seedDone('perm.seed.bcma');
   if (await seedPending('perm.seed.rpt', rptNew, 'svc.laporan.rm')) { // v0.92.0: hak awal Laporan & Statistik sekali saat menu dibuat (selanjutnya diatur admin lewat Hak Akses)
     const PPA_R = [['svc.laporan.ppa', 0]];
     const G = { REKAM_MEDIS: [['svc.laporan.rm', 1], ['svc.laporan.lock', 1], ['svc.laporan.ppa', 0], ['svc.laporan.mgmt', 0]],

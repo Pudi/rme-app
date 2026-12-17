@@ -10143,3 +10143,10 @@ button.sf-row { cursor: pointer; transition: border-color .15s, box-shadow .15s,
 .dr-trace li.win { color: var(--ok) } .dr-trace li.hit small { color: var(--warn) }
 .sf-auto { display: block } .fx-tools > select.fx-depo { min-height: 38px; max-width: 100%; flex: 0 1 220px }
 @media (max-width: 640px) { .dr-row { flex-wrap: wrap } .dr-act { width: 100% } }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; min-width: 0 } .fc-card.alert { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger) inset }
+.fc-spark { width: 100%; height: 70px; display: block; background: var(--band); border-radius: 8px } .fc-hist { stroke: var(--brand); stroke-width: 2; vector-effect: non-scaling-stroke } .fc-fc { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke } .fc-band { fill: var(--warn-l); opacity: .7 }
+/* BCMA bc- */
+.bc-panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; display: grid; gap: 8px; margin: 8px 0; min-width: 0; background: var(--card) } .bc-panel.ok { border-color: var(--ok); background: var(--ok-l) } .bc-panel.bad { border-color: var(--danger); background: var(--danger-l) }
+.bc-h { margin: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px } .bc-req, .bc-opt { font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--band); color: var(--muted) } .bc-req { background: var(--warn-l); color: var(--warn) }
+.bc-scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; min-width: 0 } .bc-scans small { display: flex; gap: 4px; align-items: center; font-weight: 700; margin-bottom: 4px } .bc-done { color: var(--ok) }
+.bc-msg { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere } .bc-msg > svg { flex: none; margin-top: 2px } .bc-msg.ok { color: var(--ok) } .bc-msg.bad { color: var(--danger) } .bc-msg.info { color: var(--muted) }

@@ -7,6 +7,9 @@ import * as dist from '@/lib/inv-dist';
 import * as fm from '@/lib/inv-fm';
 import * as depo from '@/lib/inv-depo';
 import * as integ from '@/lib/inv-integrity';
+import * as cost from '@/lib/inv-cost';
+import * as epi from '@/lib/inv-epi';
+import * as bcma from '@/lib/inv-bcma';
 
 /* SIM-Farmasi (v0.106.0): satu pintu API — GET ?view=… (baca) dan POST {action} (tulis). Hak akses diperiksa per tampilan/aksi di sini
    (golongan dapat dibatasi per menu svc.resep.*), penugasan lokasi diperiksa di lib/inv.js (assertLoc), dan pemisahan tugas di fungsi masing-masing. */
@@ -52,6 +55,11 @@ export const GET = wlRoute(async (req, ctx) => {
     case 'audit': g(M.mutu); return json(await inv.auditList({ q: s.get('q') || '', entity: s.get('entity') || '', before: s.get('before') }));
     case 'audit_verify': g(M.mutu); return json(await inv.auditVerify());
     case 'admin': g(M.config); return json({ users: await inv.pharmacyUsers(), locations: (await inv.locations(user, { all: true })).rows, settings: await inv.getSettings() });
+    case 'unit_cost': g(M.mutu, M.pengadaan); return json(await cost.unitCostReport({ days: s.get('days') }));
+    case 'usage_list': g(M.stok, M.gudang); return json({ rows: await cost.listUsage({ loc: s.get('loc') || '', q: s.get('q') || '', days: s.get('days') }) });
+    case 'epi_forecast': g(M.pengadaan, M.mutu, M.stok); return json(await epi.epiForecast({ horizon: s.get('horizon') }));
+    case 'bcma_mode': g(M.bcma); return json({ mode: (await inv.getSettings()).bcma });
+    case 'bcma_stats': g(M.mutu); return json({ stats: await bcma.stats(Number(s.get('days')) || 30), recent: await bcma.recentMismatches() });
     case 'anchors': g(M.mutu); await integ.ensureAnchor(); return json(await integ.anchorList(Number(s.get('limit')) || 30));
     case 'anchor_verify': g(M.mutu); return json(await integ.anchorVerify());
     case 'anchor_export': g(M.mutu); return new Response(await integ.anchorExport(), { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': 'attachment; filename="jangkar-hash-farmasi.txt"' } });
@@ -66,6 +74,9 @@ export const POST = wlRoute(async (req, ctx) => {
   try {
     switch (a) {
       case 'settings_save': w(M.config); return json({ ok: true, settings: await inv.saveSettings(user, at, b) });
+      case 'usage_record': w(M.stok, M.gudang); return json(await cost.recordUsage(user, at, b));
+      case 'usage_void': w(M.stok, M.gudang); return json(await cost.voidUsage(user, at, b));
+      case 'bcma_verify': w(M.bcma); return json(await bcma.verify(user, b));
       case 'anchor_now': w(M.mutu); return json(await integ.anchorNow(user, at));
       case 'anchor_compare': w(M.mutu); return json(await integ.anchorCompare(b.text));
       case 'depo_rule_save': w(M.config); return json(await depo.saveRule(user, at, b));
