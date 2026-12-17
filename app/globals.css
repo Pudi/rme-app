@@ -10048,3 +10048,84 @@ details.tr-zero summary { cursor: pointer; color: var(--brand); font-weight: 600
   .bl-res button { grid-template-columns: minmax(0, 1fr) auto } .bl-res button > .bl-k { grid-column: 1; grid-row: auto; justify-self: start } .bl-res button > b, .bl-res button > small { grid-column: 1 } .bl-res button > i { grid-row: 1 / span 3 }
   .bl-filters .seg { max-width: 100%; overflow-x: auto } .form-grid.g3 { grid-template-columns: minmax(0, 1fr) }
 }
+
+/* ===== SIM-Farmasi (sf-) v0.106.0 — Persediaan, Penerimaan, Distribusi Depo, Pengadaan, Formularium, Mutu & Audit; panel teks etiket + stok di alur TRES ===== */
+.nc-callout.ok { background: var(--ok-l) } .nc-callout.ok svg { color: var(--ok) } .nc-callout.info svg { color: var(--brand) }
+.sf-pane { display: grid; gap: 12px; min-width: 0 } .sf-pane > * { min-width: 0 }
+.sf-groups { margin-bottom: -4px } .sf-groups button { font-weight: 600 }
+.sf-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0 } .sf-tools h4 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px }
+.sf-tools > .field.kp-search { flex: 1 1 220px; min-width: 0 } .sf-tools > select, .sf-tools > .btn { flex: 0 1 auto } .sf-tools > select { max-width: 100%; min-height: 38px }
+.sf-grow { flex: 1 1 240px; min-width: 0 } .sf-tools > p.sf-grow { margin: 0 }
+.sf-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none } .sf-seg::-webkit-scrollbar { display: none } .sf-seg button { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px }
+.sf-seg em { font-style: normal; font-size: 11px; font-weight: 700; background: var(--danger); color: #fff; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center }
+.sf-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 } .fx-chip.btnish.on2 { background: var(--brand-l); color: var(--brand); border-color: var(--brand) }
+.sf-kpi { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) } .sf-kpi .um-k:first-child { grid-column: auto } .sf-kpi .um-k small { white-space: normal }
+.sf-kpi3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px }
+.sf-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start }
+.sf-card h4, .sf-h { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px } .sf-h { margin-top: 6px } .sf-card p { margin: 0 }
+.sf-par { display: grid; gap: 6px; font-size: 13.5px } .sf-par b { font-size: 18px; font-variant-numeric: tabular-nums }
+.sf-list { display: grid; gap: 8px; min-width: 0 } .sf-list-sm { gap: 6px }
+.sf-row, .sf-brow { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-height: 52px; box-sizing: border-box }
+button.sf-row { cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s } button.sf-row:hover { border-color: var(--brand); box-shadow: 0 6px 18px rgba(15, 23, 42, .06) } button.sf-row:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.sf-list-sm .sf-row, .sf-brow { padding: 8px 10px; min-height: 44px; border-radius: 10px }
+.sf-row.sf-row-t.cito { border-left: 4px solid var(--danger) } .sf-row-q { border-left: 4px solid var(--warn) }
+.sf-rn { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0 } .sf-rn b { overflow-wrap: anywhere } .sf-rn small, .sf-rq small, .sf-re small, .sf-rn2 small, .sf-rc small { color: var(--muted); font-size: 12px } .sf-rn small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.sf-rq, .sf-re { display: grid; justify-items: end; text-align: right; flex: 0 0 auto; min-width: 64px } .sf-rq b, .sf-re b { font-size: 16px; font-variant-numeric: tabular-nums }
+.sf-rs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; flex: 0 1 auto; min-width: 0 } .sf-rs-w { flex: 1 1 200px; justify-content: flex-start } .sf-rs-w select { min-width: 0; max-width: 100% }
+.sf-why { color: var(--warn); font-weight: 600 } .sf-rc, .sf-rn2 { display: grid; gap: 2px; flex: 0 1 120px; min-width: 0 } .sf-rn2 { flex: 1 1 200px } .sf-rc input, .sf-rn2 input { min-height: 36px; width: 100% }
+.sf-fl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px } .sf-fl-top { margin-bottom: 6px }
+.sf-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; line-height: 1.5; padding: 0 7px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap }
+.sf-tag.ok { background: var(--ok-l); color: var(--ok) } .sf-tag.warn { background: var(--warn-l); color: var(--warn) } .sf-tag.bad { background: var(--danger-l); color: var(--danger) } .sf-tag.info { background: var(--brand-l); color: var(--brand) }
+.sf-ed { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--band); white-space: nowrap }
+.sf-ed.t-ok { background: var(--ok-l); color: var(--ok) } .sf-ed.t-warn { background: var(--warn-l); color: var(--warn) } .sf-ed.t-bad { background: var(--danger-l); color: var(--danger) } .sf-ed.t-info { background: var(--brand-l); color: var(--brand) }
+.sf-empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 28px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted) } .sf-empty b { color: var(--ink) }
+.sf-skels { display: grid; gap: 8px } .sf-skel { height: 56px; border-radius: 12px; background: linear-gradient(90deg, var(--band), rgba(148, 163, 184, .22), var(--band)); background-size: 200% 100%; animation: sfShim 1.2s linear infinite } @keyframes sfShim { to { background-position: -200% 0 } }
+.sf-pick { position: relative; min-width: 0 } .sf-pick-l { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; max-height: 320px; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .35) }
+.sf-pick-l button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; border-radius: 8px; min-height: 44px } .sf-pick-l button:hover, .sf-pick-l button:focus-visible { background: var(--brand-l) }
+.sf-pick-l button b { overflow-wrap: anywhere } .sf-pick-l button small { color: var(--muted); font-size: 12px; grid-column: 1 } .sf-pick-l button span { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 3px; align-items: center; flex-wrap: wrap; justify-content: flex-end }
+.sf-scan .row { display: flex; gap: 6px } .sf-scan input { flex: 1 1 auto; min-width: 0; min-height: 40px } .sf-cam { width: 100%; max-height: 240px; border-radius: 12px; background: #000; margin-top: 8px }
+.sf-qrbox { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) } .sf-qrbox > div { min-width: 0; flex: 1 1 220px; display: grid; gap: 6px } .sf-qrbox p { margin: 0 } .sf-qr { border-radius: 8px; background: #fff; padding: 4px; border: 1px solid var(--line); flex: none }
+.sf-code { font-size: 12px; overflow-wrap: anywhere; background: var(--band); padding: 2px 6px; border-radius: 6px }
+.sf-steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none } .sf-steps li { flex: 1 0 auto; display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); padding: 6px 10px; border-radius: 999px; background: var(--band); white-space: nowrap }
+.sf-steps li i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 11px; font-weight: 700; background: var(--card); color: var(--muted) }
+.sf-steps li.done { color: var(--ok); background: var(--ok-l) } .sf-steps li.done i { background: var(--ok); color: #fff } .sf-steps li.now { color: #fff; background: var(--brand); font-weight: 700 } .sf-steps li.now i { background: #fff; color: var(--brand) }
+.sf-mt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px } .sf-mt small { flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: 12.5px }
+.sf-form { display: grid; gap: 10px; min-width: 0 } .sf-form-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; min-width: 0 } .sf-form input, .sf-form select, .sf-form textarea, .sf-form-l input, .sf-form-l select { max-width: 100%; box-sizing: border-box }
+.sf-attr { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) } .sf-checks { display: flex; flex-wrap: wrap; gap: 8px } .sf-checks .fx-ck { flex: 1 1 170px }
+.sf-ckl { flex: 1 1 100% }
+.sf-recv { display: grid; gap: 12px } .sf-lines { display: grid; gap: 10px } .sf-line { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) } .sf-line.q { border-color: var(--warn); background: var(--warn-l) } .sf-line.err { border-color: var(--danger); background: var(--danger-l) }
+.sf-line-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .sf-line-h small { flex-basis: 100% }
+.sf-note { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 12.5px } .sf-note.ok { color: var(--ok) } .sf-note.warn { color: var(--warn) } .sf-note.bad { color: var(--danger) } .sf-note svg { flex: none; margin-top: 2px }
+.sf-sticky { z-index: 15 }
+.sf-why-in { min-height: 36px; max-width: 100%; min-width: 0 } .sf-up { font-weight: 800; color: var(--danger) } .sf-tm { margin: 0; font-size: 13px } .sf-tm span.up { font-weight: 800; color: var(--danger); text-transform: uppercase }
+.sf-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0 } .sf-dl dt { color: var(--muted); font-size: 12.5px } .sf-dl dd { margin: 0; overflow-wrap: anywhere }
+.sf-votes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px } .sf-votes li { padding: 8px 10px; border-radius: 10px; background: var(--band) } .sf-votes p { margin: 4px 0 0; font-size: 13px }
+.sf-vote, .sf-sign { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) } .sf-sigs { display: grid; gap: 4px } .sf-sig { color: var(--ok) }
+.sf-pager { justify-content: center; flex-wrap: wrap }
+.sf-rop { min-width: 720px } .sf-aud { min-width: 760px } .sf-aud code { font-size: 11px }
+.sf-bars { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 260px; min-width: 0 } .sf-bars .sf-bar { flex: 1 1 70px; display: grid; gap: 2px; min-width: 0 } .sf-bars .sf-bar > i { display: block; height: 6px; border-radius: 3px; background: var(--brand); max-width: 100% } .sf-bars .sf-bar small { font-size: 11px; color: var(--muted) }
+.sf-tat { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center } .sf-tat small { grid-column: 1 / -1 } .sf-tat-t { height: 8px; border-radius: 4px; background: var(--band); overflow: hidden } .sf-tat-t i { display: block; height: 100%; background: var(--brand); border-radius: 4px }
+.sf-modes { display: grid; gap: 8px } .sf-mode { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--card) } .sf-mode.on { border-color: var(--brand); background: var(--brand-l) } .sf-mode input { margin-top: 3px; width: 18px; height: 18px; flex: none }
+.sf-mode span { display: grid; gap: 2px; min-width: 0 } .sf-mode small { color: var(--muted); font-size: 12.5px }
+/* panel teks etiket (signa) & stok di dialog TRES */
+.sf-sg { display: grid; gap: 8px; margin: 10px 0 } .sf-sg-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px } .sf-sg-l > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: grid; gap: 6px; min-width: 0 } .sf-sg-l > li.need { border-color: var(--danger); background: var(--danger-l) }
+.sf-sg-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px } .sf-sg-t { margin: 0; font-weight: 600; overflow-wrap: anywhere } .sf-sg-f { margin: 0; padding-left: 18px; font-size: 12.5px } .sf-sg-e { display: grid; gap: 6px } .sf-sg-e textarea { width: 100%; box-sizing: border-box; min-height: 56px } .sf-sg-b { display: flex; flex-wrap: wrap; gap: 6px } .sf-sg-edit { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px }
+.sf-sg-line { margin-top: 2px; padding: 4px 8px; border-radius: 8px; background: var(--brand-l); font-size: 12.5px; overflow-wrap: anywhere } .sf-sg-line.need { background: var(--danger-l); color: var(--danger) } .sf-sg-line em { font-style: normal; font-weight: 700 } .sf-sg-k { font-weight: 700; color: var(--muted) }
+.sf-plan { display: grid; gap: 8px; margin: 10px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) } .sf-plan-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap } .sf-plan-h .sf-h { margin: 0 } .sf-plan-e { font-size: 12.5px }
+.sf-plan-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px } .sf-plan-l > li { display: grid; gap: 3px; padding: 6px 0; border-top: 1px dashed var(--line); min-width: 0 } .sf-plan-b { display: flex; flex-wrap: wrap; gap: 4px 12px } .sf-plan-p { font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap }
+/* manifest cetak */
+.sf-manifest { background: #fff; color: #111; width: min(210mm, 100%); box-sizing: border-box; padding: 10mm 12mm; border: 1px solid #ddd; display: grid; gap: 8px; font-size: 12px }
+.sf-manifest .doc-kop { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 2px solid #111; padding-bottom: 6px } .sf-manifest .doc-kop small { display: block } .sf-manifest h1 { font-size: 15px; margin: 0; text-align: right }
+.sf-manifest .doc-no { display: flex; justify-content: space-between; align-items: center } .sf-manifest .doc-no b { font-size: 18px } .sf-manifest .slip-qr { width: 28mm; height: 28mm } .sf-manifest .slip-qr svg { width: 100%; height: 100% }
+.sf-mf-d { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 } .sf-mf-d dd { margin: 0 } .sf-mf-t { width: 100%; border-collapse: collapse } .sf-mf-t th, .sf-mf-t td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top } .sf-mf-t .r { text-align: right }
+.sf-mf-s { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px } .sf-mf-s div { display: grid; gap: 28px; border-top: 1px solid #111; padding-top: 4px } .sf-mf-s span { min-height: 16px } .sf-mf-f { font-size: 10.5px; color: #444 }
+@media print { body:has(.sf-manifest) .sf-manifest { border: 0; padding: 0; width: auto } body:has(.sf-manifest) .print-page { padding: 0 } body:has(.sf-manifest) .sf-mf-t tr { break-inside: avoid } }
+@media (max-width: 760px) {
+  .sf-tools > .btn { flex: 1 1 auto; justify-content: center } .sf-tools > select { flex: 1 1 100% }
+  .sf-row, .sf-brow { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px } .sf-rn { flex: 1 1 100% } .sf-rq, .sf-re { min-width: 0; justify-items: start; text-align: left } .sf-rs { justify-content: flex-start; flex: 1 1 100% }
+  .sf-rc, .sf-rn2 { flex: 1 1 130px } .sf-dl { grid-template-columns: minmax(0, 1fr) } .sf-dl dt { margin-top: 4px }
+  .sf-manifest { padding: 12px } .sf-mf-s { grid-template-columns: 1fr } .sf-tat { grid-template-columns: 60px minmax(0, 1fr) auto }
+  .sf-rop, .sf-aud { min-width: 640px }
+}
+/* callout SIM-Farmasi: isi campuran (teks tebal/miring) harus mengalir sebagai satu paragraf, bukan kolom flex */
+.nc-callout.sf-co { display: block; margin: 0 0 10px; line-height: 1.5 } .nc-callout.sf-co > svg { display: inline-block; vertical-align: -2px; margin: 0 6px 0 0 } .sf-pane > .nc-callout.sf-co { margin-bottom: 0 }
