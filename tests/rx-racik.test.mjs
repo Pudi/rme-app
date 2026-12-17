@@ -94,7 +94,7 @@ test('cleanPrep: kategori, nama kosong dibuang, batas jumlah item', () => {
   assert.equal(cleanPrep({ items: Array.from({ length: 200 }, (_, i) => ({ name: `x${i}` })) }).items.length, 80);
 });
 
-/* ---------- Sirup racik (v0.99.0) ---------- */
+/* ---------- Sirup racik (v0.103.0) ---------- */
 const sir = (name, dose, extra = {}) => ({ name, racik_no: 1, racik_form: 'sirup', racik_qty: 60, racik_dose: dose, signa: '3 x 1 sdt', ...extra });
 
 test('sirup racik: qty = takaran × (volume ÷ 5 mL); komponen cair dalam mL', () => {

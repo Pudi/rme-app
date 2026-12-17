@@ -1,10 +1,12 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, CloudDownload, Download, Link2, Plus, RefreshCw, Search, Stethoscope, Upload, Wrench } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CloudDownload, Download, Globe, Link2, MapPin, Plus, RefreshCw, Search, Stethoscope, Upload, Wrench } from 'lucide-react';
 import { api, fmtDate, fmtTime } from '@/lib/client';
 import { Modal, useToast } from '../ui';
 import { parseCsv, toCsv, download } from './csv';
 import DeviceConnect from '../mdc/DeviceConnect';
+import LocationTab, { locParts, locPath } from './UnitLocation';
+import UnitRest, { RestPill, REST_EMPTY } from './UnitRest';
 
 /* Master Alat Kesehatan — katalog selaras KFA alkes SATUSEHAT + izin edar (AKL/AKD/PKRT), dan inventaris unit alat & kalibrasi (FHIR Device) */
 const KIND = { BHP: 'BMHP', ALAT: 'Alat', IMPLAN: 'Implan', REAGEN: 'Reagen/IVD' };
@@ -134,41 +136,69 @@ function KfaSearch({ toast, onClose, onPick }) {
 }
 
 /* ---------------- Inventaris & kalibrasi ---------------- */
+const UNIT_TABS = [['data', 'Data & kalibrasi', Wrench], ['lokasi', 'Lokasi', MapPin], ['rest', 'REST client', Globe]];
 function Units({ canWrite, toast, units, onChanged }) {
-  const [f, setF] = useState({ q: '', status: '', due: '' }); const [rows, setRows] = useState(null); const [ed, setEd] = useState(null); const [devices, setDevices] = useState([]);
+  const [f, setF] = useState({ q: '', status: '', due: '' }); const [rows, setRows] = useState(null); const [ed, setEd] = useState(null); const [devices, setDevices] = useState([]); const [spaces, setSpaces] = useState(null);
+  const [mtab, setMtab] = useState('data'); const [busy, setBusy] = useState(false);
   const load = useCallback(() => api(`/api/alkes/units?${new URLSearchParams(f)}`).then(setRows).catch(e => toast('Gagal', e.message, 'danger')), [f, toast]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { api('/api/alkes', 'GET', undefined, { background: true }).then(r => setDevices(r.filter(d => d.is_active && ['ALAT', 'IMPLAN'].includes(d.device_kind)))).catch(() => {}); }, []);
-  const save = async () => { try { const r = await api('/api/alkes/units', 'POST', ed); toast('Tersimpan', r.next_calibration ? `Kalibrasi berikutnya ${fmtDate(r.next_calibration)}` : ''); setEd(null); load(); onChanged(); } catch (e) { toast('Gagal', e.message, 'danger'); } };
+  useEffect(() => { api('/api/alkes/units?spaces=1', 'GET', undefined, { background: true }).then(setSpaces).catch(() => setSpaces([])); }, []);
+  const open = r => { setMtab('data'); setEd(r ? { ...r, last_calibration: r.last_calibration?.slice(0, 10), next_calibration: r.next_calibration?.slice(0, 10), acquired_on: r.acquired_on?.slice(0, 10),
+    rest: r.rest ? { ...REST_EMPTY, ...r.rest, auth_secret: '', saved_auth_type: r.rest.auth_type } : undefined } : { status: 'active' }); };
+  const save = async () => {
+    setBusy(true);
+    try {
+      const { rest, ...u } = ed; // REST tanpa alamat dasar dianggap tidak dikonfigurasi (hapus bila sebelumnya ada)
+      const payload = { ...u, ...(rest === undefined ? {} : { rest: rest && rest.base_url?.trim() ? rest : null }) };
+      const r = await api('/api/alkes/units', 'POST', payload);
+      toast('Tersimpan', r.next_calibration ? `Kalibrasi berikutnya ${fmtDate(r.next_calibration)}` : ''); setEd(null); load(); onChanged();
+    } catch (e) {
+      toast('Gagal', e.message, 'danger');
+      const fld = e.data?.field; // arahkan ke tab yang bermasalah
+      if (['base_url', 'method', 'path', 'query', 'headers', 'body', 'auth_name', 'auth_secret', 'field_map'].includes(fld)) setMtab('rest');
+      else if (fld === 'space_id') setMtab('lokasi');
+    } finally { setBusy(false); }
+  };
   const set = k => e => setEd(x => ({ ...x, [k]: e.target.value }));
+  const setMany = o => setEd(x => ({ ...x, ...o }));
   const F = (k, l, p = {}) => <label>{l}<input value={ed[k] ?? ''} onChange={set(k)} {...p} /></label>;
   const dev = devices.find(d => d.id === ed?.device_id);
+  const sp = ed && spaces?.find(x => x.space_id === ed.space_id);
+  const where = ed ? locPath({ ...ed, building_name: sp?.building_name, floor_name: sp?.floor_name, floor_level: sp?.floor_level, space_name: sp?.name }) : '';
   return <>
     <div className="row wl-filters">
-      <div className="search-box grow"><Search size={15} /><input value={f.q} onChange={e => setF(x => ({ ...x, q: e.target.value }))} placeholder="Cari nama alat, nomor aset, nomor seri, lokasi…" /></div>
+      <div className="search-box grow"><Search size={15} /><input value={f.q} onChange={e => setF(x => ({ ...x, q: e.target.value }))} placeholder="Cari nama alat, nomor aset, nomor seri, ruangan, gedung…" /></div>
       <select value={f.status} onChange={e => setF(x => ({ ...x, status: e.target.value }))} aria-label="Status"><option value="">Semua status</option>{Object.entries(UST).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select>
       <div className="seg">{[['', 'Semua'], ['overdue', 'Kalibrasi lewat'], ['30', '≤ 30 hari']].map(([k, l]) => <button key={k} className={f.due === k ? 'on' : ''} onClick={() => setF(x => ({ ...x, due: k }))}>{l}</button>)}</div>
-      {canWrite && <button className="btn primary" onClick={() => setEd({ status: 'active' })}><Plus size={15} /> Unit alat</button>}
+      {canWrite && <button className="btn primary" onClick={() => open(null)}><Plus size={15} /> Tambah unit alat</button>}
     </div>
     <div className="tbl-wrap"><table className="tbl cardify"><thead><tr><th>No. aset</th><th>Alat</th><th>No. seri / UDI</th><th>Lokasi</th><th>Status</th><th>Kalibrasi terakhir</th><th>Kalibrasi berikutnya</th><th>Sertifikat</th></tr></thead>
-      <tbody>{rows?.map(r => <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && setEd({ ...r, last_calibration: r.last_calibration?.slice(0, 10), next_calibration: r.next_calibration?.slice(0, 10), acquired_on: r.acquired_on?.slice(0, 10) })}>
-        <td><b>{r.asset_code}</b></td><td>{r.name}<small className="muted block">{[r.brand, r.model].filter(Boolean).join(' · ')}{r.kfa_code ? ` · KFA ${r.kfa_code}` : ' · belum KFA'}</small></td>
-        <td className="small">{r.serial_number || '–'}{r.udi && <small className="muted block">UDI {r.udi}</small>}</td><td className="small">{r.unit_name || r.location || '–'}</td>
-        <td><span className={`wl-st ${UST[r.status][1]}`}>{UST[r.status][0]}</span></td><td className="small">{fmtDate(r.last_calibration)}</td>
-        <td className="small">{fmtDate(r.next_calibration)} <Due d={r.days_left} /></td><td className="small">{r.calibration_cert || '–'}</td></tr>)}
-        {rows && !rows.length && <tr><td colSpan={8} className="muted">Belum ada unit alat. Tambahkan alat elektromedik/aset untuk memantau kalibrasi.</td></tr>}</tbody></table></div>
-    {ed && <Modal wide title={ed.id ? `Unit ${ed.asset_code}` : 'Unit alat baru'} onClose={() => setEd(null)} footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" onClick={save}>Simpan</button></>}>
-      <div className="form-grid g3">
-        <label className="span2">Produk alkes (katalog: Alat/Implan)<select value={ed.device_id || ''} onChange={set('device_id')}><option value="">— pilih —</option>{devices.map(d => <option key={d.id} value={d.id}>{d.name}{d.kfa_code ? ` · KFA ${d.kfa_code}` : ''}</option>)}</select></label>
-        {F('asset_code', 'Nomor aset / inventaris')}{F('serial_number', 'Nomor seri')}{F('udi', 'UDI (bila ada)')}
-        <label>Status<select value={ed.status} onChange={set('status')}>{Object.entries(UST).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select></label>
-        <label>Unit / ruangan<select value={ed.unit_id || ''} onChange={set('unit_id')}><option value="">—</option>{units.map(u => <option key={u.id} value={u.id}>{u.instalasi ? `${u.instalasi} / ` : ''}{u.nama}</option>)}</select></label>
-        {F('location', 'Lokasi detail')}{F('acquired_on', 'Tanggal perolehan', { type: 'date' })}</div>
-      <h4><Wrench size={15} /> Kalibrasi</h4>
-      <div className="form-grid g3">{F('last_calibration', 'Kalibrasi terakhir', { type: 'date' })}{F('next_calibration', 'Kalibrasi berikutnya', { type: 'date' })}{F('calibration_cert', 'No. sertifikat')}{F('calibration_by', 'Lembaga penguji (mis. BPFK/LPFK)')}
-        <label className="span2">Catatan<input value={ed.notes ?? ''} onChange={set('notes')} /></label></div>
-      {dev?.calibration_months && <p className="muted small">Bila tanggal berikutnya kosong, dihitung otomatis: terakhir + {dev.calibration_months} bulan.</p>}
-      {dev && !dev.kfa_code && <p className="nc-callout warn small"><AlertTriangle size={15} /><span>Produk belum ter-mapping KFA; resource Device ke SATUSEHAT akan memakai nama saja (perlu mapping).</span></p>}
+      <tbody>{rows?.map(r => { const L = locParts(r); return <tr key={r.id} className={canWrite ? 'click' : ''} onClick={() => canWrite && open(r)}>
+        <td data-label="No. aset"><b>{r.asset_code}</b></td><td data-label="Alat">{r.name}<small className="muted block">{[r.brand, r.model].filter(Boolean).join(' · ')}{r.kfa_code ? ` · KFA ${r.kfa_code}` : ' · belum KFA'}</small>{r.rest && <small className="block"><RestPill rest={r.rest} /></small>}</td>
+        <td className="small" data-label="No. seri">{r.serial_number || '–'}{r.udi && <small className="muted block">UDI {r.udi}</small>}</td>
+        <td className="small" data-label="Lokasi">{L.main ? <><b className="ul-main">{L.main}</b>{L.sub && <small className="muted block">{L.sub}</small>}</> : '–'}</td>
+        <td data-label="Status"><span className={`wl-st ${UST[r.status][1]}`}>{UST[r.status][0]}</span></td><td className="small" data-label="Kalibrasi terakhir">{fmtDate(r.last_calibration)}</td>
+        <td className="small" data-label="Kalibrasi berikutnya">{fmtDate(r.next_calibration)} <Due d={r.days_left} /></td><td className="small" data-label="Sertifikat">{r.calibration_cert || '–'}</td></tr>; })}
+        {rows && !rows.length && <tr><td colSpan={8} className="muted">Belum ada unit alat. Klik <b>Tambah unit alat</b> untuk mencatat alat elektromedik/aset dan memantau kalibrasi.</td></tr>}</tbody></table></div>
+    {ed && <Modal wide title={ed.id ? `Unit ${ed.asset_code}` : 'Tambah unit alat'} onClose={() => setEd(null)} footer={<><button className="btn" onClick={() => setEd(null)}>Batal</button><button className="btn primary" onClick={save} disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button></>}>
+      <p className={`ul-where${where || ed.unit_id ? '' : ' off'}`}><MapPin size={14} aria-hidden="true" /> {where || (ed.unit_id && units.find(u => String(u.id) === String(ed.unit_id))?.nama) || 'Lokasi belum diisi'}{ed.location && (where || ed.unit_id) ? ` · ${ed.location}` : ''}</p>
+      <div className="pm-tabs ur-mtabs" role="tablist">{UNIT_TABS.map(([k, l, I]) => <button key={k} role="tab" aria-selected={mtab === k} className={mtab === k ? 'on' : ''} onClick={() => setMtab(k)}><I size={14} aria-hidden="true" /> {l}
+        {k === 'rest' && ed.rest?.base_url && <i className="ur-n">1</i>}</button>)}</div>
+      {mtab === 'data' && <>
+        <div className="form-grid g3">
+          <label className="span2">Produk alkes (katalog: Alat/Implan)<select value={ed.device_id || ''} onChange={set('device_id')}><option value="">— pilih —</option>{devices.map(d => <option key={d.id} value={d.id}>{d.name}{d.kfa_code ? ` · KFA ${d.kfa_code}` : ''}</option>)}</select></label>
+          {F('asset_code', 'Nomor aset / inventaris')}{F('serial_number', 'Nomor seri')}{F('udi', 'UDI (bila ada)')}
+          <label>Status<select value={ed.status} onChange={set('status')}>{Object.entries(UST).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select></label>
+          {F('acquired_on', 'Tanggal perolehan', { type: 'date' })}</div>
+        <h4><Wrench size={15} /> Kalibrasi</h4>
+        <div className="form-grid g3">{F('last_calibration', 'Kalibrasi terakhir', { type: 'date' })}{F('next_calibration', 'Kalibrasi berikutnya', { type: 'date' })}{F('calibration_cert', 'No. sertifikat')}{F('calibration_by', 'Lembaga penguji (mis. BPFK/LPFK)')}
+          <label className="span2">Catatan<input value={ed.notes ?? ''} onChange={set('notes')} /></label></div>
+        {dev?.calibration_months && <p className="muted small">Bila tanggal berikutnya kosong, dihitung otomatis: terakhir + {dev.calibration_months} bulan.</p>}
+        {dev && !dev.kfa_code && <p className="nc-callout warn small"><AlertTriangle size={15} /><span>Produk belum ter-mapping KFA; resource Device ke SATUSEHAT akan memakai nama saja (perlu mapping).</span></p>}
+      </>}
+      {mtab === 'lokasi' && <LocationTab ed={ed} set={set} setMany={setMany} units={units} spaces={spaces} canWrite={canWrite} />}
+      {mtab === 'rest' && <UnitRest value={ed.rest} onChange={v => setEd(x => ({ ...x, rest: v }))} unitId={ed.id} canWrite={canWrite} toast={toast} onApply={setMany} />}
     </Modal>}
   </>;
 }

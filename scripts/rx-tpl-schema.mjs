@@ -3,7 +3,7 @@
      sehingga cek alergi / DDD / duplikasi / telaah apoteker / eMAR tetap bekerja per komponen.
    - cws.prescription.prep: bagian non-obat dari paket operasi (instrumen, alkes/BMHP, persiapan pasien) — tidak masuk eMAR.
    - cws.order_template: jenis template (obat | racik | campuran | operasi) + prep untuk paket operasi.
-   v0.99.0: racik_note (pembawa/catatan sirup racik) dan orms_request_id (resep/paket operasi yang ditautkan ke permintaan operasi ORMS;
+   v0.103.0: racik_note (pembawa/catatan sirup racik) dan orms_request_id (resep/paket operasi yang ditautkan ke permintaan operasi ORMS;
    tanpa FOREIGN KEY lintas skema — keutuhan dicek aplikasi). */
 export const RX_TPL_SCHEMA = `
 ALTER TABLE cws.prescription_item ADD COLUMN IF NOT EXISTS racik_no smallint;
