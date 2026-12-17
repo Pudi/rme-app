@@ -4,7 +4,7 @@ import { KIT_CATS, KIT_GEAR, rxStage } from '@/lib/orms-const';
 import { RACIK_FORMS, fmtDose, groupItems } from '@/lib/rx-racik';
 import { fmt } from './common';
 
-/* Paket operasi dari Resep dokter di ORMS (v0.103.0) — prefix CSS: ok-.
+/* Paket operasi dari Resep dokter di ORMS (v0.104.0) — prefix CSS: ok-.
    Obat mengikuti status Farmasi; instrumen/alkes ditandai tim IBS per item (hak periop) pada case yang sudah dijadwalkan. */
 
 const PILL = { ok: 'ok', info: 'info', warn: 'warn' };
