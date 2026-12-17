@@ -29,6 +29,7 @@ const ICU = 'Form Pengkajian Alat Bantu Pernafasan & Observasi Intensif RSUD R.T
 const RPT = 'Juknis SIRS Online v6; PMK 30/2022 (13 INM); Pedoman SKDR & STP Dinkes; KMK 1423/2022 SATUSEHAT; STARKES KMK 1596/2024';
 const RIS = 'IHE Radiology Scheduled Workflow (SWF.b); DICOM PS3.4 Modality Worklist; ACR Manual on MR Safety & Contrast Media; SATUSEHAT Radiologi (ServiceRequest › ImagingStudy › DiagnosticReport); Permenkes 24/2020; Perba BAPETEN 4/2020';
 const KEM = 'WHO ICD-10 Vol. 2 (Medical certification of cause of death; aturan seleksi & modifikasi penyebab dasar); format sertifikat medis penyebab kematian WHO; MPDN Kemenkes';
+const BIL = 'Blueprint AI Tarif, Unit Cost & Claim Protection RSUD R.T. Notopuro v2.0 (Kasir/Billing = sumber tunggal tagihan; MPP & Laporan hanya membaca); Permenkes 6/2026 ps. 71';
 const HCS = 'Master Healthcare Services — PMK 6/2026 (tarif ps. 71–72), PMK 85/2015 (struktur pola tarif), Permendagri 79/2018, STARKES KMK 1596/2024';
 
 export const MENUS = [
@@ -62,6 +63,7 @@ export const MENUS = [
   ['svc.rekam_medis.worklist.breakglass', 'Emergency Break Glass', 'PAGE', 'ACTIVE', '/rme/worklist', 'ShieldCheck', PWL],
   ['svc.rekam_medis.review', 'Review Akses Darurat', 'PAGE', 'ACTIVE', '/rme/break-glass', 'ShieldCheck', PWL],
   // UCW: izin tersembunyi di bawah Worklist (halaman EHR /rme/ehr/[id])
+  ['svc.rekam_medis.worklist.cost', 'Lihat Biaya Berjalan di Header Pasien (EHR)', 'PAGE', 'ACTIVE', '/rme/worklist', 'Receipt', BIL],
   ['svc.rekam_medis.worklist.cppt', 'Dokumentasi Klinis (TTV, CPPT, Diagnosa)', 'PAGE', 'ACTIVE', '/rme/worklist', 'NotebookPen', UCW],
   ['svc.rekam_medis.worklist.order', 'Order Resep & Penunjang', 'PAGE', 'ACTIVE', '/rme/worklist', 'ClipboardPlus', UCW],
   ['svc.rekam_medis.worklist.discharge', 'Penentuan Status Pasien & Verifikasi DPJP', 'PAGE', 'ACTIVE', '/rme/worklist', 'LogOut', UCW],
@@ -71,6 +73,7 @@ export const MENUS = [
   ['svc.mpp.dashboard', 'Dashboard MPP', 'PAGE', 'ACTIVE', '/mpp', 'Gauge', MPP],
   ['svc.mpp.census', 'Sensus & Kasus Rawat Inap', 'PAGE', 'ACTIVE', '/mpp/sensus', 'Users', MPP],
   ['svc.mpp.tasks', 'Alert & Tugas', 'PAGE', 'ACTIVE', '/mpp/tugas', 'BellRing', MPP],
+  ['svc.mpp.cost', 'Biaya Riil Pasien (aktif & pulang)', 'PAGE', 'ACTIVE', '/mpp/biaya', 'Receipt', BIL],
   ['svc.mpp.report', 'Laporan MPP', 'PAGE', 'ACTIVE', '/mpp/laporan', 'ChartColumn', MPP],
   ['svc.mpp.config', 'Konfigurasi MPP', 'PAGE', 'ACTIVE', '/mpp/konfigurasi', 'SlidersHorizontal', MPP],
   // hak di dalam halaman kasus (tidak tampil di sidebar)
@@ -161,7 +164,9 @@ export const MENUS = [
   ['svc.penunjang_medis.lain', 'Penunjang Lain', 'PAGE', 'ACTIVE', '/penunjang?dept=LAIN', 'Activity', UCW],
   ['svc.penunjang_medis.darah', 'Bank Darah (Pelayanan Darah)', 'PAGE', 'ACTIVE', '/penunjang/darah', 'Droplet', 'Permenkes 91/2015 Standar Pelayanan Transfusi Darah'],
   ['svc.penunjang_medis.gizi', 'Instalasi Gizi (Order Diet)', 'PAGE', 'ACTIVE', '/penunjang/gizi', 'Utensils', 'Permenkes 78/2013 Pedoman Pelayanan Gizi RS'],
-  ['svc.kasir', 'Kasir / Billing', 'PAGE', 'PLANNED', null, 'Wallet', null],
+  // v0.105.0: Kasir / Billing menjadi grup — Biaya Pasien (akumulasi & entri biaya berjalan, sumber tunggal; MPP & header EHR hanya membaca)
+  ['svc.kasir', 'Kasir / Billing', 'GROUP', 'ACTIVE', null, 'Wallet', BIL],
+  ['svc.kasir.biaya', 'Biaya Pasien (Rincian & Entri)', 'PAGE', 'ACTIVE', '/kasir', 'Receipt', BIL],
   // v0.92.0: Laporan & Statistik modular per kelompok pengguna (satu halaman /laporan, tab per kelompok; hak akses terpisah)
   ['svc.laporan', 'Laporan & Statistik', 'GROUP', 'ACTIVE', null, 'ChartColumn', RPT],
   ['svc.laporan.rm', 'Rekam Medis & Pelaporan Eksternal', 'PAGE', 'ACTIVE', '/laporan?g=rm', 'FileStack', RPT],

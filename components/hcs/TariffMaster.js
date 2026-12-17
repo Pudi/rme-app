@@ -7,10 +7,11 @@ import {
   CLASSES, CLASS_CODES, COMPONENTS, PAYER_SCOPES, SCHEDULE_STATUS, PROC_KINDS, SERVICE_CATEGORIES, CHARGE_UNITS, classLabel, classesFor, rupiah, scaleClass, totalOf,
 } from '@/scripts/hcs-const.mjs';
 import { AssumptionNote, Kpis, csvDownload, useHcsSummary } from './common';
+import { PricesTab, BilSettingsTab } from '../bil/BilAdmin';
 
 /* Master Tarif: daftar tarif berversi (SK Direktur / Peraturan Kepala Daerah) dengan matriks tarif per kelas & komponen
    (jasa sarana + jasa pelayanan), pengesahan terpisah dari penyusun, estimasi biaya untuk pasien, dan pengaturan asumsi. */
-const TABS = [['daftar', 'Daftar Tarif'], ['matriks', 'Matriks Tarif'], ['estimasi', 'Estimasi Biaya'], ['pengaturan', 'Pengaturan'], ['acuan', 'Acuan Regulasi']];
+const TABS = [['daftar', 'Daftar Tarif'], ['matriks', 'Matriks Tarif'], ['estimasi', 'Estimasi Biaya'], ['harga', 'Harga Obat & BMHP'], ['biaya', 'Biaya Berjalan'], ['pengaturan', 'Pengaturan'], ['acuan', 'Acuan Regulasi']];
 
 export default function TariffMaster({ canWrite, canApprove }) {
   const toast = useToast();
@@ -33,6 +34,8 @@ export default function TariffMaster({ canWrite, canApprove }) {
     {tab === 'daftar' && <Schedules rows={schedules} canWrite={canWrite} canApprove={canApprove} toast={toast} onChanged={refresh} onOpen={id => { setSel(id); setTab('matriks'); }} />}
     {tab === 'matriks' && <Matrix schedules={schedules || []} sel={sel} setSel={setSel} current={current} setting={setting} canWrite={canWrite} toast={toast} onChanged={refresh} />}
     {tab === 'estimasi' && <Estimate toast={toast} />}
+    {tab === 'harga' && <PricesTab canWrite={canWrite} />}
+    {tab === 'biaya' && <BilSettingsTab canWrite={canWrite} />}
     {tab === 'pengaturan' && <Settings setting={setting} canWrite={canWrite} toast={toast} onSaved={setSetting} />}
     {tab === 'acuan' && <Regulations setting={setting} />}
   </div>;

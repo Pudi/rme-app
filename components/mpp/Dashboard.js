@@ -5,6 +5,7 @@ import { BedDouble, Clock, AlertTriangle, ShieldCheck, Route, ClipboardCheck, Li
 import { api } from '@/lib/client';
 import { useToast } from '@/components/ui';
 import { useCan } from '@/components/Shell';
+import CostStrip from './CostStrip';
 import { MppHero, CountUp, Ring, LosBar, LosBadge, CaseBadge, RiskBadge, DISCHARGE, ago, Skel, Empty } from './common';
 
 const DSTEPS = ['NOT_STARTED', 'PLANNING', 'BARRIER_IDENTIFIED', 'READY_FOR_DPJP_REVIEW', 'MEDICALLY_APPROVED'];
@@ -59,6 +60,8 @@ export default function MppDashboard() {
             <span className="sa-mppstrip-v"><b>{d.sak.pct == null ? '—' : `${Math.round(d.sak.pct)}%`}</b><small>kepatuhan</small></span>
             <ChevronRight size={18} aria-hidden="true" />
           </Link>}
+
+          <CostStrip />
 
           <div className="mp-grid">
             <section className="card mp-card mp-span2" style={{ '--i': 1 }}>
